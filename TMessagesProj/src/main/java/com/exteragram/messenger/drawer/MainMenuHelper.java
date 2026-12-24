@@ -137,7 +137,7 @@ public class MainMenuHelper {
         var fragment = menuContext.fragment();
 
         return switch (item) {
-            case WALLET -> MessagesController.getInstance(currentAccount).config.walletAvailable.get()
+            case WALLET -> MessagesController.getInstance(currentAccount).walletAvailable()
                     ? new MenuItemInfo(R.drawable.ic_gram, getString(R.string.WalletTitle), () -> {
                         var walletActivity = new WalletActivity();
                         walletActivity.setCurrentAccount(currentAccount);
@@ -192,6 +192,14 @@ public class MainMenuHelper {
                 args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
                 fragment.presentFragment(new ChatActivity(args));
             }, null);
+            case CLIPS -> org.ngram.features.Features.on(org.ngram.features.Feature.CLIPS)
+                    ? new MenuItemInfo(
+                            R.drawable.msg_video,
+                            getString(R.string.FtClips),
+                            () -> fragment.presentFragment(new org.ngram.clips.ClipsActivity()),
+                            null
+                    )
+                    : null;
             case FEED -> new MenuItemInfo(
                             R.drawable.ic_feed,
                             getString(R.string.Feed),

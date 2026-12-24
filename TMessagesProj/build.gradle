@@ -109,6 +109,7 @@ android {
         buildConfigField 'int', 'APP_ID', localProperties.getProperty("APP_ID")
         buildConfigField 'String', 'APP_HASH', localProperties.getProperty("APP_HASH")
         buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'false'
+        buildConfigField 'String', 'NGRAM_VERSION', "\"$NGRAM_VERSION\""
 
         // Google Console: https://console.cloud.google.com/google/maps-apis/credentials
         resValue 'string', 'MAPS_V2_API', localProperties.getProperty("MAPS_V2_API")
@@ -186,6 +187,7 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             buildConfigField "String", "BUILD_VERSION_STRING", "\"$APP_VERSION_NAME\""
             buildConfigField "boolean", "DEBUG_VERSION", "true"
+            buildConfigField "boolean", "NGRAM_DEMO", "true"
             buildConfigField "boolean", "IS_PM_BUILD", isPmBuild
             matchingFallbacks = ['release']
         }
@@ -200,6 +202,8 @@ android {
             ndk.debugSymbolLevel = 'FULL'
             buildConfigField "String", "BUILD_VERSION_STRING", "\"$APP_VERSION_NAME\""
             buildConfigField "boolean", "DEBUG_VERSION", "false"
+            // -PngramDemo: the invented account in a shrunk build, to test it. Such an APK has "demo" in its name.
+            buildConfigField "boolean", "NGRAM_DEMO", "${project.hasProperty("ngramDemo")}"
             buildConfigField "boolean", "IS_PM_BUILD", isPmBuild
         }
     }
@@ -297,7 +301,7 @@ androidComponents {
         def baseVersionCode = android.defaultConfig.versionCode
 
         variant.outputs.each { output ->
-            output.outputFileName.set("Ngram-${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
+            output.outputFileName.set("Ngram-${project.hasProperty("ngramDemo") ? "demo-" : ""}${appTypeFlavorName}-${buildTypePrefix}${abi}-${formattedDate}.apk")
             output.versionCode.set(baseVersionCode * (isPmBuild == "true" ? 100 : 10) + abiVersionCode)
         }
     }

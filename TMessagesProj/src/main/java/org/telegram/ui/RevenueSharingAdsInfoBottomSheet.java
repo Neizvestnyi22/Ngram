@@ -1,5 +1,7 @@
 package org.telegram.ui;
 
+import android.graphics.Color;
+import android.graphics.PorterDuffColorFilter;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 

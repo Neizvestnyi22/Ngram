@@ -1,5 +1,7 @@
 package org.telegram.ui.Components;
 
+import org.ngram.features.Feature;
+import org.ngram.features.Features;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
@@ -6886,7 +6888,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
         boolean hasEditBotPreviews = user != null && user.bot && user.bot_has_main_app && user.bot_can_edit;
         boolean hasBotPreviews = user != null && user.bot && !user.bot_can_edit && (userInfo != null && userInfo.bot_info != null && userInfo.bot_info.has_preview_medias) && !hasEditBotPreviews;
         boolean hasStories = (DialogObject.isUserDialog(dialog_id) || DialogObject.isChatDialog(dialog_id)) && !DialogObject.isEncryptedDialog(dialog_id) && (userInfo != null && userInfo.stories_pinned_available || info != null && info.stories_pinned_available || isStoriesView()) && includeStories();
-        boolean hasGifts = giftsContainer != null && (userInfo != null && userInfo.stargifts_count > 0 || info != null && info.stargifts_count > 0);
+        boolean hasGifts = giftsContainer != null && Features.on(Feature.GIFTS) && (userInfo != null && userInfo.stargifts_count > 0 || info != null && info.stargifts_count > 0);
         final TLRPC.ProfileTab main_tab = info != null ? info.main_tab : userInfo != null ? userInfo.main_tab : null;
         int changed = 0;
 
@@ -6946,7 +6948,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
             if ((hasMedia[6] <= 0) == scrollSlidingTextTabStrip.hasTab(TAB_COMMON_GROUPS)) {
                 changed++;
             }
-            hasRecommendations = !channelRecommendationsAdapter.chats.isEmpty();
+            hasRecommendations = !channelRecommendationsAdapter.chats.isEmpty() && Features.on(Feature.SIMILAR_CHANNELS);
             if (hasRecommendations != scrollSlidingTextTabStrip.hasTab(TAB_RECOMMENDED_CHANNELS)) {
                 changed++;
             }

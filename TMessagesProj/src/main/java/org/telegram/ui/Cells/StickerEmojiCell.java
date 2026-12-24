@@ -77,6 +77,11 @@ public class StickerEmojiCell extends FrameLayout implements NotificationCenter.
     private int editModeIconColor;
 
     private final static int STICKER_SIZE = 66;
+
+    /** Ngram: in dp, the grids of the panel can be resized. */
+    protected int stickerSide() {
+        return STICKER_SIZE;
+    }
     private boolean drawInParentView;
     private final Theme.ResourcesProvider resourceProvider;
 
@@ -236,7 +241,8 @@ public class StickerEmojiCell extends FrameLayout implements NotificationCenter.
             //boolean isVideoSticker = MessageObject.isVideoSticker(document);
             TLRPC.PhotoSize thumb = FileLoader.getClosestPhotoSizeWithSize(document.thumbs, 90);
             SvgHelper.SvgDrawable svgThumb = DocumentObject.getSvgThumb(document, fromEmojiPanel ? Theme.key_emptyListPlaceholder : Theme.key_windowBackgroundGray, fromEmojiPanel ? 0.2f : 1.0f, 1f, resourceProvider);
-            String imageFilter = fromEmojiPanel ? "66_66_pcache_compress" : "66_66";
+            final int side = Math.max(STICKER_SIZE, stickerSide());
+            String imageFilter = side + "_" + side + (fromEmojiPanel ? "_pcache_compress" : "");
             if (MessageObject.isTextColorEmoji(document)) {
                 imageView.setColorFilter(Theme.getAnimatedEmojiColorFilter(resourceProvider));
             }
@@ -459,7 +465,7 @@ public class StickerEmojiCell extends FrameLayout implements NotificationCenter.
             }
             view.invalidate();
         }
-        int size = Math.min(AndroidUtilities.dp(STICKER_SIZE), Math.min(getMeasuredHeight(), getMeasuredWidth()));
+        int size = Math.min(AndroidUtilities.dp(stickerSide()), Math.min(getMeasuredHeight(), getMeasuredWidth()));
         int cX = getMeasuredWidth() >> 1;
         int cY = getMeasuredHeight() >> 1;
         imageView.setImageCoords(cX - size / 2f, cY - size / 2f, size, size);

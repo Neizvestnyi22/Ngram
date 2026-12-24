@@ -14,7 +14,6 @@
 
 package com.exteragram.messenger.plugins.updates
 
-import com.exteragram.messenger.utils.network.RemoteUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DownloadController
 import org.telegram.messenger.FileLoader
@@ -25,14 +24,17 @@ import java.io.File
 
 internal object TelegramUpdateSource {
 
+    /**
+     * exteraGram looks for a newer SDK and analyzer in its own channel. Ngram takes no code from there: both come with
+     * the APK and are updated together with it, so the answer is always "nothing newer".
+     */
+    @Suppress("UNUSED_PARAMETER")
     fun search(
         account: Int,
         query: String,
         callback: (TLRPC.messages_Messages?, TLRPC.TL_error?) -> Unit,
     ) {
-        RemoteUtils.searchMessages(account, 50, query, TLRPC.TL_inputMessagesFilterDocument(), { result, error ->
-            AndroidUtilities.runOnUIThread { callback(result, error) }
-        }, 3000)
+        AndroidUtilities.runOnUIThread { callback(TLRPC.TL_messages_messages(), null) }
     }
 
     class Download {

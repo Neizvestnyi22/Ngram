@@ -92,7 +92,7 @@ public final class MessageExport {
     }
 
     static boolean isChatSupported(ChatActivity fragment) {
-        if (fragment == null || fragment.isPeerNoForwards() || fragment.isReport()) {
+        if (!org.ngram.features.Features.on(org.ngram.features.Feature.EXPORT) || fragment == null || fragment.isPeerNoForwards() || fragment.isReport()) {
             return false;
         }
         int mode = fragment.getChatMode();

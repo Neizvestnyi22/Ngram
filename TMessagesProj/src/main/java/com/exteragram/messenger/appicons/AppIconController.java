@@ -15,6 +15,10 @@
 package com.exteragram.messenger.appicons;
 
 import android.content.Context;
+import org.telegram.messenger.R;
+import androidx.core.content.ContextCompat;
+import android.os.Build;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -107,6 +111,20 @@ public final class AppIconController {
         }
     }
 
+    private static boolean paletteChanged() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return false;
+        }
+        Context context = ApplicationLoader.applicationContext;
+        int color = ContextCompat.getColor(context, R.color.ic_background_monet);
+        SharedPreferences preferences = context.getSharedPreferences("ngram_icon", Context.MODE_PRIVATE);
+        if (preferences.getInt("palette", 0) == color) {
+            return false;
+        }
+        preferences.edit().putInt("palette", color).apply();
+        return true;
+    }
+
     public static void fixLauncherIconIfNeeded() {
         final List<AppIcon> all = getAllIcons();
         final AppIcon fallback = getDefaultIcon();
@@ -114,7 +132,8 @@ public final class AppIconController {
             for (AppIcon icon : all) {
                 if (isEnabled(icon)) {
                     AndroidUtilities.runOnUIThread(() -> selectedIcon = icon);
-                    if (icon.isMonet()) {
+                    // launchers keep the drawn icon, so refresh it once the wallpaper palette has changed
+                    if (icon.isMonet() && paletteChanged()) {
                         applyIcon(fallback, all);
                         applyIcon(icon, all);
                     }

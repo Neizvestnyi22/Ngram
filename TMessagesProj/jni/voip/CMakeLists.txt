@@ -24,7 +24,19 @@ foreach(shim
     list(GET shim_parts 0 shim_link)
     list(GET shim_parts 1 shim_target)
     if (NOT EXISTS ${WEBRTC_SHIMS}/${shim_link})
-        file(CREATE_LINK ${CMAKE_HOME_DIRECTORY}/${shim_target} ${WEBRTC_SHIMS}/${shim_link} SYMBOLIC)
+        if (CMAKE_HOST_WIN32)
+            # Ngram: symbolic links need administrator rights on Windows. Headers that include the
+            # real ones do not, and unlike copies they keep #pragma once working
+            file(GLOB_RECURSE shim_headers RELATIVE ${CMAKE_HOME_DIRECTORY}/${shim_target}
+                    ${CMAKE_HOME_DIRECTORY}/${shim_target}/*.h
+                    ${CMAKE_HOME_DIRECTORY}/${shim_target}/*.hpp
+                    ${CMAKE_HOME_DIRECTORY}/${shim_target}/*.inc)
+            foreach(shim_header ${shim_headers})
+                file(WRITE ${WEBRTC_SHIMS}/${shim_link}/${shim_header} "#include \"${CMAKE_HOME_DIRECTORY}/${shim_target}/${shim_header}\"\n")
+            endforeach()
+        else()
+            file(CREATE_LINK ${CMAKE_HOME_DIRECTORY}/${shim_target} ${WEBRTC_SHIMS}/${shim_link} SYMBOLIC)
+        endif()
     endif()
 endforeach()
 

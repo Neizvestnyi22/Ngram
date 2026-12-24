@@ -239,7 +239,7 @@ public final class CustomPillFetcher {
         }
         Request.Builder builder = new Request.Builder()
                 .url(url)
-                .header("User-Agent", "exteraGram/" + BuildVars.BUILD_VERSION_STRING + " (Android; Custom Pill)")
+                .header("User-Agent", "Ngram/" + BuildVars.BUILD_VERSION_STRING + " (Android; Custom Pill)")
                 .header("Accept", "application/json, text/plain, */*");
         for (CustomPillSpec.Header header : spec.headers) {
             if (!CustomPillSpec.isValidHeaderName(header.name)) {

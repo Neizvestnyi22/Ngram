@@ -57,7 +57,7 @@ public class GramEarningsWithdraw {
     }
 
     public static boolean isAvailable(int currentAccount) {
-        return MessagesController.getInstance(currentAccount).config.walletAvailable.get();
+        return MessagesController.getInstance(currentAccount).walletAvailable();
     }
 
     /**

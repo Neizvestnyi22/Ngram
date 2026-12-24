@@ -67,16 +67,11 @@ import java.util.Locale
 class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.NotificationCenterDelegate {
 
     companion object {
-        private val DONATE_ORDER = listOf("boosty", "keeper", "wallet", "card")
         private const val DONATE_APP_DETAILS = "app"
 
         fun getDonates(): List<Donate> {
-            val donates = parseDonates(RemoteUtils.DONATES).sortedBy { donate ->
-                val name = donate.name.lowercase(Locale.ROOT)
-                DONATE_ORDER.indexOfFirst { name.contains(it) }.takeIf { it >= 0 } ?: DONATE_ORDER.size
-            }
-            if (!DonationLauncher.isEnabled()) return donates
-            return listOf(Donate(getString(R.string.DonateApp), DONATE_APP_DETAILS)) + donates.filterNot { DonationLauncher.isDonationEntry(it.name, it.details) }
+            // Ngram collects no donations
+            return emptyList()
         }
 
         private fun parseDonates(key: String): List<Donate> {
@@ -146,7 +141,7 @@ class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.N
     override fun getTitle(): String = getString(R.string.LocalOther)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        donates = getDonates()
+        donates = emptyList()
         val isDarkTheme = Theme.isCurrentThemeDark()
         val donateIcons = mapOf(
             "keeper" to IconInfo(R.drawable.keeper_icon, -0xe28c0b),
@@ -266,7 +261,7 @@ class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.N
 
                 Utilities.globalQueue.postRunnable({
                     connectionsManager.sendRequest(TL_account.deleteAccount().apply {
-                        reason = "ЭКСТЕРАГРАМ"
+                        reason = ""
                     }) { response, error -> AndroidUtilities.runOnUIThread {
                         try {
                             progressDialog.dismiss()
@@ -321,7 +316,7 @@ class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.N
         when {
             donate.details == DONATE_APP_DETAILS -> DonationLauncher.open(this, false)
 
-            nameLower.contains("wallet") && messagesController.config.walletAvailable.get() -> {
+            nameLower.contains("wallet") && messagesController.walletAvailable() -> {
                 presentFragment(WalletSendEnterAmount(currentAccount, donate.details).setComment(userId.toString(), false))
             }
 

@@ -1,5 +1,7 @@
 package org.telegram.ui.Stars;
 
+import org.ngram.features.Feature;
+import org.ngram.features.Features;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 import static org.telegram.messenger.AndroidUtilities.formatDuration;
@@ -7507,7 +7509,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
     public static boolean isHiddenOnchainLot(int currentAccount, TL_stars.StarGift gift) {
         if (!OnchainGiftSale.isOnchainLot(gift)) return false;
         final AppGlobalConfig config = MessagesController.getInstance(currentAccount).config;
-        if (!config.walletAvailable.get()) return true;
+        if (!(config.walletAvailable.get() && Features.on(Feature.WALLET))) return true;
         if (((TL_stars.TL_starGiftUnique) gift).fixed_sale) return false;
         return !config.stargiftsFragmentResaleEnabled.get();
     }
@@ -7541,7 +7543,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         if (!mine) return false;
         final AppGlobalConfig config = MessagesController.getInstance(currentAccount).config;
         // every on-chain listing, price change and cancel is signed by the built-in wallet
-        if (!config.walletAvailable.get()) return false;
+        if (!(config.walletAvailable.get() && Features.on(Feature.WALLET))) return false;
         // an existing sale of one's own is still repriced and cancelled while new listings are off
         return config.stargiftsFragmentResaleEnabled.get() || config.stargiftsFixedSaleEnabled.get() || isMyOnchainLot(gift);
     }
@@ -9950,6 +9952,16 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                     TableRow row = tableView.addRow(getString(R.string.GiftValueAveragePrice), BillingController.getInstance().formatCurrency(info.average_price, info.currency), "?", hint);
                     view[0] = (ButtonSpan.TextViewButtons) ((TableView.TableRowContent) row.getChildAt(1)).getChildAt(0);
                     row.setOnClickListener(v -> hint.run());
+                }
+                if (org.ngram.features.Features.on(org.ngram.features.Feature.GIFT_STATS)) {
+                    final String difference = org.ngram.prices.GiftScale.difference(info);
+                    if (difference != null) {
+                        tableView.addRow(getString(R.string.NgramGiftCompare), difference);
+                    }
+                    if (info.listed_count + info.fragment_listed_count > 0) {
+                        tableView.addRow(getString(R.string.NgramGiftOnSale), LocaleController.formatNumber(info.listed_count + info.fragment_listed_count, ' '));
+                    }
+                    linearLayout.addView(new org.ngram.prices.GiftScale(getContext(), info, resourcesProvider), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 66, 0, 0, 0, 10));
                 }
                 linearLayout.addView(tableLayout, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL, 0, 0, 0, 12));
 

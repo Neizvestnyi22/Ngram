@@ -55,7 +55,7 @@ public class AdBlockManager {
     }
 
     public static boolean isAvailable() {
-        return RemoteUtils.getBooleanConfigValue(RemoteUtils.USE_ADBLOCK, false) && !NativeAdBlock.isLoadFailed();
+        return RemoteUtils.getBooleanConfigValue(RemoteUtils.USE_ADBLOCK, true) && !NativeAdBlock.isLoadFailed();
     }
 
     public static boolean isActive() {
@@ -96,7 +96,7 @@ public class AdBlockManager {
             }
             return;
         }
-        if (!RemoteUtils.getBooleanConfigValue(RemoteUtils.USE_ADBLOCK, false) || !NativeAdBlock.loadLibraries()) {
+        if (!RemoteUtils.getBooleanConfigValue(RemoteUtils.USE_ADBLOCK, true) || !NativeAdBlock.loadLibraries()) {
             return;
         }
         if (onReady != null) {

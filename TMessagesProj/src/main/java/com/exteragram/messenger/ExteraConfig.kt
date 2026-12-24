@@ -46,6 +46,8 @@ import com.exteragram.messenger.utils.chats.DoubleTapUtils
 import com.exteragram.messenger.utils.network.RemoteUtils
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import org.ngram.features.Feature
+import org.ngram.features.Features
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BuildVars
@@ -230,7 +232,7 @@ fun setProxyDisabledOn(condition: ProxyDisableCondition, disable: Boolean) {
     doNotUseProxy = if (disable) doNotUseProxy or condition.flag else doNotUseProxy and condition.flag.inv()
 }
 
-var customSavePath by StringPref("exteraGram")
+var customSavePath by StringPref("Ngram")
 
 var doNotMarkAsNew = ArrayList<String>()
 var newFeaturesShowedAt = HashMap<String, Long>()
@@ -519,7 +521,7 @@ fun loadConfig() {
             if (preferences.getBoolean("pluginsEngine", false))
                 editor.putBoolean("pluginsEngine", false).apply()
         } else {
-            pluginsEngine = preferences.getBoolean("pluginsEngine", false)
+            pluginsEngine = preferences.getBoolean("pluginsEngine", false) && Features.on(Feature.PLUGINS)
         }
 
         migrateProxyConditions()
@@ -530,6 +532,7 @@ fun loadConfig() {
         migrateInlineCurrencyRates()
         migrateInlineResults()
 
+        Features.applyToExtera()
         TranslatorUtils.ensureTargetLanguageCompatibleWithProvider()
 
         configLoaded = true
@@ -539,7 +542,7 @@ fun loadConfig() {
 fun reloadConfig() {
     synchronized(sync) {
         configLoaded = false
-        allDelegates.forEach { it.invalidate() }
+        allDelegates.forEach { it.unpin(); it.invalidate() }
         loadConfig()
     }
 }

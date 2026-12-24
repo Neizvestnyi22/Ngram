@@ -123,6 +123,7 @@ object IconManager {
             || name.contains("googlepay")
             || name.contains("shadow")
             || name.startsWith("ic_monochrome")
+            || name.startsWith("ic_launcher")
             || name.startsWith("nocover")
             || name.startsWith("gradient_")
             || name.startsWith("stickers_back_")

@@ -248,6 +248,9 @@ public class AiController {
     }
 
     public static boolean canUseAI() {
+        if (!org.ngram.features.Features.on(org.ngram.features.Feature.EXTERA_AI)) {
+            return false;
+        }
         Service selected = getInstance().getSelected();
         if (selected.isOnDevice()) {
             return OnDeviceAvailability.isReady();

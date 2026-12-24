@@ -481,7 +481,7 @@ public class SimpleActionBarMenuOverlay extends FrameLayout {
 
     private void prepareContent(ActionBarPopupWindow.ActionBarPopupWindowLayout content) {
         // the glass is drawn by the overlay: no popup background, rows to the edges of the shape
-        takeOffPopupLook(content);
+        takeOffPopupLook(content, dp(5));
         content.setTranslationX(0);
         content.setTranslationY(0);
         content.setAlpha(1f);

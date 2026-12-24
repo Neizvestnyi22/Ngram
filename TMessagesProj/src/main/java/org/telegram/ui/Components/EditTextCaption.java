@@ -949,6 +949,17 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
         } else if (itemId == R.id.menu_link) {
             makeSelectedUrl();
             return true;
+        } else if (itemId == R.id.menu_ngram_note || itemId == R.id.menu_ngram_capsule) {
+            final boolean saved = selectionStart >= 0 && selectionEnd >= 0;
+            final int from = saved ? selectionStart : getSelectionStart();
+            final int to = saved ? selectionEnd : getSelectionEnd();
+            selectionStart = selectionEnd = -1;
+            if (itemId == R.id.menu_ngram_note) {
+                org.ngram.notes.NoteLink.write(this, from, to, resourcesProvider);
+            } else {
+                org.ngram.notes.NoteLink.seal(this, from, to, resourcesProvider);
+            }
+            return true;
         } else if (itemId == R.id.menu_strike) {
             makeSelectedStrike();
             return true;

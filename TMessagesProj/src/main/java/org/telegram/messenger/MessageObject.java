@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 
+import org.ngram.features.Feature;
+import org.ngram.features.Features;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.find;
 import static org.telegram.messenger.AndroidUtilities.replaceTags;
@@ -276,6 +278,7 @@ public class MessageObject {
 
     public boolean isSpoilersRevealed;
     public boolean isMediaSpoilersRevealed;
+    public org.ngram.notes.Marks.Info ngramMarks;
     public boolean isMediaSpoilersRevealedInSharedMedia;
     public boolean revealingMediaSpoilers;
     public byte[] sponsoredId;
@@ -7993,6 +7996,8 @@ public class MessageObject {
 
             addEntitiesToText(caption, useManualParse);
             caption = FormattedDateSpan.applyFormatedDateEntities(caption);
+            org.ngram.ban.WordBan.apply(this, caption);
+            org.ngram.prices.Prices.mark(caption);
             if (isVideo()) {
                 addUrlsByPattern(isOutOwner(), caption, true, 3, (int) getDuration(), false);
             } else if (isMusic() || isVoice()) {
@@ -9095,6 +9100,10 @@ public class MessageObject {
         hasSingleQuote = false;
         hasSingleCode = false;
         messageText = FormattedDateSpan.applyFormatedDateEntities(messageText);
+        if (!isBotPendingDraft) {
+            org.ngram.ban.WordBan.apply(this, messageText);
+            org.ngram.prices.Prices.mark(messageText);
+        }
 
         if (messageText instanceof Spanned) {
             Spanned spanned = (Spanned) messageText;
@@ -13496,7 +13505,7 @@ public class MessageObject {
     }
     
     public TLRPC.TL_availableEffect getEffect() {
-        if (messageOwner == null || (messageOwner.flags2 & 4) == 0)
+        if (messageOwner == null || (messageOwner.flags2 & 4) == 0 || !Features.on(Feature.EFFECTS))
             return null;
         return MessagesController.getInstance(currentAccount).getEffect(messageOwner.effect);
     }

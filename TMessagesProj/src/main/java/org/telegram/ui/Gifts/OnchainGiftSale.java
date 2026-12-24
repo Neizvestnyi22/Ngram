@@ -1,5 +1,7 @@
 package org.telegram.ui.Gifts;
 
+import org.ngram.features.Feature;
+import org.ngram.features.Features;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
@@ -228,7 +230,7 @@ public class OnchainGiftSale {
         }
         if (recipientId < 0) return false;
         final AppGlobalConfig config = MessagesController.getInstance(currentAccount).config;
-        return config.starsResaleTonTopupEnabled.get() && config.walletAvailable.get()
+        return config.starsResaleTonTopupEnabled.get() && (config.walletAvailable.get() && Features.on(Feature.WALLET))
             && gift.getResellAmount(AmountUtils.Currency.STARS).asDecimal() > 0;
     }
 

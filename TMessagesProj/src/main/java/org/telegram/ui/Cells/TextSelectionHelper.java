@@ -335,6 +335,18 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
     public interface OnAiGenerateListener {
         public void run(CharSequence text);
     }
+    private static final int BAN_WORD = 40;
+    private Utilities.Callback<String> onBanWordListener = null;
+
+    /** Ngram: the word to ban of the selection, given only where the listener is set. */
+    public void setOnBanWord(Utilities.Callback<String> listener) {
+        onBanWordListener = listener;
+    }
+
+    protected boolean canBanWord() {
+        return onBanWordListener != null;
+    }
+
     private OnAiGenerateListener onAiGenerateListener = null;
     public void setOnAiGenerate(OnAiGenerateListener listener) {
         onAiGenerateListener = listener;
@@ -1614,6 +1626,9 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                 menu.add(Menu.NONE, android.R.id.paste, 4, android.R.string.paste);
                 menu.add(Menu.NONE, android.R.id.selectAll, 5, android.R.string.selectAll);
                 menu.add(Menu.NONE, AI_GENERATE, 4, LocaleController.getString(R.string.Generate));
+                if (onBanWordListener != null) {
+                    menu.add(Menu.NONE, BAN_WORD, 6, LocaleController.getString(R.string.NgramBanWord));
+                }
                 return true;
             }
 
@@ -1639,6 +1654,10 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                     } else {
                         selectAllItem.setVisible(true);
                     }
+                }
+                MenuItem banItem = menu.findItem(BAN_WORD);
+                if (banItem != null) {
+                    banItem.setVisible(canBanWord() && org.ngram.ban.WordBan.word(getSelectedText()) != null);
                 }
                 MenuItem cutItem = menu.findItem(android.R.id.cut);
                 if (cutItem != null) {
@@ -1720,6 +1739,13 @@ public abstract class TextSelectionHelper<Cell extends TextSelectionHelper.Selec
                 } else if (itemId == R.id.menu_quote) {
                     quoteText();
                     hideActions();
+                    return true;
+                } else if (itemId == BAN_WORD) {
+                    final String word = org.ngram.ban.WordBan.word(getSelectedText());
+                    clear();
+                    if (word != null && onBanWordListener != null) {
+                        onBanWordListener.run(word);
+                    }
                     return true;
                 } else if (itemId == AI_GENERATE) {
                     if (onAiGenerateListener != null) {

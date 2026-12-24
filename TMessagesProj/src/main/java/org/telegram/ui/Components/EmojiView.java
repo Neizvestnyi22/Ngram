@@ -1627,7 +1627,7 @@ public class EmojiView extends FrameLayout implements
                 pressedProgress = Utilities.clamp(pressedProgress, 1f, 0);
                 invalidate();
             }
-            float s = 0.8f + 0.2f * (1f - pressedProgress);
+            float s = (0.8f + 0.2f * (1f - pressedProgress)) * (span == null ? org.ngram.chat.PanelPinch.emojiScale() : 1f);
             canvas.save();
             canvas.scale(s, s, getMeasuredWidth() / 2f, getMeasuredHeight() / 2f);
             super.onDraw(canvas);
@@ -3099,7 +3099,7 @@ public class EmojiView extends FrameLayout implements
             ignoreLayout = true;
             int width = MeasureSpec.getSize(widthSpec);
             int wasSpanCount = emojiLayoutManager.getSpanCount();
-            emojiLayoutManager.setSpanCount(Math.max(1, width / AndroidUtilities.dp(AndroidUtilities.isTablet() ? 60 : 45)));
+            emojiLayoutManager.setSpanCount(org.ngram.chat.PanelPinch.columns(org.ngram.chat.PanelPinch.EMOJI, Math.max(1, width / AndroidUtilities.dp(AndroidUtilities.isTablet() ? 60 : 45))));
             ignoreLayout = false;
             super.onMeasure(widthSpec, heightSpec);
             if (wasSpanCount != emojiLayoutManager.getSpanCount()) {
@@ -6332,9 +6332,58 @@ public class EmojiView extends FrameLayout implements
         updateStickerTabsPosition();
     }
 
+    private final org.ngram.chat.PanelPinch pinch = new org.ngram.chat.PanelPinch(this, new org.ngram.chat.PanelPinch.Host() {
+        @Override
+        public RecyclerListView grid(int type) {
+            return type == org.ngram.chat.PanelPinch.EMOJI ? emojiGridView : type == org.ngram.chat.PanelPinch.STICKERS ? stickersGridView : gifGridView;
+        }
+
+        @Override
+        public Object anchor(int type, View view) {
+            if (type == org.ngram.chat.PanelPinch.STICKERS && stickersGridView.getAdapter() == stickersGridAdapter) {
+                return view instanceof StickerEmojiCell ? ((StickerEmojiCell) view).getSticker() : null;
+            }
+            final int position = grid(type).getChildAdapterPosition(view);
+            return position == RecyclerView.NO_POSITION ? null : position;
+        }
+
+        @Override
+        public void relayout(int type, Object anchor, int top) {
+            final RecyclerListView list = grid(type);
+            if (type == org.ngram.chat.PanelPinch.EMOJI) {
+                emojiGridView.requestLayout();
+            } else if (type == org.ngram.chat.PanelPinch.STICKERS) {
+                stickersGridAdapter.refreshSize();
+                if (stickersGridView.getAdapter() == stickersSearchGridAdapter) {
+                    stickersSearchGridAdapter.notifyDataSetChanged();
+                }
+            } else {
+                gifLayoutManager.setRowSize(org.ngram.chat.PanelPinch.gifRow());
+                if (list.getAdapter() != null) {
+                    list.getAdapter().notifyDataSetChanged();
+                }
+            }
+            int position = anchor instanceof Integer ? (Integer) anchor : -1;
+            if (anchor instanceof TLRPC.Document) {
+                position = stickersGridAdapter.positionOf(((TLRPC.Document) anchor).id);
+            }
+            if (position >= 0 && list.getLayoutManager() instanceof GridLayoutManager) {
+                ((GridLayoutManager) list.getLayoutManager()).scrollToPositionWithOffset(position, top - list.getPaddingTop());
+            }
+        }
+
+        @Override
+        public void cancelTouches(MotionEvent event) {
+            EmojiView.super.dispatchTouchEvent(event);
+        }
+    });
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         if (bottomInset > 0 && ev.getY() >= getMeasuredHeight() - bottomInset) {
+            return true;
+        }
+        if (pinch.onTouch(ev)) {
             return true;
         }
         return super.dispatchTouchEvent(ev);
@@ -7147,7 +7196,7 @@ public class EmojiView extends FrameLayout implements
                 if (width == 0) {
                     width = AndroidUtilities.displaySize.x;
                 }
-                stickersPerRow = width / AndroidUtilities.dp(72);
+                stickersPerRow = org.ngram.chat.PanelPinch.columns(org.ngram.chat.PanelPinch.STICKERS, Math.max(1, width / AndroidUtilities.dp(72)));
             }
             int row = positionToRow.get(position, Integer.MIN_VALUE);
             if (row == Integer.MIN_VALUE) {
@@ -7177,7 +7226,12 @@ public class EmojiView extends FrameLayout implements
                 case 0:
                     view = new StickerEmojiCell(context, true, resourcesProvider) {
                         public void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(82), MeasureSpec.EXACTLY));
+                            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(stickerRowHeight(), MeasureSpec.EXACTLY));
+                        }
+
+                        @Override
+                        protected int stickerSide() {
+                            return org.ngram.chat.PanelPinch.stickerSide(stickerRowHeight());
                         }
                     };
                     break;
@@ -7338,13 +7392,13 @@ public class EmojiView extends FrameLayout implements
                                 if (documents.isEmpty()) {
                                     cell.setHeight(AndroidUtilities.dp(8));
                                 } else {
-                                    int height = pager.getHeight() - (int) Math.ceil(documents.size() / (float) stickersPerRow) * AndroidUtilities.dp(82);
+                                    int height = pager.getHeight() - (int) Math.ceil(documents.size() / (float) stickersPerRow) * stickerRowHeight();
                                     cell.setHeight(height > 0 ? height : 1);
                                 }
                             }
                         }
                     } else {
-                        cell.setHeight(AndroidUtilities.dp(82));
+                        cell.setHeight(stickerRowHeight());
                     }
                     break;
                 }
@@ -7406,7 +7460,7 @@ public class EmojiView extends FrameLayout implements
                 width = AndroidUtilities.displaySize.x;
             }
 
-            stickersPerRow = Math.max(1, width / AndroidUtilities.dp(72));
+            stickersPerRow = org.ngram.chat.PanelPinch.columns(org.ngram.chat.PanelPinch.STICKERS, Math.max(1, width / AndroidUtilities.dp(72)));
             stickersLayoutManager.setSpanCount(stickersPerRow);
             rowStartPack.clear();
             packStartPosition.clear();
@@ -7506,6 +7560,21 @@ public class EmojiView extends FrameLayout implements
                 totalItems += count * stickersPerRow + 1;
                 startRow += count + 1;
             }
+        }
+
+        private void refreshSize() {
+            updateItems();
+            super.notifyDataSetChanged();
+        }
+
+        private int positionOf(long documentId) {
+            for (int i = 0; i < cache.size(); i++) {
+                final Object item = cache.valueAt(i);
+                if (item instanceof TLRPC.Document && ((TLRPC.Document) item).id == documentId) {
+                    return cache.keyAt(i);
+                }
+            }
+            return -1;
         }
 
         private void refreshItems() {
@@ -9135,7 +9204,7 @@ public class EmojiView extends FrameLayout implements
 
             final int listWidth = gifGridView.getMeasuredWidth();
             final int spanCount = gifLayoutManager.getSpanCount();
-            final int preferredRowSize = AndroidUtilities.dp(100);
+            final int preferredRowSize = org.ngram.chat.PanelPinch.gifRow();
 
             int rowCount = 0;
             int spanLeft = spanCount;
@@ -9444,12 +9513,17 @@ public class EmojiView extends FrameLayout implements
         }
     }
 
+    private int stickerRowHeight() {
+        return org.ngram.chat.PanelPinch.stickerRow(stickersGridView == null ? 0 : stickersGridView.getMeasuredWidth(), Math.max(1, stickersLayoutManager.getSpanCount()));
+    }
+
     private class GifLayoutManager extends ExtendedGridLayoutManager {
 
         private Size size = new Size();
 
         public GifLayoutManager(Context context) {
             super(context, 100, true);
+            setRowSize(org.ngram.chat.PanelPinch.gifRow());
             setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
                 @Override
                 public int getSpanSize(int position) {
@@ -10167,7 +10241,12 @@ public class EmojiView extends FrameLayout implements
                 case 0:
                     view = new StickerEmojiCell(context, true, resourcesProvider) {
                         public void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(82), MeasureSpec.EXACTLY));
+                            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(stickerRowHeight(), MeasureSpec.EXACTLY));
+                        }
+
+                        @Override
+                        protected int stickerSide() {
+                            return org.ngram.chat.PanelPinch.stickerSide(stickerRowHeight());
                         }
                     };
                     break;
@@ -10270,13 +10349,13 @@ public class EmojiView extends FrameLayout implements
                                 if (count == 0) {
                                     cell.setHeight(AndroidUtilities.dp(8));
                                 } else {
-                                    int height = pager.getHeight() - (int) Math.ceil(count / (float) stickersGridAdapter.stickersPerRow) * AndroidUtilities.dp(82);
+                                    int height = pager.getHeight() - (int) Math.ceil(count / (float) stickersGridAdapter.stickersPerRow) * stickerRowHeight();
                                     cell.setHeight(height > 0 ? height : 1);
                                 }
                             }
                         }
                     } else {
-                        cell.setHeight(AndroidUtilities.dp(82));
+                        cell.setHeight(stickerRowHeight());
                     }
                     break;
                 }

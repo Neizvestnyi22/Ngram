@@ -155,7 +155,6 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
             }
             if (widthDiff < 0) widthDiff = 0;
 
-            LayoutParams popupLayoutParams = (LayoutParams) popupWindowLayout.getLayoutParams();
             for (View bottomView : bottomViews) {
                 if (bottomView != null) {
                     LayoutParams lp = (LayoutParams) bottomView.getLayoutParams();

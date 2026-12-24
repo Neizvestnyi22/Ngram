@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.preferences.components;
 
+import org.telegram.messenger.BuildConfig;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -107,7 +108,7 @@ public class HeaderSettingsCell extends LinearLayout implements CustomPreference
         } catch (PackageManager.NameNotFoundException e) {
             throw new RuntimeException(e);
         }
-        var sb = new StringBuilder(BuildVars.BUILD_VERSION_STRING);
+        var sb = new StringBuilder(BuildConfig.NGRAM_VERSION).append(" · Telegram ").append(BuildVars.BUILD_VERSION_STRING);
         if (info != null) {
             sb.append(" (").append(PackageInfoCompat.getLongVersionCode(info)).append(")");
         }

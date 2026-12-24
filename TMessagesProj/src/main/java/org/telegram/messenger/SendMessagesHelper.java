@@ -4462,6 +4462,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }
 
         LocaleUtils.replaceCustomEmojis(currentAccount, sendMessageParams.peer, sendMessageParams.entities);
+        org.ngram.notes.Marks.onSend(currentAccount, sendMessageParams);
 
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;

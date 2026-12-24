@@ -10,7 +10,7 @@ android {
 
 def syncExteraLocaleAssets = tasks.register("syncExteraLocaleAssets", Sync) {
     from("src/main/res") {
-        include("**/extera.xml")
+        include("**/extera.xml", "**/ngram.xml")
         includeEmptyDirs = false
         eachFile { details ->
             details.path = "extera_locales/${details.relativePath.parent}/${details.name}"

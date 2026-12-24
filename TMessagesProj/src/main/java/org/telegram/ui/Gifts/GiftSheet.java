@@ -2273,7 +2273,7 @@ public class GiftSheet extends BottomSheetWithRecyclerListView implements Notifi
          * paid for from the wallet, so the cell shows it as a gift that is not for sale, as its sheet does.
          */
         private boolean isLotWithoutWallet(TL_stars.StarGift gift) {
-            return OnchainGiftSale.isOnchainLot(gift) && !MessagesController.getInstance(currentAccount).config.walletAvailable.get();
+            return OnchainGiftSale.isOnchainLot(gift) && !MessagesController.getInstance(currentAccount).walletAvailable();
         }
 
         private void updateRibbonText() {

@@ -82,10 +82,23 @@ public class Utilities {
     public native static long getLastUsageFileTime(String path);
     public native static void clearDir(String path, int docType, long time, boolean subdirs);
     private native static int pbkdf2(byte[] password, byte[] salt, byte[] dst, int iterations);
-    public static native void stackBlurBitmap(Bitmap bitmap, int radius);
+    /** Ngram: ngram-core does it, the C++ code stays for the bitmaps it does not take. */
+    public static void stackBlurBitmap(Bitmap bitmap, int radius) {
+        if (!org.ngram.core.NgramCore.blur(bitmap, radius)) {
+            nativeStackBlurBitmap(bitmap, radius);
+        }
+    }
+
+    public static native void nativeStackBlurBitmap(Bitmap bitmap, int radius);
     public static native boolean drawDitheredGradient(Bitmap bitmap, int[] colors, int startX, int startY, int endX, int endY);
 //    public static native int saveProgressiveJpeg(Bitmap bitmap, int width, int height, int stride, int quality, String path);
-    public static native void generateGradient(Bitmap bitmap, int phase, float progress, int[] colors);
+    public static void generateGradient(Bitmap bitmap, int phase, float progress, int[] colors) {
+        if (!org.ngram.core.NgramCore.gradient(bitmap, phase, progress, colors)) {
+            nativeGenerateGradient(bitmap, phase, progress, colors);
+        }
+    }
+
+    public static native void nativeGenerateGradient(Bitmap bitmap, int phase, float progress, int[] colors);
     /** The QR share backdrop as a low-res picture of its gradient (and the recolour wave), see image.cpp. */
     public static native void generateQrBackdrop(Bitmap bitmap, Bitmap ringBitmap, float cell, int count, float[] geom, int[] colors, float[] wave);
     public static native boolean applySoftLight(Bitmap inputBitmap, Bitmap outputBitmap, int color);

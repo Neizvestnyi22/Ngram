@@ -9332,6 +9332,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             previewMenu[0].addView(muteItem);
         }
 
+        if (org.ngram.cooldown.Cooldown.isOffered(currentAccount, dialogId)) {
+            final ActionBarMenuSubItem cooldownItem = new ActionBarMenuSubItem(getParentActivity(), false, false);
+            cooldownItem.setTextAndIcon(LocaleController.getString(R.string.FtCooldown), R.drawable.msg_mute_period);
+            cooldownItem.setMinimumWidth(160);
+            cooldownItem.setOnClickListener(e -> {
+                finishPreviewFragment();
+                showDialog(new org.ngram.cooldown.CooldownSheet(this, dialogId));
+            });
+            previewMenu[0].addView(cooldownItem);
+        }
+
         if (!isCommunityCell) {
             ActionBarMenuSubItem deleteItem = new ActionBarMenuSubItem(getParentActivity(), false, true);
             deleteItem.setIconColor(getThemedColor(Theme.key_text_RedRegular));

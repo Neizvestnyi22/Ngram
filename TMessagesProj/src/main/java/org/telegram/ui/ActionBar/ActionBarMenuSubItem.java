@@ -537,10 +537,6 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
         return rightIcon;
     }
 
-    public TextView getSubtextView() {
-        return subtextView;
-    }
-
     @Override
     public void updateColors() {
         try {

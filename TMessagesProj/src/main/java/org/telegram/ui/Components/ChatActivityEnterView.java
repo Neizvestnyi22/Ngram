@@ -8,6 +8,8 @@
 
 package org.telegram.ui.Components;
 
+import org.ngram.features.Feature;
+import org.ngram.features.Features;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 import static org.telegram.messenger.AndroidUtilities.lerp;
@@ -2835,6 +2837,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         delegate.toggleVideoRecordingPause();
                     } else {
                         final Runnable resume = () -> {
+                            if (voiceEffects != null) voiceEffects.onRecordMore();
                             if (!MediaController.getInstance().isRecordingPaused()) {
                                 MessagesController.getGlobalMainSettings().edit().putInt("voicepausehint", 3).apply();
                             }
@@ -4525,7 +4528,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         if (!hasRecordVideo || calledRecordRunnable) {
                             startedDraggingX = -1;
                             if (hasRecordVideo && isInVideoMode()) {
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (org.ngram.cooldown.Cooldown.isActive(currentAccount, dialog_id) || AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
                                     if (slideText != null) {
                                         slideText.setEnabled(false);
                                     }
@@ -4541,7 +4544,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                 if (recordingAudioVideo && isInScheduleMode()) {
                                     AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> MediaController.getInstance().stopRecording(1, notify, scheduleDate, false, 0), () -> MediaController.getInstance().stopRecording(0, false, 0, false, 0), resourcesProvider);
                                 }
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (org.ngram.cooldown.Cooldown.isActive(currentAccount, dialog_id) || AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
                                     if (isInVideoMode()) {
                                         if (slideText != null) {
                                             slideText.setEnabled(false);
@@ -4672,7 +4675,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         } else if (!hasRecordVideo || calledRecordRunnable) {
                             startedDraggingX = -1;
                             if (hasRecordVideo && isInVideoMode()) {
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (org.ngram.cooldown.Cooldown.isActive(currentAccount, dialog_id) || AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
                                     if (slideText != null) {
                                         slideText.setEnabled(false);
                                     }
@@ -4691,7 +4694,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                             } else if (!sendVoiceEnabled) {
                                 delegate.needShowMediaBanHint();
                             } else {
-                                if (AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                if (org.ngram.cooldown.Cooldown.isActive(currentAccount, dialog_id) || AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
                                     if (sendButtonVisible) {
                                         calledRecordRunnable = true;
                                     }
@@ -5568,6 +5571,13 @@ public class ChatActivityEnterView extends FrameLayout implements
         expandStickersButton.setContentDescription(getString("AccDescrExpandPanel", R.string.AccDescrExpandPanel));
     }
 
+    private static final int VOICE_EFFECTS_WIDTH = 38;
+    private org.ngram.voice.VoiceEffects voiceEffects;
+
+    private int voiceEffectsWidth() {
+        return voiceEffects != null ? VOICE_EFFECTS_WIDTH : 0;
+    }
+
     private void createRecordAudioPanel() {
         if (recordedAudioPanel != null) {
             return;
@@ -5585,6 +5595,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             protected void dispatchDraw(@NonNull Canvas canvas) {
                 if (newVoiceActive && newVoiceIslandsT > 0) {
                     drawNewVoiceIslands(canvas, this);
+                }
+                if (voiceEffects != null) {
+                    voiceEffects.follow(isInVideoMode() ? null : audioTimelineView);
                 }
                 super.dispatchDraw(canvas);
             }
@@ -5660,7 +5673,38 @@ public class ChatActivityEnterView extends FrameLayout implements
         sizeNotifierLayout.addView(videoTimeHintView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 0, 0, 0, 52));
 
         audioTimelineView = new RecordedAudioPlayerView(getContext(), resourcesProvider);
-        recordedAudioPanel.addView(audioTimelineView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 32, Gravity.CENTER_VERTICAL | Gravity.LEFT, DEFAULT_HEIGHT, 0, 4, 0));
+        if (org.ngram.voice.VoiceEffects.enabled()) {
+            voiceEffects = new org.ngram.voice.VoiceEffects(getContext(), resourcesProvider, new org.ngram.voice.VoiceEffects.Host() {
+                @Override
+                public TLRPC.Document document() {
+                    return audioToSend;
+                }
+
+                @Override
+                public String path() {
+                    return audioToSendPath;
+                }
+
+                @Override
+                public ViewGroup menuContainer() {
+                    return parentFragment != null ? parentFragment.getLayoutContainer() : sizeNotifierLayout;
+                }
+
+                @Override
+                public void onVoiceReplaced(String path, double duration, byte[] waveform) {
+                    if (audioToSend == null || audioToSendMessageObject == null || audioTimelineView == null) {
+                        return;
+                    }
+                    audioTimelineView.setPlaying(false);
+                    audioToSendPath = path;
+                    audioToSendMessageObject.messageOwner.attachPath = path;
+                    millisecondsRecorded = (long) (duration * 1000L);
+                    audioTimelineView.init(path, duration, waveform, audioTimelineView.getAudioLeft(), audioTimelineView.getAudioRight());
+                }
+            });
+            recordedAudioPanel.addView(voiceEffects.getButton(), LayoutHelper.createFrame(VOICE_EFFECTS_WIDTH, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 2, 0));
+        }
+        recordedAudioPanel.addView(audioTimelineView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 32, Gravity.CENTER_VERTICAL | Gravity.LEFT, DEFAULT_HEIGHT, 0, 4 + voiceEffectsWidth(), 0));
 
         updateFieldRight(lastAttachVisible);
     }
@@ -5683,6 +5727,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                 FileLog.d("delete file " + audioToSendPath);
             }
             new File(audioToSendPath).delete();
+        }
+        if (voiceEffects != null) {
+            voiceEffects.onDelete();
         }
         MediaController.getInstance().cleanRecording(true);
         MediaDataController.getInstance(currentAccount).pushDraftVoiceMessage(dialog_id, parentFragment != null && parentFragment.isTopic ? parentFragment.getTopicId() : 0, null);
@@ -5718,7 +5765,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         // bar's centre (the bin and send are centred on it); (44 - 32) / 2 = 6 dp centres it exactly
         lp.bottomMargin = on ? dp((DEFAULT_HEIGHT - 32) / 2f) : 0;
         lp.leftMargin = dp(on ? NEW_VOICE_TRACK_LEFT : DEFAULT_HEIGHT);
-        lp.rightMargin = dp(on ? NEW_VOICE_TRACK_RIGHT : 4);
+        lp.rightMargin = dp((on ? NEW_VOICE_TRACK_RIGHT : 4) + voiceEffectsWidth());
         audioTimelineView.setLayoutParams(lp);
         if (videoTimelineView != null) { // user 11-25: the recorded round video's strip as wide as the voice track
             final FrameLayout.LayoutParams vlp = (FrameLayout.LayoutParams) videoTimelineView.getLayoutParams();
@@ -6767,6 +6814,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (audioToSendPath != null) {
             new File(audioToSendPath).delete();
         }
+        if (voiceEffects != null) {
+            voiceEffects.onDelete();
+        }
         MediaController.getInstance().cleanRecording(true);
         MediaDataController.getInstance(currentAccount).pushDraftVoiceMessage(dialog_id, parentFragment != null && parentFragment.isTopic ? parentFragment.getTopicId() : 0, null);
         MediaController.getInstance().stopRecording(0, false, 0, false, 0);
@@ -7454,10 +7504,42 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private ActionBarMenuSubItem actionScheduleButton;
 
+    private org.ngram.chat.ScheduleDial scheduleDial;
+
+    private void createScheduleDial(ItemOptions options) {
+        scheduleDial = org.ngram.chat.ScheduleDial.attach(messageSendPreview, currentAccount, resourcesProvider, options.getLayout(), new org.ngram.chat.ScheduleDial.Host() {
+            @Override
+            public void schedule(int date, @NonNull CharSequence text) {
+                sendMessageInternal(true, date, 0, 0, true);
+                if (messageSendPreview != null) {
+                    messageSendPreview.dismiss(false);
+                    messageSendPreview = null;
+                }
+                if (parentFragment != null) {
+                    BulletinFactory.of(parentFragment).createSimpleBulletin(R.raw.contact_check, LocaleController.formatString(R.string.NgramDialDone, text)).show();
+                }
+            }
+
+            @Override
+            public void pickDate() {
+                AlertsCreator.createScheduleDatePickerDialog(parentActivity, parentFragment.getDialogId(), (notify, scheduleDate, scheduleRepeatPeriod) -> {
+                    sendMessageInternal(notify, scheduleDate, scheduleRepeatPeriod, 0, true);
+                    if (messageSendPreview != null) {
+                        messageSendPreview.dismissInstant();
+                        messageSendPreview = null;
+                    }
+                }, resourcesProvider);
+            }
+        });
+    }
+
     private boolean onSendOptionsTouch(View view, MotionEvent event) {
         if (sendButtonItemOptions != null && messageSendPreview != null && messageSendPreview.isShowing()) {
             if (view.getParent() != null) {
                 view.getParent().requestDisallowInterceptTouchEvent(true);
+            }
+            if (scheduleDial != null && scheduleDial.onSendTouch(view, event)) {
+                return true;
             }
             messageSendPreview.dispatchCapturedTouchEvent(event, sendButtonItemOptions);
         }
@@ -8145,6 +8227,10 @@ public class ChatActivityEnterView extends FrameLayout implements
         messageSendPreview.setItemOptions(options);
 
         messageSendPreview.show();
+        scheduleDial = null;
+        if (scheduleButtonValue) {
+            createScheduleDial(options);
+        }
 
         try {
             view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
@@ -8616,6 +8702,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     info.ttl = photoEntry.ttl;
                     info.videoEditedInfo = videoEditedInfo;
                     info.hasMediaSpoilers = photoEntry.hasSpoiler;
+                    org.ngram.notes.Marks.scratch(info, photoEntry.scratchCover);
                     info.canDeleteAfter = true;
                     info.highQuality = photoEntry.isHighQuality();
                     photos.add(info);
@@ -11411,6 +11498,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (audioTimelineView != null) {
             audioTimelineView.destroy();
         }
+        if (voiceEffects != null) {
+            voiceEffects.onRecordMore();
+        }
         if (audioTimelineView != null && audioToSend != null) {
             MediaDataController.getInstance(currentAccount).setDraftVoiceRegion(dialog_id, parentFragment != null && parentFragment.isTopic ? parentFragment.getTopicId() : 0, audioTimelineView == null ? 0.0f : audioTimelineView.getAudioLeft(), audioTimelineView == null ? 1.0f : audioTimelineView.getAudioRight());
         }
@@ -11987,6 +12077,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         audioToSendPath = null;
         audioToSend = null;
         audioToSendMessageObject = null;
+        if (voiceEffects != null) {
+            voiceEffects.reset();
+        }
         videoToSendMessageObject = null;
         if (videoTimelineView != null) {
             videoTimelineView.destroy();
@@ -12256,6 +12349,9 @@ public class ChatActivityEnterView extends FrameLayout implements
         audioToSendPath = null;
         audioToSend = null;
         audioToSendMessageObject = null;
+        if (voiceEffects != null) {
+            voiceEffects.reset();
+        }
         videoToSendMessageObject = null;
         if (videoTimelineView != null) {
             videoTimelineView.destroy();
@@ -12389,6 +12485,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                     MediaController.getInstance().cleanupPlayer(true, true);
                 }
                 MediaController.getInstance().cleanRecording(false);
+                if (voiceEffects != null) {
+                    voiceEffects.onSend();
+                }
                 MediaDataController.getInstance(currentAccount).pushDraftVoiceMessage(dialog_id, parentFragment != null && parentFragment.isTopic ? parentFragment.getTopicId() : 0, null);
                 if (audioTimelineView != null && audioTimelineView.needsCut()) {
                     audioTimelineView.setPlaying(false);
@@ -16318,7 +16417,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         final TLRPC.UserFull myUserInfo = MessagesController.getInstance(currentAccount).getUserFull(UserConfig.getInstance(currentAccount).getClientUserId());
         final TLRPC.User user = getParentFragment() == null ? null : getParentFragment().getCurrentUser();
         final boolean visible =
-                !MessagesController.getInstance(currentAccount).premiumPurchaseBlocked() &&
+                Features.on(Feature.GIFTS) && !MessagesController.getInstance(currentAccount).premiumPurchaseBlocked() &&
                         getParentFragment() != null && user != null &&
                         !BuildVars.IS_BILLING_UNAVAILABLE &&
             (!UserObject.isUserSelf(user) || myUserInfo != null && myUserInfo.display_gifts_button) &&
@@ -17735,6 +17834,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     info.canDeleteAfter = entry.canDeleteAfter;
                                     info.updateStickersOrder = SendMessagesHelper.checkUpdateStickersOrder(entry.caption);
                                     info.hasMediaSpoilers = entry.hasSpoiler;
+                                    org.ngram.notes.Marks.scratch(info, entry.scratchCover);
                                     info.stars = entry.starsAmount;
                                     info.highQuality = entry.isHighQuality();
                                     photos.add(info);
@@ -19061,6 +19161,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                     }
                     millisecondsRecorded = (long) (duration * 1000L);
                     audioTimelineView.init(audioToSendPath, duration, waveform, left, right);
+                    if (voiceEffects != null) {
+                        voiceEffects.onPreview();
+                    }
                     checkSendButton(false);
                     if (fromDraft) {
                         createRecordCircle();

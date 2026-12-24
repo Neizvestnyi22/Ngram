@@ -282,7 +282,7 @@ public class ConnectionsManager extends BaseController {
         if (getUserConfig().getCurrentUser() != null) {
             userPremium = getUserConfig().getCurrentUser().premium;
         }
-        init(SharedConfig.buildVersion(), TLRPC.LAYER, BuildVars.getExteraAppId(), deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, FileLog.getNetworkLogPath(), pushString, fingerprint, timezoneOffset, getUserConfig().getClientUserId(), userPremium, enablePushConnection);
+        init(SharedConfig.buildVersion(), TLRPC.LAYER, BuildVars.getExteraAppId(), deviceModel, systemVersion, appVersion, langCode, systemLangCode, configPath, FileLog.getNetworkLogPath(), pushString, fingerprint, timezoneOffset, org.ngram.debug.Demo.on() ? 0 : getUserConfig().getClientUserId(), userPremium, enablePushConnection);
     }
 
     private static SharedPreferences getDebugDnsPreferences() {
@@ -492,6 +492,17 @@ public class ConnectionsManager extends BaseController {
             }
             object = modifiedRequest;
             object = FeedRequestNormalizer.normalize(currentAccount, object);
+            // Ngram: the made-up account of debug builds never reaches the network.
+            if (org.ngram.debug.Demo.on() && !org.ngram.debug.Demo.harmless(object, flags)) {
+                org.ngram.debug.Demo.answer(object, response -> Utilities.stageQueue.postRunnable(() -> {
+                    if (onComplete != null) {
+                        onComplete.run(response, null);
+                    } else if (onCompleteTimestamp != null) {
+                        onCompleteTimestamp.run(response, null, 0);
+                    }
+                }));
+                return;
+            }
 
             NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
             object.serializeToStream(buffer);
@@ -731,7 +742,7 @@ public class ConnectionsManager extends BaseController {
     }
 
     public void setUserId(long id) {
-        native_setUserId(currentAccount, id);
+        native_setUserId(currentAccount, org.ngram.debug.Demo.on() ? 0 : id);
     }
 
     public void checkConnection() {

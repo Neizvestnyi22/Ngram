@@ -42,6 +42,9 @@ import org.telegram.messenger.MediaController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
+import org.telegram.utils.gallery.GalleryItem;
+import org.telegram.utils.gallery.GallerySnapshot;
+import org.telegram.utils.gallery.GalleryStore;
 import org.telegram.messenger.VideoEditedInfo;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
@@ -153,8 +156,8 @@ public class QuickAttachMenu extends QuickTilesMenu {
 
     @Override
     protected void load() {
-        MediaController.AlbumEntry album = MediaController.allPhotosAlbumEntry;
-        ArrayList<MediaController.PhotoEntry> cached = album == null ? null : new ArrayList<>(album.photos.subList(0, Math.min(slots - 1, album.photos.size())));
+        GallerySnapshot gallery = GalleryStore.getInstance().snapshot();
+        ArrayList<MediaController.PhotoEntry> cached = gallery == null ? null : recentPhotos(gallery, slots - 1);
         File thumbFile = new File(ApplicationLoader.getFilesDirFixed(), "cthumb.jpg");
         long thumbModified = thumbFile.lastModified();
         Bitmap knownThumb = thumbModified == cameraThumbModified ? cameraThumbCache : null;
@@ -162,9 +165,9 @@ public class QuickAttachMenu extends QuickTilesMenu {
             showContent(knownThumb, cached);
             return;
         }
-        if (album == null && !galleryRequested) {
+        if (gallery == null && !galleryRequested) {
             galleryRequested = true;
-            MediaController.loadGalleryPhotosAlbums(0);
+            GalleryStore.getInstance().load(0);
         }
         int count = slots - 1;
         Utilities.globalQueue.postRunnable(() -> {
@@ -197,6 +200,15 @@ public class QuickAttachMenu extends QuickTilesMenu {
             addTile(createPhotoTile(photos.get(i), i + 1), i + 1, true);
         }
         onContentReady();
+    }
+
+    private static ArrayList<MediaController.PhotoEntry> recentPhotos(GallerySnapshot gallery, int count) {
+        ArrayList<MediaController.PhotoEntry> photos = new ArrayList<>();
+        for (int i = 0; i < gallery.photos.length && i < count; i++) {
+            GalleryItem item = gallery.photos[i];
+            photos.add(new MediaController.PhotoEntry(item.bucketId, item.id, item.date, item.path, item.orientation, item.duration, item.video, item.width, item.height, item.size));
+        }
+        return photos;
     }
 
     private static ArrayList<MediaController.PhotoEntry> queryRecentPhotos(int count) {

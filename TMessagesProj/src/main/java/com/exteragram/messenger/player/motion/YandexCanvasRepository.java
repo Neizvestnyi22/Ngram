@@ -50,7 +50,7 @@ public final class YandexCanvasRepository {
     private static final String SEARCH_URL = "https://api.music.yandex.net/search";
     private static final String CLIENT_ID = SealedString.open("okHqhdCEJ2hLqOjsSTcZ_DBxUmZx6vZq2ucfkClTaOlbMA8zzL5dOw");
     private static final String CLIENT_SECRET = SealedString.open("qZBb82F9gU_ot9AomuVrkLfLto0rXl3kztHufEYv71NAm8HsA_g5TA");
-    private static final String DEVICE_NAME = "exteraGram";
+    private static final String DEVICE_NAME = "Ngram";
     private static final String USER_AGENT = "Yandex-Music-API";
     private static final String MUSIC_CLIENT = "YandexMusicAndroid/24023621";
     private static final String PENDING_ERROR = "authorization_pending";

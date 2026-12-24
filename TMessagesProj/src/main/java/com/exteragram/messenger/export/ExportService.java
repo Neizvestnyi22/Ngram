@@ -69,7 +69,7 @@ public class ExportService extends Service implements NotificationCenter.Notific
         }
         try {
             PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "exteraGram:export");
+            wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Ngram:export");
             wakeLock.setReferenceCounted(false);
         } catch (Throwable e) {
             FileLog.e(e);

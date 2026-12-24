@@ -29,6 +29,23 @@ abstract class BasePref<T>(val defaultValue: T, val backupKey: String? = null) {
     private var loaded = false
     lateinit var key: String
 
+    /** Ngram: while pinned, reads give [pinnedValue] and the stored value is left alone. */
+    @Volatile
+    private var pinned = false
+    @Volatile
+    private var pinnedValue: T? = null
+
+    @Suppress("UNCHECKED_CAST")
+    fun pin(value: Any?) {
+        pinnedValue = value as T?
+        pinned = true
+    }
+
+    fun unpin() {
+        pinned = false
+        pinnedValue = null
+    }
+
     protected abstract val backupClass: Class<*>
 
     operator fun provideDelegate(thisRef: Any?, property: KProperty<*>): BasePref<T> {
@@ -40,6 +57,7 @@ abstract class BasePref<T>(val defaultValue: T, val backupKey: String? = null) {
 
     @Suppress("UNCHECKED_CAST")
     operator fun getValue(thisRef: Any?, property: KProperty<*>): T {
+        if (pinned) return pinnedValue as T
         if (!loaded) {
             cache = fetch(key, defaultValue)
             loaded = true

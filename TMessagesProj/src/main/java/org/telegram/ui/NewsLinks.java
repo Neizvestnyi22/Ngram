@@ -486,7 +486,7 @@ public class NewsLinks {
             if (fragment.getParentActivity() == null) return;
             final ItemOptions options = ItemOptions.makeOptions(fragment, view, true);
             final ScrimOptions dialog = makeScrim(options);
-            if (valid && controller().config.walletAvailable.get()) {
+            if (valid && controller().walletAvailable()) {
                 options.add(R.drawable.ic_gram, getString(R.string.WalletSendMoney), () -> {
                     fragment.presentFragment(new WalletSendEnterAmount(address));
                 });

@@ -8,6 +8,7 @@
 
 package org.telegram.ui.ActionBar;
 
+import org.telegram.messenger.SharedConfig;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.animation.Animator;

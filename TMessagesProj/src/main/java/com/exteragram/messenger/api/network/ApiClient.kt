@@ -14,7 +14,6 @@
 
 package com.exteragram.messenger.api.network
 
-import com.exteragram.messenger.debug.disableApiRequests
 import com.exteragram.messenger.utils.network.ExteraHttpClient
 import com.google.gson.GsonBuilder
 import okhttp3.Protocol
@@ -28,7 +27,7 @@ object ApiClient {
     private const val BASE_URL = "https://api.exteragram.app/api/v1/"
 
     internal val requestsEnabled: Boolean
-        get() = !disableApiRequests
+        get() = false
 
     val apiService: ApiService by lazy {
         val okHttpClient = ExteraHttpClient.client.newBuilder()

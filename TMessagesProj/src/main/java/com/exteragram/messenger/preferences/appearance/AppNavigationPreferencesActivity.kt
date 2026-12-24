@@ -123,6 +123,7 @@ class AppNavigationPreferencesActivity : BasePreferencesActivity() {
         itemDetails[MainMenuItem.NEW_CHANNEL.id] = ItemInfo(getString(R.string.NewChannel), R.drawable.msg_channel)
         itemDetails[MainMenuItem.CALLS.id] = ItemInfo(getString(R.string.Calls), R.drawable.msg_calls)
         itemDetails[MainMenuItem.SAVED.id] = ItemInfo(getString(R.string.SavedMessages), R.drawable.msg_saved)
+        itemDetails[MainMenuItem.CLIPS.id] = ItemInfo(getString(R.string.FtClips), R.drawable.msg_video)
         itemDetails[MainMenuItem.FEED.id] = ItemInfo(getString(R.string.Feed), R.drawable.ic_feed)
 
         itemDetails[MainMenuItem.SETTINGS.id] = ItemInfo(getString(R.string.Settings), R.drawable.msg_settings_old)

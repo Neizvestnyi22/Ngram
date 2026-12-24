@@ -28,6 +28,14 @@ public class ExtendedGridLayoutManager extends GridLayoutManager {
     private int firstRowMax;
     private int rowsCount;
     private int calculatedWidth;
+    private int rowSize = AndroidUtilities.dp(100);
+
+    public void setRowSize(int size) {
+        if (rowSize != size) {
+            rowSize = size;
+            lastItemCount = -1;
+        }
+    }
 
     public ExtendedGridLayoutManager(Context context, int spanCount) {
         this(context, spanCount, false);
@@ -64,7 +72,7 @@ public class ExtendedGridLayoutManager extends GridLayoutManager {
             return;
         }
 
-        final int preferredRowSize = AndroidUtilities.dp(100);
+        final int preferredRowSize = rowSize;
         final int spanCount = getSpanCount();
 
         int spanLeft = spanCount;

@@ -658,7 +658,12 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
         }
 
         if (pressedReaction != null && type != TYPE_MESSAGE_EFFECTS && (delegate == null || delegate.allowLongPress())) {
-            if (pressedProgress != 1f) {
+            if (slidePicking) {
+                if (pressedProgress < SLIDE_PROGRESS && cancelPressedAnimation == null) {
+                    pressedProgress = Math.min(SLIDE_PROGRESS, pressedProgress + .05f);
+                    invalidate();
+                }
+            } else if (pressedProgress != 1f) {
                 pressedProgress += 16f / (pressedReaction.isStar ? ViewConfiguration.getLongPressTimeout() : 1500f);
                 if (pressedProgress >= 1f) {
                     pressedProgress = 1f;
@@ -2325,6 +2330,81 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
                 }
             }
         }
+    }
+
+    // Ngram: the finger slides under the row, the reaction above it is the choice
+    private static final float SLIDE_PROGRESS = .42f;
+    private boolean slidePicking;
+
+    /** Highlights the reaction at x of this view, NaN takes the choice back. Returns true if the choice changed. */
+    public boolean slideTo(float x) {
+        ReactionHolderView over = null;
+        if (!Float.isNaN(x)) {
+            final float inList = x - recyclerListView.getX();
+            for (int i = 0; i < recyclerListView.getChildCount(); i++) {
+                final View child = recyclerListView.getChildAt(i);
+                // paid reactions spend Stars: they are never picked by a slide
+                if (child instanceof ReactionHolderView holder && holder.currentReaction != null && !holder.currentReaction.isStar
+                        && inList >= child.getLeft() && inList < child.getRight()) {
+                    over = holder;
+                    break;
+                }
+            }
+        }
+        if (over == null) {
+            if (pressedReaction == null || cancelPressedAnimation != null) {
+                return false;
+            }
+            cancelPressed();
+            return true;
+        }
+        if (cancelPressedAnimation != null) {
+            cancelPressedAnimation.cancel();
+        }
+        if (over.currentReaction.equals(pressedReaction)) {
+            return false;
+        }
+        slidePicking = true;
+        clicked = false;
+        pressedReactionPosition = visibleReactionsList.indexOf(over.currentReaction);
+        pressedReaction = over.currentReaction;
+        pressedProgress = SLIDE_PROGRESS * .3f;
+        invalidate();
+        return true;
+    }
+
+    /** Sets the highlighted reaction. */
+    public boolean slideRelease() {
+        if (pressedReaction == null || cancelPressedAnimation != null || delegate == null) {
+            return false;
+        }
+        for (int i = 0; i < recyclerListView.getChildCount(); i++) {
+            if (recyclerListView.getChildAt(i) instanceof ReactionHolderView holder && pressedReaction.equals(holder.currentReaction)) {
+                clicked = true;
+                delegate.onReactionClicked(holder, holder.currentReaction, false, false);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean slideOverExpand(float x) {
+        final float inList = x - recyclerListView.getX();
+        return customReactionsContainer != null && customReactionsContainer.getParent() == recyclerListView
+                && inList >= customReactionsContainer.getLeft() && inList < customReactionsContainer.getRight();
+    }
+
+    public void slideExpand() {
+        showCustomEmojiReactionDialog();
+    }
+
+    /** Returns false at the end of the row. */
+    public boolean slideScroll(int dx) {
+        if (!recyclerListView.canScrollHorizontally(dx)) {
+            return false;
+        }
+        recyclerListView.scrollBy(dx, 0);
+        return true;
     }
 
     private void cancelPressed() {

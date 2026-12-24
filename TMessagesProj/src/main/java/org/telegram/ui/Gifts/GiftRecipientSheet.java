@@ -561,7 +561,7 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
         }
         if (transfer.tonOption) {
             final CharSequence locked = transfer.tonDays > 0 ? LocaleController.formatPluralString("Gift2ExportTONUnlocksIn", transfer.tonDays) : null;
-            if (MessagesController.getInstance(currentAccount).config.walletAvailable.get()) {
+            if (MessagesController.getInstance(currentAccount).walletAvailable()) {
                 if (myWalletIcon == null) {
                     myWalletIcon = createOptionIcon(R.drawable.filled_wallet_move, getThemedColor(Theme.key_featuredStickers_addButton));
                 }

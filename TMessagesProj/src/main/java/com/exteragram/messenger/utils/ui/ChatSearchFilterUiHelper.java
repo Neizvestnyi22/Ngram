@@ -139,6 +139,9 @@ public final class ChatSearchFilterUiHelper {
                 .followScrimView()
                 .setMaxHeight(availableHeight)
                 .setScrimViewBackground(Theme.createCircleDrawable(dp(40), Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, chatActivity.getResourceProvider())));
+        if (org.ngram.features.Features.on(org.ngram.features.Feature.FIND_PHOTOS) && chatActivity.getCurrentEncryptedChat() == null) {
+            options.add(R.drawable.msg_search, getString(R.string.FtFindPhotos), chatActivity::findInPhotos).addGap();
+        }
         for (Type type : TYPES) {
             if (type.groupsOnly && !group) {
                 continue;

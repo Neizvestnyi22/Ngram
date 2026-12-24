@@ -1965,6 +1965,46 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
     private RLottieImageView muteButton;
     private RLottieDrawable themeButtonDrawable;
     private ImageView themeButton;
+    private ImageView ngramAiButton;
+
+    private void updateNgramAi(boolean visible) {
+        visible = visible && org.ngram.photos.StoryAi.fits(outputEntry);
+        if (visible && ngramAiButton == null) {
+            ngramAiButton = new ImageView(getContext());
+            ngramAiButton.setScaleType(ImageView.ScaleType.CENTER);
+            ngramAiButton.setImageResource(R.drawable.input_ai_star);
+            ngramAiButton.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+            ngramAiButton.setBackground(Theme.createSelectorDrawable(0x20ffffff));
+            ngramAiButton.setContentDescription(getString(R.string.FtStoryAi));
+            ngramAiButton.setOnClickListener(v -> {
+                final StoryEntry entry = outputEntry;
+                if (entry == null || currentPage != PAGE_PREVIEW) {
+                    return;
+                }
+                org.ngram.photos.StoryAi.open(containerView, currentAccount, entry, resourcesProvider, file -> {
+                    if (entry != outputEntry) {
+                        file.delete();
+                        return;
+                    }
+                    if (entry.fileDeletable && entry.file != null) {
+                        entry.file.delete();
+                    }
+                    entry.file = file;
+                    entry.fileDeletable = true;
+                    entry.editedMedia = true;
+                    entry.orientation = 0;
+                    entry.invert = 0;
+                    entry.decodeBounds(file.getAbsolutePath());
+                    entry.setupMatrix();
+                    previewView.set(entry);
+                });
+            });
+            actionBarButtons.addView(ngramAiButton, 0, LayoutHelper.createLinear(46, 56, Gravity.TOP | Gravity.RIGHT));
+        }
+        if (ngramAiButton != null) {
+            ngramAiButton.setVisibility(visible ? View.VISIBLE : View.GONE);
+        }
+    }
     private PlayPauseButton playButton;
     private HintView2 muteHint;
     private HintView2 dualHint;
@@ -4398,6 +4438,9 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
         if (openCloseAnimator != null && openCloseAnimator.isRunning()) {
             return false;
         }
+        if (org.ngram.photos.StoryAi.closeIn(containerView)) {
+            return false;
+        }
         if (captionEdit != null && captionEdit.stopRecording()) {
             return false;
         }
@@ -5114,6 +5157,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
                 titleTextView.setRightPadding(AndroidUtilities.dp(48));
             }
             downloadButton.setVisibility(View.VISIBLE);
+            updateNgramAi(true);
             if (outputEntry != null && outputEntry.isRepostMessage) {
                 getThemeButton().setVisibility(View.VISIBLE);
                 updateThemeButtonDrawable(false);
@@ -5322,6 +5366,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
             muteButton.setVisibility(View.GONE);
             playButton.setVisibility(View.GONE);
             downloadButton.setVisibility(View.GONE);
+            updateNgramAi(false);
             if (themeButton != null) {
                 themeButton.setVisibility(View.GONE);
             }
@@ -6108,6 +6153,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
             muteButton.setVisibility(toMode == EDIT_MODE_TIMELINE ? View.VISIBLE : View.GONE);
             playButton.setVisibility(toMode == EDIT_MODE_TIMELINE ? View.VISIBLE : View.GONE);
             downloadButton.setVisibility(toMode == EDIT_MODE_TIMELINE ? View.VISIBLE : View.GONE);
+            updateNgramAi(false);
             if (themeButton != null) {
                 themeButton.setVisibility(toMode == EDIT_MODE_TIMELINE ? View.VISIBLE : View.GONE);
             }
@@ -6761,6 +6807,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
         }
         outputEntry.editedMedia |= photoFilterView.hasChanges();
         outputEntry.updateFilter(photoFilterView, whenDone);
+        updateNgramAi(false);
         if (whenDone == null && !outputEntry.isVideo && previewView != null) {
             previewView.set(outputEntry);
         }

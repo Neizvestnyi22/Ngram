@@ -617,7 +617,7 @@ inline static void zeroClearInt(int *p, size_t count) {
     memset(p, 0, sizeof(int) * count);
 }
 
-JNIEXPORT void Java_org_telegram_messenger_Utilities_stackBlurBitmap(JNIEnv *env, jclass clazz, jobject bitmap, jint radius) {
+JNIEXPORT void Java_org_telegram_messenger_Utilities_nativeStackBlurBitmap(JNIEnv *env, jclass clazz, jobject bitmap, jint radius) {
     if (radius < 1) {
         return;
     }
@@ -773,7 +773,7 @@ JNIEXPORT void Java_org_telegram_messenger_Utilities_stackBlurBitmap(JNIEnv *env
         ainsum = aoutsum = asum = rinsum = ginsum = binsum = routsum = goutsum = boutsum = rsum = gsum = bsum = 0;
         yp = -radius * w;
         for (i = -radius; i <= radius; i++) {
-            yi = MAX(0, yp) + x;
+            yi = (MAX(0, yp)) + x;    // Ngram: the macro has no brackets of its own, the top lines took the leftmost pixel
 
             sir = &stack[(i + radius) * 4];
 
@@ -1088,7 +1088,7 @@ std::vector<std::pair<float, float>> gatherPositions(std::vector<std::pair<float
 thread_local static float *pixelCache = nullptr;
 thread_local static int pixelCacheSize = 0;
 
-JNIEXPORT void Java_org_telegram_messenger_Utilities_generateGradient(JNIEnv *env, jclass clazz, jobject bitmap, jint phase, jfloat progress, jintArray colors) {
+JNIEXPORT void Java_org_telegram_messenger_Utilities_nativeGenerateGradient(JNIEnv *env, jclass clazz, jobject bitmap, jint phase, jfloat progress, jintArray colors) {
     if (!bitmap) {
         return;
     }

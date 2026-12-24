@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 
+import org.ngram.features.Feature;
+import org.ngram.features.Features;
 import org.telegram.messenger.simbinding.SimBindController;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
@@ -59,7 +61,6 @@ import com.exteragram.messenger.regdate.RegDateController;
 import com.exteragram.messenger.utils.folders.FolderRoles;
 import com.exteragram.messenger.utils.chats.PeerSettingsPrefs;
 import com.exteragram.messenger.utils.ui.MonetUtils;
-import com.exteragram.messenger.utils.network.RemoteUtils;
 import org.telegram.utils.wallpaper.WallpaperFiles;
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.SQLite.SQLiteDatabase;
@@ -394,7 +395,6 @@ public class MessagesController extends BaseController implements NotificationCe
     public String promoPsaMessage;
     public String promoPsaType;
     private String proxyDialogAddress;
-    private final SharedPreferences.OnSharedPreferenceChangeListener hideAdsConfigListener;
 
     private boolean checkingTosUpdate;
     private int nextTosCheckTime;
@@ -591,13 +591,16 @@ public class MessagesController extends BaseController implements NotificationCe
     public int transcribeButtonPressed;
 
     public boolean starsPurchaseAvailable() {
-        return !config.starsLocked.get();
+        return !config.starsLocked.get() && Features.on(Feature.STARS);
     }
     public boolean premiumFeaturesBlocked() {
-        return config.premiumLocked.get() && !getUserConfig().isPremium();
+        return (config.premiumLocked.get() || !Features.on(Feature.PREMIUM_OFFERS)) && !getUserConfig().isPremium();
     }
     public boolean premiumPurchaseBlocked() {
-        return config.premiumLocked.get();
+        return config.premiumLocked.get() || !Features.on(Feature.PREMIUM_OFFERS);
+    }
+    public boolean walletAvailable() {
+        return config.walletAvailable.get() && Features.on(Feature.WALLET);
     }
 
 
@@ -1675,19 +1678,6 @@ public class MessagesController extends BaseController implements NotificationCe
         promoPsaMessage = mainPreferences.getString("promo_psa_message", null);
         promoPsaType = mainPreferences.getString("promo_psa_type", null);
         proxyDialogAddress = mainPreferences.getString("proxyDialogAddress", null);
-        hideAdsConfigListener = (preferences, key) -> {
-            if (RemoteUtils.HIDE_ADS.equals(key) && RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false) && promoDialogId != 0 && promoDialogType == PROMO_TYPE_PROXY && getUserConfig().isClientActivated()) {
-                checkPromoInfo(true);
-            }
-        };
-        RemoteUtils.initCached();
-        if (RemoteUtils.sharedPreferences != null) {
-            RemoteUtils.sharedPreferences.registerOnSharedPreferenceChangeListener(hideAdsConfigListener);
-        }
-        if (promoDialogType == PROMO_TYPE_PROXY && RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
-            promoDialogId = 0;
-            proxyDialogAddress = null;
-        }
         gifSearchBot = mainPreferences.getString("gifSearchBot", "gif");
         imageSearchBot = mainPreferences.getString("imageSearchBot", "pic");
         blockedCountry = mainPreferences.getBoolean("blockedCountry", false);
@@ -9133,10 +9123,6 @@ public class MessagesController extends BaseController implements NotificationCe
                 AndroidUtilities.runOnUIThread(() -> applyServerSuggestions(null, null, null));
             } else if (response instanceof TLRPC.TL_help_promoData) {
                 TLRPC.TL_help_promoData res = (TLRPC.TL_help_promoData) response;
-
-                if (res.proxy && RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
-                    noDialog = true;
-                }
 
                 long did;
                 if (res.peer == null) {
@@ -20157,15 +20143,6 @@ public class MessagesController extends BaseController implements NotificationCe
             if (response instanceof TLRPC.messages_SponsoredMessages) {
                 TLRPC.messages_SponsoredMessages res = (TLRPC.messages_SponsoredMessages) response;
 
-                if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
-                    for (var msg : res.messages) {
-                        var viewReq = new TLRPC.TL_messages_viewSponsoredMessage();
-                        viewReq.random_id = msg.random_id;
-                        getConnectionsManager().sendRequest(viewReq, null);
-                    }
-                    res.messages.clear();
-                }
-
                 if (res.messages.isEmpty()) {
                     result = null;
                     posts_between = null;
@@ -22311,6 +22288,7 @@ public class MessagesController extends BaseController implements NotificationCe
 
     /** The news_feed app config: the News main tab offered to this user (else Contacts, and the optional Calls tab, as before it). */
     public boolean newsFeedAllowed() {
+        if (!Features.on(Feature.NEWS_TAB)) return false;
         final String v = config.newsFeed.get();
         if (v == null) return false;
         switch (v) {
@@ -22377,7 +22355,7 @@ public class MessagesController extends BaseController implements NotificationCe
         public int more;
 
         public static boolean hasRecommendations(ChannelRecommendations rec) {
-            return rec != null && !rec.chats.isEmpty();
+            return rec != null && !rec.chats.isEmpty() && Features.on(Feature.SIMILAR_CHANNELS);
         }
 
         public static boolean hasRecommendations(int currentAccount, long dialogId) {
@@ -23007,6 +22985,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public boolean hasAvailableEffects() {
+        if (!Features.on(Feature.EFFECTS)) return false;
         return availableEffects != null && !availableEffects.effects.isEmpty();
     }
 

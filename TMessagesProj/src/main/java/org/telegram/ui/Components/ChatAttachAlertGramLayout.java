@@ -50,6 +50,8 @@ import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
+import org.ngram.features.Feature;
+import org.ngram.features.Features;
 import org.telegram.messenger.R;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_wallet;
@@ -129,6 +131,7 @@ public class ChatAttachAlertGramLayout extends ChatAttachAlert.AttachAlertLayout
     private float introRevealProgress = 1f;
     private ButtonWithCounterView sendButton;
     private boolean sendButtonVisible;
+    private ButtonWithCounterView askButton;
 
     private final CharSequence currencyExchangeIcon;
     private final CharSequence gramAmountIcon;
@@ -501,6 +504,13 @@ public class ChatAttachAlertGramLayout extends ChatAttachAlert.AttachAlertLayout
                 48,
                 Gravity.BOTTOM | Gravity.FILL_HORIZONTAL
         ));
+        if (Features.on(Feature.GRAM_REQUEST)) {
+            askButton = new ButtonWithCounterView(context, false, resourcesProvider).setRound();
+            askButton.setText(getString(R.string.NgramGramRequest));
+            askButton.setVisibility(View.GONE);
+            askButton.setOnClickListener(v -> ask());
+            bottomIntroContainer.addView(askButton, LayoutHelper.createFrame(132, 48, Gravity.BOTTOM | Gravity.LEFT));
+        }
         contentContainer.addView(bottomContainer, LayoutHelper.createFrame(
                 LayoutHelper.MATCH_PARENT,
                 92,
@@ -1121,12 +1131,29 @@ public class ChatAttachAlertGramLayout extends ChatAttachAlert.AttachAlertLayout
         final boolean hasAmount = !TextUtils.isEmpty(amountEdit.getText());
         sendButton.setEnabled(hasAmount && valid && !walletUnavailable);
         updateSendButtonVisibility(hasAmount, layoutShown);
+        if (askButton != null) {
+            final boolean canAsk = hasAmount && !walletUnavailable && WalletEngine2.isValidAddress(wallet.getAddress());
+            askButton.setVisibility(canAsk ? View.VISIBLE : View.GONE);
+            ((MarginLayoutParams) sendButton.getLayoutParams()).leftMargin = canAsk ? dp(140) : 0;
+            sendButton.requestLayout();
+        }
         updateBalance();
 
         updateInputModeViews();
         currencyView.setText(inputInCurrency
                 ? getGramsPreview(amount)
                 : getCurrencyPreviewText(wallet, amount));
+    }
+
+    /** Asks for the sum instead of sending it. */
+    private void ask() {
+        final String address = GramWallet.getInstance(currentAccount).getAddress();
+        final long amount = getGramNanoAmount();
+        if (amount <= 0 || recipientUser == null || !WalletEngine2.isValidAddress(address)) {
+            return;
+        }
+        org.ngram.prices.GramRequest.send(currentAccount, recipientUser.id, address, amount);
+        parentAlert.dismiss();
     }
 
     private void send() {

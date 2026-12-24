@@ -2396,6 +2396,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     private final static int gallery_menu_hide_translation = 20;
     private final static int gallery_menu_reply = 21;
     private final static int gallery_menu_loop = 22;
+    private final static int gallery_menu_ngram_note = 941;
     private final static int gallery_menu_report = 23;
     private final static int gallery_menu_chromecast = 24;
     private final static int gallery_menu_create_sticker = 25;
@@ -5975,6 +5976,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     releasePlayer(false);
                     bottomLayout.setTag(1);
                     bottomLayout.setVisibility(View.VISIBLE);
+                } else if (id == gallery_menu_ngram_note) {
+                    if (currentMessageObject != null && parentActivity != null) {
+                        final long position = getCurrentVideoPosition();
+                        if (videoPlayer != null && videoPlayer.isPlaying()) {
+                            videoPlayer.pause();
+                        }
+                        org.ngram.chat.VideoNotes.write(parentActivity, currentMessageObject, position, resourcesProvider);
+                    }
                 } else if (id == gallery_menu_copy_frame) {
                     File file = getFrameAsFile();
                     BulletinFactory.of(containerView, null).createCopyBulletin(LocaleController.getString(R.string.FrameCopied), resourcesProvider).show();
@@ -6436,6 +6445,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         menuItem.addSubItem(gallery_menu_report, R.drawable.msg_report, getString(R.string.ReportProfilePhoto)).setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_share, R.drawable.msg_shareout, getString(R.string.ShareFile)).setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_copy, R.drawable.msg_copy_photo, LocaleController.getString(R.string.CopyPhoto)).setColors(0xfffafafa, 0xfffafafa);
+        menuItem.addSubItem(gallery_menu_ngram_note, R.drawable.msg_edit, getString(R.string.FtVideoNotes)).setColors(0xfffafafa, 0xfffafafa);
+        menuItem.hideSubItem(gallery_menu_ngram_note);
         menuItem.addSubItem(gallery_menu_copy_frame, R.drawable.msg_copy_photo, getString(R.string.CopyFrame)).setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_send2, R.drawable.msg_forward, getString(R.string.Forward)).setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_paint2, R.drawable.media_draw, LocaleController.getString(R.string.EditPhoto)).setColors(0xfffafafa, 0xfffafafa);
@@ -11157,9 +11168,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         }
         if (videoSubtitlesView != null) {
             videoSubtitlesView.bringToFront();
-        }
-        if (pipPlaceholderView != null) {
-            pipPlaceholderView.bringToFront();
         }
         if (flashView != null) {
             flashView.bringToFront();
@@ -16984,12 +16992,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 speedItem.setVisibility(View.VISIBLE);
                 videoItem.setVisibility(View.VISIBLE);
                 menuItem.showSubItem(gallery_menu_speed);
+                menuItem.setSubItemShown(gallery_menu_ngram_note, !isEmbedVideo && org.ngram.chat.VideoNotes.canWrite(currentMessageObject));
                 menuItem.setSubItemShown(gallery_menu_create_sticker, false);
                 speedGap.setVisibility(menuItem.getVisibleSubItemsCount() > 1 ? View.VISIBLE : View.GONE);
             } else {
                 speedItem.setVisibility(View.GONE);
                 videoItem.setVisibility(View.GONE);
                 speedGap.setVisibility(View.GONE);
+                menuItem.hideSubItem(gallery_menu_ngram_note);
                 menuItem.setSubItemShown(gallery_menu_create_sticker, !noforwards && currentMessageObject != null && currentMessageObject.isPhoto() && !currentMessageObject.isLivePhoto());
             }
             updateQualityItems();

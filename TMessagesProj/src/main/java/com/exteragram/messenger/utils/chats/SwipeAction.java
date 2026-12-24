@@ -36,7 +36,12 @@ public enum SwipeAction {
     SAVE(DoubleTapUtils.ACTION_SAVE, R.drawable.msg_saved, R.string.Save, 1f),
     REPEAT(DoubleTapUtils.ACTION_REPEAT, R.drawable.msg_repeat, R.string.Repeat, 1.09f),
     DELETE(DoubleTapUtils.ACTION_DELETE, R.drawable.msg_delete, R.string.Delete, 1.09f),
-    TRANSLATE(DoubleTapUtils.ACTION_TRANSLATE, R.drawable.msg_translate, R.string.TranslateMessage, 1.09f);
+    TRANSLATE(DoubleTapUtils.ACTION_TRANSLATE, R.drawable.msg_translate, R.string.TranslateMessage, 1.09f),
+
+    // Ngram: used by the three-way swipe only, not offered in the list of swipe actions
+    GALLERY(40, R.drawable.msg_gallery, R.string.SaveToGallery, 1f),
+    FILES(41, R.drawable.msg_download, R.string.SaveToDownloads, 1f),
+    FAVORITE(42, R.drawable.msg_fave, R.string.AddToFavorites, 1f);
 
     public final int actionId;
     public final int iconRes;
@@ -89,6 +94,7 @@ public enum SwipeAction {
     public static List<SwipeAction> disabled() {
         var result = new ArrayList<>(Arrays.asList(values()));
         result.removeAll(enabled());
+        result.removeAll(Arrays.asList(GALLERY, FILES, FAVORITE));
         return result;
     }
 

@@ -37,18 +37,14 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.IntentCompat;
 
-import com.exteragram.messenger.badges.BadgesController;
 import com.exteragram.messenger.icons.IconManager;
 import com.exteragram.messenger.utils.AppUtils;
-import com.exteragram.messenger.utils.network.RemoteUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
-import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
@@ -75,88 +71,10 @@ public class UpdaterUtils {
     private static AlertDialog dialog;
 
     public static void getAppUpdate(Utilities.Callback2<TLRPC.TL_help_appUpdate, TLRPC.TL_error> callback) {
-        RemoteUtils.getMessages((res, err) -> {
-            if (err != null || res == null) {
-                callback.run(null, err);
-                return;
-            }
-
-            TLRPC.TL_help_appUpdate update = parseUpdateResponse(res);
-
-            if (update.id > 0) {
-                callback.run(update, null);
-            } else {
-                var error = new TLRPC.TL_error();
-                error.text = "NO_UPDATE_METADATA";
-                callback.run(update, error);
-            }
-        });
-    }
-
-    private static TLRPC.TL_help_appUpdate parseUpdateResponse(TLRPC.messages_Messages res) {
-        TLRPC.TL_help_appUpdate update = new TLRPC.TL_help_appUpdate();
-
-        int documentId = -1, stickerId = -1, textId = -1;
-
-        for (TLRPC.Message msg : res.messages) {
-            if (!(msg instanceof TLRPC.TL_message)) {
-                continue;
-            }
-            if (msg.message.startsWith("update_test") && BadgesController.INSTANCE.isDeveloper()
-                    || msg.message.startsWith("update_lite_beta") && BuildVars.isBetaApp() && BuildVars.IS_LITE_VERSION
-                    || msg.message.startsWith("update_lite_stable") && !BuildVars.isBetaApp() && BuildVars.IS_LITE_VERSION
-                    || msg.message.startsWith("update_beta") && BuildVars.isBetaApp() && !BuildVars.IS_LITE_VERSION
-                    || msg.message.startsWith("update_stable") && !BuildVars.isBetaApp() && !BuildVars.IS_LITE_VERSION) {
-                String[] split = msg.message.split("\n");
-
-                if (split.length < 6) {
-                    continue;
-                }
-
-                for (String line : split) {
-                    String[] keyValue = line.split("=", 2);
-                    if (keyValue.length == 2) {
-                        String key = keyValue[0].trim();
-                        String value = keyValue[1].trim();
-
-                        switch (key) {
-                            case "can_not_skip" ->
-                                    update.can_not_skip = Boolean.parseBoolean(value);
-                            case "version" -> update.version = value;
-                            case "document" -> documentId = Integer.parseInt(value);
-                            case "sticker" -> stickerId = Integer.parseInt(value);
-                            case "text" -> textId = Integer.parseInt(value);
-                        }
-                    }
-                }
-                update.id = msg.id;
-                break;
-            }
-        }
-
-        for (TLRPC.Message msg : res.messages) {
-            if (!(msg instanceof TLRPC.TL_message)) {
-                continue;
-            }
-            if (msg.id == textId) {
-                update.entities = msg.entities;
-                update.text = msg.message;
-                continue;
-            }
-            if (msg.media != null) {
-                TLRPC.Document document = msg.media.getDocument();
-                if (msg.id == documentId && !document.attributes.isEmpty() && document.attributes.get(0).file_name.endsWith(".apk")) {
-                    update.document = document;
-                    update.flags |= 2;
-                    continue;
-                }
-                if (msg.id == stickerId && MessageObject.isStickerDocument(document)) {
-                    update.sticker = document;
-                    update.flags |= 8;
-                }
-            }
-        }
-        return update;
+        // Ngram publishes updates on GitHub only, see org.ngram.update.NgramUpdater
+        TLRPC.TL_error error = new TLRPC.TL_error();
+        error.text = "NO_UPDATE_METADATA";
+        callback.run(null, error);
     }
 
     public static void installUpdate(Activity context, TLRPC.Document document) {

@@ -36,6 +36,7 @@ import com.exteragram.messenger.utils.folders.FolderCounters
 import com.exteragram.messenger.utils.network.RemoteUtils
 import com.exteragram.messenger.utils.text.LocaleUtils
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.LiteMode
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.NotificationCenter
@@ -432,13 +433,12 @@ class AppearancePreferencesActivity : BasePreferencesActivity() {
     )
 
     private fun handleGlassMessageMenuChange() {
-        if (!glassMessageMenu || SharedConfig.chatBlurEnabled()) return
+        if (!glassMessageMenu || !SharedConfig.canBlurChat() || SharedConfig.chatBlurEnabled()) return
         BulletinFactory.of(this).createSimpleBulletin(
             R.raw.info,
             getString(R.string.GlassMessageMenuBlurOff),
-            getString(R.string.Enable),
-            SharedConfig::toggleChatBlur
-        ).show()
+            getString(R.string.Enable)
+        ) { LiteMode.toggleFlag(LiteMode.FLAG_CHAT_BLUR, true) }.show()
     }
 
     private fun handleUseSystemEmojiClick(item: UItem) {

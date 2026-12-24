@@ -258,6 +258,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
     public final static int quality = 2;
     public final static int spoiler = 3;
     public final static int spoiler_update = 10;
+    public final static int ngram_scratch = 940;
     public final static int open_in = 4;
     public final static int preview_gap = 5;
     public final static int media_gap = 6;
@@ -822,6 +823,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         parentAlert.selectedMenuItem.addSubItem(group, R.drawable.msg_ungroup, LocaleController.getString(R.string.SendWithoutGrouping));
         parentAlert.selectedMenuItem.addColoredGap(media_gap);
         spoilerItem = parentAlert.selectedMenuItem.addSubItem(spoiler, R.drawable.msg_spoiler, LocaleController.getString(R.string.EnablePhotoSpoiler));
+        parentAlert.selectedMenuItem.addSubItem(ngram_scratch, R.drawable.msg_gift_premium, LocaleController.getString(R.string.FtScratch));
         qualityItem = parentAlert.selectedMenuItem.addSubItem(quality, R.drawable.menu_quality_hd, getString(R.string.SendInHighQuality));
         parentAlert.selectedMenuItem.addSubItem(caption, captionItem);
         starsItem = parentAlert.selectedMenuItem.addSubItem(stars, R.drawable.menu_feature_paid, getString(R.string.PaidMediaButton));
@@ -3643,6 +3645,19 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                     parentAlert.delegate.didPressedButton(4, true, true, 0, 0, 0, parentAlert.isCaptionAbove(), false, payStars);
                 });
             }
+        } else if (id == ngram_scratch) {
+            org.ngram.photos.ScratchCard.choose(getContext(), resourcesProvider, cover -> {
+                boolean covered = false;
+                for (Map.Entry<Object, Object> en : selectedPhotos.entrySet()) {
+                    final MediaController.PhotoEntry entry = (MediaController.PhotoEntry) en.getValue();
+                    entry.scratchCover = cover;
+                    covered |= entry.hasSpoiler;
+                }
+                if (!covered) {
+                    onMenuItemClick(spoiler);
+                }
+                return kotlin.Unit.INSTANCE;
+            });
         } else if (id == spoiler || id == spoiler_update) {
             if (parentAlert.getPhotoPreviewLayout() != null) {
                 parentAlert.getPhotoPreviewLayout().startMediaCrossfade();
@@ -3683,6 +3698,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                 if (entry.getValue() instanceof MediaController.PhotoEntry) {
                     MediaController.PhotoEntry photoEntry = (MediaController.PhotoEntry) entry.getValue();
                     if (id == spoiler) photoEntry.hasSpoiler = spoilersEnabled;
+                    if (id == spoiler && !spoilersEnabled) photoEntry.scratchCover = -1;
                     photoEntry.isChatPreviewSpoilerRevealed = false;
                     photoEntry.isAttachSpoilerRevealed = false;
                     selectedIds.add(photoEntry.imageId);
@@ -3914,6 +3930,17 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         } else {
             captionItem.setVisibility(View.GONE);
         }
+        boolean canScratch = hasSpoiler && count == 1 && org.ngram.features.Features.on(org.ngram.features.Feature.SCRATCH);
+        if (canScratch) {
+            for (Object selected : selectedPhotos.values()) {
+                canScratch &= selected instanceof MediaController.PhotoEntry && !((MediaController.PhotoEntry) selected).isVideo;
+            }
+        }
+        if (canScratch) {
+            parentAlert.selectedMenuItem.showSubItem(ngram_scratch);
+        } else if (parentAlert != null) {
+            parentAlert.selectedMenuItem.hideSubItem(ngram_scratch);
+        }
         if ((hasSpoiler || hasCaption) && (hasCompress || hasGroup)) {
             parentAlert.selectedMenuItem.showSubItem(media_gap);
         } else {
@@ -3988,14 +4015,12 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.albumsDidLoad);
         NotificationCenter.getGlobalInstance().addObserver(this, NotificationCenter.cameraInitied);
     }
 
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
-        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.albumsDidLoad);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.cameraInitied);
     }
 

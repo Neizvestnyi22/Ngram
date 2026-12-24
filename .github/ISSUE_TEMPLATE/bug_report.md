@@ -1,32 +1,23 @@
 ---
-name: Bug report
-about: Create a report to help us improve
+name: Ошибка / Bug report
+about: Что-то работает не так
 title: ''
 labels: ''
 assignees: ''
 
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+**Что произошло**
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+**Как повторить**
+1.
+2.
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+**Что должно было быть**
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+**Телефон**
+- Модель:
+- Android:
+- Версия Ngram (Настройки → Ngram):
 
-**Smartphone (please complete the following information):**
- - Device: [e.g. Google Pixel 6]
- - OS: [e.g. Android 12L]
- - Version [e.g. 8.7.2]
-
-**Additional context**
-Add any other context about the problem here.
+Снимок экрана помогает. Закройте на нём имена, номера и переписку.

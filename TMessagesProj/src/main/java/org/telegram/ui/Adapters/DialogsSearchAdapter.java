@@ -29,7 +29,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.exteragram.messenger.utils.network.RemoteUtils;
 
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.SQLite.SQLiteCursor;
@@ -1199,12 +1198,6 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                         MessagesController.getInstance(currentAccount).putUsers(r.users, true);
                         MessagesController.getInstance(currentAccount).putChats(r.chats, true);
 
-                        if (RemoteUtils.getBooleanConfigValue(RemoteUtils.HIDE_ADS, false)) {
-                            for (var peer : r.peers) {
-                                seenSponsoredPeer(peer);
-                            }
-                            r.peers.clear();
-                        }
                         sponsoredPeers.addAll(r.peers);
                         notifyDataSetChanged();
                     }

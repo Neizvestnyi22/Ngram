@@ -5894,6 +5894,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 delegate.didPressRevealSensitiveContent(this);
                 return;
             }
+            if (org.ngram.photos.ScratchCard.open(this)) {
+                return;
+            }
             startRevealMedia(lastTouchX, lastTouchY);
             return;
         }
@@ -14515,7 +14518,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             blurredPhotoImage.draw(canvas);
         }
 
-        drawBlurredPhotoParticles(canvas);
+        if (!org.ngram.photos.ScratchCard.drawCover(canvas, currentMessageObject, photoImage.getImageX(), photoImage.getImageY(), photoImage.getImageWidth(), photoImage.getImageHeight())) {
+            drawBlurredPhotoParticles(canvas);
+        }
         canvas.restore();
     }
 
@@ -15235,6 +15240,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                             block.languageLayout.ellipsize((int) (maxWidth - dp(8 + 4))).draw(canvas, 0, -dp(6) - block.languageHeight / 2f, quoteLine.color3, alpha);
                         }
                     }
+                }
+                if (!drawOnlyText) {
+                    org.ngram.prices.Prices.draw(canvas, block.textLayout, Theme.chat_msgTextPaint.linkColor, alpha, this, textX - blockRtl, textY + block.textYOffset(textLayoutBlocks, transitionParams) + block.padTop);
                 }
                 if (a == linkSelectionBlockNum && quoteHighlight == null && !urlPathSelection.isEmpty() && !drawOnlyText) {
                     final Paint paint = currentMessageObject != null && currentMessageObject.isOutOwner() ? Theme.chat_outUrlPaint : Theme.chat_urlPaint;
@@ -22088,7 +22096,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     replyImageReceiver.setAlpha(wideMediaHeader ? 1f : replyForwardAlpha);
                     replyImageSz = Math.min(replySelectorRect.height() - dp(10), dp(isReplyQuote ? 3 : 7) + Theme.chat_replyNamePaint.getTextSize() + Theme.chat_replyTextPaint.getTextSize());
                     replyImageReceiver.setImageCoords(replySelectorRect.left + dp(8), replySelectorRect.top + dp((isReplyQuote && replyTextLayout != null && replyTextLayout.getLineCount() <= 1 ? 2 : 0) + 5), replyImageSz, replyImageSz);
-                    replyImageReceiver.draw(canvas);
+                    if (!org.ngram.notes.Marks.draw(canvas, replyImageReceiver, currentMessageObject)) {
+                        replyImageReceiver.draw(canvas);
+                    }
 
                     if (currentMessageObject != null && currentMessageObject.hasValidReplyMessageObject() && currentMessageObject.replyMessageObject.hasMediaSpoilers()) {
                         int[] rad = replyImageReceiver.getRoundRadius();
@@ -26288,7 +26298,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (nameLayout != null) {
             x += nameLayoutWidth;
         }
-        if (currentNameStatus != null && viaNameWidth <= 0) {
+        if (currentNameStatus != null && viaWidth <= 0) {
             x += dp(4 + 12 + 4);
         }
         if (adminLayout != null) {

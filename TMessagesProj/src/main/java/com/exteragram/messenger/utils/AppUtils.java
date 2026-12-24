@@ -296,7 +296,7 @@ public class AppUtils {
             builder.append("Lite ");
         }
 
-        builder.append(BuildVars.BUILD_VERSION_STRING);
+        builder.append(org.telegram.messenger.BuildConfig.NGRAM_VERSION).append(" · Telegram ").append(BuildVars.BUILD_VERSION_STRING);
 
         try {
             PackageInfo info = ApplicationLoader.applicationContext

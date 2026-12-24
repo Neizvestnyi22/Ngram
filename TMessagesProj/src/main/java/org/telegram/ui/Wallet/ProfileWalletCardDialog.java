@@ -99,7 +99,7 @@ public class ProfileWalletCardDialog extends Dialog {
         this.anchor = anchor;
         this.profileCard = profileCard;
         isSelf = user != null && user.id == UserConfig.getInstance(fragment.getCurrentAccount()).getClientUserId();
-        showSendMoney = user != null && !isSelf && MessagesController.getInstance(fragment.getCurrentAccount()).config.walletAvailable.get();
+        showSendMoney = user != null && !isSelf && MessagesController.getInstance(fragment.getCurrentAccount()).walletAvailable();
         showHowItWorks = user != null && !isSelf && !showSendMoney;
         anchor.getButtonBoundsOnScreen(source);
         AndroidUtilities.enableEdgeToEdge(getWindow());

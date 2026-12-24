@@ -74,7 +74,7 @@ public class VideoCapturerDevice {
             VideoCapturerDevice device = instance[1];
             instance[1].handler.post(() -> {
                 if (device.videoCapturer != null) {
-                    device.videoCapturer.changeCaptureFormat(size.x, size.y, CAPTURE_FPS);
+                    device.videoCapturer.changeCaptureFormat(size.x, size.y, org.ngram.calls.ScreenQuality.fps());
                 }
             });
         }
@@ -88,6 +88,10 @@ public class VideoCapturerDevice {
         Display display = wm.getDefaultDisplay();
         Point size = new Point();
         display.getRealSize(size);
+        final Point chosen = org.ngram.calls.ScreenQuality.size(size.x, size.y);
+        if (chosen != null) {
+            return chosen;
+        }
 
         float aspect;
         if (size.x > size.y) {
@@ -159,7 +163,7 @@ public class VideoCapturerDevice {
                         nativeCapturerObserver = nativeGetJavaVideoCapturerObserver(nativePtr);
                         videoCapturer.initialize(videoCapturerSurfaceTextureHelper, ApplicationLoader.applicationContext, nativeCapturerObserver);
                         FileLog.d("VideoCapturerDevice init(" + ptr + "): videoCapturer.startCapture SCREEN");
-                        videoCapturer.startCapture(size.x, size.y, CAPTURE_FPS);
+                        videoCapturer.startCapture(size.x, size.y, org.ngram.calls.ScreenQuality.fps());
                     });
                 }
             } else {

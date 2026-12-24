@@ -83,6 +83,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
     private TextView valueTextView;
     private TextView showMoreTextView;
     private FrameLayout showMoreTextBackgroundView;
+    private View bottomShadow;
     private Drawable showMoreBackgroundDrawable;
 
     private LinkSpanDrawable pressedLink;
@@ -138,6 +139,10 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
         valueTextView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         valueTextView.setFocusable(false);
         container.addView(valueTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.BOTTOM, 18, 0, 18, 10));
+
+        // never drawn itself: it only marks the lines that fade out (see draw)
+        bottomShadow = new View(context);
+        addView(bottomShadow, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 12, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL, 16, 0, 16, 0));
 
         addView(container, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP | Gravity.FILL_HORIZONTAL));
 
@@ -689,6 +694,7 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
                     container.setBackground(rippleBackground);
                 }
                 showMoreTextBackgroundView.setAlpha(1f - expandT);
+                bottomShadow.setAlpha((float) Math.pow(1f - expandT, 2f));
 
                 updateHeight();
                 container.invalidate();

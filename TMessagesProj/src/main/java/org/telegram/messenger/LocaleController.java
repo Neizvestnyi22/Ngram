@@ -1332,6 +1332,7 @@ public class LocaleController {
     private void mergeExteraLocaleValues(HashMap<String, String> values, LocaleInfo localeInfo) {
         for (String assetPath : getExteraLocaleAssetPaths(localeInfo)) {
             values.putAll(getLocaleAssetStrings(assetPath));
+            values.putAll(getLocaleAssetStrings(assetPath.replace("/extera.xml", "/ngram.xml")));
         }
     }
 
@@ -1613,7 +1614,7 @@ public class LocaleController {
             return "LOC_ERR:" + key;
         }
         if (res == R.string.AppUpdate || "AppUpdate".equals(key)) {
-            value = value.replaceAll("Telegram", "exteraGram");
+            value = value.replaceAll("Telegram", "Ngram");
         }
         return value;
     }

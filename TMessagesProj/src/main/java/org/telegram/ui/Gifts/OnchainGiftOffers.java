@@ -79,7 +79,7 @@ public class OnchainGiftOffers {
         // onchain_sale only says which market methods the gift takes (layer 234): a gift on sale takes no offers
         if (gift.resell_amount != null && !gift.resell_amount.isEmpty()) return false;
         final MessagesController controller = MessagesController.getInstance(currentAccount);
-        if (!controller.config.walletAvailable.get()) return false;
+        if (!controller.walletAvailable()) return false;
         final long ownerId = org.telegram.messenger.DialogObject.getPeerDialogId(gift.owner_id);
         if (ownerId != 0 && ownerId == org.telegram.messenger.UserConfig.getInstance(currentAccount).getClientUserId()) return false;
         if (!TextUtils.isEmpty(gift.owner_address)) {

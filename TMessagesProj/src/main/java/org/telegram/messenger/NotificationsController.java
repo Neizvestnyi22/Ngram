@@ -1307,6 +1307,7 @@ public class NotificationsController extends BaseController implements Notificat
 
                     settingsCache.put(dialogId, value);
                 }
+                value = value || org.ngram.notify.Similar.passes(messageObject);
 
                 if (BuildVars.LOGS_ENABLED) {
                     FileLog.d("NotificationsController: process new messages, value is " + value + " ("+dialogId+", "+isChannel+", "+messageObject.isReactionPush+", "+messageObject.isStoryReactionPush+")");
@@ -1669,6 +1670,7 @@ public class NotificationsController extends BaseController implements Notificat
                         }
                         settingsCache.put(dialog_id, value);
                     }
+                    value = value || org.ngram.notify.Similar.passes(messageObject);
                     if (!value || dialog_id == openedDialogId && ApplicationLoader.isScreenOn) {
                         continue;
                     }
@@ -1759,6 +1761,7 @@ public class NotificationsController extends BaseController implements Notificat
                         }
                         settingsCache.put(dialogId, value);
                     }
+                    value = value || org.ngram.notify.Similar.passes(messageObject);
                     if (!value || dialogId == openedDialogId && ApplicationLoader.isScreenOn) {
                         continue;
                     }
@@ -4419,6 +4422,7 @@ public class NotificationsController extends BaseController implements Notificat
             } else {
                 value = notifyOverride != 2;
             }
+            value = value || org.ngram.notify.Similar.passes(lastMessageObject);
             DialogNotificationSettings settings = computeDialogNotificationSettings(preferences, dialogId, topicId, story, isReactionPush, lastMessageObject != null && lastMessageObject.isStoryReactionPush, chatId, userId, isChannel, !value);
             int configImportance;
             if (settings.importance == 1 || settings.importance == 2) {
@@ -4595,6 +4599,7 @@ public class NotificationsController extends BaseController implements Notificat
             } else {
                 value = notifyOverride != 2;
             }
+            value = value || org.ngram.notify.Similar.passes(lastMessageObject);
 
             String name;
             String chatName;

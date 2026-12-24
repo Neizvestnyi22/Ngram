@@ -136,6 +136,13 @@ import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
 import com.exteragram.messenger.ExteraConfig;
+
+import org.ngram.ban.WordBan;
+import org.ngram.ban.WordBanSheet;
+import org.ngram.chat.HoldToReact;
+import org.ngram.prices.Prices;
+import org.ngram.features.Feature;
+import org.ngram.features.Features;
 import com.exteragram.messenger.export.ui.ExportActivity;
 import com.exteragram.messenger.player.PlayerLauncher;
 import com.exteragram.messenger.player.mini.MiniPlayerUiHelper;
@@ -1202,6 +1209,7 @@ public class ChatActivity extends BaseFragment implements
     private boolean postponedScrollIsCanceled;
     private ChatActivityTextSelectionHelper textSelectionHelper;
     private SwipeActionsHelper swipeActionsHelper;
+    private HoldToReact holdToReact;
     private View slidingView;
 
     private final float[] tmpOverlayPos = new float[2];
@@ -1284,6 +1292,37 @@ public class ChatActivity extends BaseFragment implements
         return result;
     }
 
+    private void startSwipeActions(MessageObject message, boolean canReply) {
+        if (!Features.on(Feature.SWIPE_ACTIONS) || isFeedSearch()) {
+            swipeActionsHelper.start(collectSwipeActions(message, canReply));
+            return;
+        }
+        final long available = getAvailableMessageActions(message);
+        final boolean canForward = (available & 1L << SwipeAction.FORWARD.actionId) != 0;
+        final List<SwipeAction> actions = new ArrayList<>();
+        if (canForward) {
+            actions.add(SwipeAction.FORWARD);
+        }
+        final int initial = canReply ? actions.size() : 0;
+        if (canReply) {
+            actions.add(SwipeAction.REPLY);
+        }
+        final TLRPC.Document document = message.getDocument();
+        final boolean canSave = canForward && !message.needDrawBluredPreview() && !message.isVoiceOnce() && !message.isRoundOnce() && message.mediaExists();
+        if (message.isAnyKindOfSticker() && !message.isAnimatedEmoji() && !message.isMask()) {
+            if (!isSecretChat() && document != null && !getMediaDataController().isStickerInFavorites(document) && getMediaDataController().canAddStickerToFavorites()) {
+                actions.add(SwipeAction.FAVORITE);
+            }
+        } else if (canSave && (message.isPhoto() || message.isVideo())) {
+            actions.add(SwipeAction.GALLERY);
+        } else if (canSave && document != null && (message.isDocument() || message.isMusic())) {
+            actions.add(SwipeAction.FILES);
+        } else if ((available & 1L << SwipeAction.COPY.actionId) != 0) {
+            actions.add(SwipeAction.COPY);
+        }
+        swipeActionsHelper.start(actions, initial);
+    }
+
     private boolean canReactToMessage(MessageObject messageObject) {
         return messageObject.canSetReaction() && !messageObject.isSecret() && !messageObject.isSponsored()
                 && !messageObject.isDateObject && !messageObject.isSending() && !messageObject.isEditing()
@@ -1307,6 +1346,18 @@ public class ChatActivity extends BaseFragment implements
                 ReactionsEffectOverlay.removeCurrent(false);
                 selectReaction(slidingView, message, null, null, 0, 0, reaction, true, false, false, false);
             }
+            return;
+        }
+        final int saveOption = switch (action) {
+            case GALLERY -> OPTION_SAVE_TO_GALLERY;
+            case FILES -> OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC;
+            case FAVORITE -> OPTION_ADD_STICKER_TO_FAVORITES;
+            default -> -1;
+        };
+        if (saveOption != -1) {
+            selectedObject = message;
+            selectedObjectGroup = getValidGroupedMessage(message);
+            processSelectedOption(saveOption);
             return;
         }
         if (action != SwipeAction.REPLY) {
@@ -1965,6 +2016,11 @@ public class ChatActivity extends BaseFragment implements
     private final static int recent_actions = 93;
     private final static int show_pinned = 94;
     private final static int export_history = 98;
+    private final static int ngram_cooldown = 901;
+    private final static int ngram_drafts = 902;
+    private final static int ngram_party = 904;
+    private org.ngram.chat.PartyView partyView;
+    private final static int ngram_reply_many = 903;
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -2268,8 +2324,19 @@ public class ChatActivity extends BaseFragment implements
                     return;
                 }
                 if (!(currentChat == null || ChatObject.isChannelAndNotMegaGroup(currentChat) || ChatObject.canUserDoAction(currentChat, ChatObject.ACTION_SEND_REACTIONS))) {
-                return;
-            }ReactionsEffectOverlay.removeCurrent(false);
+                    return;
+                }
+                if (holdToReact != null && holdToReact.begin(messageObject, x, y, () -> setQuickReaction(view, messageObject, x, y))) {
+                    return;
+                }
+                setQuickReaction(view, messageObject, x, y);
+            } else {
+                performMessageAction(messageObject, DoubleTapUtils.getActionId(canUseMyAction ? ExteraConfig.getDoubleTapActionOutOwner() : ExteraConfig.getDoubleTapAction(), canUseMyAction));
+            }
+        }
+
+        private void setQuickReaction(View view, MessageObject messageObject, float x, float y) {
+                ReactionsEffectOverlay.removeCurrent(false);
                 String reactionString = getMediaDataController().getDoubleTapReaction();
                 if (reactionString.startsWith("animated_")) {
                     if (!isReactionAvailable(messageObject, reactionString)) {
@@ -2286,9 +2353,6 @@ public class ChatActivity extends BaseFragment implements
                     }
                     selectReaction(view, messageObject, null, null, x, y, ReactionsLayoutInBubble.VisibleReaction.fromEmojicon(reaction), true, false, false, false);
                 }
-            } else {
-                performMessageAction(messageObject, DoubleTapUtils.getActionId(canUseMyAction ? ExteraConfig.getDoubleTapActionOutOwner() : ExteraConfig.getDoubleTapAction(), canUseMyAction));
-            }
         }
     };
 
@@ -2535,6 +2599,7 @@ public class ChatActivity extends BaseFragment implements
         @Override
         public void onTextChanged(final CharSequence text, boolean bigChange, boolean fromDraft) {
             MediaController.getInstance().setInputFieldHasText(!TextUtils.isEmpty(text) || chatActivityEnterView.isEditingMessage());
+            updateAnsweredHint(text);
             if (mentionContainer != null && mentionContainer.getAdapter() != null) {
                 mentionContainer.getAdapter().searchUsernameOrHashtag(text, chatActivityEnterView.getCursorPosition(), messages, false, false);
             }
@@ -3759,6 +3824,12 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void onFragmentDestroy() {
+        if (answeredHint != null) {
+            answeredHint.destroy();
+        }
+        if (suggestedReply != null) {
+            suggestedReply.close();
+        }
         if (swipeActionsHelper != null) {
             swipeActionsHelper.detach();
         }
@@ -4378,6 +4449,18 @@ public class ChatActivity extends BaseFragment implements
                             BulletinFactory.of(ChatActivity.this).createDownloadBulletin(isMusic ? BulletinFactory.FileType.AUDIOS : BulletinFactory.FileType.UNKNOWNS, count, themeDelegate).show();
                         }
                     });
+                } else if (id == ngram_reply_many) {
+                    replyToSeveral();
+                } else if (id == ngram_party) {
+                    partyView = org.ngram.chat.PartyView.toggle(contentView, partyView);
+                } else if (id == ngram_drafts) {
+                    if (getParentActivity() != null && chatActivityEnterView != null) {
+                        showDialog(new org.ngram.drafts.PostDrafts.Sheet(ChatActivity.this));
+                    }
+                } else if (id == ngram_cooldown) {
+                    if (getParentActivity() != null) {
+                        showDialog(new org.ngram.cooldown.CooldownSheet(ChatActivity.this, dialog_id));
+                    }
                 } else if (id == chat_enc_timer) {
                     if (getParentActivity() == null) {
                         return;
@@ -4969,6 +5052,15 @@ public class ChatActivity extends BaseFragment implements
             if (themeDelegate.isThemeChangeAvailable(true)) {
                 headerItem.lazilyAddSubItem(change_colors, R.drawable.msg_background, LocaleController.getString(R.string.SetWallpapers));
             }
+            if (chatMode == MODE_DEFAULT && ChatObject.isChannelAndNotMegaGroup(currentChat) && ChatObject.canPost(currentChat) && Features.on(Feature.POST_DRAFTS)) {
+                headerItem.lazilyAddSubItem(ngram_drafts, R.drawable.msg_edit, LocaleController.getString(R.string.FtPostDrafts));
+            }
+            if (chatMode == MODE_DEFAULT && Features.on(Feature.PARTY) && !isInPreviewMode()) {
+                headerItem.lazilyAddSubItem(ngram_party, R.drawable.msg_reactions2, LocaleController.getString(R.string.FtParty));
+            }
+            if (chatMode == MODE_DEFAULT && org.ngram.cooldown.Cooldown.isOffered(currentAccount, dialog_id)) {
+                headerItem.lazilyAddSubItem(ngram_cooldown, R.drawable.msg_mute_period, LocaleController.getString(R.string.FtCooldown));
+            }
             if (currentUser != null && currentUser.self && getDialogId() != UserObject.VERIFY) {
                 headerItem.lazilyAddSubItem(add_shortcut, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut));
             }
@@ -5235,6 +5327,16 @@ public class ChatActivity extends BaseFragment implements
                     swipeActionsHelper.detach();
                 }
                 swipeActionsHelper = new SwipeActionsHelper(this, themeDelegate);
+                holdToReact = new HoldToReact(ChatActivity.this, this, () -> {
+                    final MotionEvent cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0, 0, 0);
+                    super.dispatchTouchEvent(cancel);
+                    cancel.recycle();
+                });
+            }
+
+            @Override
+            public boolean dispatchTouchEvent(MotionEvent e) {
+                return holdToReact != null && holdToReact.onTouch(e) || super.dispatchTouchEvent(e);
             }
 
             private boolean ignoreLayout;
@@ -5503,7 +5605,7 @@ public class ChatActivity extends BaseFragment implements
                             getMessageType(message) == 1 && (message.getDialogId() == mergeDialogId || message.needDrawBluredPreview()) ||
                             currentChat != null && ChatObject.isForum(currentChat) && !canSendMessageToTopic(message)
                         );
-                        swipeActionsHelper.start(collectSwipeActions(message, canReply));
+                        startSwipeActions(message, canReply);
                         if (swipeActionsHelper.size() == 0) {
                             slidingViewSetOffset(0);
                             slidingView = null;
@@ -5573,6 +5675,9 @@ public class ChatActivity extends BaseFragment implements
                 textSelectionHelper.checkSelectionCancel(e);
                 if (e.getAction() == MotionEvent.ACTION_DOWN) {
                     scrollByTouch = true;
+                }
+                if (unreadSwipe != null && (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL)) {
+                    unreadSwipe.release(e.getAction() == MotionEvent.ACTION_CANCEL);
                 }
                 if (pullingDownOffset != 0 && (e.getAction() == MotionEvent.ACTION_UP || e.getAction() == MotionEvent.ACTION_CANCEL)) {
                     float progress = Math.min(1f, pullingDownOffset / AndroidUtilities.dp(110));
@@ -7134,6 +7239,9 @@ public class ChatActivity extends BaseFragment implements
 
             @Override
             public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerView.State state) {
+                if (dy < 0 && unreadSwipe != null && unreadSwipe.pull(dy, chatListView)) {
+                    return 0;
+                }
                 if (dy < 0 && pullingDownOffset != 0) {
                     pullingDownOffset += dy;
                     if (pullingDownOffset < 0) {
@@ -7194,6 +7302,11 @@ public class ChatActivity extends BaseFragment implements
                     pullingDownOffset += dy * k;
                     ReactionsEffectOverlay.onScrolled((int) (dy * k));
                     chatListView.invalidate();
+                } else if (allowPullingDownScroll && dy > 0 && scrolled == 0 && pullingDownOffset == 0 && canSwipeToUnread()) {
+                    if (unreadSwipe == null) {
+                        unreadSwipe = new org.ngram.chat.UnreadSwipe(ChatActivity.this, contentView);
+                    }
+                    unreadSwipe.pull(dy, chatListView);
                 }
                 if (pullingDownOffset == 0) {
                     chatListView.setOverScrollMode(View.OVER_SCROLL_ALWAYS);
@@ -9333,6 +9446,10 @@ public class ChatActivity extends BaseFragment implements
         textSelectionHelper.setOnTranslate((text, fromLang, toLang, onAlertDismiss) -> {
             TranslateAlert2.showAlert(getParentActivity(), this, currentAccount, fromLang, toLang, text, null, false, null, onAlertDismiss);
         });
+
+        if (Features.on(Feature.WORD_BAN) && org.ngram.core.NgramCore.getAvailable()) {
+            textSelectionHelper.setOnBanWord(this::showWordBan);
+        }
 
         if (AiController.canUseAI()) {
             textSelectionHelper.setOnAiGenerate((text) -> {
@@ -11513,6 +11630,7 @@ public class ChatActivity extends BaseFragment implements
                     });
                 }
             }
+            actionModeViews.add(actionMode.addItemWithWidth(ngram_reply_many, R.drawable.menu_reply, dp(48), LocaleController.getString(R.string.Reply)));
             actionModeViews.add(actionMode.addItemWithWidth(share, R.drawable.msg_shareout, dp(48), LocaleController.getString(R.string.ShareFile)));
             actionModeViews.add(actionMode.addItemWithWidth(export_image, R.drawable.msg_photos, dp(48), LocaleController.getString(R.string.MessageExport)));
             actionModeViews.add(actionMode.addItemWithWidth(delete, R.drawable.msg_delete, dp(48), LocaleController.getString(R.string.Delete)));
@@ -11524,6 +11642,7 @@ public class ChatActivity extends BaseFragment implements
         }
         actionMode.setItemVisibility(edit, canEditMessagesCount == 1 && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() == 1 ? View.VISIBLE : View.GONE);
         actionMode.setItemVisibility(copy, !isPeerNoForwards() && selectedMessagesCanCopyIds[0].size() + selectedMessagesCanCopyIds[1].size() != 0 ? View.VISIBLE : View.GONE);
+        actionMode.setItemVisibility(ngram_reply_many, canReplyToSeveral() ? View.VISIBLE : View.GONE);
         actionMode.setItemVisibility(star, selectedMessagesCanStarIds[0].size() + selectedMessagesCanStarIds[1].size() != 0 ? View.VISIBLE : View.GONE);
         actionMode.setItemVisibility(delete, cantDeleteMessagesCount == 0 ? View.VISIBLE : View.GONE);
         actionMode.setItemVisibility(tag_message, getUserConfig().isPremium() ? View.VISIBLE : View.GONE);
@@ -11695,6 +11814,17 @@ public class ChatActivity extends BaseFragment implements
         tagSelector.setTranslationY(contentPanTranslation + (actionBarSearchTags != null ? actionBarSearchTags.getCurrentHeight() : 0));
     }
 
+    /** The words of the search, looked for in the photos of this chat. */
+    public void findInPhotos() {
+        final String query = searchItem == null ? "" : searchItem.getSearchField().getText().toString().trim();
+        if (query.isEmpty()) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.NgramPhotosEmpty)).show();
+            return;
+        }
+        AndroidUtilities.hideKeyboard(searchItem.getSearchField());
+        showDialog(new org.ngram.photos.PhotosSheet(this, query));
+    }
+
     private void createSearchContainer() {
         if (searchContainer != null || getContext() == null) {
             return;
@@ -11807,6 +11937,12 @@ public class ChatActivity extends BaseFragment implements
             });
             searchCalendarButton.setContentDescription(LocaleController.getString(R.string.JumpToDate));
 
+            if (Features.on(Feature.FIND_PHOTOS) && currentEncryptedChat == null) {
+                searchCalendarButton.setOnLongClickListener(view -> {
+                    findInPhotos();
+                    return true;
+                });
+            }
             searchFilterButton = searchFilterUiHelper.createButton(getContext(), themeDelegate, searchItem, this::onSearchMessagesFilterChanged);
             searchContainer.addView(searchFilterButton, LayoutHelper.createFrame(48, 48, Gravity.LEFT | Gravity.TOP));
         }
@@ -12408,6 +12544,15 @@ public class ChatActivity extends BaseFragment implements
         }
         AndroidUtilities.setAdjustResizeToNothing(getParentActivity(), classGuid);
         fragmentView.requestLayout();
+    }
+
+    private org.ngram.chat.UnreadSwipe unreadSwipe;
+
+    /** Channels and topics have a pull of their own. */
+    private boolean canSwipeToUnread() {
+        return Features.on(Feature.UNREAD_SWIPE) && chatMode == MODE_DEFAULT && !isTopic && !isThreadChat() && forwardEndReached[0]
+            && !isInPreviewMode() && !isInsideContainer && !isReport() && !inPreviewMode
+            && chatListView.getScrollState() == RecyclerView.SCROLL_STATE_DRAGGING && !chatListView.isFastScrollAnimationRunning() && !chatListView.isMultiselect();
     }
 
     private void animateToNextChat() {
@@ -14047,6 +14192,9 @@ public class ChatActivity extends BaseFragment implements
                                     info.canDeleteAfter = photoEntry.canDeleteAfter;
                                     info.updateStickersOrder = SendMessagesHelper.checkUpdateStickersOrder(photoEntry.caption);
                                     info.hasMediaSpoilers = photoEntry.hasSpoiler;
+                                    if (count == 1) {
+                                        org.ngram.notes.Marks.scratch(info, photoEntry.scratchCover);
+                                    }
                                     info.stars = photoEntry.starsAmount;
                                     info.highQuality = !isStickerMode && photoEntry.isHighQuality();
                                     photos.add(info);
@@ -14153,6 +14301,7 @@ public class ChatActivity extends BaseFragment implements
             topicsTabs.setAllTopicsHidden(true);
         }
 
+        org.ngram.chat.BlackHole.play(contentView, chatListView);
         setClearingHistory(threadId, true);
         createUndoView();
         if (undoView == null) {
@@ -14754,6 +14903,227 @@ public class ChatActivity extends BaseFragment implements
         return hint;
     }
 
+    private HintView2 priceHint;
+
+    /** The price in the currency of the user, over the price as it is written. */
+    private void showPriceHint(ChatMessageCell cell, Prices.Span price) {
+        if (priceHint != null) {
+            priceHint.hide();
+            priceHint = null;
+        }
+        final MessageObject messageObject = cell.getMessageObject();
+        final String converted = Prices.convert(price, () -> {
+            if (cell.isAttachedToWindow() && cell.getMessageObject() == messageObject) {
+                showPriceHint(cell, price);
+            }
+        });
+        final HintView2 hint = priceHint = addGlassHint(HintView2.DIRECTION_BOTTOM, 280, false, -1);
+        if (converted == null) {
+            hint.setText(getString(R.string.NgramPriceLoading));
+        } else {
+            final SpannableStringBuilder text = new SpannableStringBuilder(converted);
+            text.setSpan(new TypefaceSpan(AndroidUtilities.bold()), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text.append("\n").append(price.written);
+            hint.setText(text);
+        }
+        hint.setOnHiddenListener(() -> {
+            AndroidUtilities.removeFromParent(hint);
+            if (priceHint == hint) {
+                priceHint = null;
+            }
+        });
+        hint.showAt(glassHintCellX(cell, price.x), glassHintCellY(cell, price.y), true);
+    }
+
+    /** A message sent from the middle of the chat does not throw the reader to its end. */
+    private boolean staysInPlace(ArrayList<MessageObject> sent, int firstVisible) {
+        if (!Features.on(Feature.STAY_IN_PLACE) || chatMode != MODE_DEFAULT || paused || firstLoading || firstVisible < 5) {
+            return false;
+        }
+        for (int a = 0; a < sent.size(); a++) {
+            final MessageObject message = sent.get(a);
+            if (message != null && message.isOut() && message.messageOwner != null && message.messageOwner.action != null && !(message.messageOwner.action instanceof TLRPC.TL_messageActionEmpty)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static CharSequence linkText(MessageObject message, CharacterStyle link) {
+        final CharSequence text = message == null ? null : message.caption != null ? message.caption : message.messageText;
+        if (!(text instanceof Spanned)) {
+            return null;
+        }
+        final int start = ((Spanned) text).getSpanStart(link), end = ((Spanned) text).getSpanEnd(link);
+        return start >= 0 && end > start ? text.subSequence(start, end).toString() : null;
+    }
+
+    /** Puts a saved draft of a post in the field. */
+    public void useDraft(String text, ArrayList<TLRPC.MessageEntity> entities) {
+        if (chatActivityEnterView == null || chatActivityEnterView.getEditField() == null) {
+            return;
+        }
+        chatActivityEnterView.setFieldText(ChatActivityEnterView.applyMessageEntities(entities, text, chatActivityEnterView.getEditField().getPaint().getFontMetricsInt()));
+        chatActivityEnterView.openKeyboard();
+    }
+
+    private boolean canReplyToSeveral() {
+        final int count = selectedMessagesIds[0].size() + selectedMessagesIds[1].size();
+        return Features.on(Feature.MULTI_REPLY) && chatMode == MODE_DEFAULT && currentEncryptedChat == null && count >= 2 && count <= 5
+            && !isPeerNoForwards() && selectedMessagesIds[1].size() == 0 && selectedMessagesCanCopyIds[0].size() == count
+            && canSendMessage() && chatActivityEnterView != null && chatActivityEnterView.getVisibility() == View.VISIBLE;
+    }
+
+    /** The last of the chosen messages is replied to, the others are quoted in the text, so every app shows them. */
+    private void replyToSeveral() {
+        if (!canReplyToSeveral()) {
+            return;
+        }
+        final ArrayList<MessageObject> chosen = new ArrayList<>();
+        for (int a = 0; a < selectedMessagesCanCopyIds[0].size(); a++) {
+            chosen.add(selectedMessagesCanCopyIds[0].valueAt(a));
+        }
+        Collections.sort(chosen, (a, b) -> Integer.compare(a.getId(), b.getId()));
+        clearSelectionMode();
+        final SpannableStringBuilder text = new SpannableStringBuilder();
+        for (int a = 0; a < chosen.size() - 1; a++) {
+            final MessageObject message = chosen.get(a);
+            final CharSequence content = message.caption != null ? message.caption : message.messageText;
+            String line = content == null ? "" : content.toString().trim().replaceAll("\\s+", " ");
+            if (line.length() > 120) {
+                line = line.substring(0, line.offsetByCodePoints(0, Math.min(119, line.codePointCount(0, line.length())))) + "…";
+            }
+            final int start = text.length();
+            final String name = DialogObject.getName(currentAccount, message.getFromChatId());
+            text.append(name).append("\n").append(line);
+            final TextStyleSpan.TextStyleRun run = new TextStyleSpan.TextStyleRun();
+            run.flags |= TextStyleSpan.FLAG_STYLE_BOLD;
+            text.setSpan(new TextStyleSpan(run), start, start + name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            QuoteSpan.putQuote(text, start, text.length(), false);
+            text.append("\n");
+        }
+        final CharSequence typed = chatActivityEnterView.getFieldText();
+        if (typed != null) {
+            text.append(typed);
+        }
+        showFieldPanelForReply(chosen.get(chosen.size() - 1));
+        chatActivityEnterView.setFieldText(text);
+        chatActivityEnterView.openKeyboard();
+    }
+
+    private static final int OPTION_COMPARE = 920, OPTION_SIMILAR = 921, OPTION_SUGGEST_REPLY = 922, OPTION_REGION = 923, OPTION_ONE_PHOTO = 924;
+
+    /** What can be done with one photo of an album. */
+    private void showOnePhoto(MessageObject photo) {
+        final ArrayList<CharSequence> names = new ArrayList<>();
+        final ArrayList<Runnable> actions = new ArrayList<>();
+        if (canSendMessage()) {
+            names.add(getString(R.string.Reply));
+            actions.add(() -> {
+                showFieldPanelForReply(photo);
+                chatActivityEnterView.openKeyboard();
+            });
+        }
+        names.add(getString(R.string.NgramOnePhotoSelect));
+        actions.add(() -> {
+            createActionMode();
+            addToSelectedMessages(photo, false);
+            if (!actionBar.isActionModeShowed()) {
+                actionBar.showActionMode();
+            }
+            updateActionModeTitle();
+            updateVisibleRows();
+        });
+        showDialog(new AlertDialog.Builder(getParentActivity(), themeDelegate)
+            .setTitle(getString(R.string.FtOnePhoto))
+            .setItems(names.toArray(new CharSequence[0]), (dialog, which) -> actions.get(which).run())
+            .create());
+    }
+
+    private org.ngram.reply.SuggestedReply suggestedReply;
+
+    private void suggestReply(MessageObject message) {
+        if (contentView == null || message == null) {
+            return;
+        }
+        final ArrayList<MessageObject> before = new ArrayList<>();
+        for (int a = messages.size() - 1; a >= 0; a--) {
+            final MessageObject one = messages.get(a);
+            if (one.getId() > 0 && one.getId() < message.getId() && one.getId() > message.getId() - 200) {
+                before.add(one);
+            }
+        }
+        if (suggestedReply == null) {
+            suggestedReply = new org.ngram.reply.SuggestedReply(this, contentView);
+        }
+        suggestedReply.ask(message, before.subList(Math.max(0, before.size() - 6), before.size()));
+    }
+
+    private void showWordBan(String word) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        showDialog(new WordBanSheet(this, dialog_id, word, () -> {
+            applyWordBans();
+            BulletinFactory.of(this).createUndoBulletin(LocaleController.formatString(R.string.NgramBanDone, word), () -> unbanWord(word), () -> {}).show();
+        }));
+    }
+
+    private void unbanWord(String word) {
+        WordBan.remove(currentAccount, dialog_id, word);
+        applyWordBans();
+    }
+
+    private void applyWordBans() {
+        for (int a = 0; a < messages.size(); a++) {
+            applyWordBans(messages.get(a));
+        }
+        updateVisibleRows();
+        if (chatAdapter != null) {
+            chatAdapter.notifyDataSetChanged(false);
+        }
+    }
+
+    private void applyWordBans(MessageObject message) {
+        if (message.isOutOwner()) {
+            return;
+        }
+        if (message.caption != null) {
+            message.caption = null;
+            message.generateCaption();
+        } else if (message.type == MessageObject.TYPE_TEXT) {
+            message.generateLayout(null);
+        } else {
+            return;
+        }
+        message.forceUpdate = true;
+    }
+
+    private static final int OPTION_BAN_SHOW = 910, OPTION_BAN_HIDE = 911, OPTION_UNBAN = 912, OPTION_UNBAN_2 = 913, OPTION_UNBAN_3 = 914;
+
+    private MessageObject messageWithText(MessageObject message, MessageObject.GroupedMessages group) {
+        return group != null && group.captionMessage != null ? group.captionMessage : message;
+    }
+
+    private org.ngram.chat.AnsweredHint answeredHint;
+
+    private void updateAnsweredHint(CharSequence text) {
+        if (currentChat == null || ChatObject.isChannelAndNotMegaGroup(currentChat) || chatMode != MODE_DEFAULT || contentView == null || !Features.on(Feature.ALREADY_ANSWERED)) {
+            return;
+        }
+        if (answeredHint == null) {
+            answeredHint = new org.ngram.chat.AnsweredHint(this, contentView);
+        }
+        answeredHint.onText(text, replyingMessageObject == null && !chatActivityEnterView.isEditingMessage() && !isThreadChat());
+    }
+
+    private static final int OPTION_PRICE = 900, OPTION_PRICE_2 = 901, OPTION_PRICE_3 = 902;
+
+    private Prices.Span[] messagePrices(MessageObject message, MessageObject.GroupedMessages group) {
+        final MessageObject withText = group != null && group.captionMessage != null ? group.captionMessage : message;
+        return Prices.of(withText.type == MessageObject.TYPE_TEXT ? withText.messageText : withText.caption);
+    }
+
     private final int[] glassHintLocation = new int[2];
 
     /** The point (x, y) of the cell in the coordinates of the content view. */
@@ -15024,11 +15394,11 @@ public class ChatActivity extends BaseFragment implements
     }
 
     public boolean canShowQuickAttach() {
-        return canShowQuickTiles() && allowSendPhotos();
+        return Features.on(Feature.QUICK_MENUS) && canShowQuickTiles() && allowSendPhotos();
     }
 
     public boolean canShowQuickStickers() {
-        return canShowQuickTiles() && !chatActivityEnterView.isPopupShowing() && (currentChat == null || ChatObject.canSendStickers(currentChat));
+        return Features.on(Feature.QUICK_MENUS) && canShowQuickTiles() && !chatActivityEnterView.isPopupShowing() && (currentChat == null || ChatObject.canSendStickers(currentChat));
     }
 
     public boolean showQuickAttach(View anchor) {
@@ -15771,6 +16141,9 @@ public class ChatActivity extends BaseFragment implements
                             urls = new ArrayList<>();
                         }
                         for (int a = 0; a < spans.length; a++) {
+                            if (org.ngram.notes.Marks.isOurs(spans[a].getURL())) {
+                                continue;
+                            }
                             urls.add(spans[a].getURL());
                         }
                     }
@@ -16419,11 +16792,13 @@ public class ChatActivity extends BaseFragment implements
     }
 
     public void showFieldPanelForReply(MessageObject messageObjectToReply) {
+        org.ngram.notes.Marks.forget();
         showFieldPanel(true, messageObjectToReply, null, null, null, true, 0, null, false, 0, true);
     }
 
     private Runnable onHideFieldPanelRunnable;
     public void showFieldPanelForReplyQuote(MessageObject messageObjectToReply, ReplyQuote quote) {
+        org.ngram.notes.Marks.forget();
         showFieldPanel(true, messageObjectToReply, null, null, null, true, 0, quote, false, 0, true);
     }
 
@@ -21332,6 +21707,7 @@ public class ChatActivity extends BaseFragment implements
                 ActionBarMenuItem deleteItem = actionBar.createActionMode().getItem(delete);
                 ActionBarMenuItem tagItem = actionBar.createActionMode().getItem(tag_message);
                 ActionBarMenuItem shareItem = actionBar.createActionMode().getItem(share);
+                actionBar.createActionMode().setItemVisibility(ngram_reply_many, canReplyToSeveral() ? View.VISIBLE : View.GONE);
 
                 boolean noforwards = isPeerNoForwards() || hasSelectedNoforwardsMessage();
                 if (prevCantForwardCount == 0 && cantForwardMessagesCount != 0 || prevCantForwardCount != 0 && cantForwardMessagesCount == 0) {
@@ -21394,7 +21770,7 @@ public class ChatActivity extends BaseFragment implements
                 }
                 ActionBarMenuItem exportItem = actionBar.createActionMode().getItem(export_image);
                 if (exportItem != null) {
-                    exportItem.setVisibility(!isFeedSearch() && MessageExport.canExport(this, selectedMessagesIds) ? View.VISIBLE : View.GONE);
+                    exportItem.setVisibility(!isFeedSearch() && Features.on(Feature.EXPORT) && MessageExport.canExport(this, selectedMessagesIds) ? View.VISIBLE : View.GONE);
                 }
                 hasUnfavedSelected = false;
                 for (int a = 0; a < 2; a++) {
@@ -22364,7 +22740,7 @@ public class ChatActivity extends BaseFragment implements
         return channelInfo;
     }
 
-    private TLRPC.ChatFull getReactionsChatInfo(MessageObject messageObject) {
+    public TLRPC.ChatFull getReactionsChatInfo(MessageObject messageObject) {
         return isFeedSearch() ? getFeedChannelInfo(messageObject) : chatInfo;
     }
 
@@ -22722,6 +23098,9 @@ public class ChatActivity extends BaseFragment implements
                 info.videoEditedInfo = entry.editedInfo;
                 info.canDeleteAfter = entry.canDeleteAfter;
                 info.hasMediaSpoilers = entry.hasSpoiler;
+                if (entries.size() == 1) {
+                    org.ngram.notes.Marks.scratch(info, entry.scratchCover);
+                }
                 info.highQuality = entry.isHighQuality();
                 photos.add(info);
                 entry.reset();
@@ -29226,7 +29605,8 @@ public class ChatActivity extends BaseFragment implements
                     diff = 0;
                 }
                 if (!isAd) {
-                    if (lastVisible == 0 && diff <= AndroidUtilities.dp(5) && !hasDraftsReplaces || hasFromMe) {
+                    final boolean stayInPlace = hasFromMe && staysInPlace(arr, lastVisible);
+                    if (lastVisible == 0 && diff <= AndroidUtilities.dp(5) && !hasDraftsReplaces || hasFromMe && !stayInPlace) {
                         newUnreadMessageCount = 0;
                         if (!firstLoading && chatMode != MODE_SCHEDULED) {
                             if (paused) {
@@ -29245,6 +29625,9 @@ public class ChatActivity extends BaseFragment implements
                         }
                         canShowPagedownButton = !botDraftHeightController.hasAdditionalHeight();
                         updatePagedownButtonVisibility(true);
+                        if (stayInPlace) {
+                            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.NgramSentBelow), getString(R.string.NgramSentShow), () -> scrollToLastMessage(true, false)).show();
+                        }
                     }
                 } else {
                     MessageObject scrollToMessage = null;
@@ -30930,6 +31313,10 @@ public class ChatActivity extends BaseFragment implements
         if (includeLinks) menu.add(R.id.menu_groupbolditalic, R.id.menu_link, order++, LocaleController.getString(R.string.CreateLink));
         if (chat && encryptedChat == null) {
             menu.add(R.id.menu_groupbolditalic, R.id.menu_date, order++, LocaleController.getString(R.string.FormattedDate));
+            if (org.ngram.notes.NoteLink.isOffered()) {
+                menu.add(R.id.menu_groupbolditalic, R.id.menu_ngram_note, order++, LocaleController.getString(R.string.NgramNote));
+                menu.add(R.id.menu_groupbolditalic, R.id.menu_ngram_capsule, order++, LocaleController.getString(R.string.NgramCapsule));
+            }
         }
 //        if (MessagesController.getInstance(UserConfig.selectedAccount).getTranslateController().isContextTranslateEnabled()) {
 //            menu.add(R.id.menu_groupbolditalic, R.id.menu_translate, order++, "Translate");
@@ -33141,6 +33528,9 @@ public class ChatActivity extends BaseFragment implements
     public void onResume() {
         super.onResume();
         ChatScreenshotExportBridge.onChatResumed(this);
+        if (partyView != null) {
+            partyView.start();
+        }
         if (quickAttachOnResume != null) {
             Runnable action = quickAttachOnResume;
             quickAttachOnResume = null;
@@ -33384,6 +33774,9 @@ public class ChatActivity extends BaseFragment implements
         org.telegram.messenger.FeedReports.pendingLink.left(); // a link cancelled here sends nothing later
         super.onPause();
         ChatScreenshotExportBridge.onChatPaused(this);
+        if (partyView != null) {
+            partyView.stop();
+        }
         scrolling = false;
         if (scrimPopupWindow != null) {
             scrimPopupWindow.setPauseNotifications(false);
@@ -37186,6 +37579,62 @@ public class ChatActivity extends BaseFragment implements
                 }
                 break;
             }
+            case OPTION_COMPARE: {
+                if (selectedObjectGroup != null && selectedObjectGroup.messages.size() == 2) {
+                    final MessageObject one = selectedObjectGroup.messages.get(0), two = selectedObjectGroup.messages.get(1);
+                    final boolean straight = Math.abs(one.getId()) < Math.abs(two.getId());
+                    showDialog(new org.ngram.chat.CompareSheet(this, straight ? one : two, straight ? two : one));
+                }
+                break;
+            }
+            case OPTION_ONE_PHOTO: {
+                showOnePhoto(selectedObject);
+                break;
+            }
+            case OPTION_REGION: {
+                org.ngram.photos.RegionSheet.choose(this, selectedObject);
+                break;
+            }
+            case OPTION_SUGGEST_REPLY: {
+                suggestReply(messageWithText(selectedObject, selectedObjectGroup));
+                break;
+            }
+            case OPTION_SIMILAR: {
+                final MessageObject post = messageWithText(selectedObject, selectedObjectGroup);
+                showDialog(new org.ngram.notify.Similar.Sheet(this, dialog_id, post.messageOwner == null || post.messageOwner.message == null ? "" : post.messageOwner.message));
+                break;
+            }
+            case OPTION_BAN_SHOW:
+            case OPTION_BAN_HIDE: {
+                final MessageObject banned = messageWithText(selectedObject, selectedObjectGroup);
+                WordBan.setShown(banned, option == OPTION_BAN_SHOW);
+                applyWordBans(banned);
+                updateVisibleRows();
+                if (chatAdapter != null) {
+                    chatAdapter.notifyDataSetChanged(false);
+                }
+                break;
+            }
+            case OPTION_UNBAN:
+            case OPTION_UNBAN_2:
+            case OPTION_UNBAN_3: {
+                final List<WordBan.Ban> bans = WordBan.inMessage(messageWithText(selectedObject, selectedObjectGroup));
+                if (option - OPTION_UNBAN < bans.size()) {
+                    unbanWord(bans.get(option - OPTION_UNBAN).word);
+                }
+                break;
+            }
+            case OPTION_PRICE:
+            case OPTION_PRICE_2:
+            case OPTION_PRICE_3: {
+                final Prices.Span[] prices = messagePrices(selectedObject, selectedObjectGroup);
+                final String converted = option - OPTION_PRICE < prices.length ? Prices.convert(prices[option - OPTION_PRICE], null) : null;
+                if (converted != null) {
+                    AndroidUtilities.addToClipboard(converted.substring(2));
+                    BulletinFactory.of(this).createCopyBulletin(getString(R.string.TextCopied)).show();
+                }
+                break;
+            }
             case OPTION_COPY: {
                 final TL_iv.RichMessage copyRichMessage = selectedObject.messageOwner != null ? selectedObject.messageOwner.rich_message : null;
                 if (selectedObject.isDice()) {
@@ -38735,6 +39184,10 @@ public class ChatActivity extends BaseFragment implements
     public boolean onBackPressed(boolean invoked) {
         if (quickTilesMenu != null && !quickTilesMenu.isDismissing()) {
             if (invoked) quickTilesMenu.dismiss(true);
+            return false;
+        }
+        if (unreadSwipe != null && unreadSwipe.isOpen()) {
+            if (invoked) unreadSwipe.close();
             return false;
         }
         if (chatActivityEnterView != null && (invoked ? chatActivityEnterView.closeVoiceLangMenu() : chatActivityEnterView.hasVoiceLangMenu())) return false; // [LANG-MENU-BACK]
@@ -40872,7 +41325,15 @@ public class ChatActivity extends BaseFragment implements
             return;
         }
         boolean noforwards = isPeerNoForwards() || (messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards);
-        if (url instanceof URLSpanMono) {
+        if (url instanceof Prices.Span) {
+            if (cell != null) {
+                showPriceHint(cell, (Prices.Span) url);
+            }
+        } else if (!longPress && url instanceof URLSpanReplacement && org.ngram.notes.NoteLink.open(this, ((URLSpanReplacement) url).getURL(), linkText(messageObject, url))) {
+            if (cell != null) {
+                cell.resetPressedLink(-1);
+            }
+        } else if (url instanceof URLSpanMono) {
             if (!noforwards || getDialogId() == UserObject.VERIFY) {
                 ((URLSpanMono) url).copyToClipboard();
                 UndoView undoView = getUndoView();
@@ -45422,6 +45883,9 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public void didPressReplyMessage(ChatMessageCell cell, int id, float x, float y, boolean longpress) {
+            if (!longpress && !actionBar.isActionModeShowed() && org.ngram.photos.RegionSheet.open(ChatActivity.this, cell.getMessageObject())) {
+                return;
+            }
             if (longpress && !actionBar.isActionModeShowed() && !isReport() && UserObject.isReplyUser(currentUser) && openOriginalReplyChat(cell.getMessageObject())) {
                 return;
             }
@@ -49121,7 +49585,7 @@ public class ChatActivity extends BaseFragment implements
             final ItemOptions options = ItemOptions.makeOptions(ChatActivity.this, cell, true);
             final ScrimOptions dialog = new ScrimOptions(getContext(), themeDelegate);
             options.setOnDismiss(dialog::dismissFast);
-            if (valid && getMessagesController().config.walletAvailable.get()) {
+            if (valid && getMessagesController().walletAvailable()) {
                 options.add(R.drawable.ic_gram, getString(R.string.WalletSendMoney), () -> {
                     presentFragment(new WalletSendEnterAmount(address));
                 });
@@ -50291,6 +50755,59 @@ public class ChatActivity extends BaseFragment implements
             deleteIconRes = R.drawable.msg_delete;
         }
 
+        if (Features.on(Feature.PHOTO_QUOTE) && message.isPhoto() && message.getId() > 0 && message.photoThumbs != null && !message.hasMediaSpoilers() && chatMode == MODE_DEFAULT && currentEncryptedChat == null && canSendMessage()
+            && !ChatObject.isChannelAndNotMegaGroup(currentChat)) {
+            items.add(getString(R.string.FtPhotoQuote));
+            options.add(OPTION_REGION);
+            icons.add(R.drawable.msg_photo_crop);
+        }
+        if (Features.on(Feature.ONE_PHOTO) && groupedMessages != null && groupedMessages.messages.size() > 1 && (message.isPhoto() || message.isVideo()) && message.getId() > 0 && chatMode == MODE_DEFAULT) {
+            items.add(getString(R.string.FtOnePhoto));
+            options.add(OPTION_ONE_PHOTO);
+            icons.add(R.drawable.msg_photos);
+        }
+        if (Features.on(Feature.COMPARE) && groupedMessages != null && groupedMessages.messages.size() == 2 && groupedMessages.messages.get(0).isPhoto() && groupedMessages.messages.get(1).isPhoto()
+            && !groupedMessages.messages.get(0).hasMediaSpoilers() && !groupedMessages.messages.get(1).hasMediaSpoilers()) {
+            items.add(getString(R.string.NgramCompare));
+            options.add(OPTION_COMPARE);
+            icons.add(R.drawable.msg_photos);
+        }
+        final MessageObject banned = messageWithText(message, groupedMessages);
+        if (chatMode == MODE_DEFAULT && currentEncryptedChat == null && !isPeerNoForwards() && !banned.messageOwner.noforwards && canSendMessage() && !ChatObject.isChannelAndNotMegaGroup(currentChat) && org.ngram.reply.SuggestedReply.canAsk(banned)) {
+            items.add(getString(R.string.FtSuggestReply));
+            options.add(OPTION_SUGGEST_REPLY);
+            icons.add(R.drawable.menu_reply);
+        }
+        if (Features.on(Feature.UNMUTE_SIMILAR) && ChatObject.isChannelAndNotMegaGroup(currentChat) && chatMode == MODE_DEFAULT && getMessagesController().isDialogMuted(dialog_id, 0)) {
+            items.add(getString(R.string.FtSimilarPosts));
+            options.add(OPTION_SIMILAR);
+            icons.add(R.drawable.msg_unmute);
+        }
+        final List<WordBan.Ban> bans = WordBan.inMessage(banned);
+        if (!bans.isEmpty()) {
+            final boolean shown = WordBan.isShown(banned);
+            items.add(getString(shown ? R.string.NgramBanHide : R.string.NgramBanShow));
+            options.add(shown ? OPTION_BAN_HIDE : OPTION_BAN_SHOW);
+            icons.add(shown ? R.drawable.msg_archive_hide : R.drawable.msg_archive_show);
+            for (int a = 0; a < Math.min(3, bans.size()); a++) {
+                items.add(LocaleController.formatString(R.string.NgramUnban, bans.get(a).word));
+                options.add(OPTION_UNBAN + a);
+                icons.add(R.drawable.msg_cancel);
+            }
+        }
+
+        if (!noforwards) {
+            final Prices.Span[] prices = messagePrices(message, groupedMessages);
+            for (int a = 0; a < Math.min(3, prices.length); a++) {
+                final String converted = Prices.convert(prices[a], null);
+                if (converted != null) {
+                    items.add(converted + "  ·  " + prices[a].written);
+                    options.add(OPTION_PRICE + a);
+                    icons.add(R.drawable.wallet_currency_exchange);
+                }
+            }
+        }
+
         if (type == -1) {
             if ((selectedObject.type == MessageObject.TYPE_TEXT || selectedObject.type == MessageObject.TYPE_ARTICLE || selectedObject.isAnimatedEmoji() || selectedObject.isAnimatedEmojiStickers() || getMessageCaption(selectedObject, selectedObjectGroup) != null) && (!noforwardsOrPaidMedia || isEphemeral) && !message.isExpiredStory()) {
                 items.add(LocaleController.getString(R.string.Copy));
@@ -50957,7 +51474,7 @@ public class ChatActivity extends BaseFragment implements
             }
         }
 
-        if (getMessagesController().config.walletAvailable.get() &&
+        if (getMessagesController().walletAvailable() &&
                 selectedObject.messageOwner.action instanceof TLRPC.TL_messageActionGramTransfer
                 && selectedObject.getDialogId() > 0
                 && getMessagesController().getUser(selectedObject.getDialogId()) != null) {

@@ -135,6 +135,7 @@ public class SwipeActionsHelper {
     private boolean beyondMax;
     private boolean looped;
     private boolean reversed;
+    private boolean pinned;
     private int selected;
     private int slot;
     private boolean armed;
@@ -234,6 +235,19 @@ public class SwipeActionsHelper {
         ringSpring.getSpring().setFinalPosition(0);
         ring.setValue(0);
         beyondMax = false;
+        pinned = false;
+    }
+
+    /** Ngram: a fixed column around the initial action, the finger goes up for the one above and down for the one below. */
+    public void start(List<SwipeAction> available, int initial) {
+        start(available);
+        pinned = true;
+        looped = false;
+        reversed = false;
+        direction = 1;
+        selected = slot = initial;
+        positionSpring.getSpring().setFinalPosition(initial * SPRING);
+        position.setValue(initial * SPRING);
     }
 
     public int size() {
@@ -415,7 +429,7 @@ public class SwipeActionsHelper {
         final float clearScale = beyondMax ? 0f : 1f - fillProgress;
         final float carriage = position.getValue() / SPRING;
         final float step = dp(STEP) * direction;
-        final float live = liveAlpha.set(scrubbing);
+        final float live = liveAlpha.set(scrubbing || pinned && armed);
 
         final int count = actions.size();
         int first = (int) Math.ceil(carriage - 2f);

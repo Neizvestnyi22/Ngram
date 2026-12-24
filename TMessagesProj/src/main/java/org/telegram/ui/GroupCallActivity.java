@@ -8183,7 +8183,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
             return;
         }
         MediaProjectionManager mediaProjectionManager = (MediaProjectionManager) parentActivity.getSystemService(Context.MEDIA_PROJECTION_SERVICE);
-        parentActivity.startActivityForResult(mediaProjectionManager.createScreenCaptureIntent(), LaunchActivity.SCREEN_CAPTURE_REQUEST_CODE);
+        org.ngram.calls.ScreenQuality.ask(getContext(), () -> parentActivity.startActivityForResult(mediaProjectionManager.createScreenCaptureIntent(), LaunchActivity.SCREEN_CAPTURE_REQUEST_CODE));
     }
 
     private void runAvatarPreviewTransition(boolean enter, GroupCallUserCell view) {

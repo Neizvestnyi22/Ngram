@@ -1,0 +1,264 @@
+NgramUpdateTitle|Ngram %1$s is available|Доступен Ngram %1$s|Доступний Ngram %1$s
+NgramUpdateOpen|Open on GitHub|Открыть на GitHub|Відкрити на GitHub
+NgramUpdateNoNotes|A new version has been published.|Вышла новая версия.|Вийшла нова версія.
+NgramUpdateFailed|Could not check for updates. Try again later.|Не удалось проверить обновления. Попробуйте позже.|Не вдалося перевірити оновлення. Спробуйте пізніше.
+NgramBasedOn|Based on exteraGram|Основано на exteraGram|Засновано на exteraGram
+NgramFeatures|Features|Функции|Функції
+NgramFeaturesInfo|Turn off anything you do not need. Messages, calls and contacts always stay.|Отключите всё, что вам не нужно. Сообщения, звонки и контакты остаются всегда.|Вимкніть усе, що вам не потрібно. Повідомлення, дзвінки й контакти залишаються завжди.
+NgramPlainMode|Plain messenger|Обычный мессенджер|Звичайний месенджер
+NgramPlainModeInfo|Hides every extra at once. Your choices below are kept and come back when you turn this off.|Скрывает сразу все дополнения. Ваш выбор ниже сохранится и вернётся, когда вы выключите режим.|Приховує одразу всі доповнення. Ваш вибір нижче збережеться й повернеться, коли ви вимкнете режим.
+NgramGroupNgram|Ngram|Ngram|Ngram
+NgramGroupTelegram|Built into Telegram|Встроенное в Telegram|Вбудоване в Telegram
+NgramGroupExtera|From exteraGram|Из exteraGram|З exteraGram
+NgramGroupAll|All features in this group|Все функции раздела|Усі функції розділу
+NgramFeatureCount|%1$d of %2$d on|Включено %1$d из %2$d|Увімкнено %1$d з %2$d
+NgramPlainOn|Off while “Plain messenger” is on.|Недоступно, пока включён «Обычный мессенджер».|Недоступно, поки увімкнено «Звичайний месенджер».
+FtStories|Stories|Истории|Історії
+FtStoriesInfo|Stories in the chat list, in profiles and while posting|Истории в списке чатов, профилях и при публикации|Історії у списку чатів, профілях і під час публікації
+FtPremium|Telegram Premium offers|Предложения Telegram Premium|Пропозиції Telegram Premium
+FtPremiumInfo|Premium and Business entries. A subscription you already have keeps working.|Пункты Premium и Business. Уже купленная подписка продолжит работать.|Пункти Premium і Business. Уже придбана підписка працюватиме далі.
+FtStars|Stars and GRAM|Звёзды и GRAM|Зірки та GRAM
+FtStarsInfo|Balance rows in Settings|Строки баланса в настройках|Рядки балансу в налаштуваннях
+FtGifts|Gifts|Подарки|Подарунки
+FtGiftsInfo|Gift buttons and the Gifts tab in profiles|Кнопки подарков и вкладка «Подарки» в профиле|Кнопки подарунків і вкладка «Подарунки» у профілі
+FtTgAi|Telegram AI|ИИ Telegram|ШІ Telegram
+FtTgAiInfo|AI text editor and summaries|ИИ-редактор текста и краткие пересказы|ШІ-редактор тексту й короткі перекази
+FtNews|News tab|Вкладка «Новости»|Вкладка «Новини»
+FtNewsInfo|The News page in the bottom bar|Страница новостей в нижней панели|Сторінка новин у нижній панелі
+FtMiniApps|Mini apps|Мини-приложения|Міні-застосунки
+FtMiniAppsInfo|Bot apps in the attachment menu|Приложения ботов в меню вложений|Застосунки ботів у меню вкладень
+FtSimilar|Similar channels|Похожие каналы|Схожі канали
+FtSimilarInfo|Recommendations in channels and profiles|Рекомендации в каналах и профилях|Рекомендації в каналах і профілях
+FtEffects|Message effects|Эффекты сообщений|Ефекти повідомлень
+FtEffectsInfo|Full-screen effects on messages and reactions|Полноэкранные эффекты сообщений и реакций|Повноекранні ефекти повідомлень і реакцій
+FtExPlugins|Plugins|Плагины|Плагіни
+FtExPluginsInfo|Python plugin engine. Applies after a restart.|Движок Python-плагинов. Применится после перезапуска.|Рушій Python-плагінів. Застосується після перезапуску.
+FtExAi|AI assistant|ИИ-ассистент|ШІ-асистент
+FtExAiInfo|Your own AI services in chats|Ваши ИИ-сервисы в чатах|Ваші ШІ-сервіси в чатах
+FtExPlayer|Extended music player|Расширенный плеер|Розширений плеєр
+FtExPlayerInfo|Online lyrics, animated covers, effects|Тексты из сети, живые обложки, эффекты|Тексти з мережі, живі обкладинки, ефекти
+FtExInline|Answers while typing|Подсказки при вводе|Підказки під час введення
+FtExInlineInfo|Maths, currency, units and time zones|Счёт, валюты, единицы и часовые пояса|Обчислення, валюти, одиниці й часові пояси
+FtExFeed|Channel feed|Лента каналов|Стрічка каналів
+FtExFeedInfo|Posts of all channels in one tab|Посты всех каналов в одной вкладке|Дописи всіх каналів в одній вкладці
+FtExMenu|Extra message actions|Лишние пункты меню сообщений|Додаткові пункти меню повідомлень
+FtExMenuInfo|Repeat, details, history, clear and others|Повтор, детали, история, очистка и другие|Повтор, деталі, історія, очищення та інші
+FtExDrawer|Side menu|Боковое меню|Бічне меню
+FtExDrawerInfo|The old-style drawer|Меню в старом стиле|Меню у старому стилі
+FtExLook|Appearance tweaks|Изменения внешнего вида|Зміни зовнішнього вигляду
+FtExLookInfo|Avatar shape, header, dividers, element styles|Форма аватаров, шапка, разделители, стили элементов|Форма аватарів, шапка, роздільники, стилі елементів
+FtExGestures|Custom gestures|Свои жесты|Власні жести
+FtExGesturesInfo|Double tap and swipe actions|Действия двойного касания и свайпа|Дії подвійного дотику та свайпу
+FtExAdblock|Ad blocker in the browser|Блокировщик рекламы в браузере|Блокувальник реклами в браузері
+FtExAdblockInfo|For web pages opened inside the app|Для сайтов, открытых внутри приложения|Для сайтів, відкритих у застосунку
+FtExTranslator|Other translators|Другие переводчики|Інші перекладачі
+FtExTranslatorInfo|Without it Telegram translates by itself|Без этого переводит сам Telegram|Без цього перекладає сам Telegram
+FtWallet|Wallet|Кошелёк|Гаманець
+FtWalletInfo|Only hides the entries. Your funds and keys are not touched.|Только скрывает пункты. Средства и ключи не затрагиваются.|Лише приховує пункти. Кошти й ключі не зачіпаються.
+FtVoice|Voice changer|Изменение голоса|Зміна голосу
+FtVoiceInfo|Listen to a recorded voice message as a chipmunk, a robot or a giant and send it that way.|Прослушайте записанное голосовое голосом бурундука, робота или великана и отправьте его так.|Прослухайте записане голосове голосом бурундука, робота чи велетня й надішліть його так.
+NgramVoiceEffect|Voice effect|Эффект голоса|Ефект голосу
+NgramVoiceNone|My voice|Свой голос|Свій голос
+NgramVoiceChipmunk|Chipmunk|Бурундук|Бурундук
+NgramVoiceRobot|Robot|Робот|Робот
+NgramVoiceEcho|Echo|Эхо|Луна
+NgramVoiceGiant|Giant|Великан|Велетень
+NgramVoiceWalkie|Walkie-talkie|Рация|Рація
+NgramVoiceCave|Cave|Пещера|Печера
+FtSwipe|Three-way message swipe|Свайп в три стороны|Свайп у три боки
+FtSwipeInfo|Swipe a message left and keep the finger down: up forwards it, down copies or saves it. Replaces the swipe actions list.|Потяните сообщение влево и не отпускайте: вверх — переслать, вниз — скопировать или сохранить. Заменяет список действий свайпа.|Потягніть повідомлення вліво й не відпускайте: вгору — переслати, вниз — скопіювати або зберегти. Замінює список дій свайпу.
+FtHoldReact|Hold to react|Реакция удержанием|Реакція утриманням
+FtHoldReactInfo|Double-tap a message, hold the second tap and slide to a reaction.|Коснитесь сообщения дважды, удержите второе касание и проведите к реакции.|Торкніться повідомлення двічі, утримайте другий дотик і проведіть до реакції.
+FtDial|Schedule by dial|Диск отложенной отправки|Диск відкладеного надсилання
+FtDialInfo|Hold Send and slide left: send times open around your finger.|Удержите кнопку отправки и ведите палец влево: вокруг откроются варианты времени.|Утримайте кнопку надсилання й ведіть палець вліво: навколо відкриються варіанти часу.
+NgramDialMinutes|%1$d min|%1$d мин|%1$d хв
+NgramDialHours|%1$d h|%1$d ч|%1$d год
+NgramDialIn|In %1$s, %2$s|Через %1$s, %2$s|Через %1$s, %2$s
+NgramDialToday|today at %1$s|сегодня в %1$s|сьогодні о %1$s
+NgramDialTomorrow|tomorrow at %1$s|завтра в %1$s|завтра о %1$s
+NgramDialMorning|9:00|9:00|9:00
+NgramDialCustom|Choose date and time|Выбрать дату и время|Вибрати дату й час
+NgramDialDone|Scheduled: %1$s|Запланировано: %1$s|Заплановано: %1$s
+FtPrices|Prices in your currency|Цены в своей валюте|Ціни у своїй валюті
+FtPricesInfo|Prices in messages are highlighted: tap one to convert it. The currency is chosen in the settings of inline results.|Цены в сообщениях подсвечены: нажмите, чтобы пересчитать. Валюта выбирается в настройках подсказок в поле ввода.|Ціни в повідомленнях підсвічені: натисніть, щоб перерахувати. Валюта вибирається в налаштуваннях підказок у полі введення.
+NgramPriceLoading|Getting the rates…|Загружаю курсы…|Завантажую курси…
+FtUnreadSwipe|Swipe to unread|Свайп к непрочитанным|Свайп до непрочитаних
+FtUnreadSwipeInfo|Pull a chat up past its last message: the chats with unread messages open over the input.|Потяните чат вверх за последнее сообщение: над полем ввода появятся чаты с непрочитанными.|Потягніть чат вгору за останнє повідомлення: над полем введення з'являться чати з непрочитаними.
+NgramUnreadChats|Unread chats|Непрочитанные чаты|Непрочитані чати
+NgramUnreadNone|Everything is read|Всё прочитано|Усе прочитано
+FtWordBan|Word ban|Бан слов|Бан слів
+FtWordBanInfo|Select a word in someone's message and ban it: in this chat it is covered or replaced, for you only.|Выделите слово в чужом сообщении и забаньте: в этом чате оно будет закрыто или заменено, только у вас.|Виділіть слово в чужому повідомленні й забаньте: у цьому чаті воно буде закрите або замінене, лише у вас.
+FtAnswered|Already answered|На это уже отвечали|На це вже відповідали
+FtAnsweredInfo|While you type a question in a group, its answer from earlier messages appears over the input. The search runs on the phone.|Пока вы пишете вопрос в группе, над полем ввода появится ответ из прошлых сообщений. Поиск идёт на телефоне.|Поки ви пишете запитання в групі, над полем введення з'явиться відповідь із минулих повідомлень. Пошук іде на телефоні.
+NgramAnswered|Already answered|Уже отвечали|Уже відповідали
+NgramBanWord|Ban word|Забанить слово|Забанити слово
+NgramBanTitle|Ban a word|Забанить слово|Забанити слово
+NgramBanStrip|Cover|Закрыть|Закрити
+NgramBanReplace|Replace|Заменить|Замінити
+NgramBanHint|Your text or emoji|Свой текст или эмодзи|Свій текст або емодзі
+NgramBanSimilar|Similar words|Похожие слова|Схожі слова
+NgramBanSimilarInfo|Other forms and stretched spelling too|Другие формы и растянутое написание тоже|Інші форми та розтягнуте написання теж
+NgramBanTime|For how long|На сколько|На скільки
+NgramBanForever|Forever|Навсегда|Назавжди
+NgramBanDo|Ban «%1$s»|Забанить «%1$s»|Забанити «%1$s»
+NgramBanDone|«%1$s» is banned in this chat|«%1$s» в этом чате скрыто|«%1$s» у цьому чаті приховано
+NgramBanShow|Show words|Показать слова|Показати слова
+NgramBanHide|Hide words|Скрыть слова|Сховати слова
+NgramUnban|Unban «%1$s»|Разбанить «%1$s»|Розбанити «%1$s»
+FtStay|Reply without scrolling|Ответ без прокрутки|Відповідь без прокручування
+FtStayInfo|A message sent from the middle of a chat leaves you where you were reading.|Если отправить сообщение из середины чата, вы останетесь там, где читали.|Якщо надіслати повідомлення із середини чату, ви залишитеся там, де читали.
+FtBlackHole|Black hole|Чёрная дыра|Чорна діра
+FtBlackHoleInfo|Clearing the history pulls the messages into a black hole.|При очистке истории сообщения затягивает в чёрную дыру.|Під час очищення історії повідомлення затягує в чорну діру.
+NgramSentBelow|Sent. You are where you were reading.|Отправлено. Вы там же, где читали.|Надіслано. Ви там само, де читали.
+NgramSentShow|Show|Показать|Показати
+FtCooldown|Cooldown|Не пиши ночью|Не пиши вночі
+FtCooldownInfo|Lock a private chat for the night. To send a message anyway, catch the duck 6 times out of 8.|Закройте личный чат на ночь. Чтобы всё-таки написать, поймайте утку 6 раз из 8.|Закрийте особистий чат на ніч. Щоб усе-таки написати, спіймайте качку 6 разів із 8.
+NgramCooldownTitle|Big night out?|Весёлая ночь?|Весела ніч?
+NgramCooldownInfo|Tonight a message to %1$s goes out only after a reflex game. The lock can be turned off in 12 hours, and %1$s will not know about it.|Этой ночью сообщение в чат «%1$s» уйдёт только после игры на реакцию. Отключить можно через 12 часов, собеседник об этом не узнает.|Цієї ночі повідомлення в чат «%1$s» піде лише після гри на реакцію. Вимкнути можна через 12 годин, співрозмовник про це не дізнається.
+NgramCooldownOnInfo|The chat is locked from %1$s until %2$s.|Чат закрыт с %1$s до %2$s.|Чат закрито з %1$s до %2$s.
+NgramCooldownFrom|From|С|З
+NgramCooldownUntil|Until|До|До
+NgramCooldownLock|Lock for tonight|Закрыть на эту ночь|Закрити на цю ніч
+NgramCooldownOn|%1$s is locked from %2$s until %3$s|Чат с %1$s закрыт с %2$s до %3$s|Чат із %1$s закрито з %2$s до %3$s
+NgramCooldownOff|Turn off|Отключить|Вимкнути
+NgramCooldownOffAt|Can be turned off at %1$s|Отключить можно в %1$s|Вимкнути можна о %1$s
+NgramCooldownStop|It is %1$s. Sure?|Сейчас %1$s. Точно?|Зараз %1$s. Точно?
+NgramCooldownGame|You locked this chat for the night. Catch the duck 6 times out of 8 and the message is yours to send.|Вы закрыли этот чат на ночь. Поймайте утку 6 раз из 8, и сообщение можно отправить.|Ви закрили цей чат на ніч. Спіймайте качку 6 разів із 8, і повідомлення можна надіслати.
+NgramCooldownStart|Check reflexes|Проверить реакцию|Перевірити реакцію
+NgramCooldownCancel|Do not send|Не отправлять|Не надсилати
+NgramCooldownAgain|Try again in %1$s|Ещё раз через %1$s|Ще раз через %1$s
+NgramCooldownWon|Reflexes look fine|Реакция в порядке|Реакція в порядку
+NgramCooldownWonInfo|You can send it.|Можно отправлять.|Можна надсилати.
+NgramCooldownSend|Send now|Отправить|Надіслати
+NgramCooldownLost|Not your sharpest moment|Не лучший момент|Не найкращий момент
+NgramCooldownLostInfo|Ducks caught: %1$d of %2$d. The message is still in the field, sleep on it.|Поймано уток: %1$d из %2$d. Сообщение осталось в поле, утро вечера мудренее.|Спіймано качок: %1$d із %2$d. Повідомлення лишилося в полі, ранок мудріший за вечір.
+FtPinch|Panel size with two fingers|Размер панели щипком|Розмір панелі щипком
+FtPinchInfo|Pinch or spread the emoji, the stickers and the GIFs to see more of them or to see them larger. Each keeps its own size.|Сведите или разведите пальцы на эмодзи, стикерах и GIF, чтобы видеть больше или крупнее. Размер запоминается отдельно.|Зведіть або розведіть пальці на емодзі, стікерах і GIF, щоб бачити більше або крупніше. Розмір запам'ятовується окремо.
+FtNotes|Notes to words and time capsule|Заметки к словам и капсула времени|Нотатки до слів і капсула часу
+FtNotesInfo|Select text in the input field: attach a note to a word or seal the text until a chosen time. Other apps will show a link.|Выделите текст в поле ввода: добавьте к слову заметку или запечатайте текст до нужного времени. В других приложениях это будет ссылка.|Виділіть текст у полі введення: додайте до слова нотатку або запечатайте текст до потрібного часу. В інших застосунках це буде посилання.
+FtMultiReply|Reply to several messages|Ответ на несколько сообщений|Відповідь на кілька повідомлень
+FtMultiReplyInfo|Select 2 to 5 messages and tap Reply: they come as quotes in one answer.|Выберите от 2 до 5 сообщений и нажмите «Ответить»: они войдут цитатами в один ответ.|Виберіть від 2 до 5 повідомлень і натисніть «Відповісти»: вони увійдуть цитатами в одну відповідь.
+FtPostDrafts|Post drafts|Черновики постов|Чернетки дописів
+FtPostDraftsInfo|Several text drafts for each of your channels, in the menu of the channel. They are kept on this device.|Несколько текстовых черновиков для каждого вашего канала, в меню канала. Хранятся на этом устройстве.|Кілька текстових чернеток для кожного вашого каналу, у меню каналу. Зберігаються на цьому пристрої.
+FtSimilarPosts|Notify about similar|Сообщать о похожих|Сповіщати про схожі
+FtSimilarPostsInfo|A muted channel still notifies you about posts with the words you choose. Hold a post to choose them.|Канал без звука всё равно сообщит о постах с выбранными словами. Удерживайте пост, чтобы их выбрать.|Канал без звуку все одно сповістить про дописи з вибраними словами. Утримуйте допис, щоб їх вибрати.
+FtCompare|Before and after|До и после|До і після
+FtCompareInfo|Two photos of one album lie over each other with a divider to drag: hold the album and choose Compare.|Два фото из альбома накладываются друг на друга, между ними шторка: удерживайте альбом и выберите «Сравнить».|Два фото з альбому накладаються одне на одне, між ними шторка: утримуйте альбом і виберіть «Порівняти».
+NgramNote|Note|Заметка|Нотатка
+NgramNoteTo|Note to «%1$s»|Заметка к «%1$s»|Нотатка до «%1$s»
+NgramNoteHint|What it means|Что это значит|Що це означає
+NgramCapsule|Time capsule|Капсула времени|Капсула часу
+NgramCapsuleOpen|The capsule is open|Капсула открылась|Капсула відкрилася
+NgramCapsuleClosed|It opens %1$s.|Откроется %1$s.|Відкриється %1$s.
+NgramCapsuleSeal|Seal|Запечатать|Запечатати
+NgramCapsuleUntil|Sealed until %1$s|Запечатано до %1$s|Запечатано до %1$s
+NgramCapsuleLong|A capsule holds up to %1$d characters.|В капсулу помещается до %1$d символов.|У капсулу вміщується до %1$d символів.
+NgramCompare|Compare|Сравнить|Порівняти
+NgramBefore|Before|До|До
+NgramAfter|After|После|Після
+NgramSimilarInfo|The channel stays muted, but a post with any of these words will notify you.|Канал останется без звука, но о посте с любым из этих слов придёт уведомление.|Канал залишиться без звуку, але про допис із будь-яким із цих слів надійде сповіщення.
+NgramSimilarHint|Your words, separated by commas|Свои слова через запятую|Свої слова через кому
+NgramSimilarOn|You will be notified about such posts|О таких постах придёт уведомление|Про такі дописи надійде сповіщення
+NgramSimilarOff|The channel is fully muted|Канал полностью без звука|Канал повністю без звуку
+NgramDraftSave|Save the current text|Сохранить текущий текст|Зберегти поточний текст
+NgramDraftsEmpty|No drafts yet. Write a post and save it here.|Черновиков пока нет. Напишите пост и сохраните его здесь.|Чернеток поки немає. Напишіть допис і збережіть його тут.
+FtSuggestReply|Suggest a reply|Подсказать ответ|Підказати відповідь
+FtSuggestReplyInfo|Hold a message: your AI service offers three short replies. Nothing is sent without you.|Удерживайте сообщение: ваш сервис ИИ предложит три коротких ответа. Без вас ничего не отправится.|Утримуйте повідомлення: ваш сервіс ШІ запропонує три короткі відповіді. Без вас нічого не надішлеться.
+NgramSuggestConsent|The message and up to 6 before it will be sent to %1$s, the service you chose in the AI settings. Continue?|Сообщение и до 6 предыдущих уйдут в %1$s — сервис, который вы выбрали в настройках ИИ. Продолжить?|Повідомлення і до 6 попередніх надійдуть до %1$s — сервісу, який ви вибрали в налаштуваннях ШІ. Продовжити?
+NgramSuggestWait|Thinking of replies…|Придумываю ответы…|Вигадую відповіді…
+FtFindPhotos|Find in photos|Поиск по фото|Пошук за фото
+FtFindPhotosInfo|In the search of a chat type what is on the photo and choose “Find in photos” in the filters. Photos are recognised on the device.|В поиске по чату напишите, что на фото, и выберите «Поиск по фото» в фильтрах. Фото распознаются на устройстве.|У пошуку в чаті напишіть, що на фото, і виберіть «Пошук за фото» у фільтрах. Фото розпізнаються на пристрої.
+NgramPhotosTitle|Photos: %1$s|Фото: %1$s|Фото: %1$s
+NgramPhotosEmpty|Type what is on the photo first|Сначала напишите, что на фото|Спочатку напишіть, що на фото
+NgramPhotosWord|I do not know these words. Try simpler ones: cat, sea, car, food.|Не знаю таких слов. Попробуйте проще: кот, море, машина, еда.|Не знаю таких слів. Спробуйте простіше: кіт, море, машина, їжа.
+NgramPhotosProgress|Looked at %1$d of %2$d, found %3$d|Просмотрено %1$d из %2$d, найдено %3$d|Переглянуто %1$d з %2$d, знайдено %3$d
+NgramPhotosFound|Found: %1$d|Найдено: %1$d|Знайдено: %1$d
+NgramPhotosNone|Nothing found among the photos stored in this chat|Среди сохранённых фото этого чата ничего не нашлось|Серед збережених фото цього чату нічого не знайшлося
+NgramPhotosFailed|Recognition is not available: Google Play services are needed|Распознавание недоступно: нужны сервисы Google Play|Розпізнавання недоступне: потрібні сервіси Google Play
+FtScratch|Scratch card|Скретч-карта|Скретч-картка
+FtScratchInfo|Send a photo under a cover that is rubbed off with a finger: choose a photo, then ⋮. Other apps show an ordinary spoiler.|Отправьте фото под слоем, который стирают пальцем: выберите фото, затем ⋮. В других приложениях это обычный спойлер.|Надішліть фото під шаром, який стирають пальцем: виберіть фото, потім ⋮. В інших застосунках це звичайний спойлер.
+NgramScratchPlain|Plain cover|Без рисунка|Без малюнка
+NgramScratchHint|Tap and scratch|Нажмите и сотрите|Натисніть і зітріть
+FtPhotoQuote|Reply to a part|Ответить на фрагмент|Відповісти на фрагмент
+FtPhotoQuoteInfo|Hold a photo and choose the part you reply to. Other apps show an ordinary reply to the photo.|Удерживайте фото и выделите часть, на которую отвечаете. В других приложениях это обычный ответ на фото.|Утримуйте фото і виділіть частину, на яку відповідаєте. В інших застосунках це звичайна відповідь на фото.
+NgramRegionTitle|Choose a part|Выделите фрагмент|Виділіть фрагмент
+NgramRegionShown|Part of the photo|Фрагмент фото|Фрагмент фото
+NgramRegionGo|Go to the photo|Перейти к фото|Перейти до фото
+FtClips|Clips|Клипы|Кліпи
+FtClipsInfo|Short videos of channels, one to a screen: recommended by Telegram or from your channels. In the main menu.|Короткие видео каналов, по одному на экран: рекомендации Telegram или ваши каналы. В главном меню.|Короткі відео каналів, по одному на екран: рекомендації Telegram або ваші канали. У головному меню.
+NgramClipsForYou|For you|Для вас|Для вас
+NgramClipsAdded|Added|Мои каналы|Мої канали
+NgramClipsNoneForYou|Telegram has no recommendations for you yet|У Telegram пока нет рекомендаций для вас|У Telegram поки немає рекомендацій для вас
+NgramClipsNoneAdded|There are no short videos in your channels|В ваших каналах нет коротких видео|У ваших каналах немає коротких відео
+NgramClipsLike|Like|Нравится|Подобається
+NgramClipsJoined|Joined|Вы подписались|Ви підписалися
+NgramClipsSound|Turn the sound on|Включить звук|Увімкнути звук
+NgramClipsMute|Mute|Выключить звук|Вимкнути звук
+NgramClipsHide|Not interested in this channel|Не интересует этот канал|Не цікавить цей канал
+NgramClipsProtected|This channel does not allow sharing|Этот канал запрещает пересылку|Цей канал забороняє пересилання
+FtOnePhoto|One photo of an album|Одно фото из альбома|Одне фото з альбому
+FtOnePhotoInfo|Hold a photo of an album to reply to it or to select it alone.|Удерживайте фото в альбоме, чтобы ответить на него или выбрать только его.|Утримуйте фото в альбомі, щоб відповісти на нього або вибрати лише його.
+NgramOnePhotoSelect|Select only this one|Выбрать только его|Вибрати лише його
+FtScreenQuality|Screen sharing quality|Качество показа экрана|Якість показу екрана
+FtScreenQualityInfo|Asks how sharp and how smooth the picture should be before you share the screen.|Перед показом экрана спрашивает, насколько чёткой и плавной должна быть картинка.|Перед показом екрана запитує, наскільки чіткою та плавною має бути картинка.
+NgramScreenAuto|As Telegram decides|Как решит Telegram|Як вирішить Telegram
+NgramScreenSmooth|Smooth: up to 720p, 60 frames|Плавно: до 720p, 60 кадров|Плавно: до 720p, 60 кадрів
+NgramScreenSharp|Sharp: up to 1080p, 30 frames|Чётко: до 1080p, 30 кадров|Чітко: до 1080p, 30 кадрів
+NgramScreenText|For text: up to 1440p, 15 frames|Для текста: до 1440p, 15 кадров|Для тексту: до 1440p, 15 кадрів
+FtVideoNotes|Notes on a video|Заметки к видео|Нотатки до відео
+FtVideoNotesInfo|In the menu of an open video: notes on its moments, sent as one reply. A tap on a time opens the video there.|В меню открытого видео: заметки к его моментам одним ответом. Нажатие на время открывает видео с этого места.|У меню відкритого відео: нотатки до його моментів однією відповіддю. Натискання на час відкриває відео з цього місця.
+NgramVideoNoteHint|What is at this moment|Что в этот момент|Що в цей момент
+NgramVideoNoteAt|Note at|Заметка на|Нотатка на
+NgramVideoNoteMore|Add more|Добавить ещё|Додати ще
+NgramVideoNoteClear|Clear all|Очистить все|Очистити всі
+FtGramRequest|Ask for GRAM|Попросить GRAM|Попросити GRAM
+FtGramRequestInfo|A button next to Send in the GRAM tab: a message with the sum and a link that opens the wallet.|Кнопка рядом с «Отправить» на вкладке GRAM: сообщение с суммой и ссылкой, которая открывает кошелёк.|Кнопка поруч із «Надіслати» на вкладці GRAM: повідомлення із сумою та посиланням, яке відкриває гаманець.
+NgramGramRequest|Request|Попросить|Попросити
+NgramGramAsk|Please send me %1$s GRAM|Пришли мне %1$s GRAM|Надішли мені %1$s GRAM
+NgramGramPay|Open the wallet|Открыть кошелёк|Відкрити гаманець
+FtParty|Party|Вечеринка|Вечірка
+FtPartyInfo|In the menu of a chat: a mirror ball with beams of light. A tap changes the colours, a swipe spins it, holding it ends the party. Only you see it.|В меню чата: зеркальный шар с лучами света. Нажатие меняет цвета, свайп раскручивает, удержание заканчивает вечеринку. Видите только вы.|У меню чату: дзеркальна куля з променями світла. Натискання змінює кольори, свайп розкручує, утримання завершує вечірку. Бачите лише ви.
+FtGiftStats|Gift statistics|Статистика подарков|Статистика подарунків
+FtGiftStatsInfo|A price scale of the collection in the value window of a gift.|Шкала цен коллекции в окне стоимости подарка.|Шкала цін колекції у вікні вартості подарунка.
+NgramGiftFloor|Lowest|Минимум|Мінімум
+NgramGiftAverage|Average|Средняя|Середня
+NgramGiftLast|Last sale|Последняя|Остання
+NgramGiftThis|This gift|Этот подарок|Цей подарунок
+NgramGiftCompare|Against the lowest|К минимальной цене|До мінімальної ціни
+NgramGiftOnSale|On sale now|Сейчас в продаже|Зараз у продажу
+NgramGiftAbove|%1$d%% above|на %1$d%% выше|на %1$d%% вище
+NgramGiftBelow|%1$d%% below|на %1$d%% ниже|на %1$d%% нижче
+FtStoryAi|Change a story photo with AI|Правка фото истории с ИИ|Правка фото історії з ШІ
+FtStoryAiInfo|Circle a place on the photo and say what should be there. Needs a service in the AI settings that can edit pictures.|Обведите место на фото и напишите, что там должно быть. Нужен сервис в настройках ИИ, который умеет править картинки.|Обведіть місце на фото й напишіть, що там має бути. Потрібен сервіс у налаштуваннях ШІ, який вміє правити зображення.
+NgramStoryAiCircle|Circle what to change|Обведите, что изменить|Обведіть, що змінити
+NgramStoryAiHint|What should be here|Что здесь должно быть|Що тут має бути
+NgramStoryAiModel|Picture model|Модель для картинок|Модель для зображень
+NgramStoryAiModelInfo|The name of the model that edits pictures. It is used with the address and the key of the service chosen in the AI settings.|Название модели, которая правит картинки. Адрес и ключ берутся у сервиса, выбранного в настройках ИИ.|Назва моделі, яка править зображення. Адреса й ключ беруться в сервісу, вибраного в налаштуваннях ШІ.
+NgramStoryAiConsent|The photo and your text will be sent to %1$s, the service you chose in the AI settings.|Фото и ваш текст уйдут в %1$s — сервис, который вы выбрали в настройках ИИ.|Фото й ваш текст підуть у %1$s — сервіс, який ви вибрали в налаштуваннях ШІ.
+NgramStoryAiNoService|The service chosen in the AI settings cannot edit pictures|Сервис из настроек ИИ не умеет править картинки|Сервіс із налаштувань ШІ не вміє правити зображення
+NgramStoryAiFailed|The picture could not be made|Не получилось сделать картинку|Не вдалося зробити зображення
+FtExQuick|Quick photos and stickers|Быстрые фото и стикеры|Швидкі фото й стікери
+FtExQuickInfo|Hold the paperclip or the sticker button to pick a recent one.|Удерживайте скрепку или кнопку стикеров, чтобы выбрать из последних.|Утримуйте скріпку або кнопку стікерів, щоб вибрати з останніх.
+FtExExport|Messages as a picture|Сообщения картинкой|Повідомлення зображенням
+FtExExportInfo|Makes a clean picture of the chosen messages, or of a screenshot of the chat.|Делает чистую картинку из выбранных сообщений или скриншота чата.|Робить чисте зображення з вибраних повідомлень або знімка чату.
+NgramIconDefault|Ngram|Ngram|Ngram
+NgramIconMonet|Material You|Material You|Material You
+NgramIconStonks|Stonks|Стонкс|Стонкс
+NgramIconFine|Everything is fine|Всё нормально|Усе нормально
+NgramIconGoose|Goose with a knife|Гусь с ножом|Гусак з ножем
+NgramIconCapybara|Capybara|Капибара|Капібара
+NgramIconShiba|Much wow|Вау, такой мессенджер|Вау, такий месенджер
+NgramIconCool|Deal with it|Смирись|Змирися
+NgramIconBread|Cat in bread|Кот в хлебе|Кіт у хлібі
+NgramIconBanana|Modern art|Современное искусство|Сучасне мистецтво
+NgramIconRainbow|Rainbow flight|Радужный полёт|Райдужний політ
+NgramIconLoading|99%|99 %|99 %
+NgramIconBsod|Blue screen|Синий экран|Синій екран
+NgramIconMissing|Missing texture|Текстура не найдена|Текстуру не знайдено
+NgramIconMatrix|Digital rain|Цифровой дождь|Цифровий дощ
+NgramIconBlock|Pixel block|Пиксельный блок|Піксельний блок
+NgramIconBliss|Green hill|Зелёный холм|Зелений пагорб
+NgramIconVaporwave|Vaporwave|Вейпорвейв|Вейпорвейв
+NgramIconCassette|Mixtape|Кассета|Касета
+NgramIconMidnight|Midnight|Полночь|Північ
+NgramIconGold|Gold|Золото|Золото

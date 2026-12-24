@@ -1488,7 +1488,7 @@ public class LinkManager {
     }
 
     private boolean handleSendGrams(Uri uri) {
-        if (!getMessagesController().config.walletAvailable.get()) return false;
+        if (!getMessagesController().walletAvailable()) return false;
         final Uri tonConnectUri = parseTonConnectStartApp(uri.getQueryParameter("startapp"));
         if (tonConnectUri != null) {
             handleTc(tonConnectUri);
@@ -1566,7 +1566,7 @@ public class LinkManager {
     }
 
     private boolean handleTon(Uri uri) {
-        if (!getMessagesController().config.walletAvailable.get()) return false;
+        if (!getMessagesController().walletAvailable()) return false;
         uri = normalizeTgUri(uri);
 
         final List<String> _segments = uri.getPathSegments();
