@@ -58,6 +58,7 @@ import org.simplifiles.archive.ArchiveExtractionOptions
 import org.simplifiles.archive.ExtractionTargetPolicy
 import org.simplifiles.archive.security.SecurityPolicy
 import org.simplifiles.files.OverwritePolicy
+import org.ngram.core.NgramCore
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.BuildVars
@@ -92,6 +93,15 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
 
     companion object {
         private val VERSION_PATTERN = Pattern.compile("^(>=|<=|==|>|<)(.+)$")
+        private val ID_PATTERN = Regex("^[a-zA-Z][a-zA-Z0-9_-]{1,31}$")
+        private val REQUIREMENTS_SEPARATOR = Regex(",(?!\\s*[<>=!~(])")
+
+        /** Stands for None in the settings cache. */
+        private val NO_VALUE = Any()
+
+        /** Module names by directory; a directory that has changed since is read again. */
+        private val moduleNames = ConcurrentHashMap<String, Pair<Long, Set<String>>>()
+
         private val SDK_REQUIRED_MODULES = arrayOf(
             "_sdk_version",
             "base_plugin",
@@ -165,7 +175,16 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
         }
 
         private fun topLevelModuleNames(dir: File?): Set<String> {
-            val files = dir?.listFiles() ?: return emptySet()
+            if (dir == null) {
+                return emptySet()
+            }
+            val modified = dir.lastModified()
+            moduleNames[dir.path]?.let { if (it.first == modified) return it.second }
+            return readModuleNames(dir).also { moduleNames[dir.path] = modified to it }
+        }
+
+        private fun readModuleNames(dir: File): Set<String> {
+            val files = dir.listFiles() ?: return emptySet()
             val names = HashSet<String>()
             for (file in files) {
                 val name = file.name
@@ -184,7 +203,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
 
     val pluginInstances = ConcurrentHashMap<String, PyObject>()
 
-    private val settingsCache = ConcurrentHashMap<String, ConcurrentHashMap<String, Any?>>()
+    private val settingsCache = ConcurrentHashMap<String, ConcurrentHashMap<String, Any>>()
 
     private val dependencyPaths = ConcurrentHashMap.newKeySet<String>()
     private val lifecycleGeneration = AtomicInteger()
@@ -198,6 +217,13 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
 
     @Volatile
     var basePluginClass: PyObject? = null
+
+    /** `_call_hook` of the SDK: answers None right in Python when a hook is not overridden or changes nothing. */
+    @Volatile
+    private var hookDispatcher: PyObject? = null
+
+    /** The plugins folder has been read by Python after its last change. Used on the plugins queue only. */
+    private var importCachesFresh = false
 
     private fun getPluginsController(): PluginsController {
         return PluginsController.getInstance()
@@ -247,8 +273,12 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
 
         val currentPython = python ?: throw Exception("Python interpreter is not initialized")
         return try {
-            currentPython.getModule("base_plugin")["BasePlugin"]
-                ?.also { basePluginClass = it }
+            val module = currentPython.getModule("base_plugin")
+            module["BasePlugin"]
+                ?.also {
+                    hookDispatcher = module["_call_hook"]
+                    basePluginClass = it
+                }
                 ?: throw Exception("BasePlugin class is missing from the Python SDK")
         } catch (t: Throwable) {
             throw Exception("Failed to initialize Python plugin runtime", t)
@@ -415,6 +445,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
     private fun stopAndUnloadSdk() {
         val currentPython = python ?: return
         basePluginClass = null
+        hookDispatcher = null
         val sys = currentPython.getModule("sys")
         val sysModules = sys["modules"]
         try {
@@ -638,6 +669,9 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
                 return@runOnPluginsQueue
             }
 
+            // the files do not change while they are loaded: once for all is enough
+            invalidateImportCaches(getPluginsController().pluginsDir)
+            importCachesFresh = true
             for (file in pluginFiles) {
                 val pluginId = file.name.substring(0, file.name.length - 3)
                 var validationResult: PluginsController.PluginValidationResult? = null
@@ -675,6 +709,8 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
                     getPluginsController().plugins[pluginId] = plugin
                 }
             }
+
+            importCachesFresh = false
 
             getPluginsController().notifyPluginsChanged()
             val enabledCount =
@@ -784,6 +820,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
             disableShadowedPlugins(pluginId, File(path).name, modules)
         }
 
+        importCachesFresh = false
         val sysPath = getPython()?.getModule("sys")?.get("path")
         if (sysPath != null) {
             for (i in paths.size - 1 downTo 0) {
@@ -1014,14 +1051,24 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
                 evictPluginModule(sysModules, pluginId, moduleDir)
             }
 
-            val pathImporterCache = sys["path_importer_cache"]
+        } catch (e: PyException) {
+            FileLog.e("Failed to refresh import caches for $pluginId", e)
+        }
+        if (!importCachesFresh) {
+            invalidateImportCaches(moduleDir)
+        }
+    }
+
+    private fun invalidateImportCaches(moduleDir: File?) {
+        val currentPython = python ?: return
+        try {
+            val pathImporterCache = currentPython.getModule("sys")["path_importer_cache"]
             if (moduleDir != null && pathImporterCache != null) {
                 pathImporterCache.callAttr("pop", moduleDir.absolutePath, null)
             }
-
             currentPython.getModule("importlib").callAttr("invalidate_caches")
         } catch (e: PyException) {
-            FileLog.e("Failed to refresh import caches for $pluginId", e)
+            FileLog.e("Failed to refresh import caches", e)
         }
     }
 
@@ -1371,7 +1418,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
                 )
             }
 
-            if (!requireNotNull(id).matches(Regex("^[a-zA-Z][a-zA-Z0-9_-]{1,31}$"))) {
+            if (!requireNotNull(id).matches(ID_PATTERN)) {
                 return PluginsController.PluginValidationResult(
                     null,
                     "Plugin '__id__' must be 2-32 characters long, start with a letter, and contain only latin letters, numbers, dashes and underscores."
@@ -1460,7 +1507,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
             val requirements = metadataMap["requirements"]
             if (!requirements.isNullOrEmpty()) {
                 metadata.setRequirements(
-                    requirements.split(Regex(",(?!\\s*[<>=!~(])"))
+                    requirements.split(REQUIREMENTS_SEPARATOR)
                         .map { it.trim() }
                         .filter { it.isNotEmpty() }
                 )
@@ -1737,6 +1784,12 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
         }
     }
 
+    @Throws(PyException::class)
+    private fun callHook(instance: PyObject, name: String, vararg args: Any?): PyObject? {
+        val dispatcher = hookDispatcher ?: return instance.callAttr(name, *args)
+        return dispatcher.call(instance, name, *args)
+    }
+
     private fun interface PyMethodCaller<T> {
         @Throws(PyException::class)
         fun call(instance: PyObject, value: T?): PyObject?
@@ -1824,7 +1877,8 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
             TLObject::class.java,
             PluginsConstants.REQUEST,
             { instance, value ->
-                instance.callAttr(
+                callHook(
+                    instance,
                     "pre_request_hook",
                     requestName,
                     account,
@@ -1852,7 +1906,8 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
 
         if (pluginInstance != null) {
             try {
-                val pyResult = pluginInstance.callAttr(
+                val pyResult = callHook(
+                    pluginInstance,
                     "post_request_hook",
                     requestName,
                     account,
@@ -1930,7 +1985,8 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
             TLRPC.Update::class.java,
             PluginsConstants.UPDATE,
             { instance, value ->
-                instance.callAttr(
+                callHook(
+                    instance,
                     "on_update_hook",
                     updateName,
                     account,
@@ -1958,7 +2014,8 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
             TLRPC.Updates::class.java,
             PluginsConstants.UPDATES,
             { instance, value ->
-                instance.callAttr(
+                callHook(
+                    instance,
                     "on_updates_hook",
                     containerName,
                     account,
@@ -1985,7 +2042,8 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
             SendMessagesHelper.SendMessageParams::class.java,
             PluginsConstants.PARAMS,
             { instance, value ->
-                instance.callAttr(
+                callHook(
+                    instance,
                     "on_send_message_hook",
                     account,
                     value
@@ -2026,6 +2084,9 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
             return metadata
         }
 
+        NgramCore.pluginMetadata(filePath)?.let { return it }
+
+        // unusual code: only Python itself can tell
         val currentPython = getPython()
         if (currentPython == null) {
             FileLog.e("Python engine not initialized, cannot parse metadata for $filePath")
@@ -2048,16 +2109,18 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
     }
 
     override fun getPluginSetting(pluginId: String, key: String, defaultValue: Any?): Any? {
-        val pluginCache = settingsCache[pluginId]
-        if (pluginCache != null && pluginCache.containsKey(key)) {
-            return pluginCache[key]
-        }
+        // taken before the question: an answer that is already outdated goes into a map nobody reads
+        val pluginCache = settingsCache.computeIfAbsent(pluginId) { ConcurrentHashMap() }
+        pluginCache[key]?.let { return if (it === NO_VALUE) defaultValue else it }
 
         val currentPython = getPython() ?: return defaultValue
         try {
             val pySettingsModule = currentPython.getModule("plugin_settings")
             val result = pySettingsModule.callAttr("get_setting", pluginId, key, defaultValue)
-                ?: return defaultValue
+            if (result == null) {
+                pluginCache[key] = NO_VALUE
+                return defaultValue
+            }
             val javaResult: Any = when (defaultValue) {
                 is Boolean -> result.toBoolean()
                 is Int -> result.toInt()
@@ -2067,7 +2130,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
                 null -> result.toJava(Any::class.java)
                 else -> result.toJava(defaultValue.javaClass)
             }
-            settingsCache.computeIfAbsent(pluginId) { ConcurrentHashMap() }[key] = javaResult
+            pluginCache[key] = javaResult
             return javaResult
         } catch (e: PyException) {
             FileLog.e("Failed to get plugin setting $pluginId/$key", e)
@@ -2076,7 +2139,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
     }
 
     override fun setPluginSetting(pluginId: String, key: String, value: Any?) {
-        settingsCache.computeIfAbsent(pluginId) { ConcurrentHashMap() }[key] = value
+        settingsCache.computeIfAbsent(pluginId) { ConcurrentHashMap() }[key] = value ?: NO_VALUE
         val currentPython = getPython() ?: return
         try {
             val pySettingsModule = currentPython.getModule("plugin_settings")
@@ -2084,6 +2147,10 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
         } catch (e: PyException) {
             FileLog.e("Failed to set plugin setting $pluginId/$key", e)
         }
+    }
+
+    internal fun forgetSettings(pluginId: String) {
+        settingsCache.remove(pluginId)
     }
 
     override fun clearPluginSettings(pluginId: String) {
@@ -2099,6 +2166,7 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
 
     override fun getAllPluginSettings(pluginId: String): Map<String, *>? {
         val currentPython = getPython() ?: return null
+        val pluginCache = settingsCache.computeIfAbsent(pluginId) { ConcurrentHashMap() }
         try {
             val pySettingsModule = currentPython.getModule("plugin_settings")
             val result = pySettingsModule.callAttr("get_all_settings", pluginId)
@@ -2109,7 +2177,9 @@ class PythonPluginsEngine : PluginsController.PluginsEngine {
                         javaMap[key.toString()] = value?.toJava(Any::class.java)
                     }
                 }
-                settingsCache[pluginId] = ConcurrentHashMap(javaMap)
+                for ((key, value) in javaMap) {
+                    pluginCache[key] = value ?: NO_VALUE
+                }
                 return javaMap
             }
         } catch (e: PyException) {

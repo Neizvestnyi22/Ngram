@@ -167,8 +167,14 @@
                 <data android:pathPattern=".*\\.plugin" />
                 <data android:pathPattern=".*\\.extera" />
                 <data android:pathPattern=".*\\.pill" />
-                
-                <data android:mimeType="application/*" />
+
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <!-- "Downloads" and most file managers do not put the name of a file into its address -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content" android:mimeType="application/octet-stream"/>
             </intent-filter>
 
             <intent-filter>

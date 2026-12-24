@@ -107,7 +107,7 @@ class BlackHole private constructor(context: Context, private val picture: Bitma
         @JvmStatic
         fun play(parent: ViewGroup?, list: View?) {
             if (parent == null || list == null || !list.isShown || list.width == 0 || list.height == 0) return
-            if (!Features.on(Feature.BLACK_HOLE) || !LiteMode.isEnabled(LiteMode.FLAGS_CHAT)) return
+            if (!Features.on(Feature.BLACK_HOLE) || LiteMode.isPowerSaverApplied()) return
             val picture = try {
                 // half the size is enough for a picture that moves all the time
                 Bitmap.createBitmap(list.width / 2, list.height / 2, Bitmap.Config.ARGB_8888).also {

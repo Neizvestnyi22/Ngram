@@ -28,7 +28,8 @@ ALLOWED_KEYS = {
 
 
 def _metadata_statements(source):
-    lines = source.splitlines(keepends=True)
+    # not splitlines(): it also breaks at form feeds and U+2028, and the rows of the tokenizer would not match
+    lines = list(io.StringIO(source))
     indent = 0
     start = None
     line_start = True

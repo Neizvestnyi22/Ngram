@@ -1130,7 +1130,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                 cachePeers(feed.users, feed.chats);
                 if (feed.read_max_position != null && isNewer(feed.read_max_position, state.readPosition)) state.readPosition = feed.read_max_position;
                 count = feed.messages.size();
-                for (TLRPC.Message message : feed.messages) if (addMessage(state, message)) added++;
+                // a page of hidden posts is not the end of the feed
+                for (TLRPC.Message message : feed.messages) if (addMessage(state, message) || org.ngram.feed.PostFilter.hides(message)) added++;
                 // Prefer the server cursor; older responses may only include messages.
                 if (feed.min_position != null) {
                     state.offset = feed.min_position;
@@ -1211,8 +1212,14 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         }
     }
 
+    private int postFilter = org.ngram.feed.PostFilter.getVersion();
+
     @Override public void onResume() {
         super.onResume();
+        if (postFilter != org.ngram.feed.PostFilter.getVersion()) {
+            postFilter = org.ngram.feed.PostFilter.getVersion();
+            for (int page = 0; page < 2; page++) if (feeds[page] != null && feeds[page].loaded) loadFeed(page, true);
+        }
         if (parentLayout == null || !parentLayout.isInPreviewMode()) hidePreviewBlur();
         checkFontSize();
         if (wasSelected && pager != null) {
@@ -1277,6 +1284,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         if (message == null || message instanceof TLRPC.TL_messageEmpty || message.peer_id == null) return false;
         String key = MessageObject.getDialogId(message) + ":" + message.id;
         if (!state.messageKeys.add(key)) return false;
+        if (org.ngram.feed.PostFilter.hides(message)) return false;
         MessageObject messageObject = new MessageObject(currentAccount, message, false, false);
         if (state == feeds[SEARCH]) messageObject.setQuery(searchQuery);
         FeedTelemetry.keepLowest(state.postIds, readKey(message), message.id);
@@ -2198,6 +2206,9 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             options.add(R.drawable.msg_block2, dontTranslateText(skipLanguage), () -> dontTranslate(skipLanguage)).makeMultiline(false);
         }
         options.add(R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
+        if (canSavePost(message)) options.add(R.drawable.msg_saved, getString(R.string.NgramClipsSave), () -> savePost(messages));
+        options.add(R.drawable.msg_link, getString(R.string.CopyLink), () -> copyLink(message));
+        options.add(R.drawable.msg_customize, getString(R.string.NgramPostFilter), () -> presentFragment(new org.ngram.feed.PostFilterActivity()));
         // It rests between the header and the tab bar, never under their pills.
         int[] location = new int[2];
         fragmentView.getLocationInWindow(location);
@@ -2286,6 +2297,15 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         String prefix = "https://" + getMessagesController().linkPrefix + "/";
         if (!TextUtils.isEmpty(username)) return prefix + username + "/" + message.getId();
         return prefix + "c/" + (-message.getDialogId()) + "/" + message.getId();
+    }
+
+    private boolean canSavePost(MessageObject message) {
+        return !message.messageOwner.noforwards && !getMessagesController().isPeerNoForwards(message.getDialogId());
+    }
+
+    private void savePost(ArrayList<MessageObject> messages) {
+        getSendMessagesHelper().sendMessage(new ArrayList<>(messages), getUserConfig().getClientUserId(), false, false, true, 0, 0);
+        BulletinFactory.of(this).createSimpleBulletin(R.raw.saved_messages, AndroidUtilities.replaceTags(getString(R.string.FwdMessageToSavedMessages))).show();
     }
 
     private void copyLink(MessageObject message) {
@@ -2824,7 +2844,10 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         if (skipLanguage != null) {
             previewItem(menu, !recommended, false, R.drawable.msg_block2, dontTranslateText(skipLanguage), () -> dontTranslate(skipLanguage)).setMultiline(false);
         }
-        previewItem(menu, !recommended && skipLanguage == null, true, R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
+        previewItem(menu, !recommended && skipLanguage == null, false, R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
+        if (canSavePost(message)) previewItem(menu, false, false, R.drawable.msg_saved, getString(R.string.NgramClipsSave), () -> savePost(messages));
+        previewItem(menu, false, false, R.drawable.msg_link, getString(R.string.CopyLink), () -> copyLink(message));
+        previewItem(menu, false, true, R.drawable.msg_customize, getString(R.string.NgramPostFilter), () -> presentFragment(new org.ngram.feed.PostFilterActivity()));
         haptic();
         preparePreviewBlur();
         carryTranslation(page, message);

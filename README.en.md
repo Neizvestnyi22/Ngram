@@ -29,7 +29,8 @@ for Android.
 - **Chats:** word bans in groups, answers found in the history, a reply to several messages, AI reply
   suggestions, notes on words, time capsules, post drafts, a night lock for a chat, prices in your currency, a voice
   changer, a dial for scheduled messages.
-- **Photos and videos:** Clips, search by what is on a photo (on the phone), a reply to a part of a photo,
+- **Photos and videos:** Clips (public posts on the topics you choose, a feed that learns on the phone, with the help of AI and your key if you like, comments over
+  the video), search by what is on a photo (on the phone), a reply to a part of a photo,
   before and after, scratch cards, actions for one photo of an album, notes on moments of a video, AI changes
   to a circled part of a story photo.
 - **Gestures and looks:** message swipes, hold to react, swipe to unread, pinch to resize the emoji panel,

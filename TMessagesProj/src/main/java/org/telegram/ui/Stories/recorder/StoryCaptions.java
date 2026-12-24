@@ -797,6 +797,11 @@ public class StoryCaptions {
      * A video's audio (a round video message, say) → 16 kHz mono floats, the first {@link #MAX_DURATION_MS} of it; null
      * when it has no audio. On a background thread.
      */
+    /** [NGRAM] Only the first {@code endMs}. */
+    public static float[] decodeAudio(File file, long endMs) throws Exception {
+        return decode(fromFile(file), 0, endMs, new long[1], null);
+    }
+
     public static float[] decodeAudio(File file) throws Exception {
         return decode(fromFile(file), 0, 0, new long[1], null);
     }

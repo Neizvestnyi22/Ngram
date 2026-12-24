@@ -1098,3 +1098,23 @@ class BasePlugin:
         except Exception as e:
             self.log(f"Error removing menu item {item_id}: {e}")
             return False
+
+
+_HOOK_DEFAULTS = {name: getattr(BasePlugin, name) for name in _HOOK_ACCOUNT_ARG}
+
+
+def _call_hook(plugin, name, *args):
+    """Calls a request, update or message hook for the app.
+
+    Returns None when there is nothing for the app to look at, so it does not have to come back for the strategy.
+    """
+    method = getattr(plugin, name)
+    if getattr(method, "__func__", None) is _HOOK_DEFAULTS[name]:
+        return None
+    result = method(*args)
+    try:
+        if result.strategy is HookStrategy.DEFAULT:
+            return None
+    except Exception:
+        pass
+    return result

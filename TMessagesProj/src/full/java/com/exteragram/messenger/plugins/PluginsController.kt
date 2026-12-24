@@ -48,6 +48,9 @@ import com.exteragram.messenger.utils.chats.ChatUtils
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import org.simplifiles.SimpliFiles
+import org.ngram.features.Feature
+import org.ngram.features.Features
+import org.ngram.features.FeaturesActivity
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.DispatchQueue
@@ -85,25 +88,25 @@ class PluginsController private constructor() : PluginsHooks {
         ConcurrentHashMap<String, CopyOnWriteArrayList<MenuItemRecord>>()
 
     private val hooks = ConcurrentHashMap<String, MutableSet<HookRecord>>()
-    private val interestedPluginsCache = ConcurrentHashMap<String, List<String>>()
 
     private val fileIconIdsByExtension = ConcurrentHashMap<String, Int>()
     private val fileIconDrawablesById = ConcurrentHashMap<Int, Drawable>()
     private val nextFileIconId = AtomicInteger(PLUGIN_FILE_ICON_ID_START)
 
-    @Volatile
-    private var substringMatchEventHooksCache: List<EventHookRecord> = emptyList()
+    /** Everything known about the hooks at one [version] of them. Built once, then only [interested] grows. */
+    private class HooksIndex(
+        val version: Int,
+        val exact: Map<String, List<EventHookRecord>>,
+        val substring: List<EventHookRecord>,
+        val members: Map<String, List<Member>>,
+    ) {
+        val interested = ConcurrentHashMap<String, List<String>>()
+    }
+
+    private val hooksVersion = AtomicInteger()
 
     @Volatile
-    private var exactMatchEventHooksCache: Map<String, List<EventHookRecord>> = emptyMap()
-
-    @Volatile
-    private var hookedMembersCache: Map<String, List<Member>> = emptyMap()
-
-    private val hooksCacheLock = Any()
-
-    @Volatile
-    private var hooksCacheDirty = true
+    private var hooksIndex = HooksIndex(-1, emptyMap(), emptyList(), emptyMap())
 
     @Volatile
     private var initialized = false
@@ -286,7 +289,7 @@ class PluginsController private constructor() : PluginsHooks {
                     watchdog.stop()
                     plugins.clear()
                     settings.clear()
-                    interestedPluginsCache.clear()
+                    hooksVersion.incrementAndGet()
                     initialized = false
                     val (callbacks, pending) = synchronized(this) {
                         stopping = false
@@ -422,7 +425,6 @@ class PluginsController private constructor() : PluginsHooks {
             val engine = getPluginEngine(pluginId)
             if (engine != null && pluginId != null) {
                 engine.setPluginEnabled(pluginId, enabled, callback)
-                interestedPluginsCache.clear()
             }
         }
     }
@@ -502,13 +504,26 @@ class PluginsController private constructor() : PluginsHooks {
                     LocaleController.formatString(R.string.PluginNotEnabled, file.getName()),
                     LocaleController.getString(R.string.Enable),
                     Bulletin.DURATION_LONG,
-                ) { fragment.presentFragment(PluginsActivity()) }
+                ) { enableAndInstall(fragment, params) }
                 .show()
             return
         }
 
         val engine = getPluginEngine(file) ?: return
         engine.showInstallDialog(fragment, params)
+    }
+
+    /** "Enable" under a plugin file: the engine starts and the installation goes on by itself. */
+    private fun enableAndInstall(fragment: BaseFragment, params: InstallPluginBottomSheet.PluginInstallParams?) {
+        if (!Features.on(Feature.PLUGINS)) {
+            fragment.presentFragment(FeaturesActivity())
+            return
+        }
+        pluginsEngine = true
+        editor.putBoolean("pluginsEngine", true).apply()
+        init {
+            AndroidUtilities.runOnUIThread { showInstallDialog(fragment, params) }
+        }
     }
 
     fun loadPluginSettings() {
@@ -682,8 +697,7 @@ class PluginsController private constructor() : PluginsHooks {
         val pluginHooks = hooks.computeIfAbsent(pluginId) { CopyOnWriteArraySet() }
         if (pluginHooks.add(newHook)) {
             FileLog.d(logMessage)
-            interestedPluginsCache.clear()
-            hooksCacheDirty = true
+            hooksVersion.incrementAndGet()
         }
     }
 
@@ -721,8 +735,7 @@ class PluginsController private constructor() : PluginsHooks {
                 }
 
                 FileLog.d(logMessage)
-                interestedPluginsCache.clear()
-                hooksCacheDirty = true
+                hooksVersion.incrementAndGet()
             }
         }
     }
@@ -765,8 +778,7 @@ class PluginsController private constructor() : PluginsHooks {
     }
 
     fun hasXposedHook(methodName: String, vararg declaringClasses: Class<*>): Boolean {
-        rebuildHooksCacheIfNeeded()
-        val members = hookedMembersCache[methodName] ?: return false
+        val members = currentHooksIndex().members[methodName] ?: return false
         return members.any { member -> declaringClasses.any { it == member.declaringClass } }
     }
 
@@ -784,8 +796,7 @@ class PluginsController private constructor() : PluginsHooks {
                     runCatching { record.cleanup() }.onFailure { FileLog.e(it) }
                 }
                 FileLog.d("Removed all (${pluginHooks.size}) hooks for plugin $pluginId")
-                interestedPluginsCache.clear()
-                hooksCacheDirty = true
+                hooksVersion.incrementAndGet()
             }
         }
     }
@@ -940,99 +951,83 @@ class PluginsController private constructor() : PluginsHooks {
         }
     }
 
+    /**
+     * Plugins with a hook for [eventName], the highest priority first. A plugin that is off stays in the list:
+     * hooks added in `on_plugin_load` come before the plugin is marked as enabled, and callers check it anyway.
+     */
     private fun getInterestedPluginIds(eventName: String?): List<String> {
         if (eventName.isNullOrEmpty()) {
             return Collections.emptyList()
         }
+        val index = currentHooksIndex()
+        if (index.exact.isEmpty() && index.substring.isEmpty()) {
+            return Collections.emptyList()
+        }
+        index.interested[eventName]?.let { return it }
 
-        var potentialPluginIds = interestedPluginsCache[eventName]
-        if (potentialPluginIds == null) {
-            rebuildHooksCacheIfNeeded()
-            val pluginMaxPriority = HashMap<String, Int>()
-
-            exactMatchEventHooksCache[eventName]?.forEach { record ->
-                val pluginId = record.getPluginId() ?: return@forEach
-                pluginMaxPriority.compute(pluginId) { _, value ->
-                    if (value == null) record.getPriority() else maxOf(value, record.getPriority())
-                }
+        val pluginMaxPriority = HashMap<String, Int>()
+        fun add(record: EventHookRecord) {
+            val pluginId = record.getPluginId() ?: return
+            val known = pluginMaxPriority[pluginId]
+            if (known == null || known < record.getPriority()) {
+                pluginMaxPriority[pluginId] = record.getPriority()
             }
-
-            for (record in substringMatchEventHooksCache) {
-                if (record.matches(eventName)) {
-                    val pluginId = record.getPluginId() ?: continue
-                    pluginMaxPriority.compute(pluginId) { _, value ->
-                        if (value == null) record.getPriority() else maxOf(
-                            value,
-                            record.getPriority()
-                        )
-                    }
-                }
-            }
-
-            potentialPluginIds = if (pluginMaxPriority.isEmpty()) {
-                Collections.emptyList()
-            } else {
-                val sortedPlugins = ArrayList(pluginMaxPriority.entries)
-                sortedPlugins.sortWith { e1, e2 ->
-                    val priorityCompare = e2.value.compareTo(e1.value)
-                    if (priorityCompare == 0) {
-                        e1.key.compareTo(e2.key)
-                    } else {
-                        priorityCompare
-                    }
-                }
-
-                ArrayList<String>().apply {
-                    for (entry in sortedPlugins) {
-                        if (isPluginActive(entry.key)) {
-                            add(entry.key)
-                        }
-                    }
-                }
-            }
-
-            interestedPluginsCache[eventName] = potentialPluginIds
-            if (!potentialPluginIds.isNullOrEmpty()) {
-                FileLog.d("Calculated and cached potential plugins for '$eventName': $potentialPluginIds")
+        }
+        index.exact[eventName]?.forEach(::add)
+        for (record in index.substring) {
+            if (record.matches(eventName)) {
+                add(record)
             }
         }
 
-        return potentialPluginIds ?: Collections.emptyList()
+        val pluginIds = pluginMaxPriority.entries
+            .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+            .map { it.key }
+        index.interested[eventName] = pluginIds
+        if (pluginIds.isNotEmpty()) {
+            FileLog.d("Calculated and cached potential plugins for '$eventName': $pluginIds")
+        }
+        return pluginIds
     }
 
-    private fun rebuildHooksCacheIfNeeded() {
-        if (!hooksCacheDirty) {
-            return
+    private fun currentHooksIndex(): HooksIndex {
+        val known = hooksIndex
+        return if (known.version == hooksVersion.get()) known else rebuildHooksIndex()
+    }
+
+    private fun rebuildHooksIndex(): HooksIndex = synchronized(hooksVersion) {
+        // read before the hooks: a change during the build makes the result outdated instead of being lost
+        val version = hooksVersion.get()
+        val known = hooksIndex
+        if (known.version == version) {
+            return@synchronized known
         }
-        synchronized(hooksCacheLock) {
-            if (!hooksCacheDirty) {
-                return
-            }
 
-            val exactMatchCache = HashMap<String, MutableList<EventHookRecord>>()
-            val substringMatchCache = ArrayList<EventHookRecord>()
-            val hookedMembers = HashMap<String, MutableList<Member>>()
-
-            for (pluginHooks in hooks.values) {
-                for (hook in pluginHooks) {
-                    if (hook is XposedHookRecord) {
-                        val member = hook.hookedMember ?: continue
-                        hookedMembers.computeIfAbsent(member.name) { ArrayList() }.add(member)
-                    } else if (hook is EventHookRecord) {
-                        if (hook.isMatchSubstring()) {
-                            substringMatchCache.add(hook)
-                        } else {
-                            val hookName = hook.getHookName() ?: continue
-                            exactMatchCache.computeIfAbsent(hookName) { ArrayList() }.add(hook)
-                        }
+        val exact = HashMap<String, MutableList<EventHookRecord>>()
+        val substring = ArrayList<EventHookRecord>()
+        val members = HashMap<String, MutableList<Member>>()
+        for (pluginHooks in hooks.values) {
+            for (hook in pluginHooks) {
+                if (hook is XposedHookRecord) {
+                    val member = hook.hookedMember ?: continue
+                    members.computeIfAbsent(member.name) { ArrayList() }.add(member)
+                } else if (hook is EventHookRecord) {
+                    if (hook.isMatchSubstring()) {
+                        substring.add(hook)
+                    } else {
+                        val hookName = hook.getHookName() ?: continue
+                        exact.computeIfAbsent(hookName) { ArrayList() }.add(hook)
                     }
                 }
             }
+        }
+        HooksIndex(version, exact, substring, members).also { hooksIndex = it }
+    }
 
-            exactMatchEventHooksCache = exactMatchCache
-            substringMatchEventHooksCache = substringMatchCache
-            hookedMembersCache = hookedMembers
-            hooksCacheDirty = false
+    /** Called by the Python SDK when a plugin changes its settings itself. */
+    fun onPluginSettingsChanged(pluginId: String?) {
+        if (!pluginId.isNullOrEmpty()) {
+            (getEngines()[PluginsConstants.PYTHON] as? PythonPluginsEngine)?.forgetSettings(pluginId)
         }
     }
 

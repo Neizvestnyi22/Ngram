@@ -474,7 +474,7 @@ public class ConnectionsManager extends BaseController {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
         try {
-            String requestName = object.getClass().getSimpleName();
+            String requestName = org.ngram.core.HookNames.of(object);
 
             TLObject modifiedRequest = hooks.executePreRequestHook(requestName, currentAccount, object);
             if (modifiedRequest == null) {
@@ -809,7 +809,7 @@ public class ConnectionsManager extends BaseController {
     }
 
     private static boolean isMtprotoEngineEnabled(int account) {
-        return org.telegram.messenger.AppGlobalConfig.mtprotoEngineAtStart(account);
+        return org.ngram.core.RustNetwork.atStart() || org.telegram.messenger.AppGlobalConfig.mtprotoEngineAtStart(account);
     }
 
     public static void setLangCode(String langCode) {

@@ -42,10 +42,10 @@ import java.util.Collections;
 public final class Demo {
 
     private static final long ME = 5550001L;
-    private static final long ALICE = 5551001L, MARK = 5551002L, EVA = 5551003L, SASHA = 5551004L;
+    static final long ALICE = 5551001L, MARK = 5551002L, EVA = 5551003L, SASHA = 5551004L;
     private static final long TEAM = 5552001L;      // a basic group
     private static final long NEWS = 5553001L;      // a channel
-    private static final long SPACE = 5553002L, CODE = 5553003L, DESIGN = 5553004L;   // more channels, for the feed
+    static final long SPACE = 5553002L, CODE = 5553003L, DESIGN = 5553004L;   // more channels, for the feed
     private static final long[] CHANNELS = {NEWS, SPACE, CODE, DESIGN};
 
     private static boolean isChannel(long dialog) {
@@ -116,6 +116,7 @@ public final class Demo {
             for (int number = 1; number <= 5; number++) {
                 picture(number);
             }
+            new Thread(DemoClips::prepare).start();
         }, 2500);
         if (config.isClientActivated()) {
             return;
@@ -175,12 +176,17 @@ public final class Demo {
             reply.answer(sent);
         } else if (request instanceof TLRPC.TL_messages_getAvailableReactions) {
             reply.answer(reactions());
+        } else {
+            final TLObject clips = DemoClips.answer(request);
+            if (clips != null) {
+                reply.answer(clips);
+            }
         }
     }
 
     // ---- invented data ------------------------------------------------------------------
 
-    private static int now() {
+    static int now() {
         return (int) (System.currentTimeMillis() / 1000);
     }
 
@@ -216,7 +222,7 @@ public final class Demo {
         return u;
     }
 
-    private static ArrayList<TLRPC.User> people() {
+    static ArrayList<TLRPC.User> people() {
         final ArrayList<TLRPC.User> list = new ArrayList<>();
         final TLRPC.User me = user(ME, "Максим", "Демо", "ngram_demo");
         me.self = true;
@@ -243,7 +249,7 @@ public final class Demo {
         return list;
     }
 
-    private static ArrayList<TLRPC.Chat> groups() {
+    static ArrayList<TLRPC.Chat> groups() {
         final ArrayList<TLRPC.Chat> list = new ArrayList<>();
         final TLRPC.TL_chat team = new TLRPC.TL_chat();
         team.id = TEAM;
@@ -275,7 +281,7 @@ public final class Demo {
         return list;
     }
 
-    private static TLRPC.Chat channel(long id, String title, String username) {
+    static TLRPC.Chat channel(long id, String title, String username) {
         final TLRPC.TL_channel c = new TLRPC.TL_channel();
         c.id = id;
         c.access_hash = id * 17;
@@ -312,7 +318,7 @@ public final class Demo {
     }
 
     /** A picture drawn on the spot and put where the app keeps downloaded photos. */
-    private static TLRPC.MessageMedia picture(int number) {
+    static TLRPC.MessageMedia picture(int number) {
         final int w = number % 2 == 0 ? 960 : 1280, h = number % 2 == 0 ? 1280 : 960;
         final TLRPC.TL_photoSize size = new TLRPC.TL_photoSize();
         size.type = "y";
@@ -351,7 +357,13 @@ public final class Demo {
             canvas.drawPath(hills, paint);
             paint.setColor(0xFFFFFFFF);
             paint.setTextSize(96);
-            canvas.drawText("Фото " + number, 60, h - 80, paint);
+            if (number >= 20) {
+                // something to recognise: the topic of a post without words is told by its picture
+                paint.setTextSize(w * 0.8f);
+                canvas.drawText(new String[]{"\uD83D\uDC08", "\uD83C\uDF55", "\uD83D\uDE97", "\uD83D\uDC36"}[number % 4], w * 0.06f, h * 0.65f, paint);
+            } else {
+                canvas.drawText("Фото " + number, 60, h - 80, paint);
+            }
             try (FileOutputStream out = new FileOutputStream(file)) {
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 88, out);
             } catch (Exception e) {

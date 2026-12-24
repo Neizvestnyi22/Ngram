@@ -27,6 +27,7 @@ import com.exteragram.messenger.backup.PreferencesUtils
 import com.exteragram.messenger.config.*
 import com.exteragram.messenger.preferences as exteraPreferences
 import com.google.gson.reflect.TypeToken
+import org.ngram.core.Sealed
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.UserConfig
 import androidx.core.content.edit
@@ -144,11 +145,13 @@ fun clearSelectedService() {
 }
 
 fun getServices(): ArrayList<Service> {
-    val json = preferences.getString("services", null) ?: return arrayListOf()
+    // [NGRAM] the keys of the services are sealed; the ones saved before are sealed at the first reading
+    val saved = preferences.getString("services", null) ?: return arrayListOf()
+    val json = Sealed.open(saved) ?: return arrayListOf()
     return try {
         val type = object : TypeToken<ArrayList<Service>>() {}.type
         val services: ArrayList<Service> = GSON.fromJson(json, type) ?: arrayListOf()
-        var changed = false
+        var changed = !Sealed.isSealed(saved)
         services.forEach { service ->
             if (service.ensureId()) {
                 changed = true
@@ -165,7 +168,7 @@ fun getServices(): ArrayList<Service> {
 }
 
 fun saveServices(services: ArrayList<Service>) {
-    editor.putString("services", GSON.toJson(services)).apply()
+    editor.putString("services", Sealed.seal(GSON.toJson(services))).apply()
 }
 
 fun saveRoles(roles: ArrayList<Role>) {

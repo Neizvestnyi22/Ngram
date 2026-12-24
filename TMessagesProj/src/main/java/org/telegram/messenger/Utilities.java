@@ -67,9 +67,27 @@ public class Utilities {
         }
     }
 
-    public native static void blurBitmap(Object bitmap, int radius);
-    public native static int needInvert(Object bitmap);
-    public native static void calcCDT(ByteBuffer hsvBuffer, int width, int height, ByteBuffer buffer, ByteBuffer calcBuffer);
+    /** Ngram: these go to ngram-core first, the C++ code stays for what it does not take. */
+    public static void blurBitmap(Object bitmap, int radius) {
+        if (!org.ngram.core.NgramCore.quickBlur(bitmap, radius)) {
+            nativeBlurBitmap(bitmap, radius);
+        }
+    }
+
+    public static native void nativeBlurBitmap(Object bitmap, int radius);
+    public static int needInvert(Object bitmap) {
+        int result = org.ngram.core.NgramCore.needsInvert(bitmap);
+        return result >= 0 ? result : nativeNeedInvert(bitmap);
+    }
+
+    public static native int nativeNeedInvert(Object bitmap);
+    public static void calcCDT(ByteBuffer hsvBuffer, int width, int height, ByteBuffer buffer, ByteBuffer calcBuffer) {
+        if (!org.ngram.core.NgramCore.enhance(hsvBuffer, width, height, buffer)) {
+            nativeCalcCDT(hsvBuffer, width, height, buffer, calcBuffer);
+        }
+    }
+
+    public static native void nativeCalcCDT(ByteBuffer hsvBuffer, int width, int height, ByteBuffer buffer, ByteBuffer calcBuffer);
     private native static void aesIgeEncryption(ByteBuffer buffer, byte[] key, byte[] iv, boolean encrypt, int offset, int length);
     private native static void aesIgeEncryptionByteArray(byte[] buffer, byte[] key, byte[] iv, boolean encrypt, int offset, int length);
     public native static void aesCtrDecryption(ByteBuffer buffer, byte[] key, byte[] iv, int offset, int length);
@@ -90,7 +108,11 @@ public class Utilities {
     }
 
     public static native void nativeStackBlurBitmap(Bitmap bitmap, int radius);
-    public static native boolean drawDitheredGradient(Bitmap bitmap, int[] colors, int startX, int startY, int endX, int endY);
+    public static boolean drawDitheredGradient(Bitmap bitmap, int[] colors, int startX, int startY, int endX, int endY) {
+        return org.ngram.core.NgramCore.dither(bitmap, colors, startX, startY, endX, endY) || nativeDrawDitheredGradient(bitmap, colors, startX, startY, endX, endY);
+    }
+
+    public static native boolean nativeDrawDitheredGradient(Bitmap bitmap, int[] colors, int startX, int startY, int endX, int endY);
 //    public static native int saveProgressiveJpeg(Bitmap bitmap, int width, int height, int stride, int quality, String path);
     public static void generateGradient(Bitmap bitmap, int phase, float progress, int[] colors) {
         if (!org.ngram.core.NgramCore.gradient(bitmap, phase, progress, colors)) {
@@ -100,15 +122,49 @@ public class Utilities {
 
     public static native void nativeGenerateGradient(Bitmap bitmap, int phase, float progress, int[] colors);
     /** The QR share backdrop as a low-res picture of its gradient (and the recolour wave), see image.cpp. */
-    public static native void generateQrBackdrop(Bitmap bitmap, Bitmap ringBitmap, float cell, int count, float[] geom, int[] colors, float[] wave);
-    public static native boolean applySoftLight(Bitmap inputBitmap, Bitmap outputBitmap, int color);
-    public static native boolean applyAlphaInvert(Bitmap inputBitmap, Bitmap outputBitmap, int intensity);
-    public static native boolean applyMultiply(Bitmap inputBitmap, Bitmap outputBitmap, float factor);
+    /** Stays in C++: the one in ngram-core draws the same picture but takes longer. */
+    public static void generateQrBackdrop(Bitmap bitmap, Bitmap ringBitmap, float cell, int count, float[] geom, int[] colors, float[] wave) {
+        nativeGenerateQrBackdrop(bitmap, ringBitmap, cell, count, geom, colors, wave);
+    }
+
+    public static native void nativeGenerateQrBackdrop(Bitmap bitmap, Bitmap ringBitmap, float cell, int count, float[] geom, int[] colors, float[] wave);
+    public static boolean applySoftLight(Bitmap inputBitmap, Bitmap outputBitmap, int color) {
+        return org.ngram.core.NgramCore.softLight(inputBitmap, outputBitmap, color) || nativeApplySoftLight(inputBitmap, outputBitmap, color);
+    }
+
+    public static native boolean nativeApplySoftLight(Bitmap inputBitmap, Bitmap outputBitmap, int color);
+    public static boolean applyAlphaInvert(Bitmap inputBitmap, Bitmap outputBitmap, int intensity) {
+        return org.ngram.core.NgramCore.alphaInvert(inputBitmap, outputBitmap, intensity) || nativeApplyAlphaInvert(inputBitmap, outputBitmap, intensity);
+    }
+
+    public static native boolean nativeApplyAlphaInvert(Bitmap inputBitmap, Bitmap outputBitmap, int intensity);
+    public static boolean applyMultiply(Bitmap inputBitmap, Bitmap outputBitmap, float factor) {
+        return org.ngram.core.NgramCore.multiply(inputBitmap, outputBitmap, factor) || nativeApplyMultiply(inputBitmap, outputBitmap, factor);
+    }
+
+    public static native boolean nativeApplyMultiply(Bitmap inputBitmap, Bitmap outputBitmap, float factor);
     public static native boolean expandAlphaToBlack(Bitmap inputBitmap, Bitmap outputBitmap);
-    public static native boolean extractAlpha(Bitmap inputBitmap, Bitmap outputBitmap);
-    public static native boolean copyBitmaps(Bitmap src, Bitmap dst);
-    public static native int averageBitmapColor(Bitmap bitmap, int left, int top, int right, int bottom);
-    public static native boolean drawReplyLinePattern(Bitmap bitmap, int color1, int color2, int color3, int barHeight, boolean hasColor3);
+    public static boolean extractAlpha(Bitmap inputBitmap, Bitmap outputBitmap) {
+        return org.ngram.core.NgramCore.extractAlpha(inputBitmap, outputBitmap) || nativeExtractAlpha(inputBitmap, outputBitmap);
+    }
+
+    public static native boolean nativeExtractAlpha(Bitmap inputBitmap, Bitmap outputBitmap);
+    public static boolean copyBitmaps(Bitmap src, Bitmap dst) {
+        return org.ngram.core.NgramCore.copy(src, dst) || nativeCopyBitmaps(src, dst);
+    }
+
+    public static native boolean nativeCopyBitmaps(Bitmap src, Bitmap dst);
+    public static int averageBitmapColor(Bitmap bitmap, int left, int top, int right, int bottom) {
+        long color = org.ngram.core.NgramCore.average(bitmap, left, top, right, bottom);
+        return color >= 0 ? (int) color : nativeAverageBitmapColor(bitmap, left, top, right, bottom);
+    }
+
+    public static native int nativeAverageBitmapColor(Bitmap bitmap, int left, int top, int right, int bottom);
+    public static boolean drawReplyLinePattern(Bitmap bitmap, int color1, int color2, int color3, int barHeight, boolean hasColor3) {
+        return org.ngram.core.NgramCore.replyLine(bitmap, color1, color2, color3, barHeight, hasColor3) || nativeDrawReplyLinePattern(bitmap, color1, color2, color3, barHeight, hasColor3);
+    }
+
+    public static native boolean nativeDrawReplyLinePattern(Bitmap bitmap, int color1, int color2, int color3, int barHeight, boolean hasColor3);
 
     public static Bitmap stackBlurBitmapMax(Bitmap bitmap) {
         return stackBlurBitmapMax(bitmap, false);

@@ -108,7 +108,7 @@ NgramUnban|Unban «%1$s»|Разбанить «%1$s»|Розбанити «%1$s�
 FtStay|Reply without scrolling|Ответ без прокрутки|Відповідь без прокручування
 FtStayInfo|A message sent from the middle of a chat leaves you where you were reading.|Если отправить сообщение из середины чата, вы останетесь там, где читали.|Якщо надіслати повідомлення із середини чату, ви залишитеся там, де читали.
 FtBlackHole|Black hole|Чёрная дыра|Чорна діра
-FtBlackHoleInfo|Clearing the history pulls the messages into a black hole.|При очистке истории сообщения затягивает в чёрную дыру.|Під час очищення історії повідомлення затягує в чорну діру.
+FtBlackHoleInfo|Clearing the history of a chat pulls the messages into a black hole. Switch it on to see it here.|При очистке истории чата сообщения затягивает в чёрную дыру. Включите, чтобы увидеть её прямо здесь.|Під час очищення історії чату повідомлення затягує в чорну діру. Увімкніть, щоб побачити її просто тут.
 NgramSentBelow|Sent. You are where you were reading.|Отправлено. Вы там же, где читали.|Надіслано. Ви там само, де читали.
 NgramSentShow|Show|Показать|Показати
 FtCooldown|Cooldown|Не пиши ночью|Не пиши вночі
@@ -185,12 +185,103 @@ NgramRegionTitle|Choose a part|Выделите фрагмент|Виділіт�
 NgramRegionShown|Part of the photo|Фрагмент фото|Фрагмент фото
 NgramRegionGo|Go to the photo|Перейти к фото|Перейти до фото
 FtClips|Clips|Клипы|Кліпи
-FtClipsInfo|Short videos of channels, one to a screen: recommended by Telegram or from your channels. In the main menu.|Короткие видео каналов, по одному на экран: рекомендации Telegram или ваши каналы. В главном меню.|Короткі відео каналів, по одному на екран: рекомендації Telegram або ваші канали. У головному меню.
+FtClipsInfo|Posts of channels, one to a screen: videos, albums, comments and an order that learns on your phone. In the main menu.|Посты каналов, по одному на экран: видео, альбомы, комментарии и порядок, который учится на вашем телефоне. В главном меню.|Дописи каналів, по одній на екран: відео, альбоми, коментарі та порядок, що вчиться на вашому телефоні. У головному меню.
 NgramClipsForYou|For you|Для вас|Для вас
 NgramClipsAdded|Added|Мои каналы|Мої канали
 NgramClipsNoneForYou|Telegram has no recommendations for you yet|У Telegram пока нет рекомендаций для вас|У Telegram поки немає рекомендацій для вас
 NgramClipsNoneAdded|There are no short videos in your channels|В ваших каналах нет коротких видео|У ваших каналах немає коротких відео
 NgramClipsLike|Like|Нравится|Подобається
+NgramClipsFrom|Where posts come from|Откуда посты|Звідки пости
+NgramClipsFromInfo|“For you” takes public posts from all of Telegram, by topics and from similar channels. Your channels are added only if you choose it here, up to a half of the feed. Topics and your words are sent to Telegram as an ordinary search.|«Для вас» собирает публичные посты со всего Telegram: по темам и из похожих каналов. Ваши каналы добавятся, только если выбрать это здесь, и займут не больше половины ленты. Темы и ваши слова отправляются в Telegram как обычный поиск.|«Для вас» збирає публічні пости з усього Telegram: за темами та зі схожих каналів. Ваші канали додадуться, лише якщо вибрати це тут, і займуть не більше половини стрічки. Теми й ваші слова надсилаються в Telegram як звичайний пошук.
+NgramClipsTopics|Topics|Темы|Теми
+NgramClipsTopicsNews|As in the News of Telegram|Как в «Новостях» Telegram|Як у «Новинах» Telegram
+NgramClipsTopicsNewsInfo|The choice here is only for Clips. The interests of the News tab are set in its own settings|Выбор здесь действует только на «Клипы». Интересы вкладки «Новости» задаются в её настройках|Вибір тут діє лише на «Кліпи». Інтереси вкладки «Новини» задаються в її налаштуваннях
+NgramClipsTopicsMore|Other topics|Другие темы|Інші теми
+NgramClipsTopicsAll|all|все|усі
+NgramClipsEyes|Topic by the picture|Тема по картинке|Тема за картинкою
+NgramClipsEyesInfo|When a post has no text, looks at its cover. Works on the phone|Если у поста нет текста, смотрит на обложку. Работает на телефоне|Якщо в пості немає тексту, дивиться на обкладинку. Працює на телефоні
+NgramClipsEars|Topic by the speech|Тема по речи в видео|Тема за мовленням у відео
+NgramClipsEarsInfo|When the text and the cover do not tell, finds where somebody speaks and recognises it on the phone. Downloads a language model, about 35 MB, and videos up to 20 MB over Wi-Fi|Если по тексту и обложке непонятно, находит, где в видео говорят, и распознаёт речь на телефоне. Скачает языковую модель, около 35 МБ, и видео до 20 МБ по Wi-Fi|Якщо за текстом і обкладинкою незрозуміло, знаходить, де у відео говорять, і розпізнає мовлення на телефоні. Завантажить мовну модель, близько 35 МБ, і відео до 20 МБ через Wi-Fi
+NgramClipsTunes|Topic by the music|Тема по музыке|Тема за музикою
+NgramClipsTunesInfo|Videos without words where music plays all the time go to the Music topic. Loads videos up to 20 MB over Wi-Fi|Видео без слов, где всё время играет музыка, попадут в тему «Музыка». Скачивает видео до 20 МБ по Wi-Fi|Відео без слів, де весь час грає музика, потраплять до теми «Музика». Завантажує відео до 20 МБ через Wi-Fi
+NgramClipsTopicsInfo|With topics chosen, “For you” shows only posts about them. How many other posts to add is set on the previous screen. Nothing chosen means all topics in turn. The topic is told by the text, the channel and the picture.|Если выбрать темы, «Для вас» показывает посты только о них. Сколько добавить других постов, выбирается на предыдущем экране. Если ничего не выбрано, темы идут по очереди. Тема определяется по тексту, каналу и картинке.|Якщо вибрати теми, «Для вас» показує пости лише про них. Скільки додати інших постів, вибирається на попередньому екрані. Якщо нічого не вибрано, теми йдуть по черзі. Тема визначається за текстом, каналом і картинкою.
+NgramClipsAi|AI helper|Помощник ИИ|Помічник ШІ
+NgramClipsAiOn|AI sorts the posts|ИИ отбирает посты|ШІ відбирає пости
+NgramClipsAiOnInfo|Reads the captions of public posts: what they are about, whether they are advertisements and whether they fit you|Читает подписи публичных постов: о чём они, не реклама ли это и подходят ли вам|Читає підписи публічних постів: про що вони, чи не реклама це й чи підходять вам
+NgramClipsWish|What to show me|Что мне показывать|Що мені показувати
+NgramClipsWishSet|set|задано|задано
+NgramClipsWishHint|In your own words: cats and home repair, no politics|Своими словами: котики и ремонт, без политики|Своїми словами: котики та ремонт, без політики
+NgramClipsAiTaste|Set up by my taste|Настроить по моему вкусу|Налаштувати за моїм смаком
+NgramClipsAiTasteAsk|This will be sent to %1$s, and the AI will propose topics and words:|В %1$s уйдёт то, что ниже, а ИИ предложит темы и слова:|До %1$s піде те, що нижче, а ШІ запропонує теми та слова:
+NgramClipsAiInfo|Your request and the captions of public posts go to %1$s, the service you chose in the AI settings. Chats and channels you follow are not sent. Requests may cost money there. Left for today: %2$d of %3$d.|Ваш запрос и подписи публичных постов уходят в %1$s — сервис из настроек ИИ. Переписки и каналы, на которые вы подписаны, не отправляются. Запросы там могут быть платными. На сегодня осталось: %2$d из %3$d.|Ваш запит і підписи публічних постів надходять до %1$s — сервісу з налаштувань ШІ. Листування й канали, на які ви підписані, не надсилаються. Запити там можуть бути платними. На сьогодні залишилося: %2$d із %3$d.
+NgramClipsAiInfoPhone|The chosen model works on the phone, nothing is sent anywhere.|Выбранная модель работает на телефоне, ничего никуда не отправляется.|Вибрана модель працює на телефоні, нічого нікуди не надсилається.
+NgramClipsAiConsent|Your request and the captions of posts from public channels will be sent to **%1$s**. Chats and channels you follow are not sent. Up to 60 requests a day, the service may charge for them. Continue?|Ваш запрос и подписи постов из публичных каналов будут уходить в **%1$s**. Переписки и каналы, на которые вы подписаны, не отправляются. До 60 запросов в день, сервис может брать за них деньги. Продолжить?|Ваш запит і підписи постів із публічних каналів надходитимуть до **%1$s**. Листування й канали, на які ви підписані, не надсилаються. До 60 запитів на день, сервіс може брати за них гроші. Продовжити?
+NgramClipsAiSetup|Set up AI|Настроить ИИ|Налаштувати ШІ
+NgramClipsAiSetupInfo|With your key the AI can sort the posts and set up the feed from a request in your own words.|С вашим ключом ИИ сможет отбирать посты и настраивать ленту по запросу своими словами.|З вашим ключем ШІ зможе відбирати пости й налаштовувати стрічку за запитом своїми словами.
+NgramClipsAiPlan|The AI proposes|ИИ предлагает|ШІ пропонує
+NgramClipsAiPlanInfo|The topics will replace the chosen ones, the words will be added. Everything can be changed in the settings.|Темы заменят выбранные, слова добавятся. Всё можно изменить в настройках.|Теми замінять вибрані, слова додадуться. Усе можна змінити в налаштуваннях.
+NgramClipsAiApply|Apply|Применить|Застосувати
+NgramClipsAiNoPlan|The AI has not proposed anything. Try to say it in other words|ИИ ничего не предложил. Попробуйте сказать другими словами|ШІ нічого не запропонував. Спробуйте сказати іншими словами
+NgramClipsAiEnough|No more requests to the AI today|На сегодня запросы к ИИ закончились|На сьогодні запити до ШІ закінчилися
+NgramClipsWhyWish|The AI thinks it fits your request|ИИ считает, что это подходит под ваш запрос|ШІ вважає, що це підходить під ваш запит
+NgramClipsMode|Mode|Режим|Режим
+NgramClipsModeCustom|own|свой|свій
+NgramClipsModeBalanced|Balanced|Сбалансированный|Збалансований
+NgramClipsModeBalancedInfo|a bit of everything|всего понемногу|усього потроху
+NgramClipsModeFresh|Newest|Свежее|Свіже
+NgramClipsModeFreshInfo|the latest posts first|сначала последние посты|спочатку останні пости
+NgramClipsModePopular|Popular|Популярное|Популярне
+NgramClipsModePopularInfo|what people watch and share|что смотрят и пересылают|що дивляться й пересилають
+NgramClipsModeMine|To my taste|На мой вкус|На мій смак
+NgramClipsModeMineInfo|like what you watched and liked|похожее на то, что вам нравилось|схоже на те, що вам подобалося
+NgramClipsModeDiscover|Discoveries|Открытия|Відкриття
+NgramClipsModeDiscoverInfo|channels you have never seen|каналы, которых вы ещё не видели|канали, яких ви ще не бачили
+NgramClipsPreviewTitle|**The feed will begin with:**|**Лента начнётся с этого:**|**Стрічка почнеться з цього:**
+NgramClipsPreviewEmpty|Open “For you” once: then you will see here what the sliders change.|Откройте один раз «Для вас», и здесь будет видно, что меняют ползунки.|Відкрийте один раз «Для вас», і тут буде видно, що змінюють повзунки.
+NgramClipsWhy|Why am I seeing this?|Почему я это вижу?|Чому я це бачу?
+NgramClipsWhyMixed|A bit of everything: it fits your settings|Всего понемногу: пост подходит под ваши настройки|Усього потроху: пост підходить під ваші налаштування
+NgramClipsWhyChannel|You liked posts of this channel|Вам нравились посты этого канала|Вам подобалися пости цього каналу
+NgramClipsWhyTopic|You watched posts about the same|Вы смотрели посты о том же|Ви дивилися пости про те саме
+NgramClipsWhyTopicOf|You like the topic “%1$s”|Вам нравится тема «%1$s»|Вам подобається тема «%1$s»
+NgramClipsOffline|No connection|Нет связи|Немає зв’язку
+NgramClipsWhyFresh|A new post|Свежий пост|Свіжий пост
+NgramClipsWhyPopular|Many people watch and share it|Его много смотрят и пересылают|Його багато дивляться й пересилають
+NgramClipsWhyUnknown|A channel you do not know yet|Канал, который вы ещё не знаете|Канал, якого ви ще не знаєте
+NgramClipsWhyAsked|It has the words you asked for|В нём есть слова, которые вы просили|У ньому є слова, які ви просили
+NgramClipsWhyJoined|You follow this channel|Вы подписаны на этот канал|Ви підписані на цей канал
+NgramTopicNews|News|Новости|Новини
+NgramTopicHumor|Humour|Юмор|Гумор
+NgramTopicTech|Technology|Технологии|Технології
+NgramTopicScience|Science and nature|Наука и природа|Наука і природа
+NgramTopicGames|Games|Игры|Ігри
+NgramTopicMovies|Films and series|Кино и сериалы|Кіно та серіали
+NgramTopicMusic|Music|Музыка|Музика
+NgramTopicSport|Sport|Спорт|Спорт
+NgramTopicTravel|Travel|Путешествия|Подорожі
+NgramTopicFood|Food|Еда|Їжа
+NgramTopicAnimals|Animals|Животные|Тварини
+NgramTopicArt|Art and design|Искусство и дизайн|Мистецтво і дизайн
+NgramTopicCars|Cars|Авто|Авто
+NgramTopicDiy|Tips and DIY|Советы и лайфхаки|Поради та лайфхаки
+NgramTopicPolitics|Politics|Политика|Політика
+NgramTopicBusiness|Business and money|Бизнес и деньги|Бізнес і гроші
+NgramTopicCrypto|Crypto|Криптовалюты|Криптовалюти
+NgramTopicHealth|Health|Здоровье|Здоров'я
+NgramTopicFashion|Fashion and beauty|Мода и красота|Мода і краса
+NgramTopicEducation|Education|Образование|Освіта
+NgramTopicBooks|Books|Книги|Книжки
+NgramTopicPsychology|Psychology|Психология|Психологія
+NgramTopicHistory|History|История|Історія
+NgramTopicFamily|Family and children|Семья и дети|Сім'я і діти
+NgramTopicNature|Nature|Природа|Природа
+NgramTopicAnime|Anime|Аниме|Аніме
+NgramTopicStars|Celebrities|Знаменитости|Знаменитості
+NgramTopicHome|Home and interiors|Дом и интерьер|Дім та інтер'єр
+NgramTopicDance|Dancing|Танцы|Танці
+NgramTopicAi|Artificial intelligence|Искусственный интеллект|Штучний інтелект
+NgramTopicBiotech|Biotech|Биотехнологии|Біотехнології
+NgramTopicInspiration|Inspiration|Вдохновение|Натхнення
+NgramClipsJoin|Subscribe|Подписаться|Підписатися
 NgramClipsJoined|Joined|Вы подписались|Ви підписалися
 NgramClipsSound|Turn the sound on|Включить звук|Увімкнути звук
 NgramClipsMute|Mute|Выключить звук|Вимкнути звук
@@ -262,3 +353,96 @@ NgramIconVaporwave|Vaporwave|Вейпорвейв|Вейпорвейв
 NgramIconCassette|Mixtape|Кассета|Касета
 NgramIconMidnight|Midnight|Полночь|Північ
 NgramIconGold|Gold|Золото|Золото
+NgramPluginFromFile|Install from file|Установить из файла|Встановити з файлу
+NgramPluginWrongFile|This is not a plugin. exteraGram plugins are files that end in .plugin|Это не плагин. Плагины exteraGram — это файлы с расширением .plugin|Це не плагін. Плагіни exteraGram — це файли з розширенням .plugin
+NgramClipsSave|Save to Saved Messages|Сохранить в Избранное|Зберегти в Збережене
+NgramClipsFast|2× speed|Скорость 2×|Швидкість 2×
+NgramClipsMore|More|Ещё|Ще
+NgramClipsLess|Less|Свернуть|Згорнути
+NgramClipsWrite|Write a comment…|Написать комментарий…|Написати коментар…
+NgramClipsOrder|Order of comments|Порядок комментариев|Порядок коментарів
+NgramClipsOpenChat|Open in chat|Открыть в чате|Відкрити в чаті
+NgramClipsNoComments|Comments are off for this post|У этого поста комментарии выключены|Коментарі до цього допису вимкнено
+NgramClipsFirstComment|No comments yet. Be the first!|Комментариев пока нет. Напишите первым!|Коментарів поки немає. Напишіть першим!
+NgramClipsJoinChat|Join the discussion to write|Вступить в обсуждение, чтобы писать|Приєднатися до обговорення, щоб писати
+NgramClipsPopularFirst|Popular first|Сначала популярные|Спочатку популярні
+NgramClipsNewFirst|New first|Сначала новые|Спочатку нові
+NgramClipsOldFirst|Old first|Сначала старые|Спочатку старі
+NgramClipsAnswerTo|Reply to %1$s|Ответ: %1$s|Відповідь: %1$s
+NgramClipsAuthor|author|автор|автор
+NgramClipsSending|sending…|отправляется…|надсилається…
+NgramClipsRetry|Tap to refresh|Нажмите, чтобы обновить|Натисніть, щоб оновити
+NgramClipsNoReactions|This channel has turned reactions off|В этом канале реакции выключены|У цьому каналі реакції вимкнено
+NgramClipsClean|Clean screen|Чистый экран|Чистий екран
+NgramClipsCleanHint|Tap the screen to bring the buttons back|Нажмите на экран, чтобы вернуть кнопки|Натисніть на екран, щоб повернути кнопки
+NgramClipsPost|Post|Пост|Допис
+NgramClipsCopyText|Copy text|Скопировать текст|Копіювати текст
+NgramClipsOpenPost|Open in channel|Открыть в канале|Відкрити в каналі
+NgramClipsMoreLike|More like this|Больше такого|Більше такого
+NgramClipsMoreLikeDone|There will be more posts like this|Похожих постов станет больше|Схожих дописів стане більше
+NgramClipsLessLike|Not interested|Не интересно|Не цікаво
+NgramClipsHidden|%1$s is hidden from the clips|%1$s больше не появится в клипах|%1$s більше не з'явиться в кліпах
+NgramClipsSettings|Clip settings|Настройки клипов|Налаштування кліпів
+NgramClipsWhat|What to show|Что показывать|Що показувати
+NgramClipsPhotos|Photo posts|Посты с фото|Дописи з фото
+NgramClipsPhotosInfo|Not only videos. Albums with a video are shown whole in any case.|Не только видео. Альбомы, где есть видео, показываются целиком в любом случае.|Не лише відео. Альбоми, де є відео, показуються цілком у будь-якому разі.
+NgramClipsHideSeen|Hide what I have watched|Скрывать просмотренное|Приховувати переглянуте
+NgramClipsHideSeenInfo|In “For you” only|Только во вкладке «Для вас»|Лише у вкладці «Для вас»
+NgramClipsLength|Longest video|Самое длинное видео|Найдовше відео
+NgramClipsMinutes|%1$d min|%1$d мин|%1$d хв
+NgramClipsAnyLength|Any|Любое|Будь-яке
+NgramClipsPlayback|Playback|Воспроизведение|Відтворення
+NgramClipsAutoNext|Go to the next clip at the end|В конце переходить к следующему|Наприкінці переходити до наступного
+NgramClipsStartMuted|Without sound|Без звука|Без звуку
+NgramClipsPreload|Load the next video ahead|Загружать следующее видео заранее|Завантажувати наступне відео заздалегідь
+NgramClipsPreloadInfo|It starts at once, but uses a little more traffic|Начинается сразу, но тратит чуть больше трафика|Починається одразу, але витрачає трохи більше трафіку
+NgramClipsDoubleTap|Double tap sets a reaction|Двойное касание ставит реакцию|Подвійний дотик ставить реакцію
+NgramClipsHoldSpeed|Hold for 2× speed|Удержание ускоряет в 2 раза|Утримання прискорює вдвічі
+NgramClipsLook|Look|Вид|Вигляд
+NgramClipsFillAuto|Auto|Авто|Авто
+NgramClipsFillFit|Whole frame|Весь кадр|Увесь кадр
+NgramClipsFillFull|Full screen|Во весь экран|На весь екран
+NgramClipsBackdrop|Blurred background|Размытый фон|Розмитий фон
+NgramClipsCaptions|Post text|Текст поста|Текст допису
+NgramClipsCounters|Views and other counters|Просмотры и другие счётчики|Перегляди та інші лічильники
+NgramClipsAlgorithm|Order of “For you”|Порядок во вкладке «Для вас»|Порядок у вкладці «Для вас»
+NgramClipsSmart|Learn what I like|Учиться тому, что мне нравится|Вчитися тому, що мені подобається
+NgramClipsSmartInfo|From what you watch to the end, like, save and skip|По тому, что вы досматриваете, лайкаете, сохраняете и пролистываете|З того, що ви додивляєтеся, вподобуєте, зберігаєте та гортаєте
+NgramClipsSmartAdded|Use it in “My channels” too|И во вкладке «Мои каналы»|І у вкладці «Мої канали»
+NgramClipsSmartAddedInfo|Otherwise the newest posts come first|Иначе сначала идут новые посты|Інакше спочатку йдуть нові дописи
+NgramClipsTaste|My taste|Мои вкусы|Мої вподобання
+NgramClipsFresh|Fresh posts|Свежие посты|Свіжі дописи
+NgramClipsPopular|Popular posts|Популярные посты|Популярні дописи
+NgramClipsVariety|Variety of channels|Разнообразие каналов|Різноманіття каналів
+NgramClipsExplore|Something new|Что-то новое|Щось нове
+NgramClipsOwn|My channels|Мои каналы|Мої канали
+NgramClipsOthers|Not about the topics|Посты не по темам|Пости не за темами
+NgramClipsOff|off|нет|ні
+NgramClipsResetOrder|Reset the order|Сбросить порядок|Скинути порядок
+NgramClipsAlgorithmInfo|The recommended channels come from Telegram. The order is counted on this phone, and what you watch is not sent to anyone for it.|Рекомендованные каналы присылает Telegram. Порядок считается на этом телефоне, и то, что вы смотрите, для этого никуда не отправляется.|Рекомендовані канали надсилає Telegram. Порядок обчислюється на цьому телефоні, і те, що ви дивитеся, для цього нікуди не надсилається.
+NgramClipsFilters|Words and channels|Слова и каналы|Слова та канали
+NgramClipsLoved|Show more with words|Чаще показывать со словами|Частіше показувати зі словами
+NgramClipsBlocked|Never show with words|Не показывать со словами|Не показувати зі словами
+NgramClipsHiddenChannels|Hidden channels|Скрытые каналы|Приховані канали
+NgramClipsFiltersInfo|The words are looked for in the text of the post.|Слова ищутся в тексте поста.|Слова шукаються в тексті допису.
+NgramClipsWordsHint|Words separated by commas|Слова через запятую|Слова через кому
+NgramClipsNone|none|нет|немає
+NgramClipsNoHidden|No channels are hidden|Скрытых каналов нет|Прихованих каналів немає
+NgramClipsReturnChannel|Tap a channel to show it again|Нажмите на канал, чтобы вернуть его|Натисніть на канал, щоб повернути його
+NgramClipsData|What it has learned|Что он узнал|Що він дізнався
+NgramClipsLearned|See my taste|Посмотреть мои вкусы|Переглянути мої вподобання
+NgramClipsLearnedChannels|Channels you like|Каналы, которые вам нравятся|Канали, які вам подобаються
+NgramClipsLearnedWords|Words from posts you like|Слова из постов, которые вам нравятся|Слова з постів, які вам подобаються
+NgramClipsLearnedNot|What you skip|Что вы пролистываете|Що ви гортаєте
+NgramClipsLearnedNothing|Nothing yet. Watch a few clips.|Пока ничего. Посмотрите несколько клипов.|Поки нічого. Перегляньте кілька кліпів.
+NgramClipsForget|Forget everything|Забыть всё|Забути все
+NgramClipsForgetSure|Your taste and the list of watched clips will be deleted from this phone. This cannot be undone.|Ваши вкусы и список просмотренных клипов удалятся с этого телефона. Отменить это нельзя.|Ваші вподобання та список переглянутих кліпів видаляться з цього телефону. Скасувати це не можна.
+NgramClipsForgotten|The clips start from a clean slate|Клипы начинают с чистого листа|Кліпи починають з чистого аркуша
+NgramClipsDataInfo|All of it is kept only on this phone.|Всё это хранится только на этом телефоне.|Усе це зберігається лише на цьому телефоні.
+NgramPostFilter|Post filters|Фильтры постов|Фільтри дописів
+NgramPostNoReposts|Hide reposts|Скрывать репосты|Приховувати репости
+NgramPostNoText|Hide posts without media|Скрывать посты без фото и видео|Приховувати дописи без фото й відео
+NgramPostFilterInfo|They work on this phone, in the news and in the feed. Telegram's ads stay as they are.|Работают на этом телефоне, в новостях и в ленте. Реклама Telegram остаётся как есть.|Працюють на цьому телефоні, у новинах і в стрічці. Реклама Telegram лишається як є.
+NgramExperiments|Experiments|Эксперименты|Експерименти
+NgramRustNetwork|New network engine|Новый сетевой движок|Новий мережевий рушій
+NgramRustNetworkInfo|Telegram's own connection engine written in Rust. Telegram tests it in its beta versions. Works after a restart. If something loads worse, switch it off. After three failed starts in a row it switches off by itself.|Собственный движок Telegram для связи с серверами, написанный на Rust. Telegram проверяет его в своих бета-версиях. Работает после перезапуска. Если что-то стало загружаться хуже, выключите его. После трёх неудачных запусков подряд он выключится сам.|Власний рушій Telegram для зв'язку із серверами, написаний на Rust. Telegram перевіряє його у своїх бета-версіях. Працює після перезапуску. Якщо щось стало завантажуватися гірше, вимкніть його. Після трьох невдалих запусків поспіль він вимкнеться сам.

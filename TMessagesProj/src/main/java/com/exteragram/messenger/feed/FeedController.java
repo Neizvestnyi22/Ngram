@@ -289,6 +289,20 @@ public class FeedController implements NotificationCenter.NotificationCenterDele
         return true;
     }
 
+    /** The user has changed which posts to hide: every list is made anew. */
+    public void onPostFilterChanged() {
+        Iterator<Timeline> iterator = timelines.values().iterator();
+        while (iterator.hasNext()) {
+            Timeline timeline = iterator.next();
+            if (timeline != activeTimeline) {
+                iterator.remove();
+                timeline.store.clear();
+            }
+        }
+        clear();
+        NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.feedNeedReload, true);
+    }
+
     public void notifyCategoriesChanged() {
         pruneTimelines();
         int generation = FeedConfig.getInstance(currentAccount).getGeneration();

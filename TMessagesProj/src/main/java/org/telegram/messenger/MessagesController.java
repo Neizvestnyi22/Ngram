@@ -16253,7 +16253,7 @@ public class MessagesController extends BaseController implements NotificationCe
     // must be run from Utilities.stageQueue
     public void processUpdates(TLRPC.Updates updates, boolean fromQueue) {
         final TLRPC.Updates modifiedUpdates = hooks.executeUpdatesHook(
-                updates.getClass().getSimpleName(),
+                org.ngram.core.HookNames.of(updates),
                 currentAccount,
                 updates
         );
@@ -16911,7 +16911,7 @@ public class MessagesController extends BaseController implements NotificationCe
             TLRPC.Update baseUpdate = updates.get(c);
 
             // exteraGram
-            TLRPC.Update hookedUpdate = hooks.executeUpdateHook(baseUpdate.getClass().getSimpleName(), currentAccount, baseUpdate);
+            TLRPC.Update hookedUpdate = hooks.executeUpdateHook(org.ngram.core.HookNames.of(baseUpdate), currentAccount, baseUpdate);
             if (hookedUpdate == null) {
                 continue;
             }
@@ -22288,7 +22288,11 @@ public class MessagesController extends BaseController implements NotificationCe
 
     /** The news_feed app config: the News main tab offered to this user (else Contacts, and the optional Calls tab, as before it). */
     public boolean newsFeedAllowed() {
-        if (!Features.on(Feature.NEWS_TAB)) return false;
+        return Features.on(Feature.NEWS_TAB) && newsFeedOffered();
+    }
+
+    /** The server lets this account ask for the recommendations of the News, whether or not their tab is shown. */
+    public boolean newsFeedOffered() {
         final String v = config.newsFeed.get();
         if (v == null) return false;
         switch (v) {

@@ -165,6 +165,11 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
 
     public native byte[] getWaveform2(short[] array, int length);
 
+    private byte[] waveform(short[] samples) {
+        final byte[] wave = org.ngram.core.NgramCore.waveform(samples, samples.length);
+        return wave != null ? wave : getWaveform2(samples, samples.length);
+    }
+
     public boolean isBuffering() {
         if (audioPlayer != null) {
             return audioPlayer.isBuffering();
@@ -5202,7 +5207,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 attributeAudio.voice = true;
                 attributeAudio.waveform = fileWaveform != null
                         ? fileWaveform
-                        : getWaveform2(recordSamples, recordSamples.length);
+                        : waveform(recordSamples);
                 if (attributeAudio.waveform != null) {
                     attributeAudio.flags |= 4;
                 }

@@ -14,8 +14,11 @@
 
 package com.exteragram.messenger.plugins.ui
 
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.DialogInterface
+import android.content.Intent
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextUtils
@@ -35,9 +38,11 @@ import com.exteragram.messenger.plugins.ui.components.PluginCellDelegate
 import com.exteragram.messenger.plugins.utils.PluginsWatchdog
 import com.exteragram.messenger.pluginsEngine
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.utils.IntentsController
 import com.exteragram.messenger.utils.text.LocaleUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.NotificationCenter
@@ -68,6 +73,7 @@ class PluginsActivity : BasePreferencesActivity(), NotificationCenter.Notificati
     private var query: String? = null
     private var searchItem: ActionBarMenuItem? = null
     private var infoItem: ActionBarMenuItem? = null
+    private var fileItem: ActionBarMenuItem? = null
     private var emptyView: EmptyPluginsView? = null
     private var isSwitchingEngineState = false
     private var catalogButton: ProfileActivity.Button2? = null
@@ -94,6 +100,7 @@ class PluginsActivity : BasePreferencesActivity(), NotificationCenter.Notificati
                     listView.adapter.update(true)
                     listView.scrollToPosition(0)
                     infoItem?.visibility = View.GONE
+                    fileItem?.visibility = View.GONE
                     updateCatalogButton(true)
                 }
 
@@ -103,6 +110,7 @@ class PluginsActivity : BasePreferencesActivity(), NotificationCenter.Notificati
                     listView.adapter.update(true)
                     listView.scrollToPosition(0)
                     infoItem?.visibility = View.VISIBLE
+                    fileItem?.visibility = View.VISIBLE
                     catalogButtonScrollShown = true
                     updateCatalogButton(true)
                 }
@@ -124,6 +132,9 @@ class PluginsActivity : BasePreferencesActivity(), NotificationCenter.Notificati
 
         infoItem = actionBar.menu.addItem(1, R.drawable.msg_info)
         infoItem?.setOnClickListener { presentFragment(PluginsInfoActivity()) }
+        fileItem = actionBar.menu.addItem(2, R.drawable.msg_openin)
+        fileItem?.contentDescription = LocaleController.getString(R.string.NgramPluginFromFile)
+        fileItem?.setOnClickListener { pickFile() }
 
         val catalogText = SpannableStringBuilder("C " + LocaleController.getString(R.string.PluginCatalog)).apply {
             setSpan(ColoredImageSpan(R.drawable.settings_business), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
@@ -453,6 +464,28 @@ class PluginsActivity : BasePreferencesActivity(), NotificationCenter.Notificati
         super.onInsets(left, top, right, bottom)
     }
 
+    /** Any file can be picked: the system knows no type for ".plugin" and would show such files greyed out. */
+    private fun pickFile() {
+        val intent = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        try {
+            startActivityForResult(intent, PICK_FILE)
+        } catch (e: ActivityNotFoundException) {
+            FileLog.e(e)
+            BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show()
+        }
+    }
+
+    override fun onActivityResultFragment(requestCode: Int, resultCode: Int, data: Intent?) {
+        val uri = data?.data
+        if (requestCode != PICK_FILE || resultCode != Activity.RESULT_OK || uri == null) return
+        // the sheet opens only over a screen that is already resumed
+        AndroidUtilities.runOnUIThread({
+            if (parentActivity != null && !IntentsController.openFile(this, uri)) {
+                BulletinFactory.of(this).createSimpleBulletin(R.raw.error, LocaleController.getString(R.string.NgramPluginWrongFile)).show()
+            }
+        }, 200)
+    }
+
     private fun openCatalog() {
         presentFragment(PluginRepositoriesActivity())
     }
@@ -504,6 +537,7 @@ class PluginsActivity : BasePreferencesActivity(), NotificationCenter.Notificati
     }
 
     companion object {
+        private const val PICK_FILE = 7401
         private const val CATALOG_BUTTON_HEIGHT = 60f
     }
 }

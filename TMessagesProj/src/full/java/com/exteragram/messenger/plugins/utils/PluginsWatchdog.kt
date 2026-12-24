@@ -33,17 +33,41 @@ import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ScheduledExecutorService
-import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.system.exitProcess
 
+/**
+ * Notices plugins that keep a thread busy for more than five seconds. Runs around every hook call, so the usual path
+ * takes no locks and starts no timers: a single check is armed while something runs and looks at all threads at once.
+ */
 class PluginsWatchdog(private val controller: PluginsController) {
-    private data class ExecutionInfo(val pluginId: String)
+    private class Execution(val pluginId: String, val outer: Execution?) {
+        val depth: Int = if (outer == null) 0 else outer.depth + 1
 
-    private val executingPlugins = ConcurrentHashMap<Thread, ExecutionInfo>()
-    private val frozenExecutions = ConcurrentHashMap<Thread, ExecutionInfo>()
-    private val scheduledChecks = ConcurrentHashMap<Thread, ScheduledFuture<*>>()
+        @Volatile
+        var startedAt = System.nanoTime()
+
+        @Volatile
+        var frozen = false
+    }
+
+    private class Slot(val thread: Thread) {
+        @Volatile
+        var current: Execution? = null
+    }
+
+    private val slots = ConcurrentHashMap.newKeySet<Slot>()
+    private val slot = object : ThreadLocal<Slot>() {
+        override fun initialValue() = Slot(Thread.currentThread())
+    }
+    private val armed = AtomicBoolean()
+
+    /** Guarded by itself. */
+    private val frozenExecutions = HashSet<Execution>()
+
+    @Volatile
     private var scheduler: ScheduledExecutorService? = null
 
     fun start() {
@@ -52,85 +76,142 @@ class PluginsWatchdog(private val controller: PluginsController) {
             return
         }
 
+        armed.set(false)
         scheduler = ScheduledThreadPoolExecutor(1).apply {
             removeOnCancelPolicy = true
         }
     }
 
     fun stop() {
-        for (check in scheduledChecks.values) {
-            check.cancel(false)
-        }
-        scheduledChecks.clear()
         scheduler?.shutdownNow()
         scheduler = null
-        for (info in frozenExecutions.values) {
-            controller.plugins[info.pluginId]?.setNotResponding(false)
+        for (slot in slots) {
+            slot.current = null
         }
-        frozenExecutions.clear()
-        executingPlugins.clear()
+        slots.clear()
+        synchronized(frozenExecutions) {
+            for (execution in frozenExecutions) {
+                controller.plugins[execution.pluginId]?.setNotResponding(false)
+            }
+            frozenExecutions.clear()
+        }
     }
 
     fun onPluginExecutionStarted(pluginId: String?) {
-        if (pluginId == null) {
+        if (pluginId == null || scheduler == null) {
             return
         }
-        val thread = Thread.currentThread()
-        val info = ExecutionInfo(pluginId)
-        executingPlugins[thread] = info
-        val previousFrozenExecution = frozenExecutions.remove(thread)
-        if (previousFrozenExecution != null) {
-            if (previousFrozenExecution.pluginId == pluginId) {
-                frozenExecutions[thread] = info
-            } else if (frozenExecutions.values.none { it.pluginId == previousFrozenExecution.pluginId }) {
-                controller.plugins[previousFrozenExecution.pluginId]?.setNotResponding(false)
-                NotificationCenter.getGlobalInstance()
-                    .postNotificationNameOnUIThread(NotificationCenter.pluginIsNotResponding)
-            }
+        val slot = slot.get()!!
+        val outer = slot.current?.takeIf { it.depth < MAX_DEPTH }
+        slot.current = Execution(pluginId, outer)
+        if (outer == null) {
+            slots.add(slot)
+        } else if (outer.frozen && outer.pluginId != pluginId) {
+            // it has called something else, so it is alive
+            thaw(outer)
         }
-        scheduledChecks.remove(thread)?.cancel(false)
-        val currentScheduler = scheduler ?: return
-        try {
-            scheduledChecks[thread] = currentScheduler.schedule({
-                try {
-                    var stateChanged = false
-                    executingPlugins.computeIfPresent(thread) { _, currentInfo ->
-                        if (currentInfo === info) {
-                            frozenExecutions[thread] = info
-                            val plugin = controller.plugins[pluginId]
-                            if (plugin != null && !plugin.isNotResponding()) {
-                                plugin.setNotResponding(true)
-                                stateChanged = true
-                            }
-                        }
-                        currentInfo
-                    }
-                    if (stateChanged) {
-                        NotificationCenter.getGlobalInstance()
-                            .postNotificationNameOnUIThread(NotificationCenter.pluginIsNotResponding)
-                    }
-                } catch (e: Exception) {
-                    FileLog.e(e)
-                }
-            }, 5, TimeUnit.SECONDS)
-        } catch (_: RejectedExecutionException) {
-            executingPlugins.remove(thread, info)
-        }
+        arm(TIMEOUT)
     }
 
     fun onPluginExecutionFinished(pluginId: String) {
-        val thread = Thread.currentThread()
-        val info = executingPlugins[thread]
-        if (info != null && info.pluginId == pluginId && executingPlugins.remove(thread, info)) {
-            scheduledChecks.remove(thread)?.cancel(false)
-
-            val frozenExecution = frozenExecutions.remove(thread)
-            if (frozenExecution != null && frozenExecutions.values.none { it.pluginId == frozenExecution.pluginId }) {
-                controller.plugins[frozenExecution.pluginId]?.setNotResponding(false)
-                NotificationCenter.getGlobalInstance()
-                    .postNotificationNameOnUIThread(NotificationCenter.pluginIsNotResponding)
-            }
+        val slot = slot.get()!!
+        val current = slot.current ?: return
+        var finished = current
+        while (finished.pluginId != pluginId) {
+            finished = finished.outer ?: return
         }
+        val outer = finished.outer
+        if (outer != null) {
+            // the time of the inner call does not count for the outer one
+            outer.startedAt = System.nanoTime()
+        }
+        slot.current = outer
+        var execution: Execution? = current
+        while (execution != null && execution !== outer) {
+            if (execution.frozen) {
+                thaw(execution)
+            }
+            execution = execution.outer
+        }
+        if (outer != null) {
+            arm(TIMEOUT)
+        }
+    }
+
+    private fun arm(delay: Long) {
+        if (armed.get() || !armed.compareAndSet(false, true)) {
+            return
+        }
+        try {
+            scheduler?.schedule(::check, delay, TimeUnit.NANOSECONDS) ?: armed.set(false)
+        } catch (_: RejectedExecutionException) {
+            armed.set(false)
+        }
+    }
+
+    private fun check() {
+        // before looking: whoever starts later arms the next check
+        armed.set(false)
+        try {
+            val now = System.nanoTime()
+            var next = Long.MAX_VALUE
+            for (slot in slots) {
+                val execution = slot.current
+                if (execution == null) {
+                    if (!slot.thread.isAlive) {
+                        slots.remove(slot)
+                    }
+                    continue
+                }
+                if (execution.frozen) {
+                    continue
+                }
+                val left = TIMEOUT - (now - execution.startedAt)
+                if (left > 0) {
+                    next = minOf(next, left)
+                } else {
+                    freeze(slot, execution)
+                }
+            }
+            if (next != Long.MAX_VALUE) {
+                arm(next)
+            }
+        } catch (e: Exception) {
+            FileLog.e(e)
+        }
+    }
+
+    private fun freeze(slot: Slot, execution: Execution) {
+        synchronized(frozenExecutions) {
+            execution.frozen = true
+            if (slot.current !== execution) {
+                // finished in the meantime
+                return
+            }
+            frozenExecutions.add(execution)
+            val plugin = controller.plugins[execution.pluginId]
+            if (plugin == null || plugin.isNotResponding()) {
+                return
+            }
+            plugin.setNotResponding(true)
+        }
+        notifyChanged()
+    }
+
+    private fun thaw(execution: Execution) {
+        synchronized(frozenExecutions) {
+            execution.frozen = false
+            if (!frozenExecutions.remove(execution) || frozenExecutions.any { it.pluginId == execution.pluginId }) {
+                return
+            }
+            controller.plugins[execution.pluginId]?.setNotResponding(false)
+        }
+        notifyChanged()
+    }
+
+    private fun notifyChanged() {
+        NotificationCenter.getGlobalInstance()
+            .postNotificationNameOnUIThread(NotificationCenter.pluginIsNotResponding)
     }
 
     fun forceDisablePlugin(pluginId: String, activity: Activity?) {
@@ -175,6 +256,9 @@ class PluginsWatchdog(private val controller: PluginsController) {
     }
 
     companion object {
+        private val TIMEOUT = TimeUnit.SECONDS.toNanos(5)
+        private const val MAX_DEPTH = 64
+
         @JvmStatic
         fun showNotRespondingAlert(plugin: Plugin) {
             val fragment = LaunchActivity.getSafeLastFragment() ?: return

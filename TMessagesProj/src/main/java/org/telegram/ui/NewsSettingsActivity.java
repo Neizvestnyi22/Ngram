@@ -47,7 +47,7 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
         default void onNewsSettingsSaved(boolean sources) {}
     }
 
-    private static final int ID_ARCHIVE = 1, ID_TRANSLATE = 2, ID_HIDDEN_PAGE = 3;
+    private static final int ID_ARCHIVE = 1, ID_TRANSLATE = 2, ID_HIDDEN_PAGE = 3, ID_FILTER = 4;
     /** every row needs its own id: the adapter's diff matches rows of a type by id (all spaces would be one row) */
     private static final int ID_TRANSLATE_HEADER = 10, ID_GAP_TRANSLATE = 11, ID_GAP_LANGUAGES = 12, ID_TOP = 13;
 
@@ -326,6 +326,9 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
             items.add(UItem.asShadow(getString(R.string.NewsSettingsFoldersInfo)));
         }
 
+        items.add(UItem.asSettingsCell(ID_FILTER, getString(R.string.NgramPostFilter), null));
+        items.add(UItem.asShadow(getString(R.string.NgramPostFilterInfo)));
+
         // shown only while something is hidden
         if (hiddenCount > 0) {
             items.add(UItem.asSettingsCell(ID_HIDDEN_PAGE, getString(R.string.NewsSettingsHidden), String.valueOf(hiddenCount)));
@@ -390,6 +393,10 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         final int id = item.id;
+        if (id == ID_FILTER) {
+            presentFragment(new org.ngram.feed.PostFilterActivity());
+            return;
+        }
         if (id == ID_HIDDEN_PAGE) {
             presentFragment(new NewsHiddenChannelsActivity(count -> {
                 changed = true;

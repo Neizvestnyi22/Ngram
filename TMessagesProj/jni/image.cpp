@@ -407,7 +407,7 @@ static void fastBlur565(int32_t w, int32_t h, int32_t stride, uint8_t *pix, int3
     delete[] rgb;
 }
 
-JNIEXPORT int Java_org_telegram_messenger_Utilities_needInvert(JNIEnv *env, jclass clazz, jobject bitmap) {
+JNIEXPORT int Java_org_telegram_messenger_Utilities_nativeNeedInvert(JNIEnv *env, jclass clazz, jobject bitmap) {
     if (!bitmap) {
         return 0;
     }
@@ -479,7 +479,7 @@ JNIEXPORT int Java_org_telegram_messenger_Utilities_needInvert(JNIEnv *env, jcla
     return hasAlpha && matching / total > 0.85;
 }
 
-JNIEXPORT void Java_org_telegram_messenger_Utilities_blurBitmap(JNIEnv *env, jclass clazz, jobject bitmap, jint radius) {
+JNIEXPORT void Java_org_telegram_messenger_Utilities_nativeBlurBitmap(JNIEnv *env, jclass clazz, jobject bitmap, jint radius) {
     if (!bitmap) {
         return;
     }
@@ -519,7 +519,7 @@ JNIEXPORT void Java_org_telegram_messenger_Utilities_blurBitmap(JNIEnv *env, jcl
 const uint32_t PGPhotoEnhanceHistogramBins = 256;
 const uint32_t PGPhotoEnhanceSegments = 4;
 
-JNIEXPORT void Java_org_telegram_messenger_Utilities_calcCDT(JNIEnv *env, jclass clazz, jobject hsvBuffer, jint width, jint height, jobject buffer, jobject calcBuffer) {
+JNIEXPORT void Java_org_telegram_messenger_Utilities_nativeCalcCDT(JNIEnv *env, jclass clazz, jobject hsvBuffer, jint width, jint height, jobject buffer, jobject calcBuffer) {
     float imageWidth = width;
     float imageHeight = height;
     float _clipLimit = 1.25f;
@@ -870,7 +870,7 @@ JNIEXPORT void Java_org_telegram_messenger_Utilities_nativeStackBlurBitmap(JNIEn
     AndroidBitmap_unlockPixels(env, bitmap);
 }
 
-JNIEXPORT jboolean JNICALL Java_org_telegram_messenger_Utilities_drawDitheredGradient(JNIEnv *env, jclass clazz, jobject bitmap, jintArray colors, jint startX, jint startY, jint endX, jint endY) {
+JNIEXPORT jboolean JNICALL Java_org_telegram_messenger_Utilities_nativeDrawDitheredGradient(JNIEnv *env, jclass clazz, jobject bitmap, jintArray colors, jint startX, jint startY, jint endX, jint endY) {
     AndroidBitmapInfo info;
     void *pixelsBuffer;
     int reason;
@@ -1283,7 +1283,7 @@ inline uint8_t qrByte(float v) {
  * count 2 = a wave: scene 1 inside the circle wave[0..2] (x, y, r) over scene 0, its ring into ringBitmap
  * (premultiplied) from wave[3..8] (positions) and wave[9..14] (alphas, 0..1).
  */
-extern "C" JNIEXPORT void Java_org_telegram_messenger_Utilities_generateQrBackdrop(JNIEnv *env, jclass clazz, jobject bitmap, jobject ringBitmap, jfloat cell, jint count, jfloatArray geom, jintArray colors, jfloatArray wave) {
+extern "C" JNIEXPORT void Java_org_telegram_messenger_Utilities_nativeGenerateQrBackdrop(JNIEnv *env, jclass clazz, jobject bitmap, jobject ringBitmap, jfloat cell, jint count, jfloatArray geom, jintArray colors, jfloatArray wave) {
     if (!bitmap || count < 1) {
         return;
     }
@@ -1400,7 +1400,7 @@ static inline uint32_t bitmapBytesPerPixel(int32_t format) {
  * @return JNI_TRUE on success, JNI_FALSE if bitmaps are incompatible or an error occurred.
  */
 JNIEXPORT jboolean JNICALL
-Java_org_telegram_messenger_Utilities_copyBitmaps(
+Java_org_telegram_messenger_Utilities_nativeCopyBitmaps(
         JNIEnv *env,
         jclass /*clazz*/,
         jobject src,
@@ -1682,7 +1682,7 @@ static void process_alpha(
 // Returns true on success, false on error (size mismatch or unsupported format).
 // ---------------------------------------------------------------------------
 JNIEXPORT jboolean JNICALL
-Java_org_telegram_messenger_Utilities_applySoftLight(
+Java_org_telegram_messenger_Utilities_nativeApplySoftLight(
         JNIEnv *env,
         jclass  /*clazz*/,
         jobject inputBitmap,
@@ -1902,7 +1902,7 @@ static void process_alpha8_to_a8(
 // ---------------------------------------------------------------------------
 extern "C"
 JNIEXPORT jboolean JNICALL
-Java_org_telegram_messenger_Utilities_applyAlphaInvert(
+Java_org_telegram_messenger_Utilities_nativeApplyAlphaInvert(
         JNIEnv *env,
         jclass  /*clazz*/,
         jobject inputBitmap,
@@ -2003,7 +2003,7 @@ Java_org_telegram_messenger_Utilities_applyAlphaInvert(
 // ---------------------------------------------------------------------------
 extern "C"
 JNIEXPORT jboolean JNICALL
-Java_org_telegram_messenger_Utilities_applyMultiply(
+Java_org_telegram_messenger_Utilities_nativeApplyMultiply(
         JNIEnv *env,
         jclass  /*clazz*/,
         jobject inputBitmap,
@@ -2171,7 +2171,7 @@ Java_org_telegram_messenger_Utilities_nLibyuvARGBSaleBitmap(
 
 extern "C"
 JNIEXPORT jint JNICALL
-Java_org_telegram_messenger_Utilities_averageBitmapColor(
+Java_org_telegram_messenger_Utilities_nativeAverageBitmapColor(
         JNIEnv* env,
         jclass,
         jobject bitmap,
@@ -2440,7 +2440,7 @@ static void extract_alpha_strided(
 // ---------------------------------------------------------------------------
 extern "C"
 JNIEXPORT jboolean JNICALL
-Java_org_telegram_messenger_Utilities_extractAlpha(
+Java_org_telegram_messenger_Utilities_nativeExtractAlpha(
         JNIEnv *env,
         jclass  /*clazz*/,
         jobject srcBitmap,
@@ -2659,7 +2659,7 @@ static void draw_reply_line_pattern(
 // ---------------------------------------------------------------------------
 extern "C"
 JNIEXPORT jboolean JNICALL
-Java_org_telegram_messenger_Utilities_drawReplyLinePattern(
+Java_org_telegram_messenger_Utilities_nativeDrawReplyLinePattern(
         JNIEnv  *env,
         jclass   /*clazz*/,
         jobject  bitmap,

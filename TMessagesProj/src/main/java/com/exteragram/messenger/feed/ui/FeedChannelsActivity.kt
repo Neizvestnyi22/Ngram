@@ -47,6 +47,7 @@ class FeedChannelsActivity : BasePreferencesActivity(), NotificationCenter.Notif
         WIDE_POSTS,
         UNREAD_COUNTER,
         ARCHIVE,
+        POST_FILTER,
         CREATE_CATEGORY;
 
         val id: Int = ordinal + 1000
@@ -188,6 +189,8 @@ class FeedChannelsActivity : BasePreferencesActivity(), NotificationCenter.Notif
             items.add(uCheck(SettingItem.UNREAD_COUNTER.id, getString(R.string.FeedUnreadCounter), showFeedUnreadCounter, linkAlias = "feedUnreadCounter"))
             items.add(uCheck(SettingItem.ARCHIVE.id, getString(R.string.FeedIncludeArchived), config.isIncludeArchived(), linkAlias = "feedIncludeArchived"))
             items.add(UItem.asShadow(getString(R.string.FeedIncludeArchivedInfo)))
+            items.add(uButton(SettingItem.POST_FILTER.id, getString(R.string.NgramPostFilter), R.drawable.msg_customize, searchable = false))
+            items.add(UItem.asShadow(getString(R.string.NgramPostFilterInfo)))
             addCategoriesSection(items, adapter)
         }
 
@@ -269,6 +272,7 @@ class FeedChannelsActivity : BasePreferencesActivity(), NotificationCenter.Notif
                 toggleBooleanSettingAndRefresh(item) { showFeedUnreadCounter = it }
                 notificationCenter.postNotificationName(NotificationCenter.updateInterfaces, 0)
             }
+            SettingItem.POST_FILTER -> presentFragment(org.ngram.feed.PostFilterActivity())
             SettingItem.ARCHIVE -> {
                 val config = FeedConfig.getInstance(currentAccount)
                 config.setIncludeArchived(!config.isIncludeArchived())

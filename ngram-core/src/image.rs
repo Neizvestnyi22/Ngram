@@ -204,6 +204,7 @@ pub mod bitmap {
     //! Access to the pixels of `android.graphics.Bitmap`.
 
     use super::Picture;
+    use crate::pixels::{Format, Layer, Source};
     use jni::objects::JObject;
     use jni::JNIEnv;
     use std::ffi::{c_int, c_void};
@@ -218,8 +219,6 @@ pub mod bitmap {
         flags: u32,
     }
 
-    const RGBA_8888: i32 = 1;
-
     #[link(name = "jnigraphics")]
     extern "C" {
         fn AndroidBitmap_getInfo(env: *mut jni::sys::JNIEnv, bitmap: jni::sys::jobject, info: *mut Info) -> c_int;
@@ -227,38 +226,84 @@ pub mod bitmap {
         fn AndroidBitmap_unlockPixels(env: *mut jni::sys::JNIEnv, bitmap: jni::sys::jobject) -> c_int;
     }
 
-    struct Lock<'a>(&'a JNIEnv<'a>, &'a JObject<'a>);
+    /// A locked bitmap; the pixels are unlocked with the drop, even after a panic.
+    struct Lock<'a> {
+        env: &'a JNIEnv<'a>,
+        bitmap: &'a JObject<'a>,
+        pixels: *mut u8,
+        len: usize,
+        width: usize,
+        height: usize,
+        stride: usize,
+        format: Format,
+    }
+
+    impl<'a> Lock<'a> {
+        fn new(env: &'a JNIEnv<'a>, bitmap: &'a JObject<'a>) -> Option<Self> {
+            if bitmap.is_null() {
+                return None;
+            }
+            let (mut info, mut pixels) = (Info::default(), std::ptr::null_mut());
+            // SAFETY: a live reference to a bitmap and pointers to local variables
+            unsafe {
+                if AndroidBitmap_getInfo(env.get_raw(), bitmap.as_raw(), &mut info) != 0 {
+                    return None;
+                }
+                let format = Format::from_id(info.format)?;
+                let (width, height, stride) = (info.width as usize, info.height as usize, info.stride as usize);
+                let line = width.checked_mul(format.size())?;
+                if width == 0 || height == 0 || stride < line {
+                    return None;
+                }
+                let len = stride.checked_mul(height - 1)?.checked_add(line)?;
+                if AndroidBitmap_lockPixels(env.get_raw(), bitmap.as_raw(), &mut pixels) != 0 {
+                    return None;
+                }
+                let lock = Lock { env, bitmap, pixels: pixels.cast(), len, width, height, stride, format };
+                (!pixels.is_null()).then_some(lock)
+            }
+        }
+    }
 
     impl Drop for Lock<'_> {
         fn drop(&mut self) {
             // SAFETY: made only after a successful lock of the same bitmap
-            unsafe { AndroidBitmap_unlockPixels(self.0.get_raw(), self.1.as_raw()) };
+            unsafe { AndroidBitmap_unlockPixels(self.env.get_raw(), self.bitmap.as_raw()) };
         }
     }
 
-    /// Runs `work` on the locked pixels; they are unlocked even after a panic. None when the bitmap does not suit.
+    /// Runs `work` on the locked pixels of any supported format. None when the bitmap does not suit.
+    pub fn layer<T>(env: &JNIEnv, bitmap: &JObject, work: impl FnOnce(&mut Layer) -> Option<T>) -> Option<T> {
+        let lock = Lock::new(env, bitmap)?;
+        // SAFETY: the system gives `stride` bytes for every line of a locked bitmap, `len` counts them
+        let pixels = unsafe { std::slice::from_raw_parts_mut(lock.pixels, lock.len) };
+        work(&mut Layer { pixels, width: lock.width, height: lock.height, stride: lock.stride, format: lock.format })
+    }
+
+    /// Reads one bitmap and writes another of the same size. None also when both are the same bitmap.
+    pub fn pair<T>(env: &JNIEnv, from: &JObject, to: &JObject, work: impl FnOnce(&Source, &mut Layer) -> Option<T>) -> Option<T> {
+        if from.is_null() || env.is_same_object(from, to).ok()? {
+            return None;
+        }
+        let (a, b) = (Lock::new(env, from)?, Lock::new(env, to)?);
+        let apart = a.pixels as usize + a.len <= b.pixels as usize || b.pixels as usize + b.len <= a.pixels as usize;
+        if !apart || (a.width, a.height) != (b.width, b.height) {
+            return None;
+        }
+        // SAFETY: as in `layer`; the two pieces of memory do not meet
+        let (source, target) = unsafe { (std::slice::from_raw_parts(a.pixels, a.len), std::slice::from_raw_parts_mut(b.pixels, b.len)) };
+        let source = Source { pixels: source, width: a.width, stride: a.stride, format: a.format };
+        work(&source, &mut Layer { pixels: target, width: b.width, height: b.height, stride: b.stride, format: b.format })
+    }
+
+    /// `layer` for the functions that know only four bytes per pixel.
     pub fn with<T>(env: &JNIEnv, bitmap: &JObject, work: impl FnOnce(&mut Picture) -> T) -> Option<T> {
-        if bitmap.is_null() {
-            return None;
-        }
-        let (mut info, mut pixels) = (Info::default(), std::ptr::null_mut());
-        // SAFETY: a live reference to a bitmap and pointers to local variables
-        unsafe {
-            if AndroidBitmap_getInfo(env.get_raw(), bitmap.as_raw(), &mut info) != 0 || info.format != RGBA_8888 || info.width == 0 || info.height == 0 {
+        layer(env, bitmap, |l| {
+            if l.format != Format::Rgba8888 {
                 return None;
             }
-            if AndroidBitmap_lockPixels(env.get_raw(), bitmap.as_raw(), &mut pixels) != 0 {
-                return None;
-            }
-        }
-        let _lock = Lock(env, bitmap);
-        if pixels.is_null() {
-            return None;
-        }
-        let (width, height, stride) = (info.width as usize, info.height as usize, info.stride as usize);
-        // SAFETY: the system gives `stride` bytes for every line of a locked bitmap
-        let pixels = unsafe { std::slice::from_raw_parts_mut(pixels.cast::<u8>(), stride * (height - 1) + width * 4) };
-        Some(work(&mut Picture::new(pixels, width, height, stride)?))
+            Some(work(&mut Picture::new(l.pixels, l.width, l.height, l.stride)?))
+        })
     }
 }
 

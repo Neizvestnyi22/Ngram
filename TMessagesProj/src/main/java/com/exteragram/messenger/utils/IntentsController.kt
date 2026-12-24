@@ -42,6 +42,7 @@ import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AnimatedEmojiDrawable
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.EmojiPacksAlert
+import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.LaunchActivity
 import org.telegram.ui.LaunchActivity.getSafeLastFragment
 import org.telegram.ui.ProfileActivity
@@ -215,26 +216,41 @@ object IntentsController {
         },
         Intent.ACTION_VIEW to { intent ->
             val uri = intent.data
-            val ext = uri?.let { getViewFileExtension(it) }
             val fragment = getSafeLastFragment()
-            if (uri == null || ext == null || fragment == null || ext !in VIEW_FILE_EXTENSIONS || AndroidUtilities.isInternalUri(uri)) {
-                false
-            } else {
-                val file = try {
-                    getTempFileFromIntent(uri, ext)
-                } catch (e: Exception) {
-                    FileLog.e(e)
-                    null
-                }
-                if (file == null) {
-                    BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show()
+            when {
+                uri == null || fragment == null -> false
+                openFile(fragment, uri) -> true
+                // offered for every unknown file, see the manifest
+                uri.scheme == ContentResolver.SCHEME_CONTENT && intent.type == "application/octet-stream" -> {
+                    BulletinFactory.of(fragment).createSimpleBulletin(R.raw.error, LocaleController.getString(R.string.NgramPluginWrongFile)).show()
                     true
-                } else {
-                    ExteraFileHandler.open(fragment, file, file.name, null)
                 }
+                else -> false
             }
         }
     )
+
+    /** Opens a plugin, a backup, an icon pack or a pill from another app. False: it is something else. */
+    fun openFile(fragment: BaseFragment, uri: Uri): Boolean {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT && uri.scheme != ContentResolver.SCHEME_FILE) {
+            return false
+        }
+        val ext = getViewFileExtension(uri)
+        if (ext == null || ext !in VIEW_FILE_EXTENSIONS || AndroidUtilities.isInternalUri(uri)) {
+            return false
+        }
+        val file = try {
+            getTempFileFromIntent(uri, ext)
+        } catch (e: Exception) {
+            FileLog.e(e)
+            null
+        }
+        if (file == null) {
+            BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.ErrorOccurred)).show()
+            return true
+        }
+        return ExteraFileHandler.open(fragment, file, file.name, null)
+    }
 
     private fun getViewFileExtension(uri: Uri): String? {
         val displayName = if (ContentResolver.SCHEME_CONTENT == uri.scheme) {

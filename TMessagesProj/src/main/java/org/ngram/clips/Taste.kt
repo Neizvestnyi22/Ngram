@@ -1,0 +1,219 @@
+/*
+ * This is the source code of Ngram for Android.
+ * It is licensed under GNU GPL v. 3 or later.
+ */
+package org.ngram.clips
+
+import android.content.Context
+import org.ngram.core.NgramCore
+import org.json.JSONArray
+import org.json.JSONObject
+import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.FileLog
+import org.telegram.messenger.Utilities
+import kotlin.math.pow
+import kotlin.math.sqrt
+
+/**
+ * What the user likes, learned from what they watch in the clips. All of it stays on this phone: nothing is sent to anyone.
+ * Used on the main thread.
+ */
+class Taste private constructor(account: Int) {
+
+    private class Word(val sample: String, var score: Float)
+
+    private val preferences = ApplicationLoader.applicationContext.getSharedPreferences("ngram_taste$account", Context.MODE_PRIVATE)
+    private val channels = HashMap<Long, Float>()
+    private val words = HashMap<String, Word>()
+    private val seen = LinkedHashSet<Long>()
+
+    /** The sum of the verdicts and how many there were. */
+    private val topics = HashMap<ClipsTopic, FloatArray>()
+
+    /** The part of a clip that this user watches as a rule. */
+    private var usual = .5f
+
+    /** Grows with everything learned. */
+    var changes = 0
+        private set
+    private var saving = false
+
+    init {
+        try {
+            val saved = JSONObject(preferences.getString("taste", null) ?: "{}")
+            val days = (System.currentTimeMillis() - saved.optLong("time")).coerceAtLeast(0) / 86_400_000f
+            // what was watched long ago means less and less: half in two months
+            val left = .5f.pow(days / 60f)
+            saved.optJSONObject("channels")?.let { all -> all.keys().forEach { channels[it.toLong()] = all.getDouble(it).toFloat() * left } }
+            saved.optJSONObject("words")?.let { all ->
+                all.keys().forEach { key ->
+                    val word = all.getJSONArray(key)
+                    words[key] = Word(word.getString(0), word.getDouble(1).toFloat() * left)
+                }
+            }
+            usual = saved.optDouble("usual", .5).toFloat()
+            saved.optJSONObject("topics")?.let { all ->
+                for (topic in ClipsTopic.entries) all.optJSONArray(topic.name)?.let { topics[topic] = floatArrayOf(it.getDouble(0).toFloat() * left, it.getDouble(1).toFloat() * left) }
+            }
+            saved.optJSONArray("seen")?.let { all -> for (i in 0 until all.length()) seen.add(all.getLong(i)) }
+        } catch (e: Exception) {
+            FileLog.e(e)
+        }
+    }
+
+    fun channel(id: Long) = channels[id] ?: 0f
+
+    /** How many posts have come since the start, and in how many of them each word was. */
+    private val counts = HashMap<String, Int>()
+    private var posts = 0
+
+    fun met(clips: List<Clip>) {
+        for (clip in clips) {
+            posts++
+            for (stem in clip.stems) counts[stem] = (counts[stem] ?: 0) + 1
+        }
+        // a long session: the old posts count half
+        if (counts.size > 20_000) {
+            posts /= 2
+            counts.entries.removeAll { it.value < 2 }
+            counts.entries.forEach { it.setValue(it.value / 2) }
+        }
+    }
+
+    /** A word that is in every eighth post says nothing about any of them. A tag does. */
+    private fun common(stem: String) = posts >= 60 && stem[0] != '#' && (counts[stem] ?: 0) * 8 > posts
+
+    fun topic(topic: ClipsTopic?) = topics[topic]?.let { (score, tries) -> 4 * score / (tries + 3) } ?: 0f
+
+    /** What to look for next: what the user likes, and from time to time what is not known yet. */
+    fun order(all: List<ClipsTopic>, explore: Float): List<ClipsTopic> =
+        NgramCore.pickTopics(FloatArray(all.size) { topics[all[it]]?.get(0) ?: 0f }, FloatArray(all.size) { topics[all[it]]?.get(1) ?: 0f }, explore, System.nanoTime()).map { all[it] }
+
+    fun bestTopics() = topics.filter { (topic, value) -> value[0] > .5f && topic(topic) > .5f }.keys.sortedByDescending(::topic)
+
+    /** How much the user likes what the text of the [clip] is about. */
+    fun text(clip: Clip): Float {
+        if (words.isEmpty()) return 0f
+        val found = clip.stems.mapNotNull { stem -> words[stem]?.takeIf { !common(stem) }?.score }
+        return if (found.isEmpty()) 0f else found.sum() / sqrt(found.size.toFloat())
+    }
+
+    fun wasSeen(clip: Clip) = key(clip) in seen || clip.file.let { it != 0L && it in seen }
+
+    fun markSeen(clip: Clip) {
+        val new = seen.add(key(clip))
+        if (!(clip.file.let { it != 0L && seen.add(it) } || new)) return
+        while (seen.size > MAX_SEEN) seen.iterator().let { it.next(); it.remove() }
+        save()
+    }
+
+    /** [amount] above zero is liking, below zero is dislike. */
+    fun learn(clip: Clip, amount: Float) {
+        if (amount == 0f) return
+        changes++
+        clip.topic?.let { topics.getOrPut(it) { FloatArray(2) }[0] += amount }
+        channels[clip.channel] = ((channels[clip.channel] ?: 0f) + amount).coerceIn(-LIMIT, LIMIT)
+        val stems = stems(clip.text ?: clip.speech)
+        // a long text says less with each of its words
+        val each = amount / sqrt(stems.size.coerceAtLeast(1).toFloat())
+        for ((stem, sample) in stems) words.getOrPut(stem) { Word(sample, 0f) }.let { it.score = (it.score + each).coerceIn(-LIMIT, LIMIT) }
+        trim()
+        save()
+    }
+
+    /** The user has left the clip after [watched] milliseconds; [length] is zero for a photo. */
+    fun watched(clip: Clip, watched: Long, length: Long) {
+        val amount = NgramCore.verdict(watched.toFloat(), length.toFloat(), usual)
+        usual = NgramCore.usual(usual, watched.toFloat(), length.toFloat())
+        clip.topic?.let { topics.getOrPut(it) { FloatArray(2) }[1] += 1f }
+        learn(clip, amount)
+    }
+
+    fun forgetChannel(id: Long) {
+        channels.remove(id)
+        save()
+    }
+
+    fun bestChannels(count: Int) = channels.entries.filter { it.value > .5f }.sortedByDescending { it.value }.take(count).map { it.key }
+
+    /** Words with a score of the wanted sign, the strongest first. */
+    fun topWords(liked: Boolean, count: Int) = words.filterKeys { !common(it) && it !in COMMON }.values.filter { if (liked) it.score > .3f else it.score < -.3f }
+        .sortedByDescending { if (liked) it.score else -it.score }.take(count).map { it.sample }
+
+    fun reset() {
+        channels.clear()
+        words.clear()
+        topics.clear()
+        usual = .5f
+        changes++
+        seen.clear()
+        preferences.edit().clear().apply()
+    }
+
+    private fun trim() {
+        fun <K, V> cut(map: HashMap<K, V>, most: Int, weight: (V) -> Float) {
+            if (map.size <= most + 100) return
+            map.entries.sortedBy { weight(it.value) }.take(map.size - most).map { it.key }.forEach(map::remove)
+        }
+        cut(channels, 400) { kotlin.math.abs(it) }
+        cut(words, 500) { kotlin.math.abs(it.score) }
+    }
+
+    private fun save() {
+        if (saving) return
+        saving = true
+        // one write for a series of changes
+        org.telegram.messenger.AndroidUtilities.runOnUIThread({
+            saving = false
+            val channels = HashMap(channels)
+            val words = words.mapValues { it.value.sample to it.value.score }
+            val seen = seen.toLongArray()
+            val topics = topics.mapValues { it.value.clone() }
+            val usual = usual
+            Utilities.globalQueue.postRunnable {
+                try {
+                    val all = JSONObject()
+                    all.put("time", System.currentTimeMillis())
+                    all.put("channels", JSONObject().apply { channels.forEach { (id, score) -> put(id.toString(), score.toDouble()) } })
+                    all.put("words", JSONObject().apply { words.forEach { (stem, word) -> put(stem, JSONArray().put(word.first).put(word.second.toDouble())) } })
+                    all.put("usual", usual.toDouble())
+                    all.put("topics", JSONObject().apply { topics.forEach { (topic, value) -> put(topic.name, JSONArray().put(value[0].toDouble()).put(value[1].toDouble())) } })
+                    all.put("seen", JSONArray().apply { seen.forEach { put(it) } })
+                    preferences.edit().putString("taste", all.toString()).apply()
+                } catch (e: Exception) {
+                    FileLog.e(e)
+                }
+            }
+        }, 1500)
+    }
+
+    companion object {
+        private const val LIMIT = 6f
+        private const val MAX_SEEN = 6000
+        private val NOT_LETTERS = Regex("[^\\p{L}\\p{N}_#]+")
+        private val LINKS = Regex("(https?://|t\\.me/|@)\\S+")
+        private val COMMON = setOf(
+            "котор", "сегодн", "просто", "очень", "может", "только", "после", "тепер", "чтобы", "этого", "когда", "будет", "канал", "подпис", "также", "более", "потом", "минут", "минуты", "минута", "снова", "всегда", "самое", "самый", "самые", "самая", "такой", "такие", "такое", "такая", "которы", "поэтом", "почему", "вообще", "больше", "меньше", "сейчас", "можно", "нужно", "стоит", "вчера", "завтра", "первый", "первая", "первые", "никто", "ничего", "видео", "канале", "ссылка", "ссылке", "подроб", "новый", "новые", "новая", "новое",
+            "about", "after", "every", "where", "these", "those", "other", "really", "should", "could", "because", "people", "first", "never", "always", "still", "while", "being", "потім", "завжди", "знову", "більше", "зараз", "можна", "треба", "також", "через", "перший", "новий", "нові", "there", "their", "which", "would", "today", "channe", "subscr", "video", "видео", "сьогод", "тільки", "відео",
+        ).map { it.take(6) }.toSet()
+
+        private val instances = HashMap<Int, Taste>()
+
+        fun of(account: Int) = instances.getOrPut(account) { Taste(account) }
+
+        private fun key(clip: Clip) = clip.channel * 4_294_967_311L + if (clip.group != 0L) clip.group else clip.id.toLong()
+
+        /** The beginnings of the words, so that "машина" and "машины" are one; each with the word it was cut from. */
+        fun stems(text: String?): Map<String, String> {
+            if (text.isNullOrEmpty()) return emptyMap()
+            val out = LinkedHashMap<String, String>()
+            for (word in LINKS.replace(text.take(1500).lowercase(), " ").split(NOT_LETTERS)) {
+                if (word.length < 5 || word[0].isDigit()) continue
+                val stem = word.take(6)
+                if (stem !in COMMON) out.putIfAbsent(stem, word)
+                if (out.size >= 40) break
+            }
+            return out
+        }
+    }
+}

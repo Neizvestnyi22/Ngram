@@ -23,6 +23,24 @@ _settings_cache = {}
 _settings_file_path = None
 _lock = threading.RLock()
 _MISSING = object()
+_SCALARS = (str, int, float, bool, type(None))
+
+
+def _copy(value):
+    return value if type(value) in _SCALARS else copy.deepcopy(value)
+
+
+def _same(old, new):
+    return type(old) is type(new) and type(new) in _SCALARS and old == new
+
+
+def _notify_changed(plugin_id: str):
+    """The app keeps its own copy of the values for the settings screens."""
+    try:
+        from com.exteragram.messenger.plugins import PluginsController
+        PluginsController.getInstance().onPluginSettingsChanged(plugin_id)
+    except Exception as e:
+        log(f"Error notifying about plugin settings: {e}")
 
 
 def init(plugins_dir_path: str, all_shared_prefs):
@@ -81,6 +99,8 @@ def _save_settings_to_file() -> bool:
 
         temp_path = None
         try:
+            # without indent: the indented form is built by slow Python code instead of the C encoder
+            text = json.dumps(_settings_cache)
             settings_dir = os.path.dirname(_settings_file_path)
             with tempfile.NamedTemporaryFile(
                 mode='w',
@@ -91,7 +111,7 @@ def _save_settings_to_file() -> bool:
                 delete=False,
             ) as f:
                 temp_path = f.name
-                json.dump(_settings_cache, f, indent=2)
+                f.write(text)
                 f.flush()
                 os.fsync(f.fileno())
 
@@ -117,7 +137,7 @@ def get_setting(plugin_id: str, key: str, default: Any) -> Any:
         plugin_settings = _settings_cache.get(plugin_id, {})
         if key not in plugin_settings:
             return default
-        return copy.deepcopy(plugin_settings[key])
+        return _copy(plugin_settings[key])
 
 
 def _restore_plugin_settings(plugin_id: str, previous_settings):
@@ -134,10 +154,13 @@ def set_setting(plugin_id: str, key: str, value: Any):
         updated_settings = (
             {} if previous_settings is _MISSING else dict(previous_settings)
         )
-        updated_settings[key] = copy.deepcopy(value)
+        if _same(updated_settings.get(key, _MISSING), value):
+            return
+        updated_settings[key] = _copy(value)
         _settings_cache[plugin_id] = updated_settings
         if not _save_settings_to_file():
             _restore_plugin_settings(plugin_id, previous_settings)
+    _notify_changed(plugin_id)
 
 
 def clear_settings(plugin_id: str):
@@ -146,6 +169,7 @@ def clear_settings(plugin_id: str):
         previous_settings = _settings_cache.pop(plugin_id, _MISSING)
         if previous_settings is not _MISSING and not _save_settings_to_file():
             _restore_plugin_settings(plugin_id, previous_settings)
+    _notify_changed(plugin_id)
 
 
 def get_all_settings(plugin_id: str) -> Any:
@@ -161,3 +185,4 @@ def set_all_settings(plugin_id: str, settings: dict):
         _settings_cache[plugin_id] = copy.deepcopy(settings)
         if not _save_settings_to_file():
             _restore_plugin_settings(plugin_id, previous_settings)
+    _notify_changed(plugin_id)

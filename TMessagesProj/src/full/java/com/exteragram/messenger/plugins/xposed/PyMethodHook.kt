@@ -157,8 +157,9 @@ class PyMethodHook : XC_MethodHook, AutoCloseable {
         param: MethodHookParam,
         isBefore: Boolean
     ): Boolean {
-        for (filter in filters) {
-            if (!filter.execute(param, isBefore)) {
+        // no iterator: hooked methods can be very hot
+        for (i in 0 until filters.size) {
+            if (!filters[i].execute(param, isBefore)) {
                 return false
             }
         }

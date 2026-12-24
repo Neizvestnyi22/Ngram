@@ -56,6 +56,10 @@ class SafeModeImporter(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     
     @classmethod
     def c(cls): # check state
+        # started and not in safe mode: nothing below can fail, and walking the stack on every SDK call is slow
+        if cls.I and not cls.E:
+            return
+
         caller_is_plugin = False
         try:
             frame = sys._getframe(1)

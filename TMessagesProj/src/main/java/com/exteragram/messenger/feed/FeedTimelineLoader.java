@@ -642,6 +642,7 @@ final class FeedTimelineLoader {
     }
 
     private static void clusterGroupedMessages(ArrayList<TLRPC.Message> list) {
+        org.ngram.feed.PostFilter.clean(list);
         if (list.size() < 3) {
             return;
         }

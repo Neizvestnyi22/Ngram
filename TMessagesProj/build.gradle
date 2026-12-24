@@ -364,7 +364,8 @@ dependencies {
     implementation 'com.google.mlkit:genai-prompt:1.0.0-beta4'
     implementation 'com.google.mlkit:language-id:17.0.6'
     implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
-    implementation 'com.google.android.gms:play-services-mlkit-image-labeling:16.0.8'
+    // [NGRAM] with the model inside: the other one waits until Google services load it, and silently knows nothing until then
+    implementation 'com.google.mlkit:image-labeling:17.0.9'
 
     implementation "com.squareup.okhttp3:okhttp:5.5.1"
     implementation 'com.squareup.retrofit2:retrofit:3.0.0'

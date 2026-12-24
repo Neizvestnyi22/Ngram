@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.player.rhythm;
 
+import org.ngram.core.NgramCore;
 import org.telegram.messenger.FourierTransform;
 
 import java.util.Arrays;
@@ -141,10 +142,10 @@ final class RhythmAnalyzer {
     private static final int PENDING = 64;
 
     private final Listener listener;
-    private final float[] window = new float[FFT_SIZE];
+    private float[] window;
     private final float[] samples = new float[FFT_SIZE];
-    private final float[] frameSamples = new float[FFT_SIZE];
-    private final FourierTransform.FFT fft = new FourierTransform.FFT(FFT_SIZE, 48000);
+    private float[] frameSamples;
+    private FourierTransform.FFT fft;
 
     private final int[] bandFrom = new int[BAND_COUNT];
     private final int[] bandTo = new int[BAND_COUNT];
@@ -235,9 +236,6 @@ final class RhythmAnalyzer {
 
     RhythmAnalyzer(Listener listener) {
         this.listener = listener;
-        for (int i = 0; i < FFT_SIZE; i++) {
-            window[i] = (float) (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (FFT_SIZE - 1)));
-        }
         reset(0);
     }
 
@@ -320,7 +318,16 @@ final class RhythmAnalyzer {
         }
     }
 
-    private void analyze(long timeUs) {
+    /** Without the Rust library: the same in Java. */
+    private float spectrum() {
+        if (fft == null) {
+            fft = new FourierTransform.FFT(FFT_SIZE, 48000);
+            window = new float[FFT_SIZE];
+            frameSamples = new float[FFT_SIZE];
+            for (int i = 0; i < FFT_SIZE; i++) {
+                window[i] = (float) (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (FFT_SIZE - 1)));
+            }
+        }
         double sumSquares = 0;
         for (int i = 0; i < FFT_SIZE; i++) {
             final float s = samples[(position + i) & (FFT_SIZE - 1)];
@@ -330,7 +337,13 @@ final class RhythmAnalyzer {
             frameSamples[i] = s * window[i];
         }
         fft.forward(frameSamples);
-        final float rms = (float) Math.sqrt(sumSquares / HOP);
+        return (float) Math.sqrt(sumSquares / HOP);
+    }
+
+    private void analyze(long timeUs) {
+        final float loudness = NgramCore.bands(samples, position, bandFrom, bandTo, bandLevel);
+        final boolean counted = loudness >= 0f;
+        final float rms = counted ? loudness : spectrum();
         final boolean silent = rms < SILENCE_RMS;
         final float norm = 4f / FFT_SIZE;
         final float[] lagged = pastLevels[(int) (frame % FLUX_LAG)];
@@ -340,11 +353,16 @@ final class RhythmAnalyzer {
         float bass = 0f, mid = 0f, high = 0f;
         int bassCount = 0, midCount = 0, highCount = 0;
         for (int b = 0; b < BAND_COUNT; b++) {
-            float sum = 0f;
-            for (int i = bandFrom[b]; i < bandTo[b]; i++) {
-                sum += fft.getBand(i);
+            final float level;
+            if (counted) {
+                level = bandLevel[b];
+            } else {
+                float sum = 0f;
+                for (int i = bandFrom[b]; i < bandTo[b]; i++) {
+                    sum += fft.getBand(i);
+                }
+                level = silent ? 0f : (float) Math.log1p(LOG_GAIN * sum * norm / (bandTo[b] - bandFrom[b]));
             }
-            final float level = silent ? 0f : (float) Math.log1p(LOG_GAIN * sum * norm / (bandTo[b] - bandFrom[b]));
             bandLevel[b] = level;
             bandHistory[historyIndex * BAND_COUNT + b] = level;
             float reference = lagged[b];
@@ -797,12 +815,14 @@ final class RhythmAnalyzer {
         for (int i = 0; i < n; i++) {
             centered[i] = (float) (novelty[(int) ((frame - n + i) & (HISTORY - 1))] - mean);
         }
-        for (int lag = 0; lag <= maxAutocorrelationLag; lag++) {
-            double sum = 0;
-            for (int i = lag; i < n; i++) {
-                sum += centered[i] * centered[i - lag];
+        if (!NgramCore.autocorrelation(centered, n, maxAutocorrelationLag + 1, autocorrelation)) {
+            for (int lag = 0; lag <= maxAutocorrelationLag; lag++) {
+                double sum = 0;
+                for (int i = lag; i < n; i++) {
+                    sum += centered[i] * centered[i - lag];
+                }
+                autocorrelation[lag] = (float) (sum / (n - lag));
             }
-            autocorrelation[lag] = (float) (sum / (n - lag));
         }
         final float energy = autocorrelation[0];
         if (energy <= 0f) {
