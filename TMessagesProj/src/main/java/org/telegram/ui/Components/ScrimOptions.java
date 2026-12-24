@@ -209,12 +209,18 @@ public class ScrimOptions extends Dialog {
         super.show();
         prepareBlur(null);
         animateOpenTo(true, null);
+        if (options != null) {
+            options.installHoverReleaseListener();
+        }
     }
 
     @Override
     public void dismiss() {
         if (dismissing) return;
         dismissing = true;
+        if (options != null) {
+            options.clearHoverListener();
+        }
         animateOpenTo(false, () -> {
             AndroidUtilities.runOnUIThread(super::dismiss);
         });
@@ -224,6 +230,9 @@ public class ScrimOptions extends Dialog {
     public void dismissFast() {
         if (dismissing) return;
         dismissing = true;
+        if (options != null) {
+            options.clearHoverListener();
+        }
         animateOpenTo(false, 2f, () -> {
             AndroidUtilities.runOnUIThread(super::dismiss);
         });

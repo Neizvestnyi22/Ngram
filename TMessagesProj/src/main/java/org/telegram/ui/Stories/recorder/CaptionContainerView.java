@@ -47,6 +47,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 
+import com.exteragram.messenger.utils.text.LocaleUtils;
 import com.google.zxing.common.detector.MathUtils;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -317,6 +318,7 @@ public class CaptionContainerView extends FrameLayout {
         editText.glassDesignForEmojiView = true;
         editText.getEditText().addTextChangedListener(new EditTextSuggestionsFix());
         editText.setFocusable(true);
+        editText.allowEmojisForNonPremium(LocaleUtils.canUseLocalPremiumEmojis(currentAccount) && getEditTextStyle() == EditTextEmoji.STYLE_PHOTOVIEWER);
         editText.setFocusableInTouchMode(true);
         editText.getEditText().hintLayoutYFix = true;
         editText.getEditText().drawHint = this::drawHint;
@@ -545,7 +547,7 @@ public class CaptionContainerView extends FrameLayout {
         this.factoryForMentions = factoryForMentions;
     }
 
-
+    private MentionsContainerView.Delegate mentionsDelegate;
     private void createMentionsContainer() {
         mentionContainer = new MentionsContainerView(getContext(), dialogId, 0, LaunchActivity.getLastFragment(), new DarkThemeResourceProvider()) {
             @Override
@@ -571,7 +573,9 @@ public class CaptionContainerView extends FrameLayout {
             }
         };
         mentionBackgroundBlur = new BlurringShader.StoryBlurDrawer(blurManager, mentionContainer, BlurringShader.StoryBlurDrawer.BLUR_TYPE_BACKGROUND);
-        mentionContainer.withDelegate(new MentionsContainerView.Delegate() {
+        setupMentionContainer();
+        mentionsDelegate = new MentionsContainerView.Delegate() {
+
             @Override
             public void replaceText(int start, int len, CharSequence replacingString, boolean allowShort) {
                 replaceWithText(start, len, replacingString, allowShort);
@@ -580,7 +584,8 @@ public class CaptionContainerView extends FrameLayout {
             public Paint.FontMetricsInt getFontMetrics() {
                 return editText.getEditText().getPaint().getFontMetricsInt();
             }
-        });
+        };
+        mentionContainer.withDelegate(mentionsDelegate);
         if (factoryForMentions != null) {
             mentionContainer.setBackgroundDrawable(factoryForMentions.create(mentionContainer).setColorProvider(BlurredBackgroundProviderImpl.photoViewer(resourcesProvider)));
         }

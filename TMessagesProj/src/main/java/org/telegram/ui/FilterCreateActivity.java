@@ -16,7 +16,6 @@ import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.text.Editable;
 import android.text.Layout;
 import android.text.SpannableString;
@@ -46,6 +45,10 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.exteragram.messenger.components.IconSelectorAlert;
+import com.exteragram.messenger.utils.folders.FolderRoles;
+import com.exteragram.messenger.utils.folders.FolderUiHelper;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -129,9 +132,11 @@ public class FilterCreateActivity extends BaseFragment {
     private boolean creatingNew;
     private boolean doNotCloseWhenSave;
     private CharSequence newFilterName;
+    private String newFilterEmoticon;
     private boolean newFilterAnimations = true;
     private int newFilterFlags;
     private int newFilterColor;
+    private int newRoleMode;
     private ArrayList<Long> newAlwaysShow;
     private ArrayList<Long> newNeverShow;
     private LongSparseIntArray newPinned;
@@ -211,8 +216,10 @@ public class FilterCreateActivity extends BaseFragment {
         newFilterName = MessageObject.replaceAnimatedEmoji(newFilterName, filter.entities, paint.getFontMetricsInt());
         newFilterAnimations = !filter.title_noanimate;
         AnimatedEmojiDrawable.toggleAnimations(currentAccount, newFilterAnimations);
+        newFilterEmoticon = filter.emoticon;
         newFilterFlags = filter.flags;
         newFilterColor = filter.color;
+        newRoleMode = creatingNew ? FolderRoles.MODE_NONE : FolderRoles.getInstance(currentAccount).getMode(filter.id);
         newAlwaysShow = new ArrayList<>(filter.alwaysShow);
         if (alwaysShow != null) {
             newAlwaysShow.addAll(alwaysShow);
@@ -313,6 +320,9 @@ public class FilterCreateActivity extends BaseFragment {
         }
         if ((newFilterFlags & MessagesController.DIALOG_FILTER_FLAG_BOTS) != 0) {
             items.add(ItemInner.asChat(true, LocaleController.getString(R.string.FilterBots), "bots", MessagesController.DIALOG_FILTER_FLAG_BOTS));
+        }
+        if (FolderRoles.supportsFlags(newFilterFlags) && newRoleMode != FolderRoles.MODE_NONE) {
+            items.add(ItemInner.asChat(true, FolderUiHelper.getChipText(newRoleMode), FolderRoles.chatTypeOf(newRoleMode), 0));
         }
 
         if (!newAlwaysShow.isEmpty()) {
@@ -584,12 +594,6 @@ public class FilterCreateActivity extends BaseFragment {
                 }
             } else if (item.viewType == VIEW_TYPE_CREATE_LINK || item.viewType == VIEW_TYPE_BUTTON && item.iconResId == R.drawable.msg2_link2) {
                 onClickCreateLink(view);
-            } else if (item.viewType == VIEW_TYPE_EDIT) {
-//                PollEditTextCell cell = (PollEditTextCell) view;
-//                cell.getTextView().requestFocus();
-//                AndroidUtilities.showKeyboard(cell.getTextView());
-//                EditEmojiTextCell cell = (EditEmojiTextCell) view;
-//                cell.editTextEmoji.openKeyboard();
             }
         });
         listView.setOnItemLongClickListener((view, position) -> {
@@ -880,10 +884,13 @@ public class FilterCreateActivity extends BaseFragment {
 
     private void selectChatsFor(boolean include) {
         ArrayList<Long> arrayList = include ? newAlwaysShow : newNeverShow;
-        UsersSelectActivity fragment = new UsersSelectActivity(include, arrayList, newFilterFlags);
+        UsersSelectActivity fragment = new UsersSelectActivity(include, arrayList, include ? FolderRoles.withPickerMode(newFilterFlags, newRoleMode) : newFilterFlags);
         fragment.noChatTypes = filter.isChatlist();
         fragment.setDelegate((ids, flags) -> {
-            newFilterFlags = flags;
+            if (include) {
+                newRoleMode = FolderRoles.fromPickerFlags(flags);
+            }
+            newFilterFlags = FolderRoles.withPickerMode(flags, FolderRoles.MODE_NONE);
             if (include) {
                 onUpdate(true, newAlwaysShow, ids);
                 newAlwaysShow = ids;
@@ -944,43 +951,14 @@ public class FilterCreateActivity extends BaseFragment {
             return;
         }
         int flags = newFilterFlags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS;
-        String newName = "";
-        if ((flags & MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) == MessagesController.DIALOG_FILTER_FLAG_ALL_CHATS) {
-            if ((newFilterFlags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_READ) != 0) {
-                newName = LocaleController.getString(R.string.FilterNameUnread);
-            } else if ((newFilterFlags & MessagesController.DIALOG_FILTER_FLAG_EXCLUDE_MUTED) != 0) {
-                newName = LocaleController.getString(R.string.FilterNameNonMuted);
-            }
-        } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_CONTACTS) != 0) {
-            flags &=~ MessagesController.DIALOG_FILTER_FLAG_CONTACTS;
-            if (flags == 0) {
-                newName = LocaleController.getString(R.string.FilterContacts);
-            }
-        } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS) != 0) {
-            flags &=~ MessagesController.DIALOG_FILTER_FLAG_NON_CONTACTS;
-            if (flags == 0) {
-                newName = LocaleController.getString(R.string.FilterNonContacts);
-            }
-        } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_GROUPS) != 0) {
-            flags &=~ MessagesController.DIALOG_FILTER_FLAG_GROUPS;
-            if (flags == 0) {
-                newName = LocaleController.getString(R.string.FilterGroups);
-            }
-        } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_BOTS) != 0) {
-            flags &=~ MessagesController.DIALOG_FILTER_FLAG_BOTS;
-            if (flags == 0) {
-                newName = LocaleController.getString(R.string.FilterBots);
-            }
-        } else if ((flags & MessagesController.DIALOG_FILTER_FLAG_CHANNELS) != 0) {
-            flags &=~ MessagesController.DIALOG_FILTER_FLAG_CHANNELS;
-            if (flags == 0) {
-                newName = LocaleController.getString(R.string.FilterChannels);
-            }
-        }
+        var result = FolderUiHelper.getEmoticonFromFlags(flags);
+        String newName = result.first;
+        String newEmoticon = result.second;
         if (newName != null && newName.length() > MAX_NAME_LENGTH) {
             newName = "";
         }
         newFilterName = newName;
+        newFilterEmoticon = newEmoticon;
         if (folderTagsHeader != null) {
             folderTagsHeader.setPreviewText(AnimatedEmojiSpan.cloneSpans(newFilterName, -1, folderTagsHeader.getPreviewTextPaint().getFontMetricsInt(), .5f), false);
         }
@@ -1034,7 +1012,9 @@ public class FilterCreateActivity extends BaseFragment {
         }
         builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
         builder.setPositiveButton(LocaleController.getString(R.string.StickersRemove), (dialogInterface, i) -> {
-            if (item.flags > 0) {
+            if (FolderRoles.modeOf(item.chatType) != FolderRoles.MODE_NONE) {
+                newRoleMode = FolderRoles.MODE_NONE;
+            } else if (item.flags > 0) {
                 newFilterFlags &=~ item.flags;
             } else {
                 (include ? newAlwaysShow : newNeverShow).remove((Long) item.did);
@@ -1077,11 +1057,12 @@ public class FilterCreateActivity extends BaseFragment {
     private void save(boolean progress, Runnable after) {
         final CharSequence[] parsedTitle = new CharSequence[] { newFilterName };
         final ArrayList<TLRPC.MessageEntity> entities = getMediaDataController().getEntities(parsedTitle, false);
-        saveFilterToServer(filter, newFilterFlags, parsedTitle[0].toString(), entities, !newFilterAnimations, newFilterColor, newAlwaysShow, newNeverShow, newPinned, creatingNew, false, hasUserChanged, true, progress, this, () -> {
+        saveFilterToServer(filter, newFilterFlags, parsedTitle[0].toString(), entities, !newFilterAnimations, newFilterColor, newFilterEmoticon, newAlwaysShow, newNeverShow, newPinned, creatingNew, false, hasUserChanged, true, progress, this, () -> {
 
             hasUserChanged = false;
             creatingNew = false;
             filter.flags = newFilterFlags;
+            FolderRoles.getInstance(currentAccount).setMode(filter.id, newFilterFlags, newRoleMode);
             checkDoneButton(true);
 
             getNotificationCenter().postNotificationName(NotificationCenter.dialogFiltersUpdated);
@@ -1092,7 +1073,7 @@ public class FilterCreateActivity extends BaseFragment {
         });
     }
 
-    private static void processAddFilter(MessagesController.DialogFilter filter, int newFilterFlags, String newFilterName, ArrayList<TLRPC.MessageEntity> newFilterNameEntities, boolean newFilterNoanimate, int newFilterColor, ArrayList<Long> newAlwaysShow, ArrayList<Long> newNeverShow, boolean creatingNew, boolean atBegin, boolean hasUserChanged, boolean resetUnreadCounter, BaseFragment fragment, Runnable onFinish) {
+    private static void processAddFilter(MessagesController.DialogFilter filter, int newFilterFlags, String newFilterEmoticon, String newFilterName, ArrayList<TLRPC.MessageEntity> newFilterNameEntities, boolean newFilterNoanimate, int newFilterColor, ArrayList<Long> newAlwaysShow, ArrayList<Long> newNeverShow, boolean creatingNew, boolean atBegin, boolean hasUserChanged, boolean resetUnreadCounter, BaseFragment fragment, Runnable onFinish) {
         if (filter.flags != newFilterFlags || hasUserChanged) {
             filter.pendingUnreadCount = -1;
             if (resetUnreadCounter) {
@@ -1101,6 +1082,7 @@ public class FilterCreateActivity extends BaseFragment {
         }
         filter.flags = newFilterFlags;
         filter.name = newFilterName;
+        filter.emoticon = newFilterEmoticon;
         filter.entities = newFilterNameEntities;
         filter.color = newFilterColor;
         filter.neverShow = newNeverShow;
@@ -1125,7 +1107,7 @@ public class FilterCreateActivity extends BaseFragment {
         }
     }
 
-    public static void saveFilterToServer(MessagesController.DialogFilter filter, int newFilterFlags, String newFilterName, ArrayList<TLRPC.MessageEntity> newFilterNameEntities, boolean newFilterNoanimate, int newFilterColor, ArrayList<Long> newAlwaysShow, ArrayList<Long> newNeverShow, LongSparseIntArray newPinned, boolean creatingNew, boolean atBegin, boolean hasUserChanged, boolean resetUnreadCounter, boolean progress, BaseFragment fragment, Runnable onFinish) {
+    public static void saveFilterToServer(MessagesController.DialogFilter filter, int newFilterFlags, String newFilterName, ArrayList<TLRPC.MessageEntity> newFilterNameEntities, boolean newFilterNoanimate, int newFilterColor, String newFilterEmoticon, ArrayList<Long> newAlwaysShow, ArrayList<Long> newNeverShow, LongSparseIntArray newPinned, boolean creatingNew, boolean atBegin, boolean hasUserChanged, boolean resetUnreadCounter, boolean progress, BaseFragment fragment, Runnable onFinish) {
         if (fragment == null || fragment.getParentActivity() == null) {
             return;
         }
@@ -1160,6 +1142,10 @@ public class FilterCreateActivity extends BaseFragment {
         } else {
             req.filter.flags |= 134217728;
             req.filter.color = newFilterColor;
+        }
+        if (newFilterEmoticon != null) {
+            req.filter.emoticon = newFilterEmoticon;
+            req.filter.flags |= 33554432;
         }
         MessagesController messagesController = fragment.getMessagesController();
         ArrayList<Long> pinArray = new ArrayList<>();
@@ -1236,13 +1222,13 @@ public class FilterCreateActivity extends BaseFragment {
                 } catch (Exception e) {
                     FileLog.e(e);
                 }
-                processAddFilter(filter, newFilterFlags, newFilterName, newFilterNameEntities, newFilterNoanimate, newFilterColor, newAlwaysShow, newNeverShow, creatingNew, atBegin, hasUserChanged, resetUnreadCounter, fragment, onFinish);
+                processAddFilter(filter, newFilterFlags, newFilterEmoticon, newFilterName, newFilterNameEntities, newFilterNoanimate, newFilterColor, newAlwaysShow, newNeverShow, creatingNew, atBegin, hasUserChanged, resetUnreadCounter, fragment, onFinish);
             } else if (onFinish != null) {
                 onFinish.run();
             }
         }));
         if (!progress) {
-            processAddFilter(filter, newFilterFlags, newFilterName, newFilterNameEntities, newFilterNoanimate, newFilterColor, newAlwaysShow, newNeverShow, creatingNew, atBegin, hasUserChanged, resetUnreadCounter, fragment, null);
+            processAddFilter(filter, newFilterFlags, newFilterEmoticon, newFilterName, newFilterNameEntities, newFilterNoanimate, newFilterColor, newAlwaysShow, newNeverShow, creatingNew, atBegin, hasUserChanged, resetUnreadCounter, fragment, null);
         }
     }
 
@@ -1280,7 +1266,13 @@ public class FilterCreateActivity extends BaseFragment {
         if (!TextUtils.equals(filter.name, newFilterName)) {
             return true;
         }
+        if (!TextUtils.equals(filter.emoticon, newFilterEmoticon)) {
+            return true;
+        }
         if (filter.flags != newFilterFlags) {
+            return true;
+        }
+        if (FolderRoles.effectiveMode(newFilterFlags, newRoleMode) != FolderRoles.getInstance(currentAccount).getMode(filter.id)) {
             return true;
         }
         return hasUserChanged;
@@ -1453,6 +1445,12 @@ public class FilterCreateActivity extends BaseFragment {
             mContext = context;
         }
 
+        public boolean isHeader(int viewType) {
+            return viewType == VIEW_TYPE_HEADER
+                    || viewType == VIEW_TYPE_HEADER_ANIMATED
+                    || viewType == VIEW_TYPE_HEADER_COLOR_PREVIEW;
+        }
+
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
             int type = holder.getItemViewType();
@@ -1494,6 +1492,12 @@ public class FilterCreateActivity extends BaseFragment {
                             return AnimatedEmojiDrawable.CACHE_TYPE_TOGGLEABLE_EDIT;
                         }
                     };
+                    cell.setOnChangeIconListener(v -> IconSelectorAlert.show(FilterCreateActivity.this, v, newFilterEmoticon == null ? "\uD83D\uDCC1" : newFilterEmoticon, (emoticon) -> {
+                        newFilterEmoticon = emoticon;
+                        nameEditTextCell.setIcon(FolderUiHelper.getTabIcon(newFilterEmoticon), true);
+                        checkDoneButton(true);
+                    }));
+                    cell.setIcon(FolderUiHelper.getTabIcon(newFilterEmoticon), false);
                     cell.setAllowEntities(false);
                     cell.setAllowEmojiSearch(true);
                     cell.editTextEmoji.getEditText().setEmojiColor(getThemedColor(Theme.key_featuredStickers_addButton));
@@ -2200,6 +2204,7 @@ public class FilterCreateActivity extends BaseFragment {
 
         private boolean outline;
         private int color;
+        private int textColor;
         private int fontSize;
 
         public NewSpan(boolean outline) {
@@ -2216,9 +2221,7 @@ public class FilterCreateActivity extends BaseFragment {
                 textPaint.setTextSize(dp(fontSize < 0 ? 10 : fontSize));
                 textPaint.setStyle(Paint.Style.FILL_AND_STROKE);
                 textPaint.setStrokeWidth(dpf2(0.2f));
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    textPaint.setLetterSpacing(.03f);
-                }
+                textPaint.setLetterSpacing(.03f);
             } else {
                 bgPaint.setStyle(Paint.Style.FILL);
                 textPaint.setTextSize(dp(fontSize < 0 ? 12 : fontSize));
@@ -2251,6 +2254,10 @@ public class FilterCreateActivity extends BaseFragment {
             this.colorKey = key;
             this.colorResourcesProvider = resourcesProvider;
             hasColorKey = true;
+        }
+
+        public void setTextColor(int color) {
+            this.textColor = color;
         }
 
         private CharSequence text = "NEW";
@@ -2288,14 +2295,18 @@ public class FilterCreateActivity extends BaseFragment {
                 this.color = Theme.getColor(colorKey, colorResourcesProvider);
             }
             int color = this.color;
+            int textColor = this.textColor;
             if (color == 0) {
                 color = paint.getColor();
+            }
+            if (textColor == 0) {
+                textColor = AndroidUtilities.computePerceivedBrightness(color) > .721f ? Color.BLACK : Color.WHITE;
             }
             bgPaint.setColor(color);
             if (outline) {
                 textPaint.setColor(color);
             } else {
-                textPaint.setColor(AndroidUtilities.computePerceivedBrightness(color) > .721f ? Color.BLACK : Color.WHITE);
+                textPaint.setColor(textColor);
             }
             bgPaint.setAlpha((int) (bgPaint.getAlpha() * alpha));
             textPaint.setAlpha((int) (textPaint.getAlpha() * alpha));

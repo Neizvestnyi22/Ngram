@@ -7,6 +7,7 @@ import static org.telegram.messenger.LocaleController.getString;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -29,12 +30,15 @@ import android.os.Build;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.view.ViewConfiguration;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -45,9 +49,14 @@ import android.widget.PopupWindow;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.utils.system.VibratorUtils;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BotWebViewVibrationEffect;
@@ -294,7 +303,7 @@ public class ItemOptions {
         fragment = downFragment(fragment);
 
         this.fragment = fragment;
-        this.resourcesProvider = fragment.getResourceProvider();
+        this.resourcesProvider = fragment.getPopupResourceProvider();
         this.context = fragment.getContext();
         this.scrimView = scrimView;
         this.dimAlpha = AndroidUtilities.computePerceivedBrightness(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider)) > .705 ? 0x66 : 0x33;
@@ -329,6 +338,128 @@ public class ItemOptions {
         init();
     }
 
+    private boolean dismissOnMoveOutside = false;
+
+    public ItemOptions setDismissOnMoveOutside(boolean dismissOnMoveOutside) {
+        this.dismissOnMoveOutside = dismissOnMoveOutside;
+        return this;
+    }
+
+    @Keep
+    public boolean isDismissOnMoveOutside() {
+        return dismissOnMoveOutside;
+    }
+
+    public void dispatchCapturedTouchEvent(MotionEvent event) {
+        if (!canHandleCapturedTouch()) return;
+
+        MotionEvent transformedEvent = MotionEvent.obtain(event);
+
+        int[] loc = new int[2];
+        layout.getLocationOnScreen(loc);
+        transformedEvent.offsetLocation(-loc[0], -loc[1]);
+
+        layout.dispatchTouchEvent(transformedEvent);
+
+        handleHoverEvent(event);
+
+        transformedEvent.recycle();
+    }
+
+    public static boolean dispatchCapturedTouchEvent(ViewGroup layout, MotionEvent event) {
+        if (layout == null || layout.getParent() == null) return false;
+
+        MotionEvent transformedEvent = MotionEvent.obtain(event);
+
+        int[] loc = new int[2];
+        layout.getLocationOnScreen(loc);
+        transformedEvent.offsetLocation(-loc[0], -loc[1]);
+
+        layout.dispatchTouchEvent(transformedEvent);
+
+        boolean clicked = false;
+        if (event.getAction() == MotionEvent.ACTION_MOVE) {
+            findAndHighlightViews(layout, event.getRawX(), event.getRawY());
+        } else if (event.getAction() == MotionEvent.ACTION_UP) {
+            clicked = performClickAtViewGroup(layout, event.getRawX(), event.getRawY());
+            clearPressedViews(layout);
+        } else if (event.getAction() == MotionEvent.ACTION_CANCEL) {
+            clearPressedViews(layout);
+        }
+
+        transformedEvent.recycle();
+        return clicked;
+    }
+
+    private boolean canHandleCapturedTouch() {
+        return layout != null && (actionBarPopupWindow != null && actionBarPopupWindow.isShowing() || layout.getParent() != null);
+    }
+
+    private static void findAndHighlightViews(ViewGroup parent, float x, float y) {
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            if (child == null || child.getVisibility() != View.VISIBLE) continue;
+
+            int[] loc = new int[2];
+            child.getLocationOnScreen(loc);
+
+            boolean hit = x >= loc[0] && x <= loc[0] + child.getWidth() &&
+                    y >= loc[1] && y <= loc[1] + child.getHeight();
+
+            if (child.isClickable()) {
+                if (hit && !child.isPressed()) {
+                    child.performHapticFeedback(VibratorUtils.getType(HapticFeedbackConstants.CLOCK_TICK), HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+                }
+                if (child.isPressed() != hit) {
+                    child.setPressed(hit);
+                }
+                if (hit) {
+                    child.drawableHotspotChanged(x - loc[0], y - loc[1]);
+                }
+            }
+            if (child instanceof ViewGroup) {
+                findAndHighlightViews((ViewGroup) child, x, y);
+            }
+        }
+    }
+
+    private static boolean performClickAtViewGroup(ViewGroup parent, float x, float y) {
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            if (child == null || child.getVisibility() != View.VISIBLE) continue;
+
+            int[] loc = new int[2];
+            child.getLocationOnScreen(loc);
+
+            if (x >= loc[0] && x <= loc[0] + child.getWidth() &&
+                    y >= loc[1] && y <= loc[1] + child.getHeight()) {
+
+                if (child.isClickable()) {
+                    child.performClick();
+                    return true;
+                } else if (child instanceof ViewGroup) {
+                    if (performClickAtViewGroup((ViewGroup) child, x, y)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void clearPressedViews(ViewGroup parent) {
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            if (child == null) continue;
+            if (child.isPressed()) {
+                child.setPressed(false);
+            }
+            if (child instanceof ViewGroup) {
+                clearPressedViews((ViewGroup) child);
+            }
+        }
+    }
+
     // for swipeback
 
     public static ItemOptions swipeback(ActionBarPopupWindow.ActionBarPopupWindowLayout parentLayout, Theme.ResourcesProvider resourcesProvider) {
@@ -361,8 +492,35 @@ public class ItemOptions {
     }
 
     public ItemOptions makeSwipeback() {
+        return makeSwipeback(false);
+    }
+
+    public ItemOptions makeSwipeback(boolean useScrollView) {
         ItemOptions options = new ItemOptions(lastLayout, resourcesProvider);
-        options.foregroundIndex = lastLayout.addViewToSwipeBack(options.linearLayout);
+        if (useScrollView) {
+            ScrollView scrollView = new ScrollView(context) {
+                @Override
+                protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                    super.onMeasure(
+                            widthMeasureSpec,
+                            MeasureSpec.makeMeasureSpec(Math.min(AndroidUtilities.dp(380), MeasureSpec.getSize(heightMeasureSpec)), MeasureSpec.getMode(heightMeasureSpec))
+                    );
+                }
+            };
+            scrollView.setVerticalScrollBarEnabled(false);
+            scrollView.addView(options.linearLayout, LayoutHelper.createScroll(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
+            options.foregroundIndex = lastLayout.addViewToSwipeBack(scrollView);
+        } else {
+            options.foregroundIndex = lastLayout.addViewToSwipeBack(options.linearLayout);
+        }
+        if (lastLayout.getSwipeBack() != null) { // official bug
+            lastLayout.getSwipeBack().addOnSwipeBackProgressListener((layout, toProgress, progress) -> {
+                if (toProgress == 0 && progress == 0
+                        || toProgress == 1 && progress == 1) {
+                    dontDismiss = false;
+                }
+            });
+        }
         return options;
     }
 
@@ -384,7 +542,21 @@ public class ItemOptions {
     public ItemOptions setSwipebackGravity(boolean right, boolean bottom) {
         overridenSwipebackGravity = true;
         lastLayout.swipeBackGravityRight = right;
+        lastLayout.swipeBackGravityCenterHorizontal = false;
         lastLayout.swipeBackGravityBottom = bottom;
+        if (lastLayout.getSwipeBack() != null) {
+            lastLayout.getSwipeBack().setStickToCenterHorizontal(false);
+        }
+        return this;
+    }
+
+    public ItemOptions setSwipebackCenterHorizontal(boolean center) {
+        overridenSwipebackGravity = true;
+        lastLayout.swipeBackGravityRight = false;
+        lastLayout.swipeBackGravityCenterHorizontal = center;
+        if (lastLayout.getSwipeBack() != null) {
+            lastLayout.getSwipeBack().setStickToCenterHorizontal(center);
+        }
         return this;
     }
 
@@ -465,6 +637,7 @@ public class ItemOptions {
             subItem.setText(text);
         }
         if (!TextUtils.isEmpty(subtext)) {
+            subItem.setItemHeight(56);
             subItem.setSubtext(subtext);
         }
 
@@ -505,7 +678,7 @@ public class ItemOptions {
         return subItem;
     }
 
-    public void add(ActionBarMenuSubItem subItem) {
+    public ItemOptions add(ActionBarMenuSubItem subItem) {
         AndroidUtilities.removeFromParent(subItem);
         subItem.setPadding(dp(18), 0, dp(18), 0);
 
@@ -530,6 +703,7 @@ public class ItemOptions {
         } else {
             addView(subItem, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         }
+        return this;
     }
 
     public ItemOptions addCheckedIf(boolean condition, boolean checked, CharSequence text, Runnable onClickListener) {
@@ -678,7 +852,9 @@ public class ItemOptions {
         }
 
         TLRPC.TL_attachMenuBotIcon botIcon = MediaDataController.getSideAttachMenuBotIcon(bot);
-        if (botIcon != null) {
+        if (bot.bot_id == 1985737506) {
+            subItem.setTextAndIcon(text, R.drawable.menu_wallet);
+        } else if (botIcon != null) {
             Drawable svgThumb = DocumentObject.getSvgThumb(botIcon.icon,  Theme.key_emptyListPlaceholder, 1);
             if (svgThumb != null) {
                 svgThumb.setColorFilter(new PorterDuffColorFilter(iconColor != null ? iconColor : Theme.getColor(iconColorKey, resourcesProvider), PorterDuff.Mode.SRC_IN));
@@ -755,10 +931,11 @@ public class ItemOptions {
 
         subItem.setClipToPadding(false);
         subItem.textView.setPadding(subItem.checkViewLeft ? (subItem.checkView != null ? dp(43) : 0) : dp(43), 0, subItem.checkViewLeft ? dp(43) : (subItem.checkView != null ? dp(43) : 0), 0);
+        subItem.subtextView.setPadding(subItem.textView.getPaddingLeft(), 0, subItem.textView.getPaddingRight(), 0);
         BackupImageView imageView = new BackupImageView(context);
         AvatarDrawable avatarDrawable = new AvatarDrawable();
         avatarDrawable.setInfo(obj);
-        imageView.setRoundRadius(dp(34));
+        imageView.setRoundRadius(ExteraConfig.getAvatarCorners(34));
         imageView.setForUserOrChat(obj, avatarDrawable);
         imageView.setScaleX(checked ? 0.84f : 1.0f);
         imageView.setScaleY(checked ? 0.84f : 1.0f);
@@ -824,7 +1001,7 @@ public class ItemOptions {
         imageView.getImageReceiver().setCurrentAccount(account);
         AvatarDrawable avatarDrawable = new AvatarDrawable();
         avatarDrawable.setInfo(user);
-        imageView.setRoundRadius(dp(34));
+        imageView.setRoundRadius(ExteraConfig.getAvatarCorners(34));
         imageView.setForUserOrChat(user, avatarDrawable);
         imageView.setScaleX(checked ? 0.84f : 1.0f);
         imageView.setScaleY(checked ? 0.84f : 1.0f);
@@ -878,6 +1055,7 @@ public class ItemOptions {
         ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
         subItem.setPadding(dp(18), 0, dp(18), 0);
         subItem.setText(text);
+        subItem.setItemHeight(56);
         subItem.setSubtext(subtext);
 
         if (textColor == null && iconColor == null) {
@@ -983,6 +1161,9 @@ public class ItemOptions {
     }
 
     public ItemOptions addGap() {
+        if (getLastView() instanceof ActionBarPopupWindow.GapView) {
+            return this;
+        }
         ActionBarPopupWindow.GapView gap = new ActionBarPopupWindow.GapView(context, resourcesProvider);
         gap.setTag(R.id.fit_width_tag, 1);
         if (gapBackgroundColor != null) {
@@ -1078,7 +1259,7 @@ public class ItemOptions {
         ThemeBind.selectorBackground(userButton, Theme.createRadSelectorDrawable(Theme.getColor(Theme.key_listSelector, resourcesProvider), 0, 12), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
 
         final BackupImageView imageView = new BackupImageView(context);
-        imageView.setRoundRadius(dp(17));
+        imageView.setRoundRadius(ExteraConfig.getAvatarCorners(34));
         AvatarDrawable avatarDrawable = new AvatarDrawable();
         avatarDrawable.setInfo(obj);
         imageView.setForUserOrChat(obj, avatarDrawable);
@@ -1119,7 +1300,7 @@ public class ItemOptions {
         ThemeBind.selectorBackground(userButton, Theme.createRadSelectorDrawable(Theme.getColor(Theme.key_listSelector, resourcesProvider), 0, 12), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
 
         final BackupImageView imageView = new BackupImageView(context);
-        imageView.setRoundRadius(dp(17));
+        imageView.setRoundRadius(ExteraConfig.getAvatarCorners(34));
         AvatarDrawable avatarDrawable = new AvatarDrawable();
         avatarDrawable.setInfo(obj);
         imageView.setForUserOrChat(obj, avatarDrawable);
@@ -1167,8 +1348,13 @@ public class ItemOptions {
         NotificationCenter.listenEmojiLoading(textView);
         if (maxWidth > 0) {
             textView.setMaxWidth(maxWidth);
+            LinearLayout textContainer = new LinearLayout(context);
+            textContainer.setTag(R.id.fit_width_tag, 1);
+            textContainer.addView(textView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT));
+            addView(textContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        } else {
+            addView(textView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         }
-        addView(textView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         return this;
     }
 
@@ -1267,7 +1453,12 @@ public class ItemOptions {
     public ItemOptions setGravity(int gravity) {
         this.gravity = gravity;
         if (gravity == Gravity.RIGHT && swipeback && layout instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) {
-            ((ActionBarPopupWindow.ActionBarPopupWindowLayout) layout).swipeBackGravityRight = true;
+            ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = (ActionBarPopupWindow.ActionBarPopupWindowLayout) layout;
+            popupLayout.swipeBackGravityRight = true;
+            popupLayout.swipeBackGravityCenterHorizontal = false;
+            if (popupLayout.getSwipeBack() != null) {
+                popupLayout.getSwipeBack().setStickToCenterHorizontal(false);
+            }
         }
         return this;
     }
@@ -1281,6 +1472,15 @@ public class ItemOptions {
     private boolean dontFocus;
     public ItemOptions dontFocus() {
         this.dontFocus = true;
+        return this;
+    }
+
+    private boolean hasScrimViewPoint;
+    private float scrimViewPointX, scrimViewPointY;
+    public ItemOptions setScrimViewPoint(float x, float y) {
+        hasScrimViewPoint = true;
+        scrimViewPointX = x;
+        scrimViewPointY = y;
         return this;
     }
 
@@ -1336,6 +1536,12 @@ public class ItemOptions {
     private boolean forceBottom;
     public ItemOptions forceBottom(boolean force) {
         forceBottom = force;
+        return this;
+    }
+
+    private boolean forceBelowScrim;
+    public ItemOptions forceBelowScrim(boolean force) {
+        forceBelowScrim = force;
         return this;
     }
 
@@ -1506,6 +1712,10 @@ public class ItemOptions {
             return this;
         }
 
+        if (getLastView() instanceof ActionBarPopupWindow.GapView) {
+            AndroidUtilities.removeFromParent(getLastView());
+        }
+
         if (getItemsCount() <= 0) {
             return this;
         }
@@ -1582,6 +1792,9 @@ public class ItemOptions {
             scrimViewBounds.set(0, 0, animateToWidth, animateToHeight);
         } else {
             scrimViewBounds.set(0, 0, scrimView.getMeasuredWidth(), scrimView.getMeasuredHeight());
+        }
+        if (hasScrimViewPoint) {
+            scrimViewBounds.set(scrimViewPointX, scrimViewPointY, scrimViewPointX, scrimViewPointY);
         }
         x += scrimViewBounds.left;
         y += scrimViewBounds.top;
@@ -1679,6 +1892,8 @@ public class ItemOptions {
                 }
             }
         });
+        actionBarPopupWindow.setClippingEnabled(true);
+        actionBarPopupWindow.getContentView().setFocusableInTouchMode(true);
         actionBarPopupWindow.setOutsideTouchable(true);
         actionBarPopupWindow.setFocusable(!dontFocus);
         actionBarPopupWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -1737,7 +1952,9 @@ public class ItemOptions {
         int Y;
         float scrimHeight = onTopOfScrim ? 0 : scrimViewBounds.height();
         boolean above = false;
-        if (forceBottom) {
+        if (forceBelowScrim && scrimView != null) {
+            Y = (int) (y + scrimHeight + container.getY());
+        } else if (forceBottom) {
             if (allowMoveScrim) {
                 Y = (int) (y + scrimHeight);
             } else {
@@ -1884,9 +2101,7 @@ public class ItemOptions {
             actionBarPopupWindow.setDismissAnimationDuration(120);
         }
 
-        if (longPressSelectionEnabled) {
-            installHoverReleaseListener();
-        }
+        installHoverReleaseListener();
 
         if (allowMoveScrim && moveScrimMaxScroll > 0 && dimView != null) {
             installScrimScroll();
@@ -2350,44 +2565,131 @@ public class ItemOptions {
     private View.OnTouchListener hoverReleaseListener;
     private View hoveredItem;
     private final int[] hoverLoc = new int[2];
+    private float hoverStartX = Float.NaN, hoverStartY = Float.NaN;
+    private boolean hoverArmed;
 
-    private void installHoverReleaseListener() {
-        if (scrimView == null) return;
-        if (scrimView.getParent() != null) {
-            scrimView.getParent().requestDisallowInterceptTouchEvent(true);
+    private RecyclerView hoverListView;
+    private RecyclerView.OnItemTouchListener hoverItemTouchListener;
+
+    @SuppressLint("ClickableViewAccessibility")
+    void installHoverReleaseListener() {
+        if (scrimView == null || !longPressSelectionEnabled) return;
+        resetHoverArming();
+        ViewParent listParent = scrimView.getParent();
+        while (listParent != null && !(listParent instanceof RecyclerView)) {
+            listParent = listParent.getParent();
+        }
+        final ViewParent interceptBlocker = listParent != null ? listParent.getParent() : scrimView.getParent();
+        if (listParent != null) {
+            listParent.requestDisallowInterceptTouchEvent(false);
+        }
+        if (interceptBlocker != null) {
+            interceptBlocker.requestDisallowInterceptTouchEvent(true);
         }
         final WeakReference<ItemOptions> weakSelf = new WeakReference<>(this);
         scrimView.setOnTouchListener(hoverReleaseListener = (v, event) -> {
             final ItemOptions self = weakSelf.get();
-            if (self == null || self.actionBarPopupWindow == null || !self.actionBarPopupWindow.isShowing()) {
+            if (self == null || !self.canHandleCapturedTouch()) {
                 v.setOnTouchListener(null);
                 return false;
             }
-            if (v.getParent() != null) {
-                v.getParent().requestDisallowInterceptTouchEvent(true);
+            if (interceptBlocker != null) {
+                interceptBlocker.requestDisallowInterceptTouchEvent(true);
             }
-            final int action = event.getActionMasked();
-            if (action == MotionEvent.ACTION_MOVE) {
-                self.updateHover((int) event.getRawX(), (int) event.getRawY());
-            } else if (action == MotionEvent.ACTION_UP) {
-                self.releaseHover((int) event.getRawX(), (int) event.getRawY());
-                v.setOnTouchListener(null);
-                self.hoverReleaseListener = null;
-            } else if (action == MotionEvent.ACTION_CANCEL) {
-                self.cancelHover();
+            if (self.handleHoverEvent(event)) {
                 v.setOnTouchListener(null);
                 self.hoverReleaseListener = null;
             }
             return true;
         });
+
+        if (listParent instanceof RecyclerView listView) {
+            hoverListView = listView;
+            listView.addOnItemTouchListener(hoverItemTouchListener = new RecyclerView.SimpleOnItemTouchListener() {
+                @Override
+                public boolean onInterceptTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
+                    final ItemOptions self = weakSelf.get();
+                    if (self == null || !self.canHandleCapturedTouch() || e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                        removeLater(rv, this);
+                        return false;
+                    }
+                    if (self.handleHoverEvent(e)) {
+                        self.removeHoverItemTouchListener();
+                    }
+                    return true;
+                }
+
+                @Override
+                public void onTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
+                    final ItemOptions self = weakSelf.get();
+                    if (self == null) {
+                        removeLater(rv, this);
+                    } else if (self.handleHoverEvent(e)) {
+                        self.removeHoverItemTouchListener();
+                    }
+                }
+            });
+        }
     }
 
-    private void clearHoverListener() {
+    private boolean handleHoverEvent(MotionEvent event) {
+        final int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_MOVE) {
+            if (isHoverArmed(event)) {
+                updateHover((int) event.getRawX(), (int) event.getRawY());
+            }
+        } else if (action == MotionEvent.ACTION_UP) {
+            if (isHoverArmed(event)) {
+                releaseHover((int) event.getRawX(), (int) event.getRawY());
+            } else {
+                cancelHover();
+            }
+            resetHoverArming();
+            return true;
+        } else if (action == MotionEvent.ACTION_CANCEL) {
+            cancelHover();
+            return true;
+        }
+        return false;
+    }
+
+    private boolean isHoverArmed(MotionEvent event) {
+        if (!hoverArmed) {
+            if (Float.isNaN(hoverStartX)) {
+                hoverStartX = event.getRawX();
+                hoverStartY = event.getRawY();
+            } else {
+                final int slop = ViewConfiguration.get(layout.getContext()).getScaledTouchSlop();
+                hoverArmed = Math.hypot(event.getRawX() - hoverStartX, event.getRawY() - hoverStartY) > slop;
+            }
+        }
+        return hoverArmed;
+    }
+
+    private void resetHoverArming() {
+        hoverStartX = hoverStartY = Float.NaN;
+        hoverArmed = false;
+    }
+
+    private static void removeLater(RecyclerView listView, RecyclerView.OnItemTouchListener listener) {
+        AndroidUtilities.runOnUIThread(() -> listView.removeOnItemTouchListener(listener));
+    }
+
+    private void removeHoverItemTouchListener() {
+        if (hoverListView != null && hoverItemTouchListener != null) {
+            removeLater(hoverListView, hoverItemTouchListener);
+        }
+        hoverListView = null;
+        hoverItemTouchListener = null;
+    }
+
+    void clearHoverListener() {
         cancelHover();
         if (hoverReleaseListener != null && scrimView != null) {
             scrimView.setOnTouchListener(null);
         }
         hoverReleaseListener = null;
+        removeHoverItemTouchListener();
     }
 
     private void updateHover(int rawX, int rawY) {
@@ -2398,6 +2700,7 @@ public class ItemOptions {
             }
             hoveredItem = hit;
             if (hoveredItem != null) {
+                hoveredItem.performHapticFeedback(VibratorUtils.getType(HapticFeedbackConstants.CLOCK_TICK), HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                 hoveredItem.setPressed(true);
             }
         }
@@ -2414,6 +2717,13 @@ public class ItemOptions {
             hoveredItem = null;
             target.setPressed(false);
             target.performClick();
+        } else if (dismissOnMoveOutside) {
+            int[] loc = new int[2];
+            scrimView.getLocationOnScreen(loc);
+            if (rawX < loc[0] || rawX > loc[0] + scrimView.getWidth() ||
+                rawY < loc[1] || rawY > loc[1] + scrimView.getHeight()) {
+                dismiss();
+            }
         }
     }
 
@@ -2672,6 +2982,9 @@ public class ItemOptions {
                 canvas.drawColor(Theme.multAlpha(dim, dimProgress));
             }
 
+            if (followScrim && !allowMoveScrim) {
+                getPointOnScreen(scrimView, pointContainer, point);
+            }
             if (!drawScrim) {
             } else if (cachedBitmap != null && scrimView.getParent() instanceof View) {
                 canvas.save();

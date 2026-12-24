@@ -55,6 +55,7 @@ import com.google.android.gms.vision.face.Face;
 import com.google.android.gms.vision.face.FaceDetector;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.Bitmaps;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.DispatchQueue;
@@ -1845,7 +1846,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         queue.postRunnable(() -> {
             FaceDetector faceDetector = null;
             try {
-                faceDetector = new FaceDetector.Builder(getContext())
+                faceDetector = new FaceDetector.Builder(ApplicationLoader.applicationContext)
                         .setMode(FaceDetector.ACCURATE_MODE)
                         .setLandmarkType(FaceDetector.ALL_LANDMARKS)
                         .setTrackingEnabled(false).build();
@@ -2213,20 +2214,22 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         }
     }
 
+    private final Matrix touchInverseMatrix = new Matrix();
+    private final float[] touchPoint = new float[2];
+
     @Override
     public boolean onTouch(MotionEvent ev) {
         if (currentEntityView != null) {
             selectEntity(null);
         }
 
-        float x2 = (ev.getX() - renderView.getTranslationX() - getMeasuredWidth() / 2f) / renderView.getScaleX();
-        float y2 = (ev.getY() - renderView.getTranslationY() - getMeasuredHeight() / 2f + dp(32) - (getAdditionalTop() - getAdditionalBottom()) / 2f) / renderView.getScaleY();
-        float rotation = (float) Math.toRadians(-renderView.getRotation());
-        float x = (float) (x2 * Math.cos(rotation) - y2 * Math.sin(rotation)) + renderView.getMeasuredWidth() / 2f;
-        float y = (float) (x2 * Math.sin(rotation) + y2 * Math.cos(rotation)) + renderView.getMeasuredHeight() / 2f;
+        touchPoint[0] = ev.getX() - renderView.getLeft();
+        touchPoint[1] = ev.getY() - renderView.getTop();
+        renderView.getMatrix().invert(touchInverseMatrix);
+        touchInverseMatrix.mapPoints(touchPoint);
 
         MotionEvent event = MotionEvent.obtain(ev);
-        event.setLocation(x, y);
+        event.setLocation(touchPoint[0], touchPoint[1]);
         renderView.onTouch(event);
         event.recycle();
         return true;
@@ -2586,7 +2589,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
 
     @Override
     public void onTextOutlineSelected(View v) {
-        setTextType((selectedTextType + 1) % 4);
+        setTextType((selectedTextType + 1) % 5);
     }
 
     private PopupButton buttonForPopup(String text, int icon, boolean selected, Runnable onClick) {
@@ -2771,37 +2774,20 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
     private void setTextAlignment(TextPaintView textPaintView, int align) {
         textPaintView.setAlign(align);
 
-        int gravity;
-        switch (align) {
-            default:
-            case PaintTextOptionsView.ALIGN_LEFT:
-                gravity = Gravity.LEFT | Gravity.CENTER_VERTICAL;
-                break;
-            case PaintTextOptionsView.ALIGN_CENTER:
-                gravity = Gravity.CENTER;
-                break;
-            case PaintTextOptionsView.ALIGN_RIGHT:
-                gravity = Gravity.RIGHT | Gravity.CENTER_VERTICAL;
-                break;
-        }
+        int gravity = switch (align) {
+            default -> Gravity.LEFT | Gravity.CENTER_VERTICAL;
+            case PaintTextOptionsView.ALIGN_CENTER -> Gravity.CENTER;
+            case PaintTextOptionsView.ALIGN_RIGHT -> Gravity.RIGHT | Gravity.CENTER_VERTICAL;
+        };
 
         textPaintView.getEditText().setGravity(gravity);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-            int textAlign;
-            switch (align) {
-                default:
-                case PaintTextOptionsView.ALIGN_LEFT:
-                    textAlign = LocaleController.isRTL ? TEXT_ALIGNMENT_TEXT_END : TEXT_ALIGNMENT_TEXT_START;
-                    break;
-                case PaintTextOptionsView.ALIGN_CENTER:
-                    textAlign = TEXT_ALIGNMENT_CENTER;
-                    break;
-                case PaintTextOptionsView.ALIGN_RIGHT:
-                    textAlign = LocaleController.isRTL ? TEXT_ALIGNMENT_TEXT_START : TEXT_ALIGNMENT_TEXT_END;
-                    break;
-            }
-            textPaintView.getEditText().setTextAlignment(textAlign);
-        }
+        int textAlign = switch (align) {
+            default -> LocaleController.isRTL ? TEXT_ALIGNMENT_TEXT_END : TEXT_ALIGNMENT_TEXT_START;
+            case PaintTextOptionsView.ALIGN_CENTER -> TEXT_ALIGNMENT_CENTER;
+            case PaintTextOptionsView.ALIGN_RIGHT ->
+                    LocaleController.isRTL ? TEXT_ALIGNMENT_TEXT_START : TEXT_ALIGNMENT_TEXT_END;
+        };
+        textPaintView.getEditText().setTextAlignment(textAlign);
     }
 
     @Override
@@ -3608,10 +3594,10 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         if (height > dp(50) && keyboardVisible && !AndroidUtilities.isInMultiwindow && !AndroidUtilities.isTablet()) {
             if (isWidthGreater) {
                 keyboardHeightLand = height;
-                MessagesController.getGlobalEmojiSettings().edit().putInt("kbd_height_land3", keyboardHeightLand).commit();
+                MessagesController.getGlobalEmojiSettings().edit().putInt("kbd_height_land3", keyboardHeightLand).apply();
             } else {
                 keyboardHeight = height;
-                MessagesController.getGlobalEmojiSettings().edit().putInt("kbd_height", keyboardHeight).commit();
+                MessagesController.getGlobalEmojiSettings().edit().putInt("kbd_height", keyboardHeight).apply();
             }
         }
 
@@ -3691,8 +3677,8 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
         if (emojiView != null) {
             return;
         }
-        emojiView = new EmojiView(null, true, false, false, getContext(), false, null, null, true, resourcesProvider, false);
-        emojiView.allowEmojisForNonPremium(true);
+        emojiView = new EmojiView(null, true, false, false, getContext(), false, null, null, true, resourcesProvider, false, false, true);
+        emojiView.allowEmojisForNonPremium(true, false);
         emojiView.setVisibility(GONE);
         if (AndroidUtilities.isTablet()) {
             emojiView.setForseMultiwindowLayout(true);

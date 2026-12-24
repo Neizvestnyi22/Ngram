@@ -256,13 +256,16 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
         int normalLinesCount = 0;
         int rtlLinesCount = 0;
 
-        if (Math.abs(ColorUtils.calculateLuminance(getThemedColor(Theme.key_chat_messageTextOut)) - ColorUtils.calculateLuminance(getThemedColor(Theme.key_chat_messagePanelText))) > 0.2f) {
+        final int targetTextColor = getThemedColor(currentMessageObject.isOutOwner() ? Theme.key_chat_messageTextOut : Theme.key_chat_messageTextIn);
+        final int panelTextColor = getThemedColor(Theme.key_chat_messagePanelText);
+
+        if (Math.abs(ColorUtils.calculateLuminance(targetTextColor) - ColorUtils.calculateLuminance(panelTextColor)) > 0.2f) {
             crossfade = true;
             changeColor = true;
         }
 
-        fromColor = getThemedColor(Theme.key_chat_messagePanelText);
-        toColor = getThemedColor(Theme.key_chat_messageTextOut);
+        fromColor = panelTextColor;
+        toColor = targetTextColor;
 
         if (messageTextLayout.getLineCount() == layout.getLineCount()) {
             n = messageTextLayout.getLineCount();
@@ -633,7 +636,7 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
             Theme.chat_replyNamePaint.setColor(ColorUtils.blendARGB(replayFromColor, replyOwnerMessageColor, progress));
 
             if (messageView.needReplyImage) {
-                fromReplayX -= dp(44);
+                fromReplayX -= dp(48);
             }
             float replyX = lerp(fromReplayX, toReplayX, progressX);
             float replyY = lerp(fromReplayY + dp(12) * progress, toReplayY, progress);

@@ -18,6 +18,8 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.FrameLayout;
 
+import com.exteragram.messenger.utils.ui.PaintTextUiHelper;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
@@ -341,6 +343,8 @@ public class PaintingOverlay extends FrameLayout {
                         editText.setFrameColor(AndroidUtilities.computePerceivedBrightness(entity.color) >= .25f ? 0x99000000 : 0x99ffffff);
                     } else if (entity.subType == 2) {
                         editText.setFrameColor(AndroidUtilities.computePerceivedBrightness(entity.color) >= .25f ? Color.BLACK : Color.WHITE);
+                    } else if (entity.subType == PaintTextUiHelper.TYPE_OUTLINED) {
+                        textColor = PaintTextUiHelper.applyOutlined(editText, entity.color);
                     } else {
                         editText.setFrameColor(0);
                     }

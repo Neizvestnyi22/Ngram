@@ -174,14 +174,14 @@ public class DebugSettingsActivity extends UniversalFragment {
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader("App"));
-        if (!BuildVars.DEBUG_VERSION) {
-            items.add(UItem.asCheck(ID_LOGS, getString(R.string.DebugMenuEnableLogs)).setChecked(BuildVars.LOGS_ENABLED));
-        }
-        if (BuildVars.DEBUG_PRIVATE_VERSION || ApplicationLoader.isStandaloneBuild() || ApplicationLoader.isBetaBuild()) {
+        items.add(UItem.asCheck(ID_LOGS, getString(R.string.DebugMenuEnableLogs)).setChecked(BuildVars.LOGS_ENABLED));
+        if (BuildVars.DEBUG_PRIVATE_VERSION) {
             items.add(UItem.asButton(ID_CHECK_APP_UPDATE, getString(R.string.DebugMenuCheckAppUpdate)));
         }
-        if (BuildVars.DEBUG_PRIVATE_VERSION) {
+        if (BuildVars.DEBUG_VERSION) {
             items.add(UItem.asButton(ID_CLEAN_APP_UPDATE, "Clean app update"));
+        }
+        if (BuildVars.DEBUG_PRIVATE_VERSION) {
             items.add(UItem.asButton(ID_SHARE_DEVICE_INFO, "Share device info"));
             items.add(UItem.asButton(ID_PERFORMANCE_CLASS, "Force performance class"));
         }
@@ -210,15 +210,17 @@ public class DebugSettingsActivity extends UniversalFragment {
         items.add(UItem.asCheck(ID_FORCE_FORUM_TABS, "Force Forum Tabs").setChecked(SharedConfig.forceForumTabs));
         items.add(UItem.asCheck(ID_PROFILE_NEW_DESIGN, "New profile design").setChecked(SharedConfig.profileNewDesign));
         items.add(UItem.asCheck(ID_FRAME_METRICS, "Frame metrics").setChecked(SharedConfig.frameMetricsEnabled));
-        if (BuildVars.DEBUG_PRIVATE_VERSION) {
+        if (BuildVars.DEBUG_VERSION) {
             items.add(UItem.asCheck(ID_VIEW_METRICS, "Debug view metrics").setChecked(SharedConfig.debugViewMetrics));
+        }
+        if (BuildVars.DEBUG_PRIVATE_VERSION) {
             items.add(UItem.asCheck(ID_WIDGET_STATIC_LAYERS, "Widget static layers").setChecked(SharedConfig.widgetStaticLayers));
         }
         items.add(UItem.asCheck(ID_COMPACT_MODE, getString(R.string.CompactMode)).setChecked(SharedConfig.compactMode));
         items.add(UItem.asShadow(null));
 
         items.add(UItem.asHeader("Camera and media"));
-        items.add(UItem.asCheck(ID_INAPP_CAMERA, getString(R.string.DebugMenuEnableCamera)).setChecked(SharedConfig.inappCamera));
+        items.add(UItem.asCheck(ID_INAPP_CAMERA, getString(R.string.DebugMenuEnableCamera)).setChecked(SharedConfig.inAppCamera));
         items.add(UItem.asCheck(ID_DUAL_CAMERA, getString(R.string.DebugMenuDualOn)).setChecked(DualCameraView.dualAvailableStatic(getContext())));
         if (BuildVars.DEBUG_VERSION) {
             items.add(UItem.asCheck(ID_SURFACE_IN_STORIES, "SurfaceView in stories").setChecked(SharedConfig.useSurfaceInStories));

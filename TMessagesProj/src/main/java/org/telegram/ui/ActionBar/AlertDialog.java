@@ -60,6 +60,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.graphics.ColorUtils;
 
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.security.SensitiveRequestConfirmation;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLog;
@@ -67,7 +70,6 @@ import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
-import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.browser.Browser;
@@ -99,6 +101,8 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
     public static final int ALERT_TYPE_MESSAGE = 0;
     public static final int ALERT_TYPE_LOADING = 2;
     public static final int ALERT_TYPE_SPINNER = 3;
+    private static final int SPINNER_BACKGROUND_SIZE = 56;
+    private static final int SPINNER_BACKGROUND_RADIUS = SPINNER_BACKGROUND_SIZE / 2;
 
     public static final int BUTTON_NEGATIVE_2 = -4;
 
@@ -324,6 +328,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             textView.setEllipsize(TextUtils.TruncateAt.END);
             ThemeBind.textColor(textView, Theme.key_dialogTextBlack, resourcesProvider);
             textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+            textView.setTypeface(AndroidUtilities.regular());
             addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL));
         }
 
@@ -345,7 +350,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             if (icon != 0) {
                 imageView.setImageResource(icon);
                 imageView.setVisibility(VISIBLE);
-                textView.setPadding(LocaleController.isRTL ? 0 : dp(56), 0, LocaleController.isRTL ? dp(56) : 0, 0);
+                textView.setPadding(LocaleController.isRTL ? 0 : dp(46), 0, LocaleController.isRTL ? dp(46) : 0, 0);
             } else {
                 imageView.setVisibility(INVISIBLE);
                 textView.setPadding(0, 0, 0, 0);
@@ -401,6 +406,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                 .start();
         }
         shownAt = System.currentTimeMillis();
+        SensitiveRequestConfirmation.onDialogShown(this);
     }
 
     public void setCancelDialog(boolean enable) {
@@ -440,7 +446,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         @Override
         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
             if (progressViewStyle == ALERT_TYPE_SPINNER) {
-                progressViewContainer.measure(MeasureSpec.makeMeasureSpec(dp(86), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(86), MeasureSpec.EXACTLY));
+                progressViewContainer.measure(MeasureSpec.makeMeasureSpec(dp(SPINNER_BACKGROUND_SIZE), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(SPINNER_BACKGROUND_SIZE), MeasureSpec.EXACTLY));
                 setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec));
             } else {
                 inLayout = true;
@@ -543,8 +549,8 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                         }
                     }
                     if (lineProgressView != null) {
-                        lineProgressView.measure(childWidthMeasureSpec, MeasureSpec.makeMeasureSpec(dp(4), MeasureSpec.EXACTLY));
                         layoutParams = (LayoutParams) lineProgressView.getLayoutParams();
+                        lineProgressView.measure(childWidthMeasureSpec, MeasureSpec.makeMeasureSpec(layoutParams.height, MeasureSpec.EXACTLY));
                         availableHeight -= lineProgressView.getMeasuredHeight() + layoutParams.bottomMargin + layoutParams.topMargin;
 
                         lineProgressViewPercent.measure(childWidthMeasureSpec, MeasureSpec.makeMeasureSpec(availableHeight, MeasureSpec.AT_MOST));
@@ -669,9 +675,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             if (blurredBackground && !blurredNativeBackground) {
                 float r;
                 if (progressViewStyle == ALERT_TYPE_SPINNER && progressViewContainer != null) {
-                    r = dp(18);
                     float w = progressViewContainer.getWidth() * progressViewContainer.getScaleX();
                     float h = progressViewContainer.getHeight() * progressViewContainer.getScaleY();
+                    r = Math.min(w, h) / 2f;
                     AndroidUtilities.rectTmp.set(
                             (getWidth() - w) / 2f,
                             (getHeight() - h) / 2f,
@@ -995,12 +1001,14 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                 protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
                     boolean result = super.drawChild(canvas, child, drawingTime);
                     if (shadow[0].getPaint().getAlpha() != 0) {
-                        shadow[0].setBounds(0, getScrollY(), getMeasuredWidth(), getScrollY() + dp(3));
-                        shadow[0].draw(canvas);
+//                        shadow[0].setBounds(0, getScrollY(), getMeasuredWidth(), getScrollY() + dp(3));
+//                        shadow[0].draw(canvas);
+                        canvas.drawLine(0, getScrollY(), getMeasuredWidth(), getScrollY(), Theme.forcedDividerPaint);
                     }
                     if (shadow[1].getPaint().getAlpha() != 0) {
-                        shadow[1].setBounds(0, getScrollY() + getMeasuredHeight() - dp(3), getMeasuredWidth(), getScrollY() + getMeasuredHeight());
-                        shadow[1].draw(canvas);
+//                        shadow[1].setBounds(0, getScrollY() + getMeasuredHeight() - dp(3), getMeasuredWidth(), getScrollY() + getMeasuredHeight());
+//                        shadow[1].draw(canvas);
+                        canvas.drawLine(0, getScrollY() + getMeasuredHeight(), getMeasuredWidth(), getScrollY() + getMeasuredHeight(), Theme.forcedDividerPaint);
                     }
                     return result;
                 }
@@ -1028,18 +1036,23 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         if (progressViewStyle == ALERT_TYPE_LOADING) {
             containerView.addView(messageTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 24, title == null ? 19 : 0, 24, 20));
 
+            boolean wavy = ExteraConfig.getNewLoadingStyle();
             lineProgressView = new LineProgressView(getContext());
+            lineProgressView.setTrackThickness(dp(4));
+            lineProgressView.setTrackStopIndicatorSize(dp(4));
+            lineProgressView.setIndicatorTrackGapSize(dp(4));
+            lineProgressView.setProgressType(LineProgressView.TYPE_WAVE);
             lineProgressView.setProgress(currentProgress / 100.0f, false);
             lineProgressView.setProgressColor(getThemedColor(Theme.key_dialogLineProgress));
             lineProgressView.setBackColor(getThemedColor(Theme.key_dialogLineProgressBackground));
-            containerView.addView(lineProgressView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 4, Gravity.LEFT | Gravity.CENTER_VERTICAL, 24, 0, 24, 0));
+            containerView.addView(lineProgressView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, wavy ? 12 : 4, Gravity.LEFT | Gravity.CENTER_VERTICAL, 24, wavy ? -4 : 0, 24, 0));
 
             lineProgressViewPercent = new TextView(getContext());
             lineProgressViewPercent.setTypeface(AndroidUtilities.bold());
             lineProgressViewPercent.setGravity((LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP);
             ThemeBind.textColor(lineProgressViewPercent, Theme.key_dialogTextGray2, themedColors);
             lineProgressViewPercent.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-            containerView.addView(lineProgressViewPercent, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 23, 4, 23, 24));
+            containerView.addView(lineProgressViewPercent, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 23, wavy ? 0 : 4, 23, 24));
             updateLineProgressTextView();
         } else if (progressViewStyle == ALERT_TYPE_SPINNER) {
             setCanceledOnTouchOutside(false);
@@ -1048,14 +1061,15 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             progressViewContainer = new FrameLayout(getContext());
             backgroundColor = getThemedColor(backgroundColorKey = Theme.key_dialog_inlineProgressBackground);
             if (!(blurredBackground && !blurredNativeBackground)) {
-                progressViewContainer.setBackgroundDrawable(Theme.createRoundRectDrawable(dp(18), backgroundColor));
+                progressViewContainer.setBackgroundDrawable(Theme.createRoundRectDrawable(dp(SPINNER_BACKGROUND_RADIUS), backgroundColor));
             }
-            containerView.addView(progressViewContainer, LayoutHelper.createLinear(86, 86, Gravity.CENTER));
+            containerView.addView(progressViewContainer, LayoutHelper.createLinear(SPINNER_BACKGROUND_SIZE, SPINNER_BACKGROUND_SIZE, Gravity.CENTER));
 
             RadialProgressView progressView = new RadialProgressView(getContext(), resourcesProvider);
+            progressView.setStyle(RadialProgressView.STYLE_MATERIAL3_LOADING);
             progressView.setSize(dp(32));
             progressView.setProgressColor(getThemedColor(Theme.key_dialog_inlineProgress));
-            progressViewContainer.addView(progressView, LayoutHelper.createFrame(86, 86, Gravity.CENTER));
+            progressViewContainer.addView(progressView, LayoutHelper.createFrame(SPINNER_BACKGROUND_SIZE, SPINNER_BACKGROUND_SIZE, Gravity.CENTER));
         } else {
             if (aboveMessageView != null) {
                 scrollContainer.addView(aboveMessageView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 22, 4, 22, 12));
@@ -1498,7 +1512,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                 if (progressViewStyle == ALERT_TYPE_MESSAGE) {
                     blurredNativeBackground = true;
                     window.setBackgroundBlurRadius(50);
-                    float rad = dp(12);
+                    float rad = dp(24);
                     ShapeDrawable shapeDrawable = new ShapeDrawable(new RoundRectShape(new float[]{rad, rad, rad, rad, rad, rad, rad, rad}, null, null));
                     shapeDrawable.getPaint().setColor(ColorUtils.setAlphaComponent(backgroundColor, (int) (blurAlpha * 255)));
                     window.setBackgroundDrawable(shapeDrawable);
@@ -1775,7 +1789,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         }
         if (dismissed) return;
         dismissed = true;
-        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
+        AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded));
         if (onDismissListener != null) {
             onDismissListener.onDismiss(this);
         }

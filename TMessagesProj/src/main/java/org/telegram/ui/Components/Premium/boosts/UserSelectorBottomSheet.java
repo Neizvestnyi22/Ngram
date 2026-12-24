@@ -922,7 +922,7 @@ public class UserSelectorBottomSheet extends BottomSheetWithRecyclerListView imp
     public View.OnClickListener openOptions(TLRPC.User user) {
         return (View view) -> {
             ItemOptions.makeOptions(container, resourcesProvider, (View) view.getParent())
-                .add(R.drawable.profile_discuss, LocaleController.getString(R.string.SendMessage), () -> {
+                .add(R.drawable.msg_discuss, LocaleController.getString(R.string.SendMessage), () -> {
                     if (user == null) return;
                     BaseFragment fragment = getBaseFragment();
                     if (fragment == null) {

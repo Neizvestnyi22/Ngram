@@ -68,10 +68,12 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
 import org.telegram.ui.recyclerview.ChatListItemAnimator;
 
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.utils.system.VibratorUtils;
+
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
-import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChannelBoostsController;
@@ -1019,14 +1021,14 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                         Uri uri = Uri.parse(formattedUrl);
                         formattedUrl = Browser.replaceHostname(uri, Browser.IDN_toUnicode(uri.getHost()), null);
                     } catch (Exception e) {
-                        FileLog.e(e, false);
+                        FileLog.e(e);
                     }
                     formattedUrl = URLDecoder.decode(formattedUrl.replaceAll("\\+", "%2b"), "UTF-8");
                 } catch (Exception e) {
                     FileLog.e(e);
                 }
                 try {
-                    performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+                    performHapticFeedback(VibratorUtils.getType(HapticFeedbackConstants.LONG_PRESS), HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                 } catch (Exception ignore) {}
                 BottomSheet.Builder builder = new BottomSheet.Builder(getContext(), false, resourcesProvider);
                 builder.setTitle(formattedUrl);
@@ -2070,7 +2072,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                         }
 
                         if (!unsupported && allowShare && !currentStory.isLive) {
-                            if (UserConfig.getInstance(currentAccount).isPremium()) {
+                            if (UserConfig.getInstance(currentAccount).isPremium() || true) {
                                 ActionBarMenuItem.addItem(popupLayout, R.drawable.msg_gallery, getString(R.string.SaveToGallery), false, resourcesProvider).setOnClickListener(v -> {
                                     saveToGallery();
                                     if (popupMenu != null) {
@@ -2443,7 +2445,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                     popupMenu.dismiss();
                 }
             });
-        } else {
+        } else if (false) {
             Drawable lockIcon2 = ContextCompat.getDrawable(getContext(), R.drawable.msg_gallery_locked2);
             lockIcon2.setColorFilter(new PorterDuffColorFilter(ColorUtils.blendARGB(Color.WHITE, Color.BLACK, 0.5f), PorterDuff.Mode.MULTIPLY));
             CombinedDrawable combinedDrawable2 = new CombinedDrawable(
@@ -2484,7 +2486,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                     popupMenu.dismiss();
                 }
             });
-        } else {
+        } else if (false) {
             Drawable lockIcon2 = ContextCompat.getDrawable(getContext(), R.drawable.msg_gallery_locked2);
             lockIcon2.setColorFilter(new PorterDuffColorFilter(ColorUtils.blendARGB(Color.WHITE, Color.BLACK, 0.5f), PorterDuff.Mode.MULTIPLY));
             CombinedDrawable combinedDrawable2 = new CombinedDrawable(
@@ -3517,6 +3519,13 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
             }
 
             @Override
+            public void setFrontface(boolean frontface) {
+                if (instantCameraView != null) {
+                    instantCameraView.setFrontface(frontface);
+                }
+            }
+
+            @Override
             public void toggleVideoRecordingPause() {
                 if (instantCameraView != null) {
                     instantCameraView.togglePause();
@@ -3650,6 +3659,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
         }
     }
 
+    private MentionsContainerView.Delegate mentionsDelegate;
     private void createMentionsContainer() {
         mentionContainer = new MentionsContainerView(getContext(), dialogId, 0, storyViewer.fragment, resourcesProvider) {
             @Override
@@ -3668,7 +3678,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                 return true;
             }
         };
-        mentionContainer.withDelegate(new MentionsContainerView.Delegate() {
+        mentionsDelegate = new MentionsContainerView.Delegate() {
             @Override
             public void onStickerSelected(TLRPC.TL_document document, String query, Object parent) {
                 AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialogId, 1, payStars -> {
@@ -3709,7 +3719,8 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                     MediaDataController.getInstance(currentAccount).increaseInlineRating(uid);
                 });
             }
-        });
+        };
+        mentionContainer.withDelegate(mentionsDelegate);
         addView(mentionContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.BOTTOM));
     }
 
@@ -3965,7 +3976,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                 };
                 TLRPC.Chat chat = isChannel ? MessagesController.getInstance(currentAccount).getChat(-dialogId) : null;
                 final boolean canRepost = !DISABLE_STORY_REPOSTING && MessagesController.getInstance(currentAccount).storiesEnabled() && (!isChannel && !UserObject.isService(dialogId) || ChatObject.isPublic(chat));
-                shareAlert = new ShareAlert(storyViewer.fragment.getContext(), null, null, link, null, false, link, null, false, false, canRepost, null, shareResourceProvider) {
+                shareAlert = new ShareAlert(storyViewer.fragment.getContext(), null, null, null, link, null, false, link, null, false, false, canRepost, null, shareResourceProvider) {
 
                     @Override
                     public void dismissInternal() {
@@ -4412,15 +4423,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                 Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider),
                 ColorUtils.setAlphaComponent(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), 30)), ThemeBind.of(Theme.key_featuredStickers_addButton), ThemeBind.alpha(Theme.key_featuredStickers_buttonText, 30), resourcesProvider);
         buttonTextView.setOnClickListener(v -> {
-            if (ApplicationLoader.isStandaloneBuild()) {
-                if (LaunchActivity.instance != null) {
-                    LaunchActivity.instance.checkAppUpdate(true, null);
-                }
-            } else if (BuildVars.isHuaweiStoreApp()){
-                Browser.openUrl(getContext(), BuildVars.HUAWEI_STORE_URL);
-            } else {
-                Browser.openUrl(getContext(), BuildVars.PLAYSTORE_APP_URL);
-            }
+            Browser.openUrl(getContext(), BuildVars.RELEASES_URL);
         });
         linearLayout.addView(textView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         linearLayout.addView(buttonTextView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 24, 0, 0));
@@ -4772,6 +4775,12 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
         reactionMoveImageReceiver.onDetachedFromWindow();
         if (chatActivityEnterView != null) {
             chatActivityEnterView.onPause();
+
+            // fix official memory leak
+
+            // onPause() doesn't remove observers that were
+            // created in ChatActivityEnterView's constructor
+            chatActivityEnterView.onDestroy();
         }
         if (reactionMoveDrawable != null) {
             reactionMoveDrawable.removeView(PeerStoriesView.this);
@@ -5927,6 +5936,12 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                     stringBuilder.setSpan(span, stringBuilder.length() - 3, stringBuilder.length() - 2, 0);
                     stringBuilder.append(AndroidUtilities.formatWholeNumber(storyItem.views.views_count, 0));
                     selfStatusView.setText(stringBuilder);
+
+                    if (selfView != null) {
+                        LayoutParams layoutParams = (LayoutParams) selfView.getLayoutParams();
+                        layoutParams.rightMargin = (int) (AndroidUtilities.dp(40 + 40) + selfStatusView.getPaint().measureText(stringBuilder.toString()));
+                    }
+
                 } else {
                     selfStatusView.setText("");
                 }
@@ -6653,7 +6668,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                     super.onDraw(canvas);
                 }
             };
-            backupImageView.setRoundRadius(dp(16));
+            backupImageView.setRoundRadius(ExteraConfig.getAvatarCorners(32));
             addView(backupImageView, LayoutHelper.createFrame(32, 32, 0, 12, 2, 0, 0));
             setClipChildren(false);
 

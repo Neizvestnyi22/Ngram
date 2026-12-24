@@ -19,7 +19,6 @@ import android.content.SharedPreferences;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.os.Build;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.LongSparseArray;
@@ -32,6 +31,9 @@ import android.widget.Toast;
 import androidx.annotation.Keep;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.exteragram.messenger.notifications.AccountNotifications;
+import com.exteragram.messenger.notifications.AccountNotificationsActivity;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -101,6 +103,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
     private int accountsSectionRow;
     @Keep
     private int accountsAllRow;
+    private int accountsListRow;
     private int accountsInfoRow;
 
     private int notificationsServiceRow;
@@ -171,10 +174,12 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
         if (UserConfig.getActivatedAccountsCount() > 1) {
             accountsSectionRow = rowCount++;
             accountsAllRow = rowCount++;
+            accountsListRow = rowCount++;
             accountsInfoRow = rowCount++;
         } else {
             accountsSectionRow = -1;
             accountsAllRow = -1;
+            accountsListRow = -1;
             accountsInfoRow = -1;
         }
 
@@ -202,11 +207,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
         inappVibrateRow = rowCount++;
         inappPreviewRow = rowCount++;
         inchatSoundRow = rowCount++;
-        if (Build.VERSION.SDK_INT >= 21) {
-            inappPriorityRow = rowCount++;
-        } else {
-            inappPriorityRow = -1;
-        }
+        inappPriorityRow = rowCount++;
         callsSection2Row = rowCount++;
 
         eventsSectionRow = rowCount++;
@@ -626,7 +627,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                         SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                         SharedPreferences.Editor editor = preferences.edit();
                         editor.clear();
-                        editor.commit();
+                        editor.apply();
                         exceptionChats.clear();
                         exceptionUsers.clear();
                         adapter.notifyDataSetChanged();
@@ -649,39 +650,39 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                 SharedPreferences.Editor editor = preferences.edit();
                 enabled = preferences.getBoolean("EnableInAppSounds", true);
                 editor.putBoolean("EnableInAppSounds", !enabled);
-                editor.commit();
+                editor.apply();
             } else if (position == inappVibrateRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                 SharedPreferences.Editor editor = preferences.edit();
                 enabled = preferences.getBoolean("EnableInAppVibrate", true);
                 editor.putBoolean("EnableInAppVibrate", !enabled);
-                editor.commit();
+                editor.apply();
             } else if (position == inappPreviewRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                 SharedPreferences.Editor editor = preferences.edit();
                 enabled = preferences.getBoolean("EnableInAppPreview", true);
                 editor.putBoolean("EnableInAppPreview", !enabled);
-                editor.commit();
+                editor.apply();
             } else if (position == inchatSoundRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                 SharedPreferences.Editor editor = preferences.edit();
                 enabled = preferences.getBoolean("EnableInChatSound", true);
                 editor.putBoolean("EnableInChatSound", !enabled);
-                editor.commit();
+                editor.apply();
                 getNotificationsController().setInChatSoundEnabled(!enabled);
             } else if (position == inappPriorityRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                 SharedPreferences.Editor editor = preferences.edit();
                 enabled = preferences.getBoolean("EnableInAppPopup", true);
                 editor.putBoolean("EnableInAppPopup", !enabled);
-                editor.commit();
+                editor.apply();
             } else if (position == contactJoinedRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                 SharedPreferences.Editor editor = preferences.edit();
                 enabled = preferences.getBoolean("EnableContactJoined", true);
                 MessagesController.getInstance(currentAccount).enableJoined = !enabled;
                 editor.putBoolean("EnableContactJoined", !enabled);
-                editor.commit();
+                editor.apply();
                 TL_account.setContactSignUpNotification req = new TL_account.setContactSignUpNotification();
                 req.silent = enabled;
                 ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
@@ -699,20 +700,20 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                 SharedPreferences.Editor editor = preferences.edit();
                 enabled = preferences.getBoolean("PinnedMessages", true);
                 editor.putBoolean("PinnedMessages", !enabled);
-                editor.commit();
+                editor.apply();
             } else if (position == androidAutoAlertRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                 SharedPreferences.Editor editor = preferences.edit();
                 enabled = preferences.getBoolean("EnableAutoNotifications", false);
                 editor.putBoolean("EnableAutoNotifications", !enabled);
-                editor.commit();
+                editor.apply();
             } else if (position == badgeNumberShowRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                 SharedPreferences.Editor editor = preferences.edit();
                 enabled = getNotificationsController().showBadgeNumber;
                 getNotificationsController().showBadgeNumber = !enabled;
                 editor.putBoolean("badgeNumber", getNotificationsController().showBadgeNumber);
-                editor.commit();
+                editor.apply();
                 getNotificationsController().updateBadge();
             } else if (position == badgeNumberMutedRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
@@ -720,7 +721,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                 enabled = getNotificationsController().showBadgeMuted;
                 getNotificationsController().showBadgeMuted = !enabled;
                 editor.putBoolean("badgeNumberMuted", getNotificationsController().showBadgeMuted);
-                editor.commit();
+                editor.apply();
                 getNotificationsController().updateBadge();
                 getMessagesStorage().updateMutedDialogsFiltersCounters();
             } else if (position == badgeNumberMessagesRow) {
@@ -729,14 +730,14 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                 enabled = getNotificationsController().showBadgeMessages;
                 getNotificationsController().showBadgeMessages = !enabled;
                 editor.putBoolean("badgeNumberMessages", getNotificationsController().showBadgeMessages);
-                editor.commit();
+                editor.apply();
                 getNotificationsController().updateBadge();
             } else if (position == notificationsServiceConnectionRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                 enabled = preferences.getBoolean("pushConnection", getMessagesController().config.backgroundConnection.get());
                 SharedPreferences.Editor editor = preferences.edit();
                 editor.putBoolean("pushConnection", !enabled);
-                editor.commit();
+                editor.apply();
                 if (!enabled) {
                     ConnectionsManager.getInstance(currentAccount).setPushConnectionEnabled(true);
                 } else {
@@ -747,25 +748,20 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                 enabled = preferences.getBoolean("AllAccounts", true);
                 SharedPreferences.Editor editor = preferences.edit();
                 editor.putBoolean("AllAccounts", !enabled);
-                editor.commit();
+                editor.apply();
                 SharedConfig.showNotificationsForAllAccounts = !enabled;
-                for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
-                    if (SharedConfig.showNotificationsForAllAccounts) {
-                        NotificationsController.getInstance(a).showNotifications();
-                    } else {
-                        if (a == currentAccount) {
-                            NotificationsController.getInstance(a).showNotifications();
-                        } else {
-                            NotificationsController.getInstance(a).hideNotifications();
-                        }
-                    }
+                AccountNotifications.applyAll();
+                adapter.notifyItemChanged(accountsListRow);
+            } else if (position == accountsListRow) {
+                if (SharedConfig.showNotificationsForAllAccounts) {
+                    presentFragment(new AccountNotificationsActivity());
                 }
             } else if (position == notificationsServiceRow) {
                 SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
                 enabled = preferences.getBoolean("pushService", getMessagesController().config.keepAliveService.get());
                 SharedPreferences.Editor editor = preferences.edit();
                 editor.putBoolean("pushService", !enabled);
-                editor.commit();
+                editor.apply();
                 ApplicationLoader.startPushService();
             } else if (position == callsVibrateRow) {
                 if (getParentActivity() == null) {
@@ -806,7 +802,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                         minutes = 60 * 4;
                     }
                     SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-                    preferences.edit().putInt("repeat_messages", minutes).commit();
+                    preferences.edit().putInt("repeat_messages", minutes).apply();
                     updateRepeatNotifications = true;
                     adapter.notifyItemChanged(position);
                 });
@@ -828,6 +824,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
 
     @Override
     public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
+        super.onActivityResultFragment(requestCode, resultCode, data);
         if (resultCode == Activity.RESULT_OK) {
             Uri ringtone = data.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
             String name = null;
@@ -864,7 +861,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                 }
                 updateRingtone = true;
             }
-            editor.commit();
+            editor.apply();
             adapter.notifyItemChanged(requestCode);
         }
     }
@@ -949,7 +946,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                     position == badgeNumberSection || position == otherSection2Row || position == resetSection2Row ||
                     position == callsSection2Row || position == callsSectionRow || position == badgeNumberSection2Row ||
                     position == accountsSectionRow || position == accountsInfoRow || position == resetNotificationsSectionRow ||
-                    position == eventsSection2Row);
+                    position == eventsSection2Row || position == accountsListRow && !SharedConfig.showNotificationsForAllAccounts);
         }
 
         @Override
@@ -978,6 +975,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                     break;
                 case 5:
                     view = new TextSettingsCell(mContext, resourceProvider);
+                    ((TextSettingsCell) view).setCanDisable(true);
                     break;
                 case 6:
                 default:
@@ -1043,7 +1041,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                     } else if (position == callsVibrateRow) {
                         checkCell.setTextAndCheck(getString("Vibrate", R.string.Vibrate), preferences.getBoolean("EnableCallVibrate", true), true);
                     } else if (position == accountsAllRow) {
-                        checkCell.setTextAndCheck(getString("AllAccounts", R.string.AllAccounts), MessagesController.getGlobalNotificationsSettings().getBoolean("AllAccounts", true), false);
+                        checkCell.setTextAndCheck(getString("AllAccounts", R.string.AllAccounts), MessagesController.getGlobalNotificationsSettings().getBoolean("AllAccounts", true), true);
                     }
                     break;
                 }
@@ -1158,7 +1156,9 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                 case 5: {
                     TextSettingsCell textCell = (TextSettingsCell) holder.itemView;
                     SharedPreferences preferences = MessagesController.getNotificationsSettings(currentAccount);
-                    if (position == callsRingtoneRow) {
+                    if (position == accountsListRow) {
+                        textCell.setTextAndValue(getString(R.string.SettingsAccounts), LocaleController.formatString(R.string.Of, AccountNotifications.getEnabledCount(), AccountNotifications.getAccounts().size()), false);
+                    } else if (position == callsRingtoneRow) {
                         String value = preferences.getString("CallsRingtone", getString("DefaultRingtone", R.string.DefaultRingtone));
                         if (value.equals("NoSound")) {
                             value = getString("NoSound", R.string.NoSound);
@@ -1192,6 +1192,7 @@ public class NotificationsSettingsActivity extends BaseFragment implements Notif
                         textCell.setTextAndValue(getString("RepeatNotifications", R.string.RepeatNotifications), value, updateRepeatNotifications, false);
                         updateRepeatNotifications = false;
                     }
+                    textCell.setEnabled(position != accountsListRow || SharedConfig.showNotificationsForAllAccounts);
                     break;
                 }
                 case 6: {

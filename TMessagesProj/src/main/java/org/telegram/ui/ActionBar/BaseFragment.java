@@ -47,7 +47,7 @@ import androidx.core.view.WindowInsetsCompat;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
-import org.telegram.messenger.BuildConfig;
+import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DownloadController;
 import org.telegram.messenger.FileLoader;
@@ -79,6 +79,11 @@ import org.telegram.ui.Stories.StoryViewer;
 import org.telegram.ui.bots.BotWebViewAttachedSheet;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import org.telegram.utils.glass.GlassEngine;
+
+import com.exteragram.messenger.icons.IconManager;
+import com.exteragram.messenger.icons.ui.picker.IconObserver;
+import com.exteragram.messenger.player.MusicPlayerSheet;
+import com.exteragram.messenger.utils.ui.predictiveback.PredictiveBackHandler;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -228,7 +233,7 @@ public abstract class BaseFragment {
     public BaseFragment(Bundle args) {
         arguments = args;
         classGuid = ConnectionsManager.generateClassGuid();
-        if (BuildConfig.DEBUG_PRIVATE_VERSION) {
+        if (BuildVars.DEBUG_PRIVATE_VERSION) {
             LeakDetector.getInstance().add(this);
         }
 
@@ -274,7 +279,7 @@ public abstract class BaseFragment {
     protected final GlassEngine glassEngine = new GlassEngine();
 
     public View performCreateView(Context context) {
-        if (!BuildConfig.DEBUG_PRIVATE_VERSION) {
+        if (!BuildVars.DEBUG_PRIVATE_VERSION) {
             return performCreateViewImpl(context);
         }
 
@@ -398,13 +403,24 @@ public abstract class BaseFragment {
         return true;
     }
 
+    protected static void removeViewFromParent(ViewGroup parent, View view) {
+        if (parent == null || view == null || view.getParent() != parent) {
+            return;
+        }
+        if (parent.isInLayout()) {
+            parent.removeViewInLayout(view);
+        } else {
+            parent.removeView(view);
+        }
+    }
+
     public void clearViews() {
         if (fragmentView != null) {
             ViewGroup parent = (ViewGroup) fragmentView.getParent();
             if (parent != null) {
                 try {
                     onRemoveFromParent();
-                    parent.removeViewInLayout(fragmentView);
+                    removeViewFromParent(parent, fragmentView);
                 } catch (Exception e) {
                     FileLog.e(e);
                 }
@@ -415,7 +431,7 @@ public abstract class BaseFragment {
             ViewGroup parent = (ViewGroup) actionBar.getParent();
             if (parent != null) {
                 try {
-                    parent.removeViewInLayout(actionBar);
+                    removeViewFromParent(parent, actionBar);
                 } catch (Exception e) {
                     FileLog.e(e);
                 }
@@ -450,7 +466,7 @@ public abstract class BaseFragment {
                 if (parent != null) {
                     try {
                         onRemoveFromParent();
-                        parent.removeViewInLayout(fragmentView);
+                        removeViewFromParent(parent, fragmentView);
                     } catch (Exception e) {
                         FileLog.e(e);
                     }
@@ -466,7 +482,7 @@ public abstract class BaseFragment {
                     ViewGroup parent = (ViewGroup) actionBar.getParent();
                     if (parent != null) {
                         try {
-                            parent.removeViewInLayout(actionBar);
+                            removeViewFromParent(parent, actionBar);
                         } catch (Exception e) {
                             FileLog.e(e);
                         }
@@ -535,7 +551,7 @@ public abstract class BaseFragment {
 
     /**
      * A fragment shown inside another one (a page of the main tabs) opens its menus in the host's overlay:
-     * over the host's views too (the tabs), dimmed with the rest of the screen.
+     * over the host's views too (the tabs).
      */
     public void setSimpleMenuOverlayHost(@Nullable BaseFragment host) {
         simpleMenuOverlayHost = host;
@@ -652,6 +668,8 @@ public abstract class BaseFragment {
             simpleActionBar.setEnabled(false);
         }
 
+        IconObserver.INSTANCE.removeSource(this);
+
         if (hasForceLightStatusBar() && !AndroidUtilities.isTablet() && getParentLayout().getLastFragment() == this && getParentActivity() != null && !finishing) {
             AndroidUtilities.setLightStatusBar(getParentActivity(), Theme.getColor(Theme.key_actionBarDefault) == Color.WHITE);
         }
@@ -763,6 +781,10 @@ public abstract class BaseFragment {
         return true;
     }
 
+    public PredictiveBackHandler getPredictiveBackHandler() {
+        return null;
+    }
+
     public boolean closeSheet() {
         if (sheetsStack != null) {
             for (int i = sheetsStack.size() - 1; i >= 0; --i) {
@@ -775,7 +797,7 @@ public abstract class BaseFragment {
     }
 
     public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
-
+        IconManager.INSTANCE.onActivityResult(requestCode, resultCode, data);
     }
 
     public void onRequestPermissionsResultFragment(int requestCode, String[] permissions, int[] grantResults) {
@@ -873,7 +895,7 @@ public abstract class BaseFragment {
     }
 
     public boolean dismissDialogOnPause(Dialog dialog) {
-        return true;
+        return !(dialog instanceof MusicPlayerSheet && ApplicationLoader.mainInterfacePaused);
     }
 
     public boolean canBeginSlide() {
@@ -995,7 +1017,6 @@ public abstract class BaseFragment {
         try {
             if (visibleDialog != null) {
                 visibleDialog.dismiss();
-                visibleDialog = null;
             }
         } catch (Exception e) {
             FileLog.e(e);
@@ -1338,8 +1359,7 @@ public abstract class BaseFragment {
         }
 
         Activity activity = getParentActivity();
-        if (activity instanceof LaunchActivity) {
-            LaunchActivity launchActivity = (LaunchActivity) activity;
+        if (activity instanceof LaunchActivity launchActivity) {
             launchActivity.setNavigationBarColor(color);
         } else {
             if (activity != null) {
@@ -1368,6 +1388,10 @@ public abstract class BaseFragment {
 
     public Theme.ResourcesProvider getResourceProvider() {
         return resourceProvider;
+    }
+
+    public Theme.ResourcesProvider getPopupResourceProvider() {
+        return getResourceProvider();
     }
 
     protected boolean allowPresentFragment() {

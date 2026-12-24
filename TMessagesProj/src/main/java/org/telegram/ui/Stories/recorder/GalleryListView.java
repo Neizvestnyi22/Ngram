@@ -582,6 +582,7 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
             selectButton = new ImageView(context);
             selectButton.setScaleType(ImageView.ScaleType.CENTER);
             selectButton.setImageResource(R.drawable.floating_check);
+            ThemeBind.colorFilter(selectButton, Theme.key_featuredStickers_buttonText, resourcesProvider, PorterDuff.Mode.SRC_IN);
             ThemeBind.fillBackground(selectButton, Theme.createCircleDrawable(dp(56), Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), ThemeBind.of(Theme.key_featuredStickers_addButton), resourcesProvider);
             ScaleStateListAnimator.apply(selectButton, 0.1f, 1.5f);
             addView(selectButton, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 14, 14));
@@ -1426,7 +1427,11 @@ public class GalleryListView extends FrameLayout implements NotificationCenter.N
                 paintUnderCheck.setColor(0x0CFFFFFF);
                 canvas.drawRect(0, 0, getWidth(), getHeight(), paintUnderCheck);
                 canvas.scale(s, s, getWidth() / 2.0f, getHeight() / 2.0f);
-                canvas.clipRect(0, 0, getWidth(), getHeight());
+                clipPath.rewind();
+                AndroidUtilities.rectTmp.set(0, 0, getWidth(), getHeight());
+                final float r = dp(12) * checkBox.getProgress();
+                clipPath.addRoundRect(AndroidUtilities.rectTmp, r, r, Path.Direction.CW);
+                canvas.clipPath(clipPath);
             }
 
             canvas.drawRect(0, 0, getWidth(), getHeight(), bgPaint);

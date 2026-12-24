@@ -44,6 +44,9 @@ import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.reactions.ReactionsEditActivity;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.BotWebViewVibrationEffect;
@@ -1160,7 +1163,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
             TLRPC.Chat chat = (TLRPC.Chat) args[0];
             boolean isGiveaway = (boolean) args[1];
             BaseFragment lastFragment = getBaseFragment().getParentLayout().getLastFragment();
-            if (lastFragment instanceof ChatCustomReactionsEditActivity) {
+            if (lastFragment instanceof ChatCustomReactionsEditActivity || lastFragment instanceof ReactionsEditActivity) {
                 List<BaseFragment> fragmentStack = getBaseFragment().getParentLayout().getFragmentStack();
                 BaseFragment chatEditFragment = fragmentStack.size() >= 2 ? fragmentStack.get(fragmentStack.size() - 2) : null;
                 BaseFragment profileFragment = fragmentStack.size() >= 3 ? fragmentStack.get(fragmentStack.size() - 3) : null;
@@ -2035,6 +2038,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                 FrameLayout frameLayout = new FrameLayout(context);
                 ImageView imageView = new ImageView(context);
                 imageView.setImageDrawable(ContextCompat.getDrawable(getContext(), R.drawable.large_boosts));
+                imageView.setColorFilter(Theme.getColor(Theme.key_featuredStickers_buttonText), PorterDuff.Mode.SRC_IN);
                 frameLayout.addView(imageView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
                 ThemeBind.fillBackground(frameLayout, Theme.createCircleDrawable(dp(79), Theme.getColor(Theme.key_featuredStickers_addButton)), ThemeBind.of(Theme.key_featuredStickers_addButton));
                 addView(frameLayout, LayoutHelper.createLinear(79, 79, Gravity.CENTER_HORIZONTAL, 0, 23, 0, 0));
@@ -2120,9 +2124,9 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
                     rootLayout.setClipChildren(false);
 
                     FrameLayout frameLayout = new FrameLayout(getContext());
-                    ThemeBind.fillBackground(frameLayout, Theme.createRoundRectDrawable(AndroidUtilities.dp(14), Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider)), ThemeBind.of(Theme.key_windowBackgroundGray), resourcesProvider);
+                    ThemeBind.fillBackground(frameLayout, Theme.createRoundRectDrawable(ExteraConfig.getAvatarCorners(28), Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider)), ThemeBind.of(Theme.key_windowBackgroundGray), resourcesProvider);
                     BackupImageView backupImageView = new BackupImageView(getContext());
-                    backupImageView.setRoundRadius(AndroidUtilities.dp(14));
+                    backupImageView.setRoundRadius(ExteraConfig.getAvatarCorners(28));
                     TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
                     AvatarDrawable avatarDrawable = new AvatarDrawable();
                     avatarDrawable.setInfo(currentAccount, chat);
@@ -2473,8 +2477,8 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
             limitParams.descriptionStrPremium = LocaleController.formatString("LimitReachedFileSizePremium", R.string.LimitReachedFileSizePremium, "4 GB");
             limitParams.descriptionStrLocked = LocaleController.formatString("LimitReachedFileSizeLocked", R.string.LimitReachedFileSizeLocked, "2 GB");
         } else if (type == TYPE_ACCOUNTS) {
-            limitParams.defaultLimit = 3;
-            limitParams.premiumLimit = 4;
+            limitParams.defaultLimit = UserConfig.MAX_ACCOUNT_DEFAULT_COUNT;
+            limitParams.premiumLimit = UserConfig.MAX_ACCOUNT_COUNT;
             limitParams.icon = R.drawable.msg_limit_accounts;
             limitParams.descriptionStr = LocaleController.formatString("LimitReachedAccounts", R.string.LimitReachedAccounts, limitParams.defaultLimit, limitParams.premiumLimit);
             limitParams.descriptionStrPremium = LocaleController.formatString("LimitReachedAccountsPremium", R.string.LimitReachedAccountsPremium, limitParams.premiumLimit);
@@ -2879,7 +2883,7 @@ public class LimitReachedBottomSheet extends BottomSheetWithRecyclerListView imp
             addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL | (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT), LocaleController.isRTL ? 30 : 60, 0, LocaleController.isRTL ? 60 : 30, 0));
 
             levelTextView = new SimpleTextView(context);
-            levelTextView.setTextColor(Color.WHITE);
+            levelTextView.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText));
             levelTextView.setWidthWrapContent(true);
             levelTextView.setTypeface(AndroidUtilities.bold());
             levelTextView.setTextSize(14);

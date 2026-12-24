@@ -109,7 +109,7 @@ public class SelectAudioAlert extends BottomSheetWithRecyclerListView implements
         super(context, null, true, false, false, ActionBarType.SLIDING, resourcesProvider);
 
         topPadding = 0.35f;
-        fixNavigationBar();
+        fixNavigationBar(getThemedColor(Theme.key_windowBackgroundGray));
         setSlidingActionBar();
         headerPaddingTop = dp(4);
         headerPaddingBottom = dp(-20);

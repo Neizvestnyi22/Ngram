@@ -371,7 +371,7 @@ public class SendGiftSheet extends BottomSheetWithRecyclerListView implements No
             }
         };
         messageEdit.editTextEmoji.getEditText().addTextChangedListener(new EditTextSuggestionsFix());
-        messageEdit.editTextEmoji.allowEmojisForNonPremium(true);
+        messageEdit.editTextEmoji.allowEmojisForNonPremium(true, false);
         messageEdit.setShowLimitWhenNear(50);
         setEditTextEmoji(messageEdit.editTextEmoji);
         messageEdit.setShowLimitOnFocus(true);

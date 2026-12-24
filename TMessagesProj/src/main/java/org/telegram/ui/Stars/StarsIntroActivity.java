@@ -1,6 +1,9 @@
 package org.telegram.ui.Stars;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.utils.ui.GlassUiHelper;
+
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import static org.telegram.messenger.LocaleController.formatPluralString;
 import static org.telegram.messenger.LocaleController.formatPluralStringComma;
@@ -563,7 +566,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                 page -> ((StarsTransactionsLayout.Page) page).listView);
         scrollCoordinator.setTabs(transactionsLayout.tabsContainer, ViewGroup.LayoutParams.WRAP_CONTENT);
         transactionsLayout.tabsContainer.setLayoutParams(LayoutHelper.createFrame(
-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, -4, 0, -4, 0));
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, GlassUiHelper.PILL_SIDE_MARGIN_DP, 0, GlassUiHelper.PILL_SIDE_MARGIN_DP, 0));
         applyScrollInsets();
     }
 
@@ -2469,9 +2472,9 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         if (photo != null) {
             LinearLayout chipLayout = new LinearLayout(context);
             chipLayout.setOrientation(LinearLayout.HORIZONTAL);
-            ThemeBind.fillBackground(chipLayout, Theme.createRoundRectDrawable(dp(28), Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider)), ThemeBind.of(Theme.key_windowBackgroundGray), resourcesProvider);
+            ThemeBind.fillBackground(chipLayout, Theme.createRoundRectDrawable(ExteraConfig.getAvatarCorners(28), Theme.getColor(Theme.key_windowBackgroundGray, resourcesProvider)), ThemeBind.of(Theme.key_windowBackgroundGray), resourcesProvider);
             BackupImageView imageView = new BackupImageView(context);
-            imageView.setRoundRadius(dp(14));
+            imageView.setRoundRadius(ExteraConfig.getAvatarCorners(28));
             AvatarDrawable avatarDrawable = new AvatarDrawable();
             avatarDrawable.setInfo(user);
             imageView.setForUserOrChat(user, avatarDrawable);
@@ -3694,9 +3697,18 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
 
     // swaps gram icon to the white gradient one (for gram icons on top of blue/colored backgrounds)
     public static <T extends CharSequence> T whiteGram(boolean ton, T cs) {
+        return whiteGram(ton, cs, null);
+    }
+
+    public static <T extends CharSequence> T whiteGram(boolean ton, T cs, Theme.ResourcesProvider resourcesProvider) {
         if (!ton || !(cs instanceof Spanned)) return cs;
         for (ColoredImageSpan span : ((Spanned) cs).getSpans(0, cs.length(), ColoredImageSpan.class)) {
-            if (span.drawable == null || span.drawable instanceof VectorDrawableCompat) continue;
+            if (span.drawable == null) continue;
+            if (Theme.isCurrentThemeMonet(resourcesProvider)) {
+                span.recolorDrawable = true;
+                continue;
+            }
+            if (span.drawable instanceof VectorDrawableCompat) continue;
             final Drawable white = VectorDrawableCompat.create(ApplicationLoader.applicationContext.getResources(), R.drawable.mini_gram_72_white, null);
             if (white == null) continue;
             white.setBounds(span.drawable.getBounds());

@@ -30,6 +30,7 @@ import org.telegram.ui.ActionBar.EmojiThemes;
 import org.telegram.ui.Components.BackgroundGradientDrawable;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Objects;
 
@@ -37,14 +38,14 @@ public class ChatBackgroundDrawable extends Drawable {
 
     private final boolean themeIsDark;
     boolean isPattern;
-    View parent;
+    WeakReference<View> parent;
     int alpha = 255;
     float dimAmount;
     ImageReceiver imageReceiver = new ImageReceiver() {
         @Override
         public void invalidate() {
-            if (parent != null) {
-                parent.invalidate();
+            if (parent != null && parent.get() != null) {
+                parent.get().invalidate();
             }
         }
     };
@@ -80,7 +81,7 @@ public class ChatBackgroundDrawable extends Drawable {
     }
 
     public void setParent(View parent) {
-        this.parent = parent;
+        this.parent = new WeakReference<>(parent);
         if (motionBackgroundDrawable != null) {
             motionBackgroundDrawable.setParentView(parent);
         }
@@ -111,8 +112,8 @@ public class ChatBackgroundDrawable extends Drawable {
                 EmojiThemes.loadWallpaperImage(UserConfig.selectedAccount, wallPaper.id, wallPaper, result -> {
                     motionBackgroundDrawable.setPatternBitmap(wallPaper.settings.intensity, result.bitmap);
                     motionBackgroundDrawable.setPatternColorFilter(motionBackgroundDrawable.getPatternColor());
-                    if (parent != null) {
-                        parent.invalidate();
+                    if (parent != null && parent.get() != null) {
+                        parent.get().invalidate();
                     }
                 });
             }

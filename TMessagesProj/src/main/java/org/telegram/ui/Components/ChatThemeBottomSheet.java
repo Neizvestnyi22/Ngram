@@ -293,12 +293,7 @@ public class ChatThemeBottomSheet extends BottomSheet implements NotificationCen
         }
 
         chooseBackgroundTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-        chooseBackgroundTextView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                openGalleryForBackground();
-            }
-        });
+        chooseBackgroundTextView.setOnClickListener(v -> openGalleryForBackground());
         rootLayout.addView(chooseBackgroundTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.START, 16, 162, 16, 16));
 
         applyTextView = new AnimatedTextView(getContext(), true, true, true);
@@ -956,7 +951,7 @@ public class ChatThemeBottomSheet extends BottomSheet implements NotificationCen
         if (!dataLoaded) {
             currentTheme = themeDelegate.getCurrentTheme();
             if (currentTheme != null) {
-                currentTheme.initColors();
+                currentTheme.initColors(null);
             }
         }
 

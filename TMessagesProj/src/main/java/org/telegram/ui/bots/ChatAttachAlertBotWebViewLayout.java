@@ -89,6 +89,7 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
     private WebViewSwipeContainer swipeContainer;
     private ActionBarMenuItem otherItem;
     public ActionBarMenuSubItem settingsItem;
+    public ActionBarMenuSubItem pinItem;
     private ActionBarMenuSubItem addToHomeScreenItem;
 
     private int measureOffsetY;
@@ -160,6 +161,9 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
             bundle.putLong("user_id", botId);
             parentAlert.baseFragment.presentFragment(new ChatActivity(bundle));
             parentAlert.dismiss();
+        } else if (id == R.id.menu_pin) {
+            swipeContainer.isPinned ^= true;
+            pinItem.setTextAndIcon(LocaleController.getString(swipeContainer.isPinned ? R.string.UnpinMessage : R.string.PinMessage), swipeContainer.isPinned ? R.drawable.msg_unpin : R.drawable.msg_pin);
         } else if (id == R.id.menu_reload_page) {
             if (webViewContainer.getWebView() != null) {
                 webViewContainer.getWebView().animate().cancel();
@@ -199,6 +203,7 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
         // shown while this layout owns the header (see onHeaderOwned)
         otherItem.setVisibility(View.GONE);
         otherItem.addSubItem(R.id.menu_open_bot, R.drawable.msg_bot, LocaleController.getString(R.string.BotWebViewOpenBot));
+        pinItem = otherItem.addSubItem(R.id.menu_pin, R.drawable.msg_pin, LocaleController.getString(R.string.PinMessage));
         settingsItem = otherItem.addSubItem(R.id.menu_settings, R.drawable.msg_settings, LocaleController.getString(R.string.BotWebViewSettings));
         settingsItem.setVisibility(View.GONE);
         otherItem.addSubItem(R.id.menu_reload_page, R.drawable.msg_retry, LocaleController.getString(R.string.BotWebViewReloadPage));
@@ -568,6 +573,13 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
 
         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.webViewResultSent);
     }
+    // fix official memory leak
+    // onDestroy weren't called here
+    @Override
+    public void onDetachedFromWindow() {
+        onDestroy();
+        super.onDetachedFromWindow();
+    }
 
     @Override
     public void onDestroy() {
@@ -797,6 +809,8 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
 
         private int swipeStickyRange;
 
+        public boolean isPinned;
+
         private GenericProvider<Void, Boolean> isKeyboardVisible = obj -> false;
 
         private boolean fullsize;
@@ -854,7 +868,7 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
             gestureDetector = new GestureDetectorCompat(context, new GestureDetector.SimpleOnGestureListener() {
                 @Override
                 public boolean onFling(MotionEvent e1, MotionEvent e2, float velocityX, float velocityY) {
-                    if (isSwipeDisallowed || !allowSwipes || fullsize && !allowFullSizeSwipe || (shouldWaitWebViewScroll && !allowingScroll(false))) {
+                    if (isSwipeDisallowed || isPinned || !allowSwipes || fullsize && !allowFullSizeSwipe || (shouldWaitWebViewScroll && !allowingScroll(false))) {
                         return false;
                     }
                     final float distance = AndroidUtilities.distance(e1.getX(), e1.getY(), e2.getX(), e2.getY());
@@ -924,7 +938,7 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
                         }
 
                         swipeOffsetY = MathUtils.clamp(swipeOffsetY, -offsetY + topActionBarOffsetY, getHeight() - offsetY + topActionBarOffsetY);
-                        if (fullsize && !allowFullSizeSwipe) {
+                        if (isPinned || fullsize && !allowFullSizeSwipe) {
                             swipeOffsetY = Math.min(swipeOffsetY, -offsetY + topActionBarOffsetY);
                         }
                         invalidateTranslation();
@@ -1154,7 +1168,7 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
                 isSwipeDisallowed = false;
                 isScrolling = false;
 
-                if (fullsize && !allowFullSizeSwipe) {
+                if (isPinned || fullsize && !allowFullSizeSwipe) {
 
                 } else if (flingInProgress) {
                     flingInProgress = false;
@@ -1204,7 +1218,7 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
             stickTo(offset, false, callback);
         }
         public void stickTo(float offset, boolean force, Runnable callback) {
-            if (fullsize && !force) {
+            if ((isPinned || fullsize) && !force) {
                 offset = -getOffsetY() + getTopActionBarOffsetY();
             }
             if (swipeOffsetY == offset || scrollAnimator != null && scrollAnimator.getSpring().getFinalPosition() == offset) {
@@ -1328,16 +1342,19 @@ public class ChatAttachAlertBotWebViewLayout extends ChatAttachAlert.AttachAlert
                 canvas.drawLine(0, y, getWidth() * loadProgress, y, bluePaint);
             }
         }
-    
+
         @Override
         public void updateColors() {
             try {
                 bluePaint.setColor(getThemedColor(Theme.key_featuredStickers_addButton));
                 invalidate();
-        
             } catch (Exception e) {
                 FileLog.e(e);
             }
         }
-}
+    }
+
+    public WebViewSwipeContainer getSwipeContainer() {
+        return swipeContainer;
+    }
 }

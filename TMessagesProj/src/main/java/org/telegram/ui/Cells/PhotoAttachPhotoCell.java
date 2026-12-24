@@ -22,6 +22,8 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Region;
@@ -46,6 +48,8 @@ import android.widget.TextView;
 
 import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
+
+import com.exteragram.messenger.ExteraConfig;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLoader;
@@ -273,10 +277,11 @@ public class PhotoAttachPhotoCell extends FrameLayout {
 
         videoPlayImageView = new ImageView(context);
         videoPlayImageView.setImageResource(R.drawable.play_mini_video);
+        if (Theme.isCurrentThemeMonet()) videoPlayImageView.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_chat_mediaTimeText), PorterDuff.Mode.MULTIPLY));
         videoInfoContainer.addView(videoPlayImageView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.CENTER_VERTICAL));
 
         videoTextView = new TextView(context);
-        videoTextView.setTextColor(0xffffffff);
+        videoTextView.setTextColor(Theme.isCurrentThemeMonet() ? Theme.getColor(Theme.key_chat_mediaTimeText) : 0xffffffff);
         videoTextView.setTypeface(AndroidUtilities.bold());
         videoTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
         videoTextView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -344,24 +349,36 @@ public class PhotoAttachPhotoCell extends FrameLayout {
         highQuality = highQuality && isChecked();
         if (this.highQuality != highQuality) {
             this.highQuality = highQuality;
+        }
+        updateVideoInfo();
+    }
 
-            if (photoEntry != null) {
-                if (photoEntry.isVideo && !photoEntry.isLivePhoto()) {
-                    imageView.setOrientation(0, true);
-                    videoInfoContainer.setVisibility(VISIBLE);
-                    videoPlayImageView.setVisibility(VISIBLE);
-                    ((LayoutParams) videoTextView.getLayoutParams()).leftMargin = dp(13);
-                    videoTextView.setText(AndroidUtilities.formatShortDuration(photoEntry.duration));
-                } else if (photoEntry.isHighQuality()) {
-                    videoInfoContainer.setVisibility(VISIBLE);
-                    videoPlayImageView.setVisibility(GONE);
-                    ((LayoutParams) videoTextView.getLayoutParams()).leftMargin = dp(0);
-                    videoTextView.setText(getString(R.string.ShortHighQuality));
-                } else {
-                    videoPlayImageView.setVisibility(GONE);
-                    videoInfoContainer.setVisibility(INVISIBLE);
-                }
-            }
+    private void updateVideoInfo() {
+        if (photoEntry == null) {
+            videoPlayImageView.setVisibility(GONE);
+            videoInfoContainer.setVisibility(INVISIBLE);
+            return;
+        }
+
+        if (photoEntry.isVideo && !photoEntry.isLivePhoto()) {
+            imageView.setOrientation(0, true);
+            videoInfoContainer.setVisibility(VISIBLE);
+            videoPlayImageView.setVisibility(VISIBLE);
+            ((LayoutParams) videoTextView.getLayoutParams()).leftMargin = dp(13);
+            videoTextView.setText(AndroidUtilities.formatShortDuration(photoEntry.duration));
+        } else if (photoEntry.isHighQuality() && !ExteraConfig.getAlwaysSendInHD()) {
+            videoInfoContainer.setVisibility(VISIBLE);
+            videoPlayImageView.setVisibility(GONE);
+            ((LayoutParams) videoTextView.getLayoutParams()).leftMargin = dp(0);
+            videoTextView.setText(getString(R.string.ShortHighQuality));
+        } else if (!photoEntry.isHighQuality() && ExteraConfig.getAlwaysSendInHD()) {
+            videoInfoContainer.setVisibility(VISIBLE);
+            videoPlayImageView.setVisibility(GONE);
+            ((LayoutParams) videoTextView.getLayoutParams()).leftMargin = dp(0);
+            videoTextView.setText(getString(R.string.ShortStandardQuality));
+        } else {
+            videoPlayImageView.setVisibility(GONE);
+            videoInfoContainer.setVisibility(INVISIBLE);
         }
     }
 
@@ -437,7 +454,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
         }
         if (hasSpoiler && SpoilerEffect2.supports()) {
             if (spoilerEffect2 == null) {
-                spoilerEffect2 = SpoilerEffect2.getInstance(container);
+                spoilerEffect2 = SpoilerEffect2.getInstance(this);
             }
         } else {
             if (spoilerEffect2 != null) {
@@ -574,7 +591,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
         videoInfoContainer.setAlpha(showing ? 0.0f : 1.0f);
         requestLayout();
         setHasSpoiler(entry.hasSpoiler);
-        setHighQuality(entry.isHighQuality() && isChecked());
+        setHighQuality(entry.isHighQuality());
         setStarsPrice(entry.starsAmount, selectedMultiple);
     }
 
@@ -704,13 +721,16 @@ public class PhotoAttachPhotoCell extends FrameLayout {
                 animator = null;
             }
             if (animated) {
+                final ValueAnimator radiusAnim = ValueAnimator.ofInt(imageView.getRoundRadius()[0], checked ? dp(12) : 0);
+                radiusAnim.addUpdateListener(a -> imageView.setRoundRadius((int) a.getAnimatedValue()));
                 animator = new AnimatorSet();
                 final ObjectAnimator scaleX = ObjectAnimator.ofFloat(container, View.SCALE_X, checked ? 0.787f : 1.0f);
                 // the grid fills the square while the picture is scaled (see coversOpaquely)
                 scaleX.addUpdateListener(a -> invalidateGrid());
                 animator.playTogether(
                         scaleX,
-                        ObjectAnimator.ofFloat(container, View.SCALE_Y, checked ? 0.787f : 1.0f));
+                        ObjectAnimator.ofFloat(container, View.SCALE_Y, checked ? 0.787f : 1.0f),
+                        radiusAnim);
                 animator.setDuration(200);
                 animator.addListener(new AnimatorListenerAdapter() {
                     @Override
@@ -734,6 +754,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
             } else {
                 container.setScaleX(checked ? 0.787f : 1.0f);
                 container.setScaleY(checked ? 0.787f : 1.0f);
+                imageView.setRoundRadius(checked ? dp(12) : 0);
                 invalidateGrid();
             }
         }
@@ -794,6 +815,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
 
             container.setScaleX(checkBox.isChecked() ? 0.787f : 1.0f);
             container.setScaleY(checkBox.isChecked() ? 0.787f : 1.0f);
+            imageView.setRoundRadius(checkBox.isChecked() ? dp(12) : 0);
             invalidateGrid();
         }
     }

@@ -20,6 +20,8 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.Emoji;
@@ -174,10 +176,10 @@ public class BotVerifySheet {
 //        linearLayout.addView(topView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 0, 0, 0));
 
         FrameLayout chipLayout = new FrameLayout(context);
-        ThemeBind.fillBackground(chipLayout, Theme.createRoundRectDrawable(dp(28), dp(28), Theme.getColor(Theme.key_groupcreate_spanBackground)), ThemeBind.of(Theme.key_groupcreate_spanBackground));
+        ThemeBind.fillBackground(chipLayout, Theme.createRoundRectDrawable(ExteraConfig.getAvatarCorners(28), ExteraConfig.getAvatarCorners(28), Theme.getColor(Theme.key_groupcreate_spanBackground)), ThemeBind.of(Theme.key_groupcreate_spanBackground));
 
         BackupImageView chipAvatar = new BackupImageView(context);
-        chipAvatar.setRoundRadius(dp(28));
+        chipAvatar.setRoundRadius(ExteraConfig.getAvatarCorners(28));
         AvatarDrawable avatarDrawable = new AvatarDrawable();
         avatarDrawable.setInfo(dialog);
         chipAvatar.setForUserOrChat(dialog, avatarDrawable);
@@ -364,10 +366,10 @@ public class BotVerifySheet {
         FrameLayout layoutView = new FrameLayout(context);
 
         FrameLayout chipLayout = new FrameLayout(context);
-        ThemeBind.fillBackground(chipLayout, Theme.createRoundRectDrawable(dp(28), dp(28), Theme.getColor(Theme.key_groupcreate_spanBackground)), ThemeBind.of(Theme.key_groupcreate_spanBackground));
+        ThemeBind.fillBackground(chipLayout, Theme.createRoundRectDrawable(ExteraConfig.getAvatarCorners(28), ExteraConfig.getAvatarCorners(28), Theme.getColor(Theme.key_groupcreate_spanBackground)), ThemeBind.of(Theme.key_groupcreate_spanBackground));
 
         BackupImageView chipAvatar = new BackupImageView(context);
-        chipAvatar.setRoundRadius(dp(28));
+        chipAvatar.setRoundRadius(ExteraConfig.getAvatarCorners(28));
         AvatarDrawable avatarDrawable = new AvatarDrawable();
         avatarDrawable.setInfo(dialog);
         chipAvatar.setForUserOrChat(dialog, avatarDrawable);

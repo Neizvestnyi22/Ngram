@@ -4072,9 +4072,9 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
             items.add(UItem.asCustomShadow(tosSpacer));
         } else if (historyLayout != null) {
             if (loadedPassword && !hasPassword && wallet.getBalance() > 500_000_000) {
-                items.add(UItem.asCustom(protectAccountContainer));
+                items.add(UItem.asCustom(protectAccountContainer).setTransparent(true));
             }
-            items.add(UItem.asFullscreenCustom(historyLayout, 0, true));
+            items.add(UItem.asFullscreenCustom(historyLayout, 0, true).setTransparent(true));
         }
         if (tosText != null) {
             // Visibility is resolved after layout, once the new scroll range is known.

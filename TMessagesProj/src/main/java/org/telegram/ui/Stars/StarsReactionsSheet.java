@@ -48,6 +48,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.graphics.ColorUtils;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.google.zxing.common.detector.MathUtils;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -319,9 +320,9 @@ public class StarsReactionsSheet extends BottomSheet implements NotificationCent
 
         dialogSelectorLayout = new FrameLayout(context);
         dialogSelectorInnerLayout = new FrameLayout(context);
-        ThemeBind.fillBackground(dialogSelectorInnerLayout, Theme.createRoundRectDrawable(dp(14), Theme.getColor(Theme.key_dialogBackgroundGray, resourcesProvider)), ThemeBind.of(Theme.key_dialogBackgroundGray), resourcesProvider);
+        ThemeBind.fillBackground(dialogSelectorInnerLayout, Theme.createRoundRectDrawable(ExteraConfig.getAvatarCorners(28), Theme.getColor(Theme.key_dialogBackgroundGray, resourcesProvider)), ThemeBind.of(Theme.key_dialogBackgroundGray), resourcesProvider);
         dialogImageView = new BackupImageView(context);
-        dialogImageView.setRoundRadius(dp(14));
+        dialogImageView.setRoundRadius(ExteraConfig.getAvatarCorners(28));
         dialogImageView.getImageReceiver().setCrossfadeWithOldImage(true);
         updatePeerDialog();
         dialogSelectorInnerLayout.addView(dialogImageView, LayoutHelper.createFrame(28, 28, Gravity.LEFT | Gravity.FILL_VERTICAL));
@@ -2089,11 +2090,12 @@ public class StarsReactionsSheet extends BottomSheet implements NotificationCent
                     avatarDrawable.setInfo(chat);
                     imageReceiver.setForUserOrChat(chat, avatarDrawable);
                 }
-                imageReceiver.setRoundRadius(dp(56));
+                imageReceiver.setRoundRadius(ExteraConfig.getAvatarCorners(56));
                 imageReceiver.onAttachedToWindow();
                 imageReceiver.setCrossfadeWithOldImage(true);
 
                 anonymousAvatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_ANONYMOUS);
+                anonymousAvatarDrawable.setRoundRadius(ExteraConfig.getAvatarCorners(56));
                 anonymousAvatarDrawable.setColor(Theme.getColor(Theme.key_avatar_backgroundGray, resourcesProvider));
 
                 text = new Text(name, 12);

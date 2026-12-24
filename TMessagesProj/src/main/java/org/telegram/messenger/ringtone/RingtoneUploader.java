@@ -56,6 +56,14 @@ public class RingtoneUploader implements NotificationCenter.NotificationCenterDe
                     });
                 });
             }
+        } else if (id == NotificationCenter.fileUploadFailed) {
+            final String location = (String) args[0];
+            if (canceled) {
+                return;
+            }
+            if (location.equals(filePath)) {
+                error(null);
+            }
         }
     }
 

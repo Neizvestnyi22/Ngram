@@ -44,6 +44,8 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BotWebViewVibrationEffect;
@@ -1685,17 +1687,18 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
     }
 
     private void setMessageText() {
+        // exteraGram: fix inverted forward header
         if (messageCell != null) {
             messageCell.messageObject.messageOwner.fwd_from.from_id = new TLRPC.TL_peerUser();
             if (currentType == TYPE_EVERYBODY) {
                 setPreviewHintText(LocaleController.getString(R.string.PrivacyForwardsEverybody));
-                messageCell.messageObject.messageOwner.fwd_from.from_id.user_id = 1;
+                messageCell.messageObject.messageOwner.fwd_from.from_id.user_id = 0;
             } else if (currentType == TYPE_NOBODY) {
                 setPreviewHintText(LocaleController.getString(R.string.PrivacyForwardsNobody));
-                messageCell.messageObject.messageOwner.fwd_from.from_id.user_id = 0;
+                messageCell.messageObject.messageOwner.fwd_from.from_id.user_id = 1;
             } else {
                 setPreviewHintText(LocaleController.getString(R.string.PrivacyForwardsContacts));
-                messageCell.messageObject.messageOwner.fwd_from.from_id.user_id = 1;
+                messageCell.messageObject.messageOwner.fwd_from.from_id.user_id = 0;
             }
             messageCell.cell.forceResetMessageObject();
         }
@@ -1746,7 +1749,7 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                 builder.setTitle(LocaleController.getString(R.string.AppName));
                 builder.setPositiveButton(LocaleController.getString(R.string.OK), (dialogInterface, i) -> {
                     applyCurrentPrivacySettings();
-                    preferences.edit().putBoolean("privacyAlertShowed", true).commit();
+                    preferences.edit().putBoolean("privacyAlertShowed", true).apply();
                 });
                 builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
                 showDialog(builder.create());
@@ -1841,8 +1844,8 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                         @Override
                         protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
                             super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-                            oldAvatarView.measure(MeasureSpec.makeMeasureSpec(dp(30), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(dp(30), MeasureSpec.EXACTLY));
-                            oldAvatarView.setRoundRadius(dp(30));
+                            oldAvatarView.measure(MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(30), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(30), MeasureSpec.EXACTLY));
+                            oldAvatarView.setRoundRadius(ExteraConfig.getAvatarCorners(30));
                         }
 
                         @Override
@@ -2300,6 +2303,7 @@ public class PrivacyControlActivity extends BaseFragment implements Notification
                     break;
 
             }
+
         }
 
         @Override

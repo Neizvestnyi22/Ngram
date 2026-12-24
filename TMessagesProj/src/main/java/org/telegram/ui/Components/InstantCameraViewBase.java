@@ -8,6 +8,9 @@ import android.view.TextureView;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import com.exteragram.messenger.CameraType;
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.camera.InstantCameraZoomSlider;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.MediaController;
 import org.telegram.messenger.VideoEditedInfo;
@@ -119,6 +122,17 @@ public abstract class InstantCameraViewBase extends FrameLayout {
 
     /** Applies the bottom inset used by the host layout. */
     public abstract void setInternalPadding(int padding);
+
+    public void setFrontface(boolean frontface) {
+    }
+
+    public boolean isCameraReady() {
+        return false;
+    }
+
+    public InstantCameraZoomSlider getZoomSlider() {
+        return null;
+    }
 
     /** Releases camera, playback and recording resources. */
     public abstract void destroy(boolean async);

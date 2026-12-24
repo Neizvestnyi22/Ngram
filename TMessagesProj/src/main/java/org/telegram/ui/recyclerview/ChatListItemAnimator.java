@@ -738,7 +738,7 @@ public class ChatListItemAnimator extends DefaultItemAnimator {
                 dispatchMoveFinished(holder);
                 return false;
             }
-        }else if (holder.itemView instanceof BotHelpCell) {
+        } else if (holder.itemView instanceof BotHelpCell) {
             BotHelpCell botInfo = (BotHelpCell) holder.itemView;
             botInfo.setAnimating(true);
         } else if (holder.itemView instanceof UserInfoCell) {

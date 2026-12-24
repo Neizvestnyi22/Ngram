@@ -15,6 +15,8 @@ import androidx.annotation.NonNull;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.exteragram.messenger.config.BottomNavigationBar;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -35,6 +37,7 @@ public abstract class ViewPagerActivity extends BaseFragment {
     protected FrameLayout contentView;
     protected ViewPagerActivityPagerLayout viewPager;
     private int initialFragmentPosition = -1;
+    private WindowInsetsCompat lastWindowInsets;
 
     abstract protected int getStartPosition();
 
@@ -50,7 +53,6 @@ public abstract class ViewPagerActivity extends BaseFragment {
     protected void onViewPagerTabAnimationUpdate(boolean manual) {
 
     }
-
 
     protected FrameLayout createContentView(Context context) {
         return new FrameLayout(context);
@@ -71,6 +73,11 @@ public abstract class ViewPagerActivity extends BaseFragment {
             @Override
             public int getItemCount() {
                 return getFragmentsCount();
+            }
+
+            @Override
+            public boolean canScrollTo(int position) {
+                return canScrollToPage(position);
             }
 
             @Override
@@ -118,7 +125,11 @@ public abstract class ViewPagerActivity extends BaseFragment {
                     container.addView(fragment.getActionBar());
                 }
 
-                ViewCompat.requestApplyInsets(container);
+                if (lastWindowInsets != null) {
+                    ViewCompat.dispatchApplyWindowInsets(fragmentView, lastWindowInsets);
+                } else {
+                    ViewCompat.requestApplyInsets(container);
+                }
                 checkSystemBarColors();
                 checkFragmentsVisibility();
             }
@@ -136,25 +147,29 @@ public abstract class ViewPagerActivity extends BaseFragment {
     }
 
     /**
-     * Exchanges the pages at two positions, each keeping its fragment and state. The pager goes on showing the page it
-     * shows, now at its new position, with no animation. Call it only while the pager rests (no drag, no scroll).
+     * Moves the pages: the one at position p goes to newPositions[p], keeping its fragment and state; a page with -1 is
+     * dropped by the caller before. The pager goes on showing the page it shows, now at its new position, with no
+     * animation. Call it only while the pager rests (no drag, no scroll).
      */
-    protected void swapFragmentPositions(int a, int b) {
-        final FragmentState stateA = fragmentsArr.get(a);
-        final FragmentState stateB = fragmentsArr.get(b);
-        fragmentsArr.remove(a);
-        fragmentsArr.remove(b);
-        if (stateA != null) fragmentsArr.put(b, stateA);
-        if (stateB != null) fragmentsArr.put(a, stateB);
-        if (initialFragmentPosition == a) {
-            initialFragmentPosition = b;
-        } else if (initialFragmentPosition == b) {
-            initialFragmentPosition = a;
+    protected void moveFragments(int[] newPositions) {
+        final SparseArray<FragmentState> moved = new SparseArray<>();
+        for (int position = 0; position < newPositions.length; position++) {
+            final FragmentState state = fragmentsArr.get(position);
+            if (state != null && newPositions[position] >= 0) {
+                moved.put(newPositions[position], state);
+            }
+        }
+        fragmentsArr.clear();
+        for (int a = 0, N = moved.size(); a < N; a++) {
+            fragmentsArr.put(moved.keyAt(a), moved.valueAt(a));
+        }
+        if (initialFragmentPosition >= 0) {
+            initialFragmentPosition = initialFragmentPosition < newPositions.length ? newPositions[initialFragmentPosition] : -1;
         }
         if (viewPager != null && fragmentView != null) {
             final int current = viewPager.getCurrentPosition();
-            if (current == a || current == b) {
-                viewPager.setPosition(current == a ? b : a);
+            if (current >= 0 && current < newPositions.length && newPositions[current] >= 0) {
+                viewPager.setPosition(newPositions[current]);
             }
         }
     }
@@ -164,6 +179,10 @@ public abstract class ViewPagerActivity extends BaseFragment {
     }
 
     protected boolean canScrollForward(MotionEvent ev) {
+        return true;
+    }
+
+    protected boolean canScrollToPage(int position) {
         return true;
     }
 
@@ -183,6 +202,7 @@ public abstract class ViewPagerActivity extends BaseFragment {
 
     @NonNull
     protected WindowInsetsCompat onApplyWindowInsets(@NonNull View v, @NonNull WindowInsetsCompat insets) {
+        lastWindowInsets = insets;
         for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
             final FragmentState state = fragmentsArr.valueAt(a);
             if (state != null) {
@@ -209,7 +229,7 @@ public abstract class ViewPagerActivity extends BaseFragment {
     @Override
     public void clearViews() {
         if (viewPager != null) {
-            initialFragmentPosition = viewPager.getCurrentPosition();
+            initialFragmentPosition = BottomNavigationBar.hidden() ? getStartPosition() : viewPager.getCurrentPosition();
         }
         for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
             final FragmentState state = fragmentsArr.valueAt(a);
@@ -486,6 +506,13 @@ public abstract class ViewPagerActivity extends BaseFragment {
 
         public ViewPagerActivityPagerLayout(@NonNull Context context) {
             super(context);
+        }
+
+        public int getTargetPosition() {
+            if (viewPages[1] != null && nextPosition >= 0) {
+                return nextPosition;
+            }
+            return getCurrentPosition();
         }
 
         private boolean tabletLayout;

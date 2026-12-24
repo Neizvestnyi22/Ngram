@@ -43,7 +43,7 @@ public abstract class BaseCell extends ViewGroup {
                 checkingForLongPress = false;
                 if (onLongPress()) {
                     try {
-                        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
                     } catch (Exception ignore) {}
                     MotionEvent event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0, 0, 0);
                     onTouchEvent(event);
@@ -135,8 +135,12 @@ public abstract class BaseCell extends ViewGroup {
     }
 
     public static class RippleDrawableSafe extends RippleDrawable {
+
+        public Drawable mask;
+
         public RippleDrawableSafe(@NonNull ColorStateList color, @Nullable Drawable content, @Nullable Drawable mask) {
             super(color, content, mask);
+            this.mask = mask;
         }
 
         @Override

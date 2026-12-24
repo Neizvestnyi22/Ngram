@@ -29,7 +29,6 @@ import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -66,6 +65,8 @@ import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.exteragram.messenger.utils.ui.GlassUiHelper;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -568,10 +569,11 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
 
         // the glass buttons under the header (their place is set with the insets) and over the bottom of the map
         final int mapButtonSize = MAP_BUTTON_DP + MAP_BUTTON_PADDING_DP * 2;
+        final int mapButtonsSide = GlassUiHelper.SIDE_PADDING_DP - MAP_BUTTON_PADDING_DP;
         mapTopButtons = new FrameLayout(context);
-        mapViewClip.addView(mapTopButtons, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP));
+        mapViewClip.addView(mapTopButtons, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP, mapButtonsSide, 0, mapButtonsSide, 0));
         mapBottomButtons = new FrameLayout(context);
-        final FrameLayout.LayoutParams bottomButtonsParams = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM);
+        final FrameLayout.LayoutParams bottomButtonsParams = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, mapButtonsSide, 0, mapButtonsSide, 0);
         // 7dp between the glass and the top of the list's sheet
         bottomButtonsParams.bottomMargin = dp(SHEET_RADIUS_DP) + mapSheetTopOffset + dp(BaseFragmentSimpleGlass.PILLS_GAP_DP - MAP_BUTTON_PADDING_DP);
         mapViewClip.addView(mapBottomButtons, bottomButtonsParams);
@@ -579,7 +581,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         if (messageObject != null && locationType == 3) {
             final TextView openInMapsButton = new TextView(context);
             setMapButtonGlass(openInMapsButton);
-            ThemeBind.textColor(openInMapsButton, Theme.key_location_actionActiveIcon, getResourceProvider());
+            ThemeBind.textColor(openInMapsButton, mapButtonActiveIconKey(), getResourceProvider());
             openInMapsButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
             openInMapsButton.setTypeface(AndroidUtilities.bold());
             openInMapsButton.setGravity(Gravity.CENTER);
@@ -613,8 +615,8 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         setMapButtonGlass(locationButton);
         locationButton.setImageResource(R.drawable.msg_current_location);
         locationButton.setScaleType(ImageView.ScaleType.CENTER);
-        ThemeBind.colorFilter(locationButton, Theme.key_location_actionActiveIcon, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
-        locationButton.setTag(Theme.key_location_actionActiveIcon);
+        ThemeBind.colorFilter(locationButton, mapButtonActiveIconKey(), getResourceProvider(), PorterDuff.Mode.MULTIPLY);
+        locationButton.setTag(mapButtonActiveIconKey());
         locationButton.setContentDescription(getString(R.string.AccDescrMyLocation));
         mapBottomButtons.addView(locationButton, LayoutHelper.createFrame(mapButtonSize, mapButtonSize, Gravity.RIGHT | Gravity.BOTTOM));
         locationButton.setOnClickListener(v -> {
@@ -636,8 +638,8 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
                 }
             } else {
                 if (myLocation != null && map != null) {
-                    ThemeBind.colorFilter(locationButton, Theme.key_location_actionActiveIcon, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
-                    locationButton.setTag(Theme.key_location_actionActiveIcon);
+                    ThemeBind.colorFilter(locationButton, mapButtonActiveIconKey(), getResourceProvider(), PorterDuff.Mode.MULTIPLY);
+                    locationButton.setTag(mapButtonActiveIconKey());
                     adapter.setCustomLocation(null);
                     userLocationMoved = false;
                     map.animateCamera(ApplicationLoader.getMapsProvider().newCameraUpdateLatLng(new IMapsProvider.LatLng(myLocation.getLatitude(), myLocation.getLongitude())));
@@ -649,7 +651,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         setMapButtonGlass(showAllButton);
         showAllButton.setGravity(Gravity.CENTER);
         showAllButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-        ThemeBind.textColor(showAllButton, Theme.key_featuredStickers_addButton, resourceProvider);
+        showAllButton.setTextColor(Theme.getColor(Theme.key_featuredStickers_addButton, resourceProvider));
         showAllButton.setTypeface(AndroidUtilities.bold());
         showAllButton.setPadding(dp(MAP_BUTTON_PADDING_DP + 16), 0, dp(MAP_BUTTON_PADDING_DP + 16), 0);
         showAllButton.setText(getString(R.string.LocationsShowAll));
@@ -666,7 +668,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
 
         proximityButton = new ImageView(context);
         setMapButtonGlass(proximityButton);
-        ThemeBind.colorFilter(proximityButton, Theme.key_location_actionIcon, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
+        ThemeBind.colorFilter(proximityButton, mapButtonIconKey(), getResourceProvider(), PorterDuff.Mode.MULTIPLY);
         proximityButton.setScaleType(ImageView.ScaleType.CENTER);
         proximityButton.setContentDescription(getString(R.string.AccDescrLocationNotify));
         mapTopButtons.addView(proximityButton, LayoutHelper.createFrame(mapButtonSize, mapButtonSize, Gravity.RIGHT | Gravity.TOP));
@@ -678,7 +680,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
                 hintView.hide();
             }
             SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-            preferences.edit().putInt("proximityhint", 3).commit();
+            preferences.edit().putInt("proximityhint", 3).apply();
             LocationController.SharingLocationInfo info = getLocationController().getSharingLocationInfo(dialogId);
             if (canUndo) {
                 undoView[0].hide(true, 1);
@@ -1090,8 +1092,8 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
                 }
                 if (ev.getAction() == MotionEvent.ACTION_MOVE) {
                     if (!userLocationMoved) {
-                        ThemeBind.colorFilter(locationButton, Theme.key_location_actionIcon, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
-                        locationButton.setTag(Theme.key_location_actionIcon);
+                        ThemeBind.colorFilter(locationButton, mapButtonIconKey(), getResourceProvider(), PorterDuff.Mode.MULTIPLY);
+                        locationButton.setTag(mapButtonIconKey());
                         userLocationMoved = true;
                     }
                     if (map != null) {
@@ -1155,7 +1157,9 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
 
                 BackupImageView backupImageView = new BackupImageView(context);
                 backupImageView.setRoundRadius(dp(26));
-                backupImageView.setForUserOrChat(chat, new AvatarDrawable(chat));
+                var avatarDrawable = new AvatarDrawable(chat);
+                avatarDrawable.setRoundRadius(dp(26));
+                backupImageView.setForUserOrChat(chat, avatarDrawable);
                 frameLayout1.addView(backupImageView, LayoutHelper.createFrame(52, 52, Gravity.LEFT | Gravity.TOP, 5, 5, 0, 0));
 
                 markerImageView = frameLayout1;
@@ -1236,8 +1240,8 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
 
         if (messageObject == null && chatLocation == null && initialLocation != null) {
             userLocationMoved = true;
-            ThemeBind.colorFilter(locationButton, Theme.key_location_actionIcon, getResourceProvider(), PorterDuff.Mode.MULTIPLY);
-            locationButton.setTag(Theme.key_location_actionIcon);
+            ThemeBind.colorFilter(locationButton, mapButtonIconKey(), getResourceProvider(), PorterDuff.Mode.MULTIPLY);
+            locationButton.setTag(mapButtonIconKey());
         }
 
         setupGlass(context, frameLayout);
@@ -1310,6 +1314,14 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         if (fragmentView.getMeasuredHeight() > 0) {
             fixLayoutInternal(false);
         }
+    }
+
+    private static int mapButtonIconKey() {
+        return Theme.isCurrentThemeMonet() ? Theme.key_windowBackgroundWhiteGrayIcon : Theme.key_location_actionIcon;
+    }
+
+    private static int mapButtonActiveIconKey() {
+        return Theme.isCurrentThemeMonet() ? Theme.key_featuredStickers_addButton : Theme.key_location_actionActiveIcon;
     }
 
     /** A glass button of the map, like the header's buttons: the view is larger than the glass by its padding. */
@@ -1668,11 +1680,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
             daddrLong = chatLocation.geo_point._long;
         }
         String domain;
-        if (BuildVars.isHuaweiStoreApp()) {
-            domain = "mapapp://navigation";
-        } else {
-            domain = "http://maps.google.com/maps";
-        }
+        domain = "http://maps.google.com/maps";
         if (myLocation != null) {
             try {
                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(String.format(Locale.US, domain + "?saddr=%f,%f&daddr=%f,%f", myLocation.getLatitude(), myLocation.getLongitude(), daddrLat, daddrLong)));
@@ -1727,6 +1735,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
             }
             canvas.translate(dp(6), dp(6));
             avatarDrawable.setBounds(0, 0, dp(50), dp(50));
+            avatarDrawable.setRoundRadius(dp(25));
             avatarDrawable.draw(canvas);
             canvas.restore();
 
@@ -1746,7 +1755,6 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
                 bitmapRect.set(dp(6), dp(6), dp(50 + 6), dp(50 + 6));
                 canvas.drawRoundRect(bitmapRect, dp(25), dp(25), roundPaint);
             }
-
             canvas.restore();
             try {
                 canvas.setBitmap(null);
@@ -2252,7 +2260,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         int val = preferences.getInt("proximityhint", 0);
         if (val < 3) {
-            preferences.edit().putInt("proximityhint", ++val).commit();
+            preferences.edit().putInt("proximityhint", ++val).apply();
             if (DialogObject.isUserDialog(dialogId)) {
                 TLRPC.User user = getMessagesController().getUser(dialogId);
                 hintView.setText(LocaleController.formatString("ProximityTooltioUser", R.string.ProximityTooltioUser, UserObject.getFirstName(user)));
@@ -3088,7 +3096,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
 
     @Override
     public boolean isLightStatusBar() {
-        return ColorUtils.calculateLuminance(getThemedColor(Theme.key_windowBackgroundWhite)) > 0.7f;
+        return ColorUtils.calculateLuminance(getThemedColor(Theme.key_dialogBackground)) > 0.7f;
     }
 
     private class NestedFrameLayout extends SizeNotifierFrameLayout implements NestedScrollingParent3 {

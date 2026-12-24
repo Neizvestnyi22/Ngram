@@ -74,6 +74,21 @@ public final class ProfileButtonsGlass {
         public int getStrokeColorBottom() {
             return 0;
         }
+
+        @Override
+        public int getStrokeColorFull() {
+            return 0;
+        }
+
+        @Override
+        public int getOutlineColor() {
+            return 0;
+        }
+
+        @Override
+        public int getOutlineShadowColor() {
+            return 0;
+        }
     };
 
     /** {@link GlassCaptureSourceCanvas} (Android 12+), null without a capture. */
@@ -104,6 +119,7 @@ public final class ProfileButtonsGlass {
     private GlassSource coloredSource;
     private float photoProgress;
     private float simpleProgress;
+    private int actionsBackdropColor;
     private float coloredProgress;
 
     public ProfileButtonsGlass(@NonNull GlassEngine engine, @NonNull BaseFragmentSimpleGlass simpleGlass) {
@@ -185,6 +201,13 @@ public final class ProfileButtonsGlass {
 
     public int getButtonColor() {
         return buttonColor;
+    }
+
+    public void setActionsBackdropColor(int color) {
+        if (actionsBackdropColor != color) {
+            actionsBackdropColor = color;
+            invalidate();
+        }
     }
 
     /** 0 over the colored header, 1 over the expanded photo. */
@@ -323,13 +346,18 @@ public final class ProfileButtonsGlass {
             if (simple < 1f) {
                 // the photo ignores the blur setting: the button color over the photo is a blot (white in the light theme)
                 final boolean photo = photoSource != null && canvas.isHardwareAccelerated();
+                final boolean backdrop = simpleSource == null && actionsBackdropColor != 0;
                 if (photo) {
                     photoSource.draw(canvas, left, top, right, bottom);
-                } else if (photoProgress > 0) {
+                } else if (photoProgress > 0 && !backdrop) {
                     dimPaint.setColor(Theme.multAlpha(0xFF000000, (1f - PHOTO_BRIGHTNESS) * photoProgress));
                     canvas.drawRect(left, top, right, bottom, dimPaint);
                 }
-                final float fill = 1f - photoProgress;
+                if (backdrop && photoProgress > 0) {
+                    dimPaint.setColor(Theme.multAlpha(actionsBackdropColor, photoProgress));
+                    canvas.drawRect(left, top, right, bottom, dimPaint);
+                }
+                final float fill = backdrop ? 1f : 1f - photoProgress;
                 if (fill > 0) {
                     drawFill(canvas, left, top, right, bottom, fill, 0);
                 }

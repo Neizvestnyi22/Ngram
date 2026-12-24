@@ -1453,7 +1453,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             shareAlert.dismiss();
         }
         final String link = getLink();
-        shareAlert = new ShareAlert(getContext(), null, null, link, null, false, link, null, false, false, true, null, resourcesProvider) {
+        shareAlert = new ShareAlert(getContext(), null, null, null, link, null, false, link, null, false, false, true, null, resourcesProvider) {
             { includeStoryFromMessage = true; }
 
             @Override
@@ -1742,6 +1742,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         final RLottieImageView imageView = new RLottieImageView(context);
         imageView.setScaleType(ImageView.ScaleType.CENTER);
         imageView.setAnimation(R.raw.timer_3, 42, 42);
+        imageView.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), PorterDuff.Mode.SRC_IN));
         topView.addView(imageView, LayoutHelper.createLinear(64, 64, Gravity.CENTER));
         imageView.playAnimation();
 
@@ -5285,7 +5286,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
         final AmountUtils.Amount stars = gift.getResellAmount(AmountUtils.Currency.STARS);
         if (gift.resale_ton_only) {
             final AmountUtils.Amount ton = gift.getResellAmount(AmountUtils.Currency.TON);
-            button.setText(StarsIntroActivity.whiteGram(true, StarsIntroActivity.replaceStars(true, LocaleController.formatString(R.string.ResellGiftBuyTON, ton.asFormatString()))), !firstSet);
+            button.setText(StarsIntroActivity.whiteGram(true, StarsIntroActivity.replaceStars(true, LocaleController.formatString(R.string.ResellGiftBuyTON, ton.asFormatString())), resourcesProvider), !firstSet);
             // "Equal to N Stars" only for a lot Stars can pay for: an on-chain lot is paid in Grams from the wallet
             button.setSubText(OnchainGiftSale.isOnchainLot(gift) ? null : StarsIntroActivity.replaceStars(formatPluralStringComma("ResellGiftBuyEq", (int) stars.asDecimal())), !firstSet);
         } else {

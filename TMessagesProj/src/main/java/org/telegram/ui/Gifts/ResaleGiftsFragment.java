@@ -9,6 +9,8 @@ import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.messenger.Utilities.clamp01;
 import static org.telegram.ui.Stars.StarsController.findAttributes;
 
+import com.exteragram.messenger.utils.ui.GlassUiHelper;
+
 import org.telegram.messenger.FileLog;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -307,14 +309,15 @@ public class ResaleGiftsFragment extends BaseFragment implements FactorAnimator.
             final ItemOptions options = ItemOptions.makeOptions(this, balanceView);
             balanceView.open(options, this::presentFragment, () -> showPillMenu(balanceView, balanceView.getContent(), false, options));
         });
-        balanceView.setOnWidthChanged(width -> simpleActionBar.setTitleMinSideInset(width + dp(6)));
-        simpleActionBar.addView(balanceView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 46 + BalancePill.GLASS_PADDING_DP * 2, Gravity.RIGHT));
+        balanceView.setOnWidthChanged(width -> simpleActionBar.setTitleMinSideInset(width + dp(GlassUiHelper.SIDE_PADDING_DP)));
+        simpleActionBar.addView(balanceView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 46 + BalancePill.GLASS_PADDING_DP * 2, Gravity.RIGHT, 0, 0, GlassUiHelper.SIDE_PADDING_DP - BalancePill.GLASS_PADDING_DP, 0));
         // the search's close button grows out of the balance
         simpleActionBar.setSearchCloseAnchor(balanceView);
 
         filterGlassColors = BlurredBackgroundProviderImpl.simpleActionBar(resourceProvider);
         filtersContainer = new LinearLayout(context);
         filtersContainer.setOrientation(LinearLayout.HORIZONTAL);
+        filtersContainer.setPadding(dp(GlassUiHelper.SIDE_PADDING_DP - Filter.GLASS_PADDING_DP), 0, dp(GlassUiHelper.SIDE_PADDING_DP - Filter.GLASS_PADDING_DP), 0);
         filtersContainer.setClipChildren(false);
 
         filterScrollView = new HorizontalScrollView(context);

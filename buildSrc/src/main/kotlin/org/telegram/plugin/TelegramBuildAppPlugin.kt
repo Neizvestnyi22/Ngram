@@ -28,7 +28,7 @@ class TelegramBuildAppPlugin : Plugin<Project> {
     }
 
     override fun apply(project: Project) {
-        val telegramModule = project.project(":TMessagesProj")
+        val resourceProjects = listOf(project.project(":TMessagesProj"), project).distinct()
         val androidComponents =
             project.extensions.findByType(ApplicationAndroidComponentsExtension::class.java)
                 ?: error("Apply com.android.application before org.telegram.build-app-plugin")
@@ -64,20 +64,34 @@ class TelegramBuildAppPlugin : Plugin<Project> {
                 "generate${suffix}TelegramStrings"
             ) {
                 stringsXml.from(
-                    telegramModule.fileTree("src/main/res/values") {
-                        include("strings.xml")
-                    },
-                    project.fileTree("src/main/res/values") {
-                        include("strings.xml")
+                    resourceProjects.map { module ->
+                        module.fileTree("src/main/res/values") {
+                            include("strings.xml")
+                        }
+                    }
+                )
+
+                keptStringsXml.from(
+                    resourceProjects.map { module ->
+                        module.fileTree("src/main/res/values") {
+                            include("extera.xml")
+                        }
                     }
                 )
 
                 localizationFiles.from(
-                    telegramModule.fileTree("src/main/res") {
-                        include("values-*/strings.xml")
-                    },
-                    project.fileTree("src/main/res") {
-                        include("values-*/strings.xml")
+                    resourceProjects.map { module ->
+                        module.fileTree("src/main/res") {
+                            include("values-*/strings.xml")
+                        }
+                    }
+                )
+
+                keptLocalizationFiles.from(
+                    resourceProjects.map { module ->
+                        module.fileTree("src/main/res") {
+                            include("values-*/extera.xml")
+                        }
                     }
                 )
 
@@ -153,11 +167,10 @@ class TelegramBuildAppPlugin : Plugin<Project> {
                 runtimeSymbolList.set(variant.artifacts.get(SingleArtifact.RUNTIME_SYMBOL_LIST))
                 variant.sources.res?.all?.let { layers ->
                     rawResourceDirs.from(
-                        telegramModule.fileTree("src/main/res") {
-                            include("raw*/*.json")
-                        },
-                        project.fileTree("src/main/res") {
-                            include("raw*/*.json")
+                        resourceProjects.map { module ->
+                            module.fileTree("src/main/res") {
+                                include("raw*/*.json")
+                            }
                         }
                     )
                 }

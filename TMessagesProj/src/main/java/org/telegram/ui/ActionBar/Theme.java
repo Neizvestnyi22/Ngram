@@ -13,7 +13,6 @@ import static org.telegram.messenger.AndroidUtilities.dpf2;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -58,7 +57,7 @@ import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.SystemClock;
-import android.text.TextPaint;
+import com.exteragram.messenger.utils.ui.TextPaint;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
@@ -71,8 +70,14 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
+
+import com.exteragram.messenger.DividerStyle;
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.utils.text.LocaleUtils;
+import com.exteragram.messenger.utils.ui.MonetUtils;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -136,7 +141,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -324,8 +328,6 @@ public class Theme {
                 }
                 if (useBlackText) {
                     isMyMessagesGradientColorsNear = distance1 <= 35000 && distance2 <= 35000;
-                } else {
-                    isMyMessagesGradientColorsNear = false;
                 }
                 myMessagesAccent = getAccentColor(hsvTemp1, color, firstColor);
             }
@@ -562,7 +564,7 @@ public class Theme {
                 currentColors.put(key_chat_compact_outTranscribeButton, colorInTable(currentColors, key_chat_outReactionButtonBackground));
             }
 
-            int gradientAverageColor = outBubble;
+            int gradientAverageColor;
             if (info != null && info.emoticon != null && !isDarkTheme) {
                 currentColors.delete(key_chat_selectedBackground);
                 gradientAverageColor = averageColor(currentColors, key_chat_wallpaper_gradient_to1, key_chat_wallpaper_gradient_to2, key_chat_wallpaper_gradient_to3);
@@ -647,15 +649,7 @@ public class Theme {
 
 
         private float[] tempHSV = new float[3];
-        private int setHue(int color, int hueFromColor) {
-            Color.colorToHSV(hueFromColor, tempHSV);
-            float hue = tempHSV[0];
-            Color.colorToHSV(color, tempHSV);
-            if (tempHSV[1] > 0.02f) {
-                tempHSV[0] = hue;
-            }
-            return Color.HSVToColor(Color.alpha(color), tempHSV);
-        }
+
         private float getHue(int color) {
             Color.colorToHSV(color, tempHSV);
             return tempHSV[0];
@@ -744,7 +738,8 @@ public class Theme {
                     g += Color.green(color);
                     b += Color.blue(color);
                     c++;
-                } catch (Exception ignore) {}
+                } catch (Exception ignore) {
+                }
             }
             if (c == 0) {
                 return 0;
@@ -804,7 +799,7 @@ public class Theme {
                 }
                 wallpaperLink = "https://attheme.org?slug=" + patternSlug + "&intensity=" + (int) (patternIntensity * 100) + "&bg_color=" + color;
                 if (modes.length() > 0) {
-                    wallpaperLink += "&mode=" + modes.toString();
+                    wallpaperLink += "&mode=" + modes;
                 }
             }
 
@@ -817,7 +812,10 @@ public class Theme {
                         continue;
                     }
                 }
-                result.append(key).append("=").append(color).append("\n");
+                String keyName = ThemeColors.getStringName(key);
+                if (keyName != null) {
+                    result.append(keyName).append("=").append(color).append("\n");
+                }
             }
             FileOutputStream stream = null;
             try {
@@ -1027,7 +1025,7 @@ public class Theme {
                 jsonObject.put("wMotion", isMotion);
                 jsonObject.put("pIntensity", intensity);
                 editor.putString(key, jsonObject.toString());
-                editor.commit();
+                editor.apply();
             } catch (Throwable e) {
                 FileLog.e(e);
             }
@@ -1363,13 +1361,17 @@ public class Theme {
             return defaultAccentCount != 0;
         }
 
+        public boolean isMonet() {
+            return "Monet Dark".equals(name) || "Monet Light".equals(name) || "Monet Black".equals(name);
+        }
+
         public boolean isDark() {
             if (isDark != UNKNOWN) {
                 return isDark == DARK;
             }
-            if ("Dark Blue".equals(name) || "Night".equals(name)) {
+            if ("Dark Blue".equals(name) || "Night".equals(name) || "Monet Dark".equals(name) || "Monet Black".equals(name)) {
                 isDark = DARK;
-            } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name)) {
+            } else if ("Blue".equals(name) || "Arctic Blue".equals(name) || "Day".equals(name) || "Monet Light".equals(name)) {
                 isDark = LIGHT;
             }
             if (isDark == UNKNOWN) {
@@ -1405,7 +1407,7 @@ public class Theme {
                 if (object.has("info")) {
                     try {
                         SerializedData serializedData = new SerializedData(Utilities.hexToBytes(object.getString("info")));
-                        themeInfo.info = (TLRPC.TL_theme) TLRPC.Theme.TLdeserialize(serializedData, serializedData.readInt32(true), true);
+                        themeInfo.info = TLRPC.Theme.TLdeserialize(serializedData, serializedData.readInt32(true), true);
                     } catch (Throwable e) {
                         FileLog.e(e);
                     }
@@ -1434,10 +1436,6 @@ public class Theme {
             return themeInfo;
         }
 
-        private void setAccentColorOptions(int[] options) {
-            setAccentColorOptions(options, null, null, null, null, null, null, null, null, null, null);
-        }
-
         private void setAccentColorOptions(int[] accent, int[] myMessages, int[] myMessagesGradient, int[] background, int[] backgroundGradient1, int[] backgroundGradient2, int[] backgroundGradient3, int[] ids, String[] patternSlugs, int[] patternRotations, int[] patternIntensities) {
             defaultAccentCount = accent.length;
             themeAccents = new ArrayList<>();
@@ -1459,7 +1457,6 @@ public class Theme {
                     themeAccent.myMessagesGradientAccentColor1 = myMessagesGradient[a];
                 }
                 if (background != null) {
-                    themeAccent.backgroundOverrideColor = background[a];
                     if (firstAccentIsDefault && themeAccent.id == DEFALT_THEME_ACCENT_ID) {
                         themeAccent.backgroundOverrideColor = 0x100000000L;
                     } else {
@@ -1511,6 +1508,7 @@ public class Theme {
                 themeAccents.add(themeAccent);
             }
             accentBaseColor = themeAccentsMap.get(0).accentColor;
+            MonetAccentHelper.appendAccentOptions(this);
         }
 
         @UiThread
@@ -1661,8 +1659,9 @@ public class Theme {
         }
 
         public ThemeAccent createNewAccent(long themeId, TLRPC.ThemeSettings settings, TLRPC.TL_theme info, int account, boolean ignoreThemeInfoId) {
+            ThemeAccent themeAccent;
             if (ignoreThemeInfoId) {
-                ThemeAccent themeAccent = chatAccentsByThemeId.get(themeId);
+                themeAccent = chatAccentsByThemeId.get(themeId);
                 if (themeAccent != null) {
                     return themeAccent;
                 }
@@ -1672,9 +1671,8 @@ public class Theme {
                 themeAccent.info = info;
                 themeAccent.account = account;
                 chatAccentsByThemeId.put(id, themeAccent);
-                return themeAccent;
             } else {
-                ThemeAccent themeAccent = accentsByThemeId.get(themeId);
+                themeAccent = accentsByThemeId.get(themeId);
                 if (themeAccent != null) {
                     return themeAccent;
                 }
@@ -1687,8 +1685,8 @@ public class Theme {
                 themeAccents.add(0, themeAccent);
                 sortAccents(this);
                 accentsByThemeId.put(themeId, themeAccent);
-                return themeAccent;
             }
+            return themeAccent;
         }
 
         public ThemeAccent getAccent(boolean createNew) {
@@ -1862,6 +1860,10 @@ public class Theme {
             return Theme.isCurrentThemeDark();
         }
 
+        default boolean isMonet() {
+            return Theme.isCurrentThemeMonet();
+        }
+
         default void applyServiceShaderMatrix(int w, int h, float translationX, float translationY) {
             Theme.applyServiceShaderMatrix(w, h, translationX, translationY);
         }
@@ -1908,12 +1910,10 @@ public class Theme {
 
     public static final int ACTION_BAR_PHOTO_VIEWER_COLOR = 0x7f000000;
     public static final int ACTION_BAR_MEDIA_PICKER_COLOR = 0xff333333;
-    public static final int ACTION_BAR_VIDEO_EDIT_COLOR = 0xff000000;
     public static final int ACTION_BAR_PLAYER_COLOR = 0xffffffff;
     public static final int ACTION_BAR_PICKER_SELECTOR_COLOR = 0xff3d3d3d;
     public static final int ACTION_BAR_WHITE_SELECTOR_COLOR = 0x40ffffff;
     public static final int ACTION_BAR_AUDIO_SELECTOR_COLOR = 0x2f000000;
-    public static final int ARTICLE_VIEWER_MEDIA_PROGRESS_COLOR = 0xffffffff;
 
     public static final int AUTO_NIGHT_TYPE_NONE = 0;
     public static final int AUTO_NIGHT_TYPE_SCHEDULED = 1;
@@ -1946,17 +1946,17 @@ public class Theme {
     };
 
     public static int DEFALT_THEME_ACCENT_ID = 99;
-    public static int selectedAutoNightType = AUTO_NIGHT_TYPE_NONE;
+    public static int selectedAutoNightType;
     public static boolean autoNightScheduleByLocation;
-    public static float autoNightBrighnessThreshold = 0.25f;
-    public static int autoNightDayStartTime = 22 * 60;
-    public static int autoNightDayEndTime = 8 * 60;
-    public static int autoNightSunsetTime = 22 * 60;
-    public static int autoNightLastSunCheckDay = -1;
-    public static int autoNightSunriseTime = 8 * 60;
-    public static String autoNightCityName = "";
-    public static double autoNightLocationLatitude = 10000;
-    public static double autoNightLocationLongitude = 10000;
+    public static float autoNightBrighnessThreshold;
+    public static int autoNightDayStartTime;
+    public static int autoNightDayEndTime;
+    public static int autoNightSunsetTime;
+    public static int autoNightLastSunCheckDay;
+    public static int autoNightSunriseTime;
+    public static String autoNightCityName;
+    public static double autoNightLocationLatitude;
+    public static double autoNightLocationLongitude;
 
     private static Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -2003,6 +2003,7 @@ public class Theme {
 
     public static Paint dividerPaint;
     public static Paint dividerExtraPaint;
+    public static Paint forcedDividerPaint;
     public static Paint linkSelectionPaint;
     public static Paint checkboxSquare_eraserPaint;
     public static Paint checkboxSquare_checkPaint;
@@ -2010,7 +2011,7 @@ public class Theme {
     public static Paint avatar_backgroundPaint;
 
     public static Drawable listSelector;
-    public static Drawable[] avatarDrawables = new Drawable[25];
+    public static Drawable[] avatarDrawables = new Drawable[26];
 
     public static Drawable moveUpDrawable;
 
@@ -2167,6 +2168,11 @@ public class Theme {
     public static TextPaint chat_contextResult_descriptionTextPaint;
     public static TextPaint chat_msgCodeBgPaint;
 
+    // exteraGram
+    public static Drawable chat_pencilIconDrawable;
+    public static Drawable chat_channelIconDrawable;
+    // exteraGram
+
     public static Drawable chat_msgNoSoundDrawable;
     public static Drawable chat_composeShadowDrawable;
     public static Drawable chat_composeShadowRoundDrawable;
@@ -2273,6 +2279,10 @@ public class Theme {
     public static Path[] chat_updatePath = new Path[3];
     public static Drawable chat_flameIcon;
     public static Drawable chat_gifIcon;
+    public static Drawable chat_pluginIcon;
+    public static Drawable chat_settingsIcon;
+    public static Drawable chat_stickersIcon;
+    public static Drawable chat_pillIcon;
 
     private static AudioVisualizerDrawable chat_msgAudioVisualizeDrawable;
     private static HashMap<MessageObject, AudioVisualizerDrawable> animatedOutVisualizerDrawables;
@@ -3224,6 +3234,8 @@ public class Theme {
     public static final String key_drawable_botLock = "drawableBotLock";
     public static final String key_drawable_botInvite = "drawable_botInvite";
     public static final String key_drawable_commentSticker = "drawableCommentSticker";
+    public static final String key_drawable_comment = "drawableComment";
+    public static final String key_drawable_commentArrow = "drawableCommentArrow";
     public static final String key_drawable_goIcon = "drawableGoIcon";
     public static final String key_drawable_msgError = "drawableMsgError";
     public static final String key_drawable_msgIn = "drawableMsgIn";
@@ -3699,17 +3711,17 @@ public class Theme {
         themeInfo.currentAccentId = DEFALT_THEME_ACCENT_ID;
         themeInfo.sortIndex = 1;
         themeInfo.setAccentColorOptions(
-                new int[]    { 0xFF5890C5,                     0xFF239853,                    0xFFCE5E82,                    0xFF7F63C3,                    0xFF2491AD,                    0xFF299C2F,                    0xFF8854B4,                    0xFF328ACF,                    0xFF43ACC7,                    0xFF52AC44,                    0xFFCD5F93,                    0xFFD28036,                    0xFF8366CC,                    0xFFCE4E57,                    0xFFD3AE40,                    0xFF7B88AB },
-                new int[]    { 0xFFB8E18D,                     0xFFFAFBCC,                    0xFFFFF9DC,                    0xFFC14F6E,                    0xFFD1BD1B,                    0xFFFFFAC9,                    0xFFFCF6D8,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000 },
-                new int[]    { 0x00000000,                     0xFFF2FBC9,                    0xFFFBF4DF, 	                         0,	                             0,                    0xFFFDEDB4,                    0xFFFCF7B6,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000 },
-                new int[]    { 0x00000000,                     0xFFdfe2a0,                    0xFFf1b290,                    0xFFd7c1e9,                    0xFFd7b89e,                    0xFFec9e73,                    0xFFcbb0e4,                    0xff9bbce7,                    0xff91c5ec,                    0xff9bc982,                    0xffe4a1c1,                    0xffe3ae7d,                    0xffb8aaea,                    0xffeb9c79,                    0xffd3bc74,                    0xffa0aace },
-                new int[]    { 0x00000000,                     0xFFbad89d,                    0xFFeccf94,                    0xFFe8bdd6,                    0xFFe6dec2,                    0xFFe8d085,                    0xFFebc8e9,                    0xffc0d9f3,                    0xffbfdfec,                    0xffe0dd93,                    0xffe9bed6,                    0xffecd5a2,                    0xffc5c9ee,                    0xfff0bd99,                    0xffe9df9e,                    0xffcacedd },
-                new int[]    { 0x00000000,                     0xFFe2dea7,                    0xFFe7b384,                    0xFFd2aee9,                    0xFFdac5ae,                    0xFFeea677,                    0xFFdfa8d1,                    0xff95c3eb,                    0xffb5e1d9,                    0xffbed595,                    0xffcca8e1,                    0xffdfb076,                    0xffb3b1e2,                    0xffe79db4,                    0xffe0c88b,                    0xffa6add2 },
-                new int[]    { 0x00000000,                     0xFF9ec790,                    0xFFebdea8,                    0xFFeccb88,                    0xFFe5dcbf,                    0xFFede4a9,                    0xFFedc8a8,                    0xffbbd5e8,                    0xffbfdbe8,                    0xffd1db97,                    0xffefcbd7,                    0xffecd694,                    0xffdfbeed,                    0xfff3b182,                    0xffe5d397,                    0xffcacee8 },
-                new int[]    {         99,                              9,                            10,                            11,                            12,                            13,                            14,                             0,                             1,                             2,                             3,                             4,                             5,                             6,                             7,                             8 },
-                new String[] {         "",  "p-pXcflrmFIBAAAAvXYQk-mCwZU", "JqSUrO0-mFIBAAAAWwTvLzoWGQI", "O-wmAfBPSFADAAAA4zINVfD_bro", "RepJ5uE_SVABAAAAr4d0YhgB850", "-Xc-np9y2VMCAAAARKr0yNNPYW0", "fqv01SQemVIBAAAApND8LDRUhRU", "fqv01SQemVIBAAAApND8LDRUhRU", "RepJ5uE_SVABAAAAr4d0YhgB850", "lp0prF8ISFAEAAAA_p385_CvG0w", "heptcj-hSVACAAAAC9RrMzOa-cs", "PllZ-bf_SFAEAAAA8crRfwZiDNg", "dhf9pceaQVACAAAAbzdVo4SCiZA", "Ujx2TFcJSVACAAAARJ4vLa50MkM", "p-pXcflrmFIBAAAAvXYQk-mCwZU", "dk_wwlghOFACAAAAfz9xrxi6euw" },
-                new int[]    {          0,                            180,                            45,                             0,                            45,                           180,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0 },
-                new int[]    {          0,                             52,                            46,                            57,                            45,                            64,                            52,                            35,                            36,                            41,                            50,                            50,                            35,                            38,                            37,                            30 }
+                new int[]    { 0xFF5890C5,                     0xFF239853,                    0xFFCE5E82,                    0xFF7F63C3,                    0xFF2491AD,                    0xFF299C2F,                    0xFF8854B4,                    0xFF328ACF,                    0xFF43ACC7,                    0xFF52AC44,                    0xFFCD5F93,                    0xFFD28036,                    0xFF8366CC,                    0xFFCE4E57,                    0xFFD3AE40,                    0xFF7B88AB},
+                new int[]    { 0xFFB8E18D,                     0xFFFAFBCC,                    0xFFFFF9DC,                    0xFFC14F6E,                    0xFFD1BD1B,                    0xFFFFFAC9,                    0xFFFCF6D8,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000},
+                new int[]    { 0x00000000,                     0xFFF2FBC9,                    0xFFFBF4DF, 	                         0,	                             0,                    0xFFFDEDB4,                    0xFFFCF7B6,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000},
+                new int[]    { 0x00000000,                     0xFFdfe2a0,                    0xFFf1b290,                    0xFFd7c1e9,                    0xFFd7b89e,                    0xFFec9e73,                    0xFFcbb0e4,                    0xff9bbce7,                    0xff91c5ec,                    0xff9bc982,                    0xffe4a1c1,                    0xffe3ae7d,                    0xffb8aaea,                    0xffeb9c79,                    0xffd3bc74,                    0xffa0aace},
+                new int[]    { 0x00000000,                     0xFFbad89d,                    0xFFeccf94,                    0xFFe8bdd6,                    0xFFe6dec2,                    0xFFe8d085,                    0xFFebc8e9,                    0xffc0d9f3,                    0xffbfdfec,                    0xffe0dd93,                    0xffe9bed6,                    0xffecd5a2,                    0xffc5c9ee,                    0xfff0bd99,                    0xffe9df9e,                    0xffcacedd},
+                new int[]    { 0x00000000,                     0xFFe2dea7,                    0xFFe7b384,                    0xFFd2aee9,                    0xFFdac5ae,                    0xFFeea677,                    0xFFdfa8d1,                    0xff95c3eb,                    0xffb5e1d9,                    0xffbed595,                    0xffcca8e1,                    0xffdfb076,                    0xffb3b1e2,                    0xffe79db4,                    0xffe0c88b,                    0xffa6add2},
+                new int[]    { 0x00000000,                     0xFF9ec790,                    0xFFebdea8,                    0xFFeccb88,                    0xFFe5dcbf,                    0xFFede4a9,                    0xFFedc8a8,                    0xffbbd5e8,                    0xffbfdbe8,                    0xffd1db97,                    0xffefcbd7,                    0xffecd694,                    0xffdfbeed,                    0xfff3b182,                    0xffe5d397,                    0xffcacee8},
+                new int[]    {         99,                              9,                            10,                            11,                            12,                            13,                            14,                             0,                             1,                             2,                             3,                             4,                             5,                             6,                             7,                             8},
+                new String[] {         "",  "p-pXcflrmFIBAAAAvXYQk-mCwZU", "JqSUrO0-mFIBAAAAWwTvLzoWGQI", "O-wmAfBPSFADAAAA4zINVfD_bro", "RepJ5uE_SVABAAAAr4d0YhgB850", "-Xc-np9y2VMCAAAARKr0yNNPYW0", "fqv01SQemVIBAAAApND8LDRUhRU", "fqv01SQemVIBAAAApND8LDRUhRU", "RepJ5uE_SVABAAAAr4d0YhgB850", "lp0prF8ISFAEAAAA_p385_CvG0w", "heptcj-hSVACAAAAC9RrMzOa-cs", "PllZ-bf_SFAEAAAA8crRfwZiDNg", "dhf9pceaQVACAAAAbzdVo4SCiZA", "Ujx2TFcJSVACAAAARJ4vLa50MkM", "p-pXcflrmFIBAAAAvXYQk-mCwZU", "dk_wwlghOFACAAAAfz9xrxi6euw"},
+                new int[]    {          0,                            180,                            45,                             0,                            45,                           180,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0},
+                new int[]    {          0,                             52,                            46,                            57,                            45,                            64,                            52,                            35,                            36,                            41,                            50,                            50,                            35,                            38,                            37,                            30}
                 );
         sortAccents(themeInfo);
         themes.add(currentDayTheme = defaultTheme = themeInfo);
@@ -3723,17 +3735,17 @@ public class Theme {
         themeInfo.previewOutColor = 0xff82a8e3;
         themeInfo.sortIndex = 3;
         themeInfo.setAccentColorOptions(
-                new int[]    {                    0xFF927BD4,                    0xFF698AFB,                    0xFF23A7F0,                    0xFF7B71D1,                    0xFF69B955,                    0xFF2990EA,                    0xFF7082E9,                    0xFF66BAED,                    0xff3685fa,                    0xff46c8ed,                    0xff64AC5F,                    0xffeb7cb1,                    0xffee902a,                    0xffa281f0,                    0xffd34324,                    0xffeebd34,                    0xff7f8fab,                    0xff3581e3 },
-                new int[]    {                    0xFF9D5C99,                    0xFF635545,                    0xFF31818B,                    0xFFAD6426,                    0xFF4A7034,                    0xFF335D82,                    0xFF36576F,                    0xFF597563,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000 },
-                new int[]    {                    0xFF604DA8,                    0xFF685D4C,                    0xFF1B6080,                    0xFF99354E,                    0xFF275D3B,                    0xFF317A98,                    0xFF376E87,                    0xFF5E7370,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000 },
-                new int[]    {                    0xFF271e2e,                    0xFF171a22,                    0xFF071e1f,                    0xFF100f13,                    0xFF0e1811,                    0xFF0b131c,                    0xFF1d2129,                    0xFF202c2a,                    0xff0e141a,                    0xff162325,                    0xff161d15,                    0xff24191e,                    0xff251b13,                    0xff1f1d29,                    0xff22160e,                    0xff272115,                    0xff171a1b,                    0xff0e141a },
-                new int[]    {                    0xFF110e13,                    0xFF26262e,                    0xFF141d26,                    0xFF221a27,                    0xFF1f2818,                    0xFF192330,                    0xFF12161a,                    0xFF141a1e,                    0xff172431,                    0xff0e1718,                    0xff172719,                    0xff23171c,                    0xff201408,                    0xff14131c,                    0xff2d1d16,                    0xff1a160d,                    0xff212328,                    0xff172431 },
-                new int[]    {                    0xFF2b1e2b,                    0xFF15151b,                    0xFF0c151a,                    0xFF0e0f13,                    0xFF0b170f,                    0xFF131822,                    0xFF17242d,                    0xFF16202b,                    0xff0f171e,                    0xff1e2e2e,                    0xff141e14,                    0xff2b1929,                    0xff2e1f15,                    0xff292331,                    0xff23140c,                    0xff292414,                    0xff181a1d,                    0xff0f171e },
-                new int[]    {                    0xFF161227,                    0xFF1a1916,                    0xFF0d272c,                    0xFF271d29,                    0xFF171d19,                    0xFF172331,                    0xFF111521,                    0xFF051717,                    0xff141c2b,                    0xff121f1f,                    0xff1c261a,                    0xff1f141d,                    0xff1b130a,                    0xff17131b,                    0xff2d1924,                    0xff1e170e,                    0xff212228,                    0xff141c2b },
-                new int[]    {                            11,                            12,                            13,                            14,                            15,                            16,                            17,                            18,                             0,                             1,                             2,                             3,                             4,                             5,                             6,                             7,                             8,                             9 },
-                new String[] { "O-wmAfBPSFADAAAA4zINVfD_bro", "RepJ5uE_SVABAAAAr4d0YhgB850", "dk_wwlghOFACAAAAfz9xrxi6euw", "9LW_RcoOSVACAAAAFTk3DTyXN-M", "PllZ-bf_SFAEAAAA8crRfwZiDNg", "-Xc-np9y2VMCAAAARKr0yNNPYW0", "kO4jyq55SFABAAAA0WEpcLfahXk", "CJNyxPMgSVAEAAAAvW9sMwc51cw", "fqv01SQemVIBAAAApND8LDRUhRU", "RepJ5uE_SVABAAAAr4d0YhgB850", "CJNyxPMgSVAEAAAAvW9sMwc51cw", "9LW_RcoOSVACAAAAFTk3DTyXN-M", "9GcNVISdSVADAAAAUcw5BYjELW4", "F5oWoCs7QFACAAAAgf2bD_mg8Bw", "9ShF73d1MFIIAAAAjWnm8_ZMe8Q", "3rX-PaKbSFACAAAAEiHNvcEm6X4", "dk_wwlghOFACAAAAfz9xrxi6euw", "fqv01SQemVIBAAAApND8LDRUhRU" },
-                new int[]    {                           225,                            45,                           225,                           135,                            45,                           225,                            45,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0 },
-                new int[]    {                            40,                            40,                            31,                            50,                            25,                            34,                            35,                            35,                            38,                            29,                            24,                            34,                            34,                            31,                            29,                            37,                            21,                            38 }
+                new int[]    {                    0xFF927BD4,                    0xFF698AFB,                    0xFF23A7F0,                    0xFF7B71D1,                    0xFF69B955,                    0xFF2990EA,                    0xFF7082E9,                    0xFF66BAED,                    0xff3685fa,                    0xff46c8ed,                    0xff64AC5F,                    0xffeb7cb1,                    0xffee902a,                    0xffa281f0,                    0xffd34324,                    0xffeebd34,                    0xff7f8fab,                    0xff3581e3},
+                new int[]    {                    0xFF9D5C99,                    0xFF635545,                    0xFF31818B,                    0xFFAD6426,                    0xFF4A7034,                    0xFF335D82,                    0xFF36576F,                    0xFF597563,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000},
+                new int[]    {                    0xFF604DA8,                    0xFF685D4C,                    0xFF1B6080,                    0xFF99354E,                    0xFF275D3B,                    0xFF317A98,                    0xFF376E87,                    0xFF5E7370,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000},
+                new int[]    {                    0xFF271e2e,                    0xFF171a22,                    0xFF071e1f,                    0xFF100f13,                    0xFF0e1811,                    0xFF0b131c,                    0xFF1d2129,                    0xFF202c2a,                    0xff0e141a,                    0xff162325,                    0xff161d15,                    0xff24191e,                    0xff251b13,                    0xff1f1d29,                    0xff22160e,                    0xff272115,                    0xff171a1b,                    0xff0e141a},
+                new int[]    {                    0xFF110e13,                    0xFF26262e,                    0xFF141d26,                    0xFF221a27,                    0xFF1f2818,                    0xFF192330,                    0xFF12161a,                    0xFF141a1e,                    0xff172431,                    0xff0e1718,                    0xff172719,                    0xff23171c,                    0xff201408,                    0xff14131c,                    0xff2d1d16,                    0xff1a160d,                    0xff212328,                    0xff172431},
+                new int[]    {                    0xFF2b1e2b,                    0xFF15151b,                    0xFF0c151a,                    0xFF0e0f13,                    0xFF0b170f,                    0xFF131822,                    0xFF17242d,                    0xFF16202b,                    0xff0f171e,                    0xff1e2e2e,                    0xff141e14,                    0xff2b1929,                    0xff2e1f15,                    0xff292331,                    0xff23140c,                    0xff292414,                    0xff181a1d,                    0xff0f171e},
+                new int[]    {                    0xFF161227,                    0xFF1a1916,                    0xFF0d272c,                    0xFF271d29,                    0xFF171d19,                    0xFF172331,                    0xFF111521,                    0xFF051717,                    0xff141c2b,                    0xff121f1f,                    0xff1c261a,                    0xff1f141d,                    0xff1b130a,                    0xff17131b,                    0xff2d1924,                    0xff1e170e,                    0xff212228,                    0xff141c2b},
+                new int[]    {                            11,                            12,                            13,                            14,                            15,                            16,                            17,                            18,                             0,                             1,                             2,                             3,                             4,                             5,                             6,                             7,                             8,                             9},
+                new String[] { "O-wmAfBPSFADAAAA4zINVfD_bro", "RepJ5uE_SVABAAAAr4d0YhgB850", "dk_wwlghOFACAAAAfz9xrxi6euw", "9LW_RcoOSVACAAAAFTk3DTyXN-M", "PllZ-bf_SFAEAAAA8crRfwZiDNg", "-Xc-np9y2VMCAAAARKr0yNNPYW0", "kO4jyq55SFABAAAA0WEpcLfahXk", "CJNyxPMgSVAEAAAAvW9sMwc51cw", "fqv01SQemVIBAAAApND8LDRUhRU", "RepJ5uE_SVABAAAAr4d0YhgB850", "CJNyxPMgSVAEAAAAvW9sMwc51cw", "9LW_RcoOSVACAAAAFTk3DTyXN-M", "9GcNVISdSVADAAAAUcw5BYjELW4", "F5oWoCs7QFACAAAAgf2bD_mg8Bw", "9ShF73d1MFIIAAAAjWnm8_ZMe8Q", "3rX-PaKbSFACAAAAEiHNvcEm6X4", "dk_wwlghOFACAAAAfz9xrxi6euw", "fqv01SQemVIBAAAApND8LDRUhRU"},
+                new int[]    {                           225,                            45,                           225,                           135,                            45,                           225,                            45,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0},
+                new int[]    {                            40,                            40,                            31,                            50,                            25,                            34,                            35,                            35,                            38,                            29,                            24,                            34,                            34,                            31,                            29,                            37,                            21,                            38}
                 );
         sortAccents(themeInfo);
         themes.add(themeInfo);
@@ -3747,17 +3759,17 @@ public class Theme {
         themeInfo.previewOutColor = 0xff6ca1eb;
         themeInfo.sortIndex = 5;
         themeInfo.setAccentColorOptions(
-                new int[]    {                    0xFF40B1E2,                    0xFF41B05D,                    0xFFCE8C20,                    0xFF57A3EB,                    0xFFDE8534,                    0xFFCC6189,                    0xFF3490EB,                    0xFF43ACC7,                    0xFF52AC44,                    0xFFCD5F93,                    0xFFD28036,                    0xFF8366CC,                    0xFFCE4E57,                    0xFFD3AE40,                    0xFF7B88AB },
-                new int[]    {                    0xFF319FCA,                    0xFF28A359,                    0xFF8C5A3F,                    0xFF3085D3,                    0xFFC95870,                    0xFF7871CD,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000 },
-                new int[]    {                    0xFF4EBEE2,                    0xFF6BBC59,                    0xFF9E563C,                    0xFF48C2D8,                    0xFFD87047,                    0xFFBE6EAF,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000 },
-                new int[]    {                    0xFFc5e2f0,                    0xFFdadea9,                    0xFFd6c9a5,                    0xFFe3f3f3,                    0xFFeee5b0,                    0xFFe5dfec,                    0xffe0e7ed,                    0xffbfe0eb,                    0xffc2e0af,                    0xffefd9e4,                    0xfff1dfbd,                    0xffe1dbec,                    0xffedd8d8,                    0xffebe1cd,                    0xffdcdee5 },
-                new int[]    {                    0xFFe8f4f3,                    0xFFbce3ac,                    0xFFe6dbaf,                    0xFFc8e6ee,                    0xFFeebeaa,                    0xFFe1c6ec,                    0xffbed7f3,                    0xffbfe0eb,                    0xffcbe19a,                    0xffecc6d9,                    0xffe8c79b,                    0xffbdc1ec,                    0xffeecac0,                    0xffebe2b5,                    0xffc3cadf },
-                new int[]    {                    0xFFb4daf0,                    0xFFcde7a9,                    0xFFe8c091,                    0xFFd9eff3,                    0xFFeecf92,                    0xFFf6eaf6,                    0xffe0e8f3,                    0xffcaebec,                    0xffb8de89,                    0xfff1d8e6,                    0xfff3d7a6,                    0xffd6d8f5,                    0xffedddcd,                    0xffebdcc9,                    0xffe7edf1 },
-                new int[]    {                    0xFFcff0ef,                    0xFFa8cf9b,                    0xFFe1d09f,                    0xFFb4d6e8,                    0xFFeeaf87,                    0xFFe5c5cf,                    0xffc8dbf3,                    0xffaedceb,                    0xffcee5a2,                    0xfff0c0d9,                    0xffdfb48e,                    0xffbdbaf2,                    0xfff1c9bb,                    0xffe7d7ae,                    0xffc5c6da },
-                new int[]    {                             9,                            10,                            11,                            12,                            13,                            14,                             0,                             1,                             2,                             3,                             4,                             5,                             6,                             7,                             8 },
-                new String[] { "MIo6r0qGSFAFAAAAtL8TsDzNX60", "dhf9pceaQVACAAAAbzdVo4SCiZA", "fqv01SQemVIBAAAApND8LDRUhRU", "p-pXcflrmFIBAAAAvXYQk-mCwZU", "JqSUrO0-mFIBAAAAWwTvLzoWGQI", "F5oWoCs7QFACAAAAgf2bD_mg8Bw", "fqv01SQemVIBAAAApND8LDRUhRU", "RepJ5uE_SVABAAAAr4d0YhgB850", "PllZ-bf_SFAEAAAA8crRfwZiDNg", "pgJfpFNRSFABAAAACDT8s5sEjfc", "ptuUd96JSFACAAAATobI23sPpz0", "dhf9pceaQVACAAAAbzdVo4SCiZA", "JqSUrO0-mFIBAAAAWwTvLzoWGQI", "9iklpvIPQVABAAAAORQXKur_Eyc", "F5oWoCs7QFACAAAAgf2bD_mg8Bw" },
-                new int[]    {                           315,                           315,                           225,                           315,                             0,                           180,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0 },
-                new int[]    {                            50,                            50,                            58,                            47,                            46,                            50,                            49,                            46,                            51,                            50,                            49,                            34,                            54,                            50,                            40 }
+                new int[]    {                    0xFF40B1E2,                    0xFF41B05D,                    0xFFCE8C20,                    0xFF57A3EB,                    0xFFDE8534,                    0xFFCC6189,                    0xFF3490EB,                    0xFF43ACC7,                    0xFF52AC44,                    0xFFCD5F93,                    0xFFD28036,                    0xFF8366CC,                    0xFFCE4E57,                    0xFFD3AE40,                    0xFF7B88AB},
+                new int[]    {                    0xFF319FCA,                    0xFF28A359,                    0xFF8C5A3F,                    0xFF3085D3,                    0xFFC95870,                    0xFF7871CD,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000},
+                new int[]    {                    0xFF4EBEE2,                    0xFF6BBC59,                    0xFF9E563C,                    0xFF48C2D8,                    0xFFD87047,                    0xFFBE6EAF,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000},
+                new int[]    {                    0xFFc5e2f0,                    0xFFdadea9,                    0xFFd6c9a5,                    0xFFe3f3f3,                    0xFFeee5b0,                    0xFFe5dfec,                    0xffe0e7ed,                    0xffbfe0eb,                    0xffc2e0af,                    0xffefd9e4,                    0xfff1dfbd,                    0xffe1dbec,                    0xffedd8d8,                    0xffebe1cd,                    0xffdcdee5},
+                new int[]    {                    0xFFe8f4f3,                    0xFFbce3ac,                    0xFFe6dbaf,                    0xFFc8e6ee,                    0xFFeebeaa,                    0xFFe1c6ec,                    0xffbed7f3,                    0xffbfe0eb,                    0xffcbe19a,                    0xffecc6d9,                    0xffe8c79b,                    0xffbdc1ec,                    0xffeecac0,                    0xffebe2b5,                    0xffc3cadf},
+                new int[]    {                    0xFFb4daf0,                    0xFFcde7a9,                    0xFFe8c091,                    0xFFd9eff3,                    0xFFeecf92,                    0xFFf6eaf6,                    0xffe0e8f3,                    0xffcaebec,                    0xffb8de89,                    0xfff1d8e6,                    0xfff3d7a6,                    0xffd6d8f5,                    0xffedddcd,                    0xffebdcc9,                    0xffe7edf1},
+                new int[]    {                    0xFFcff0ef,                    0xFFa8cf9b,                    0xFFe1d09f,                    0xFFb4d6e8,                    0xFFeeaf87,                    0xFFe5c5cf,                    0xffc8dbf3,                    0xffaedceb,                    0xffcee5a2,                    0xfff0c0d9,                    0xffdfb48e,                    0xffbdbaf2,                    0xfff1c9bb,                    0xffe7d7ae,                    0xffc5c6da},
+                new int[]    {                             9,                            10,                            11,                            12,                            13,                            14,                             0,                             1,                             2,                             3,                             4,                             5,                             6,                             7,                             8},
+                new String[] { "MIo6r0qGSFAFAAAAtL8TsDzNX60", "dhf9pceaQVACAAAAbzdVo4SCiZA", "fqv01SQemVIBAAAApND8LDRUhRU", "p-pXcflrmFIBAAAAvXYQk-mCwZU", "JqSUrO0-mFIBAAAAWwTvLzoWGQI", "F5oWoCs7QFACAAAAgf2bD_mg8Bw", "fqv01SQemVIBAAAApND8LDRUhRU", "RepJ5uE_SVABAAAAr4d0YhgB850", "PllZ-bf_SFAEAAAA8crRfwZiDNg", "pgJfpFNRSFABAAAACDT8s5sEjfc", "ptuUd96JSFACAAAATobI23sPpz0", "dhf9pceaQVACAAAAbzdVo4SCiZA", "JqSUrO0-mFIBAAAAWwTvLzoWGQI", "9iklpvIPQVABAAAAORQXKur_Eyc", "F5oWoCs7QFACAAAAgf2bD_mg8Bw"},
+                new int[]    {                           315,                           315,                           225,                           315,                             0,                           180,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0},
+                new int[]    {                            50,                            50,                            58,                            47,                            46,                            50,                            49,                            46,                            51,                            50,                            49,                            34,                            54,                            50,                            40}
                 );
         sortAccents(themeInfo);
         themes.add(themeInfo);
@@ -3771,17 +3783,17 @@ public class Theme {
         themeInfo.previewOutColor = 0xff7cb2fe;
         themeInfo.sortIndex = 2;
         themeInfo.setAccentColorOptions(
-                new int[]    { 0xFF56A2C9, 0xFFCC6E83, 0xFFD08E47, 0xFFCC6462, 0xFF867CD2, 0xFF4C91DF, 0xFF57B4D9, 0xFF54B169, 0xFFD9BF3F, 0xFFCC6462, 0xFFCC6E83, 0xFF9B7BD2, 0xFFD79144, 0xFF7B88AB },
-                new int[]    { 0xFF6580DC, 0xFF6C6DD2, 0xFFCB5481, 0xFFC34A4A, 0xFF5C8EDF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 },
-                new int[]    { 0xFF3EC1D6, 0xFFC86994, 0xFFDBA12F, 0xFFD08E3B, 0xFF51B5CB, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 },
-                new int[]    { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 },
-                new int[]    { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000 },
+                new int[]    { 0xFF56A2C9, 0xFFCC6E83, 0xFFD08E47, 0xFFCC6462, 0xFF867CD2, 0xFF4C91DF, 0xFF57B4D9, 0xFF54B169, 0xFFD9BF3F, 0xFFCC6462, 0xFFCC6E83, 0xFF9B7BD2, 0xFFD79144, 0xFF7B88AB},
+                new int[]    { 0xFF6580DC, 0xFF6C6DD2, 0xFFCB5481, 0xFFC34A4A, 0xFF5C8EDF, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000},
+                new int[]    { 0xFF3EC1D6, 0xFFC86994, 0xFFDBA12F, 0xFFD08E3B, 0xFF51B5CB, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000},
+                new int[]    { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000},
+                new int[]    { 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000},
                 null,
                 null,
-                new int[]    {          9,         10,         11,         12,         13,          0,          1,          2,          3,          4,          5,          6,          7,          8 },
-                new String[] {         "",         "",         "",         "",         "",         "",         "",         "",         "",         "",         "",         "",         "",         "" },
-                new int[]    {          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0 },
-                new int[]    {          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0 }
+                new int[]    {          9,         10,         11,         12,         13,          0,          1,          2,          3,          4,          5,          6,          7,          8},
+                new String[] {         "",         "",         "",         "",         "",         "",         "",         "",         "",         "",         "",         "",         "",         ""},
+                new int[]    {          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0},
+                new int[]    {          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0,          0}
                 );
         sortAccents(themeInfo);
         themes.add(themeInfo);
@@ -3795,21 +3807,53 @@ public class Theme {
         themeInfo.previewOutColor = 0xff75A2E6;
         themeInfo.sortIndex = 4;
         themeInfo.setAccentColorOptions(
-                new int[]    {                    0xFF6ABE3F,                    0xFF8D78E3,                    0xFFDE5E7E,                    0xFF5977E8,                    0xFFDBC11A,                    0xff3e88f7,                    0xff4ab5d3,                    0xff4ab841,                    0xffd95576,                    0xffe27d2b,                    0xff936cda,                    0xffd04336,                    0xffe8ae1c,                    0xff7988a3 },
-                new int[]    {                    0xFF8A5294,                    0xFFB46C1B,                    0xFFAF4F6F,                    0xFF266E8D,                    0xFF744EB7,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000 },
-                new int[]    {                    0xFF6855BB,                    0xFFA53B4A,                    0xFF62499C,                    0xFF2F919D,                    0xFF298B95,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000 },
-                new int[]    {                    0xFF16131c,                    0xFF1e1118,                    0xFF0f0b10,                    0xFF090c0c,                    0xFF071519,                    0xff0d0e17,                    0xff111b1c,                    0xff0c110c,                    0xff0e0b0d,                    0xff1d160f,                    0xff09090a,                    0xff1c1210,                    0xff1d1b18,                    0xff0e1012 },
-                new int[]    {                    0xFF201827,                    0xFF100f13,                    0xFF1b151a,                    0xFF141f22,                    0xFF0c0c0f,                    0xff090a0c,                    0xff0a0e0e,                    0xff080908,                    0xff1a1618,                    0xff13100d,                    0xff1e1a21,                    0xff0f0d0c,                    0xff0c0b08,                    0xff070707 },
-                new int[]    {                    0xFF0e0b13,                    0xFF211623,                    0xFF130e12,                    0xFF0d0f11,                    0xFF10191f,                    0xff181c28,                    0xff142121,                    0xff121812,                    0xff130e11,                    0xff1a130f,                    0xff0b0a0b,                    0xff120d0b,                    0xff15140f,                    0xff101214 },
-                new int[]    {                    0xFF1e192a,                    0xFF111016,                    0xFF21141a,                    0xFF111a1b,                    0xFF0a0d13,                    0xff0e0f12,                    0xff070c0b,                    0xff0b0d0b,                    0xff22121e,                    0xff0f0c0c,                    0xff110f17,                    0xff070606,                    0xff0c0a0a,                    0xff09090b },
-                new int[]    {                             9,                            10,                            11,                            12,                            13,                             0,                             1,                             2,                             3,                             4,                             5,                             6,                             7,                             8 },
-                new String[] { "YIxYGEALQVADAAAAA3QbEH0AowY", "9LW_RcoOSVACAAAAFTk3DTyXN-M", "O-wmAfBPSFADAAAA4zINVfD_bro", "F5oWoCs7QFACAAAAgf2bD_mg8Bw", "-Xc-np9y2VMCAAAARKr0yNNPYW0", "fqv01SQemVIBAAAApND8LDRUhRU", "F5oWoCs7QFACAAAAgf2bD_mg8Bw", "ptuUd96JSFACAAAATobI23sPpz0", "p-pXcflrmFIBAAAAvXYQk-mCwZU", "Nl8Pg2rBQVACAAAA25Lxtb8SDp0", "dhf9pceaQVACAAAAbzdVo4SCiZA", "9GcNVISdSVADAAAAUcw5BYjELW4", "9LW_RcoOSVACAAAAFTk3DTyXN-M", "dk_wwlghOFACAAAAfz9xrxi6euw" },
-                new int[]    {                            45,                           135,                             0,                           180,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0 },
-                new int[]    {                            34,                            47,                            52,                            48,                            54,                            50,                            37,                            56,                            48,                            49,                            40,                            64,                            38,                            48 }
+                new int[]    {                    0xFF6ABE3F,                    0xFF8D78E3,                    0xFFDE5E7E,                    0xFF5977E8,                    0xFFDBC11A,                    0xff3e88f7,                    0xff4ab5d3,                    0xff4ab841,                    0xffd95576,                    0xffe27d2b,                    0xff936cda,                    0xffd04336,                    0xffe8ae1c,                    0xff7988a3},
+                new int[]    {                    0xFF8A5294,                    0xFFB46C1B,                    0xFFAF4F6F,                    0xFF266E8D,                    0xFF744EB7,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000},
+                new int[]    {                    0xFF6855BB,                    0xFFA53B4A,                    0xFF62499C,                    0xFF2F919D,                    0xFF298B95,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000,                    0x00000000},
+                new int[]    {                    0xFF16131c,                    0xFF1e1118,                    0xFF0f0b10,                    0xFF090c0c,                    0xFF071519,                    0xff0d0e17,                    0xff111b1c,                    0xff0c110c,                    0xff0e0b0d,                    0xff1d160f,                    0xff09090a,                    0xff1c1210,                    0xff1d1b18,                    0xff0e1012},
+                new int[]    {                    0xFF201827,                    0xFF100f13,                    0xFF1b151a,                    0xFF141f22,                    0xFF0c0c0f,                    0xff090a0c,                    0xff0a0e0e,                    0xff080908,                    0xff1a1618,                    0xff13100d,                    0xff1e1a21,                    0xff0f0d0c,                    0xff0c0b08,                    0xff070707},
+                new int[]    {                    0xFF0e0b13,                    0xFF211623,                    0xFF130e12,                    0xFF0d0f11,                    0xFF10191f,                    0xff181c28,                    0xff142121,                    0xff121812,                    0xff130e11,                    0xff1a130f,                    0xff0b0a0b,                    0xff120d0b,                    0xff15140f,                    0xff101214},
+                new int[]    {                    0xFF1e192a,                    0xFF111016,                    0xFF21141a,                    0xFF111a1b,                    0xFF0a0d13,                    0xff0e0f12,                    0xff070c0b,                    0xff0b0d0b,                    0xff22121e,                    0xff0f0c0c,                    0xff110f17,                    0xff070606,                    0xff0c0a0a,                    0xff09090b},
+                new int[]    {                             9,                            10,                            11,                            12,                            13,                             0,                             1,                             2,                             3,                             4,                             5,                             6,                             7,                             8},
+                new String[] { "YIxYGEALQVADAAAAA3QbEH0AowY", "9LW_RcoOSVACAAAAFTk3DTyXN-M", "O-wmAfBPSFADAAAA4zINVfD_bro", "F5oWoCs7QFACAAAAgf2bD_mg8Bw", "-Xc-np9y2VMCAAAARKr0yNNPYW0", "fqv01SQemVIBAAAApND8LDRUhRU", "F5oWoCs7QFACAAAAgf2bD_mg8Bw", "ptuUd96JSFACAAAATobI23sPpz0", "p-pXcflrmFIBAAAAvXYQk-mCwZU", "Nl8Pg2rBQVACAAAA25Lxtb8SDp0", "dhf9pceaQVACAAAAbzdVo4SCiZA", "9GcNVISdSVADAAAAUcw5BYjELW4", "9LW_RcoOSVACAAAAFTk3DTyXN-M", "dk_wwlghOFACAAAAfz9xrxi6euw"},
+                new int[]    {                            45,                           135,                             0,                           180,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0,                             0},
+                new int[]    {                            34,                            47,                            52,                            48,                            54,                            50,                            37,                            56,                            48,                            49,                            40,                            64,                            38,                            48}
                 );
         sortAccents(themeInfo);
         themes.add(themeInfo);
         themesDict.put("Night", themeInfo);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            themeInfo = new ThemeInfo();
+            themeInfo.name = "Monet Light";
+            themeInfo.assetName = "monet_light.attheme";
+            themeInfo.previewBackgroundColor = MonetUtils.getColor("n1_10");
+            themeInfo.previewInColor = MonetUtils.getColor("n1_50");
+            themeInfo.previewOutColor = MonetUtils.getColor("a1_600");
+            themeInfo.sortIndex = 6;
+            themes.add(themeInfo);
+            themesDict.put(themeInfo.name, themeInfo);
+
+            themeInfo = new ThemeInfo();
+            themeInfo.name = "Monet Dark";
+            themeInfo.assetName = "monet_dark.attheme";
+            themeInfo.previewBackgroundColor = MonetUtils.getColor("n1_900");
+            themeInfo.previewInColor = MonetUtils.getColor("n1_800");
+            themeInfo.previewOutColor = MonetUtils.getColor("a1_200");
+            themeInfo.sortIndex = 7;
+            themes.add(themeInfo);
+            themesDict.put(themeInfo.name, themeInfo);
+
+            themeInfo = new ThemeInfo();
+            themeInfo.name = "Monet Black";
+            themeInfo.assetName = "monet_black.attheme";
+            themeInfo.previewBackgroundColor = MonetUtils.getColor("mBlack");
+            themeInfo.previewInColor = MonetUtils.getColor("n1_800");
+            themeInfo.previewOutColor = MonetUtils.getColor("a1_200");
+            themeInfo.sortIndex = 8;
+            themes.add(themeInfo);
+            themesDict.put(themeInfo.name, themeInfo);
+        }
 
         String themesString = themeConfig.getString("themes2", null);
 
@@ -3841,8 +3885,8 @@ public class Theme {
             themesString = themeConfig.getString("themes", null);
             if (!TextUtils.isEmpty(themesString)) {
                 String[] themesArr = themesString.split("&");
-                for (int a = 0; a < themesArr.length; a++) {
-                    themeInfo = ThemeInfo.createWithString(themesArr[a]);
+                for (String s : themesArr) {
+                    themeInfo = ThemeInfo.createWithString(s);
                     if (themeInfo != null) {
                         otherThemes.add(themeInfo);
                         themes.add(themeInfo);
@@ -3850,7 +3894,7 @@ public class Theme {
                     }
                 }
                 saveOtherThemes(true, true);
-                themeConfig.edit().remove("themes").commit();
+                themeConfig.edit().remove("themes").apply();
             }
         }
 
@@ -3873,7 +3917,7 @@ public class Theme {
                 if (applyingTheme != null && !themeConfig.contains("lastDayTheme")) {
                     SharedPreferences.Editor editor = themeConfig.edit();
                     editor.putString("lastDayTheme", applyingTheme.getKey());
-                    editor.commit();
+                    editor.apply();
                 }
             }
 
@@ -3894,7 +3938,7 @@ public class Theme {
             if (currentNightTheme != null && !themeConfig.contains("lastDarkTheme")) {
                 SharedPreferences.Editor editor = themeConfig.edit();
                 editor.putString("lastDarkTheme", currentNightTheme.getKey());
-                editor.commit();
+                editor.apply();
             }
 
             SharedPreferences.Editor oldEditor = null;
@@ -3955,7 +3999,7 @@ public class Theme {
                                     if (version >= 5) {
                                         if (data.readBool(true)) {
                                             accent.account = data.readInt32(true);
-                                            accent.info = (TLRPC.TL_theme) TLRPC.Theme.TLdeserialize(data, data.readInt32(true), true);
+                                            accent.info = TLRPC.Theme.TLdeserialize(data, data.readInt32(true), true);
                                         }
                                     }
                                     if (accent.info != null) {
@@ -4043,14 +4087,16 @@ public class Theme {
                     if (accent != null) {
                         info.overrideWallpaper = accent.overrideWallpaper;
                     }
+                } else if (info.isMonet()) {
+                    info.loadWallpapers(themeConfig);
                 }
             }
             if (oldEditor != null) {
-                oldEditor.commit();
-                oldEditorNew.commit();
+                oldEditor.apply();
+                oldEditorNew.apply();
             }
 
-            selectedAutoNightType = preferences.getInt("selectedAutoNightType", Build.VERSION.SDK_INT >= 29 ? AUTO_NIGHT_TYPE_SYSTEM : AUTO_NIGHT_TYPE_NONE);
+            selectedAutoNightType = preferences.getInt("selectedAutoNightType", AUTO_NIGHT_TYPE_NONE);
             autoNightScheduleByLocation = preferences.getBoolean("autoNightScheduleByLocation", false);
             autoNightBrighnessThreshold = preferences.getFloat("autoNightBrighnessThreshold", 0.25f);
             autoNightDayStartTime = preferences.getInt("autoNightDayStartTime", 22 * 60);
@@ -4108,7 +4154,7 @@ public class Theme {
                     currentNightTheme.setOverrideWallpaper(overrideWallpaper);
                 }
             }
-            preferences.edit().remove("overrideThemeWallpaper").remove("selectedBackground2").commit();
+            preferences.edit().remove("overrideThemeWallpaper").remove("selectedBackground2").apply();
         }
 
         int switchToTheme = needSwitchToTheme();
@@ -4121,6 +4167,14 @@ public class Theme {
 
     private static void sortAccents(ThemeInfo info) {
         Collections.sort(info.themeAccents, (o1, o2) -> {
+            boolean o1Monet = MonetAccentHelper.isMonetAccent(o1);
+            boolean o2Monet = MonetAccentHelper.isMonetAccent(o2);
+            if (o1Monet != o2Monet) {
+                return o1Monet ? -1 : 1;
+            }
+            if (o1Monet) {
+                return Integer.compare(o2.id, o1.id);
+            }
             if (isHome(o1)) {
                 return -1;
             }
@@ -4156,7 +4210,6 @@ public class Theme {
     }
 
     private static Method StateListDrawable_getStateDrawableMethod;
-    private static Field BitmapDrawable_mColorFilter;
 
     public static void saveAutoNightThemeConfig() {
         SharedPreferences.Editor editor = MessagesController.getGlobalMainSettings().edit();
@@ -4176,7 +4229,7 @@ public class Theme {
         } else {
             editor.remove("nighttheme");
         }
-        editor.commit();
+        editor.apply();
     }
 
     @SuppressLint("PrivateApi")
@@ -4249,7 +4302,7 @@ public class Theme {
     }
 
     public static boolean canStartHolidayAnimation() {
-        return canStartHolidayAnimation;
+        return canStartHolidayAnimation || ExteraConfig.getForceSnow();
     }
 
     public static int getEventType() {
@@ -4257,39 +4310,49 @@ public class Theme {
         calendar.setTimeInMillis(System.currentTimeMillis());
         int monthOfYear = calendar.get(Calendar.MONTH);
         int dayOfMonth = calendar.get(Calendar.DAY_OF_MONTH);
-        int minutes = calendar.get(Calendar.MINUTE);
         int hour = calendar.get(Calendar.HOUR_OF_DAY);
 
         int eventType = -1;
-        if (monthOfYear == 11 && dayOfMonth >= 24 && dayOfMonth <= 31 || monthOfYear == 0 && dayOfMonth == 1) {
-            eventType = 0;
-        } else if (monthOfYear == 1 && dayOfMonth == 14) {
-            eventType = 1;
-        } else if (monthOfYear == 9 && dayOfMonth >= 30 || monthOfYear == 10 && dayOfMonth == 1 && hour < 12) {
-            eventType = 2;
+        if (ExteraConfig.getEventType() == 0) {
+            if (monthOfYear == Calendar.DECEMBER && dayOfMonth >= 24 || monthOfYear == Calendar.JANUARY && dayOfMonth == 1) {
+                eventType = 0;
+            } else if (monthOfYear == Calendar.FEBRUARY && dayOfMonth == 14) {
+                eventType = 1;
+            } else if (monthOfYear == Calendar.OCTOBER && dayOfMonth >= 30 || monthOfYear == Calendar.NOVEMBER && dayOfMonth == 1 && hour < 12) {
+                eventType = 2;
+            }
+        } else {
+            eventType = switch (ExteraConfig.getEventType()) {
+                case 2 -> 0;
+                case 3 -> 1;
+                case 4 -> 2;
+                default -> eventType;
+            };
         }
         return eventType;
     }
 
     public static Drawable getCurrentHolidayDrawable() {
+        if (true) { // todo fix position
+            return null;
+        }
         if ((System.currentTimeMillis() - lastHolidayCheckTime) >= 60 * 1000) {
             lastHolidayCheckTime = System.currentTimeMillis();
             Calendar calendar = Calendar.getInstance();
             calendar.setTimeInMillis(System.currentTimeMillis());
             int monthOfYear = calendar.get(Calendar.MONTH);
             int dayOfMonth = calendar.get(Calendar.DAY_OF_MONTH);
-            int minutes = calendar.get(Calendar.MINUTE);
-            int hour = calendar.get(Calendar.HOUR_OF_DAY);
-            if (monthOfYear == 0 && dayOfMonth == 1 && hour <= 23) {
-                canStartHolidayAnimation = true;
-            } else {
-                canStartHolidayAnimation = false;
-            }
+            canStartHolidayAnimation = ((monthOfYear == Calendar.DECEMBER && dayOfMonth >= (BuildVars.DEBUG_PRIVATE_VERSION ? 29 : 31)) || (monthOfYear == Calendar.JANUARY && dayOfMonth == 1)) || ExteraConfig.getForceSnow();
             if (dialogs_holidayDrawable == null) {
-                if (monthOfYear == 11 && dayOfMonth >= (BuildVars.DEBUG_PRIVATE_VERSION ? 29 : 31) && dayOfMonth <= 31 || monthOfYear == 0 && dayOfMonth == 1) {
-                    dialogs_holidayDrawable = ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.newyear);
-                    dialogs_holidayDrawableOffsetX = -dp(3);
-                    dialogs_holidayDrawableOffsetY = -dp(-7);
+                if (canStartHolidayAnimation) {
+                    boolean isUpperCase;
+                    try {
+                        isUpperCase = Character.isUpperCase(LocaleUtils.getActionBarTitle().charAt(0));
+                    } catch (Exception e) {
+                        isUpperCase = false;
+                    }
+                    dialogs_holidayDrawableOffsetX = -dp(2f);
+                    dialogs_holidayDrawableOffsetY = dp(isUpperCase ? 4.5f : 6.5f);
                 }
             }
         }
@@ -4393,7 +4456,7 @@ public class Theme {
     public static CombinedDrawable createCircleDrawableWithIcon(int size, int iconRes, int stroke) {
         Drawable drawable;
         if (iconRes != 0) {
-            drawable = ApplicationLoader.applicationContext.getResources().getDrawable(iconRes).mutate();
+            drawable = ContextCompat.getDrawable(ApplicationLoader.applicationContext, iconRes).mutate();
         } else {
             drawable = null;
         }
@@ -4664,19 +4727,20 @@ public class Theme {
     public static final int RIPPLE_MASK_ROUNDRECT_6DP = 7;
 
     public static Drawable createSelectorDrawable(int color, int maskType, int radius) {
-        Drawable maskDrawable = null;
-        if ((maskType == RIPPLE_MASK_CIRCLE_20DP || maskType == 5) && Build.VERSION.SDK_INT >= 23) {
-            maskDrawable = null;
-        } else if (
-            maskType == RIPPLE_MASK_CIRCLE_20DP ||
-            maskType == RIPPLE_MASK_CIRCLE_TO_BOUND_EDGE ||
-            maskType == RIPPLE_MASK_CIRCLE_TO_BOUND_CORNER ||
-            maskType == RIPPLE_MASK_CIRCLE_AUTO ||
-            maskType == 6 ||
-            maskType == RIPPLE_MASK_ROUNDRECT_6DP
-        ) {
-            maskPaint.setColor(0xffffffff);
-            maskDrawable = new Drawable() {
+
+            Drawable maskDrawable = null;
+            if ((maskType == RIPPLE_MASK_CIRCLE_20DP || maskType == 5) && Build.VERSION.SDK_INT >= 23) {
+                maskDrawable = null;
+            } else if (
+                    maskType == RIPPLE_MASK_CIRCLE_20DP ||
+                            maskType == RIPPLE_MASK_CIRCLE_TO_BOUND_EDGE ||
+                            maskType == RIPPLE_MASK_CIRCLE_TO_BOUND_CORNER ||
+                            maskType == RIPPLE_MASK_CIRCLE_AUTO ||
+                            maskType == 6 ||
+                            maskType == RIPPLE_MASK_ROUNDRECT_6DP
+            ) {
+                maskPaint.setColor(0xffffffff);
+                maskDrawable = new Drawable() {
 
                 RectF rect;
 
@@ -4715,27 +4779,28 @@ public class Theme {
 
                 }
 
-                @Override
-                public int getOpacity() {
-                    return PixelFormat.UNKNOWN;
-                }
-            };
-        } else if (maskType == RIPPLE_MASK_ALL) {
-            maskDrawable = new ColorDrawable(0xffffffff);
-        }
-        ColorStateList colorStateList = new ColorStateList(
-            new int[][]{ StateSet.WILD_CARD },
-            new int[]{ color }
-        );
-        RippleDrawable rippleDrawable = new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
-        if (Build.VERSION.SDK_INT >= 23) {
-            if (maskType == RIPPLE_MASK_CIRCLE_20DP) {
-                rippleDrawable.setRadius(radius <= 0 ? dp(20) : radius);
-            } else if (maskType == RIPPLE_MASK_CIRCLE_AUTO) {
-                rippleDrawable.setRadius(RippleDrawable.RADIUS_AUTO);
+                    @Override
+                    public int getOpacity() {
+                        return PixelFormat.UNKNOWN;
+                    }
+                };
+            } else if (maskType == RIPPLE_MASK_ALL) {
+                maskDrawable = new ColorDrawable(0xffffffff);
             }
-        }
-        return rippleDrawable;
+            ColorStateList colorStateList = new ColorStateList(
+                    new int[][]{ StateSet.WILD_CARD },
+                    new int[]{ color }
+            );
+            RippleDrawable rippleDrawable = new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
+            if (Build.VERSION.SDK_INT >= 23) {
+                if (maskType == RIPPLE_MASK_CIRCLE_20DP) {
+                    rippleDrawable.setRadius(radius <= 0 ? dp(20) : radius);
+                } else if (maskType == RIPPLE_MASK_CIRCLE_AUTO) {
+                    rippleDrawable.setRadius(RippleDrawable.RADIUS_AUTO);
+                }
+            }
+            return rippleDrawable;
+
     }
 
     public static Drawable createInsetRoundRectDrawable(int color, float radius, int inset) {
@@ -4958,28 +5023,28 @@ public class Theme {
                 radii
             );
         }
+
         private static Drawable createRect(Drawable background, int rippleColor, float ...radii) {
-            Drawable maskDrawable = null;
-            if (hasNonzeroRadii(radii)) {
-                maskDrawable = new ShapeDrawable(new RoundRectShape(calcRadii(radii), null, null));
-                ((ShapeDrawable) maskDrawable).getPaint().setColor(0xffffffff);
-            } else {
-                maskDrawable = new ShapeDrawable(new RectShape());
-                ((ShapeDrawable) maskDrawable).getPaint().setColor(0xffffffff);
-            }
-            return new BaseCell.RippleDrawableSafe(
-                new ColorStateList(
-                    new int[][]{ StateSet.WILD_CARD },
-                    new int[]{ rippleColor }
-                ),
-                background,
-                maskDrawable
-            );
+
+                Drawable maskDrawable = null;
+                if (hasNonzeroRadii(radii)) {
+                    maskDrawable = new ShapeDrawable(new RoundRectShape(calcRadii(radii), null, null));
+                    ((ShapeDrawable) maskDrawable).getPaint().setColor(0xffffffff);
+                } else {
+                    maskDrawable = new ShapeDrawable(new RectShape());
+                    ((ShapeDrawable) maskDrawable).getPaint().setColor(0xffffffff);
+                }
+                return new BaseCell.RippleDrawableSafe(
+                        new ColorStateList(
+                                new int[][]{ StateSet.WILD_CARD },
+                                new int[]{ rippleColor }
+                        ),
+                        background,
+                        maskDrawable
+                );
+
         }
 
-        private static Drawable createCircle(int rippleColor) {
-            return createCircle(0, rippleColor, RADIUS_TO_BOUNDS);
-        }
         private static Drawable createCircle(int rippleColor, float radius) {
             return createCircle(0, rippleColor, radius);
         }
@@ -5009,11 +5074,11 @@ public class Theme {
 
             public CircleDrawable(float radius) {
                 this.radius = radius;
-                if (this.maskPaint == null) {
-                    this.maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-                    this.maskPaint.setColor(0xffffffff);
+                if (maskPaint == null) {
+                    maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    maskPaint.setColor(0xffffffff);
                 }
-                this.paint = this.maskPaint;
+                this.paint = maskPaint;
             }
 
             public CircleDrawable(float radius, int paintColor) {
@@ -5093,28 +5158,52 @@ public class Theme {
         private float[] radii = new float[8];
         boolean invalidatePath = true;
 
+        private float paddingTop;
+        private float paddingBottom;
+        private float paddingLeft;
+        private float paddingRight;
+
         public RippleRadMaskDrawable(float top, float bottom) {
-            radii[0] = radii[1] = radii[2] = radii[3] = dp(top);
-            radii[4] = radii[5] = radii[6] = radii[7] = dp(bottom);
+            this(top, bottom, 0, 0, 0, 0);
         }
+
         public RippleRadMaskDrawable(float topLeft, float topRight, float bottomRight, float bottomLeft) {
+            this(topLeft, topRight, bottomRight, bottomLeft, 0, 0, 0, 0);
+        }
+
+        public RippleRadMaskDrawable(float top, float bottom, int paddingLeft, int paddingTop, int paddingRight, int paddingBottom) {
+            this(top, top, bottom, bottom, paddingLeft, paddingTop, paddingRight, paddingBottom);
+        }
+
+        public RippleRadMaskDrawable(float topLeft, float topRight, float bottomRight, float bottomLeft, int paddingLeft, int paddingTop, int paddingRight, int paddingBottom) {
             radii[0] = radii[1] = dp(topLeft);
             radii[2] = radii[3] = dp(topRight);
             radii[4] = radii[5] = dp(bottomRight);
             radii[6] = radii[7] = dp(bottomLeft);
+            this.paddingLeft = dpf2(paddingLeft);
+            this.paddingTop = dpf2(paddingTop);
+            this.paddingRight = dpf2(paddingRight);
+            this.paddingBottom = dpf2(paddingBottom);
         }
 
+
         public void setRadius(float top, float bottom) {
-            radii[0] = radii[1] = radii[2] = radii[3] = dp(top);
-            radii[4] = radii[5] = radii[6] = radii[7] = dp(bottom);
-            invalidatePath = true;
-            invalidateSelf();
+            setRadius(top, top, bottom, bottom);
         }
         public void setRadius(float topLeft, float topRight, float bottomRight, float bottomLeft) {
             radii[0] = radii[1] = dp(topLeft);
             radii[2] = radii[3] = dp(topRight);
             radii[4] = radii[5] = dp(bottomRight);
             radii[6] = radii[7] = dp(bottomLeft);
+            invalidatePath = true;
+            invalidateSelf();
+        }
+
+        public void setPadding(float paddingLeft, float paddingTop, float paddingRight, float paddingBottom) {
+            this.paddingLeft = dpf2(paddingLeft);
+            this.paddingTop = dpf2(paddingTop);
+            this.paddingRight = dpf2(paddingRight);
+            this.paddingBottom = dpf2(paddingBottom);
             invalidatePath = true;
             invalidateSelf();
         }
@@ -5130,6 +5219,7 @@ public class Theme {
                 invalidatePath = false;
                 path.reset();
                 AndroidUtilities.rectTmp.set(getBounds());
+                AndroidUtilities.rectTmp.set(getBounds().left + paddingLeft, getBounds().top + paddingTop, getBounds().right - paddingRight, getBounds().bottom - paddingBottom); // Правильный расчет Rect с учетом padding
                 path.addRoundRect(AndroidUtilities.rectTmp, radii, Path.Direction.CW);
             }
             canvas.drawPath(path, maskPaint);
@@ -5189,6 +5279,16 @@ public class Theme {
         return new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
     }
 
+    public static Drawable createRadSelectorDrawable(int color, int topRad, int bottomRad, int paddingLeft, int paddingTop, int paddingRight, int paddingBottom) {
+        maskPaint.setColor(0xffffffff);
+        Drawable maskDrawable = new RippleRadMaskDrawable(topRad, bottomRad, paddingLeft, paddingTop, paddingRight, paddingBottom);
+        ColorStateList colorStateList = new ColorStateList(
+                new int[][]{StateSet.WILD_CARD},
+                new int[]{color}
+        );
+        return new BaseCell.RippleDrawableSafe(colorStateList, null, maskDrawable);
+    }
+
     public static Drawable createRadSelectorDrawable(int color, int rippleColor, int topRad, int bottomRad) {
         maskPaint.setColor(0xffffffff);
         Drawable maskDrawable = new RippleRadMaskDrawable(topRad, bottomRad);
@@ -5213,10 +5313,12 @@ public class Theme {
         if (previousTheme == null) {
             return;
         }
+        var themeChanged = currentTheme != previousTheme;
+
         hasPreviousTheme = false;
         if (isInNigthMode && currentNightTheme != null) {
             applyTheme(currentNightTheme, true, false, true);
-        } else if (!isApplyingAccent) {
+        } else if (!isApplyingAccent || themeChanged) {
             applyTheme(previousTheme, true, false, false);
         }
         isApplyingAccent = false;
@@ -5290,11 +5392,11 @@ public class Theme {
                     if (mode != null) {
                         mode = mode.toLowerCase();
                         String[] modes = mode.split(" ");
-                        if (modes != null && modes.length > 0) {
-                            for (int a = 0; a < modes.length; a++) {
-                                if ("blur".equals(modes[a])) {
+                        if (modes.length > 0) {
+                            for (String s : modes) {
+                                if ("blur".equals(s)) {
                                     themeInfo.isBlured = true;
-                                } else if ("motion".equals(modes[a])) {
+                                } else if ("motion".equals(s)) {
                                     themeInfo.isMotion = true;
                                 }
                             }
@@ -5473,17 +5575,14 @@ public class Theme {
                         if (mode != null) {
                             mode = mode.toLowerCase();
                             String[] modes = mode.split(" ");
-                            if (modes != null && modes.length > 0) {
-                                for (int a = 0; a < modes.length; a++) {
-                                    if ("blur".equals(modes[a])) {
-                                        themeInfo.isBlured = true;
-                                    } else if ("motion".equals(modes[a])) {
-                                        themeInfo.isMotion = true;
-                                    }
+                            for (String s : modes) {
+                                if ("blur".equals(s)) {
+                                    themeInfo.isBlured = true;
+                                } else if ("motion".equals(s)) {
+                                    themeInfo.isMotion = true;
                                 }
                             }
                         }
-                        int intensity = Utilities.parseInt(data.getQueryParameter("intensity"));
                         themeInfo.patternBgGradientRotation = 45;
                         try {
                             String bgColor = data.getQueryParameter("bg_color");
@@ -5597,17 +5696,14 @@ public class Theme {
                                 if (mode != null) {
                                     mode = mode.toLowerCase();
                                     String[] modes = mode.split(" ");
-                                    if (modes != null && modes.length > 0) {
-                                        for (int a = 0; a < modes.length; a++) {
-                                            if ("blur".equals(modes[a])) {
-                                                themeInfo.isBlured = true;
-                                            } else if ("motion".equals(modes[a])) {
-                                                themeInfo.isMotion = true;
-                                            }
+                                    for (String s : modes) {
+                                        if ("blur".equals(s)) {
+                                            themeInfo.isBlured = true;
+                                        } else if ("motion".equals(s)) {
+                                            themeInfo.isMotion = true;
                                         }
                                     }
                                 }
-                                int intensity = Utilities.parseInt(data.getQueryParameter("intensity"));
                                 themeInfo.patternBgGradientRotation = 45;
                                 try {
                                     String bgColor = data.getQueryParameter("bg_color");
@@ -5800,63 +5896,78 @@ public class Theme {
     private static void applyCalculatedTableColors(SparseIntArray sourceColors, SparseIntArray colors, boolean isDarkTheme) {
         final int inBubble = colors.get(key_chat_inBubble, defaultColors[key_chat_inBubble]);
         final int outBubble = tableOutBubble(colors);
+        final boolean inDark = isDarkBubble(inBubble, isDarkTheme);
+        final boolean outDark = isDarkBubble(outBubble, isDarkTheme);
         if (sourceColors.indexOfKey(key_chat_inTableBackground) < 0) {
-            colors.put(key_chat_inTableBackground, calculatedTableBackground(inBubble, isDarkTheme, false));
+            colors.put(key_chat_inTableBackground, calculatedTableBackground(inBubble, inDark, false));
         }
         if (sourceColors.indexOfKey(key_chat_outTableBackground) < 0) {
-            colors.put(key_chat_outTableBackground, calculatedTableBackground(outBubble, isDarkTheme, true));
+            colors.put(key_chat_outTableBackground, calculatedTableBackground(outBubble, outDark, true));
         }
         if (sourceColors.indexOfKey(key_chat_inTableBorder) < 0) {
-            colors.put(key_chat_inTableBorder, calculatedTableBorder(inBubble, isDarkTheme, false));
+            colors.put(key_chat_inTableBorder, calculatedTableBorder(inBubble, inDark, false));
         }
         if (sourceColors.indexOfKey(key_chat_outTableBorder) < 0) {
-            colors.put(key_chat_outTableBorder, calculatedTableBorder(outBubble, isDarkTheme, true));
+            colors.put(key_chat_outTableBorder, calculatedTableBorder(outBubble, outDark, true));
         }
         if (sourceColors.indexOfKey(key_chat_outDivider) < 0) {
             final int replyLine = colors.get(key_chat_outReplyLine, defaultColors[key_chat_outReplyLine]);
             colors.put(key_chat_outDivider, multAlpha(replyLine, .2f));
         }
-        if (isDarkTheme && sourceColors.indexOfKey(key_chat_inDivider) < 0) {
+        if (inDark && sourceColors.indexOfKey(key_chat_inDivider) < 0) {
             final int replyText = colors.get(key_chat_inReplyMessageText, defaultColors[key_chat_inReplyMessageText]);
             colors.put(key_chat_inDivider, multAlpha(replyText, .2f));
         }
     }
 
     private static void applyCalculatedArticleCodeColors(SparseIntArray sourceColors, SparseIntArray colors, boolean isDarkTheme) {
-        if (isDarkTheme && sourceColors.indexOfKey(key_chat_inArticleCodeBackground) < 0) {
-            colors.put(key_chat_inArticleCodeBackground, multAlpha(Color.WHITE, .10f));
-        }
         final int inBubble = colors.get(key_chat_inBubble, defaultColors[key_chat_inBubble]);
         final int outBubble = tableOutBubble(colors);
+        final boolean inDark = isDarkBubble(inBubble, isDarkTheme);
+        final boolean outDark = isDarkBubble(outBubble, isDarkTheme);
+        if (inDark && sourceColors.indexOfKey(key_chat_inArticleCodeBackground) < 0) {
+            colors.put(key_chat_inArticleCodeBackground, multAlpha(Color.WHITE, .10f));
+        }
         if (sourceColors.indexOfKey(key_chat_inArticleCodeScrollbarBackground) < 0) {
-            colors.put(key_chat_inArticleCodeScrollbarBackground, calculatedArticleCodeScrollbar(inBubble, isDarkTheme, false));
+            colors.put(key_chat_inArticleCodeScrollbarBackground, calculatedArticleCodeScrollbar(inBubble, isDarkTheme, inDark, false));
         }
         if (sourceColors.indexOfKey(key_chat_inArticleCodeScrollbar) < 0) {
-            colors.put(key_chat_inArticleCodeScrollbar, calculatedArticleCodeScrollbar(inBubble, isDarkTheme, true));
+            colors.put(key_chat_inArticleCodeScrollbar, calculatedArticleCodeScrollbar(inBubble, isDarkTheme, inDark, true));
         }
         if (sourceColors.indexOfKey(key_chat_outArticleCodeScrollbarBackground) < 0) {
-            colors.put(key_chat_outArticleCodeScrollbarBackground, calculatedArticleCodeScrollbar(outBubble, isDarkTheme, false));
+            colors.put(key_chat_outArticleCodeScrollbarBackground, calculatedArticleCodeScrollbar(outBubble, isDarkTheme, outDark, false));
         }
         if (sourceColors.indexOfKey(key_chat_outArticleCodeScrollbar) < 0) {
-            colors.put(key_chat_outArticleCodeScrollbar, calculatedArticleCodeScrollbar(outBubble, isDarkTheme, true));
+            colors.put(key_chat_outArticleCodeScrollbar, calculatedArticleCodeScrollbar(outBubble, isDarkTheme, outDark, true));
         }
         if (sourceColors.indexOfKey(key_chat_inArticleDetailsArrow) < 0) {
-            colors.put(key_chat_inArticleDetailsArrow, calculatedArticleDetailsColor(inBubble, isDarkTheme, false, true));
+            colors.put(key_chat_inArticleDetailsArrow, calculatedArticleDetailsColor(inBubble, isDarkTheme, inDark, false, true));
         }
         if (sourceColors.indexOfKey(key_chat_outArticleDetailsArrow) < 0) {
-            colors.put(key_chat_outArticleDetailsArrow, calculatedArticleDetailsColor(outBubble, isDarkTheme, true, true));
+            colors.put(key_chat_outArticleDetailsArrow, calculatedArticleDetailsColor(outBubble, isDarkTheme, outDark, true, true));
         }
         if (sourceColors.indexOfKey(key_chat_inArticleDetailsLine) < 0) {
-            colors.put(key_chat_inArticleDetailsLine, calculatedArticleDetailsColor(inBubble, isDarkTheme, false, false));
+            colors.put(key_chat_inArticleDetailsLine, calculatedArticleDetailsColor(inBubble, isDarkTheme, inDark, false, false));
         }
         if (sourceColors.indexOfKey(key_chat_outArticleDetailsLine) < 0) {
-            colors.put(key_chat_outArticleDetailsLine, calculatedArticleDetailsColor(outBubble, isDarkTheme, true, false));
+            colors.put(key_chat_outArticleDetailsLine, calculatedArticleDetailsColor(outBubble, isDarkTheme, outDark, true, false));
         }
     }
 
-    private static int calculatedArticleDetailsColor(int bubbleColor, boolean isDarkTheme, boolean isOut, boolean arrow) {
-        if (isDarkTheme) {
+    private static boolean isDarkBubble(int bubbleColor, boolean isDarkTheme) {
+        return isDarkTheme && AndroidUtilities.computePerceivedBrightness(bubbleColor) < .5f;
+    }
+
+    private static int darkenBubble(int bubbleColor, float amount) {
+        return ColorUtils.blendARGB(bubbleColor | 0xFF000000, Color.BLACK, amount);
+    }
+
+    private static int calculatedArticleDetailsColor(int bubbleColor, boolean isDarkTheme, boolean isDarkBubble, boolean isOut, boolean arrow) {
+        if (isDarkBubble) {
             return multAlpha(Color.WHITE, arrow ? .62f : .18f);
+        }
+        if (isDarkTheme) {
+            return darkenBubble(bubbleColor, arrow ? .45f : .22f);
         }
         final int baseColor = arrow ? 0xff9ea4a8 : 0xffd8d8d8;
         final float[] hsv = getTempHsv(3);
@@ -5864,9 +5975,12 @@ public class Theme {
         return isOut && hsv[1] > .02f ? adaptHue(baseColor, bubbleColor) : baseColor;
     }
 
-    private static int calculatedArticleCodeScrollbar(int bubbleColor, boolean isDarkTheme, boolean thumb) {
-        if (isDarkTheme) {
+    private static int calculatedArticleCodeScrollbar(int bubbleColor, boolean isDarkTheme, boolean isDarkBubble, boolean thumb) {
+        if (isDarkBubble) {
             return multAlpha(Color.WHITE, thumb ? .22f : .12f);
+        }
+        if (isDarkTheme) {
+            return darkenBubble(bubbleColor, thumb ? .25f : .10f);
         }
         final int baseColor = thumb ? 0xffc5cdd5 : 0xffe1e6eb;
         final float[] hsv = getTempHsv(3);
@@ -5900,7 +6014,7 @@ public class Theme {
         applyProfileTheme();
         applyChatTheme(false, bg);
         boolean checkNavigationBarColor = !hasPreviousTheme;
-        AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme, false, checkNavigationBarColor));
+        AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme, false, checkNavigationBarColor, true));
     }
 
     public static boolean hasHue(int color) {
@@ -6115,7 +6229,7 @@ public class Theme {
                 }
             }
             editor.putInt("accent_current_" + theme.assetName, theme.currentAccentId);
-            editor.commit();
+            editor.apply();
         } else {
             if (theme.prevAccentId != -1) {
                 if (remove) {
@@ -6164,7 +6278,7 @@ public class Theme {
         }
 
         editor.putInt("lastLoadingCurrentThemeTime", lastLoadingCurrentThemeTime);
-        editor.commit();
+        editor.apply();
 
         if (full) {
             for (int b = 0; b < 5; b++) {
@@ -6237,6 +6351,36 @@ public class Theme {
 
     public static boolean isCurrentThemeDark() {
         return currentTheme.isDark();
+    }
+
+    public static boolean isCurrentThemeMonet() {
+        return currentTheme.isMonet();
+    }
+
+    public static boolean isCurrentThemeMonet(ResourcesProvider resourcesProvider) {
+        return resourcesProvider != null ? resourcesProvider.isMonet() : isCurrentThemeMonet();
+    }
+
+    public static boolean isCurrentAccentMonet() {
+        return MonetAccentHelper.isMonetAccent(currentTheme != null ? currentTheme.getAccent(false) : null);
+    }
+
+    public static void refreshMonetColors() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || themes == null) {
+            return;
+        }
+        boolean reloadPatterns = false;
+        for (int i = 0, size = themes.size(); i < size; i++) {
+            ThemeInfo themeInfo = themes.get(i);
+            if (themeInfo == null) {
+                continue;
+            }
+            reloadPatterns |= MonetAccentHelper.refresh(themeInfo);
+        }
+        if (reloadPatterns && isCurrentAccentMonet()) {
+            reloadWallpaper(true); // the accent's pattern mask is loaded along with the wallpaper
+        }
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.themeListUpdated);
     }
 
     public static ThemeInfo getActiveTheme() {
@@ -6541,7 +6685,7 @@ public class Theme {
             wallpaperLink = "https://attheme.org?slug=" + wallpaperInfo.slug + "&intensity=" + (int) (wallpaperInfo.intensity * 100) + "&bg_color=" + color;
         }
         if (modes.length() > 0) {
-            wallpaperLink += "&mode=" + modes.toString();
+            wallpaperLink += "&mode=" + modes;
         }
         return wallpaperLink;
     }
@@ -6578,7 +6722,7 @@ public class Theme {
                         colorsMap.put(key_chat_outBubbleGradient3, outBubbleGradient3);
                     }
                 }
-                colorsMap.put(key_chat_outBubbleGradientAnimated, accent != null && accent.myMessagesAnimated ? 1 : 0);
+                colorsMap.put(key_chat_outBubbleGradientAnimated, accent.myMessagesAnimated ? 1 : 0);
             }
         }
         if (useDefaultColors) {
@@ -6688,7 +6832,7 @@ public class Theme {
             } else {
                 continue;
             }
-            if (info == null || info.document == null) {
+            if (info.document == null) {
                 continue;
             }
 
@@ -6775,16 +6919,15 @@ public class Theme {
                 boolean added = false;
                 for (int a = 0, N = res.themes.size(); a < N; a++) {
                     TLRPC.TL_theme t = res.themes.get(a);
-                    if (!(t instanceof TLRPC.TL_theme)) {
+                    if (t == null) {
                         continue;
                     }
-                    TLRPC.TL_theme theme = t;
-                    if (theme.isDefault) {
-                        emojiPreviewThemes.add(theme);
+                    if (t.isDefault) {
+                        emojiPreviewThemes.add(t);
                     }
-                    if (theme.settings != null && theme.settings.size() > 0) {
-                        for (int i = 0; i < theme.settings.size(); i++) {
-                            TLRPC.ThemeSettings settings = theme.settings.get(i);
+                    if (t.settings != null && t.settings.size() > 0) {
+                        for (int i = 0; i < t.settings.size(); i++) {
+                            TLRPC.ThemeSettings settings = t.settings.get(i);
                             if (settings != null) {
                                 String key = getBaseThemeKey(settings);
                                 if (key == null) {
@@ -6794,7 +6937,7 @@ public class Theme {
                                 if (info == null || info.themeAccents == null) {
                                     continue;
                                 }
-                                ThemeAccent accent = info.accentsByThemeId.get(theme.id);
+                                ThemeAccent accent = info.accentsByThemeId.get(t.id);
                                 if (accent != null) {
                                     if (!ThemeInfo.accentEquals(accent, settings)) {
                                         ThemeInfo.fillAccentValues(accent, settings);
@@ -6807,15 +6950,15 @@ public class Theme {
                                     accent.patternMotion = settings.wallpaper != null && settings.wallpaper.settings != null && settings.wallpaper.settings.motion;
                                     oldServerThemes.remove(accent);
                                 } else {
-                                    accent = info.createNewAccent(theme, currentAccount, false, i);
+                                    accent = info.createNewAccent(t, currentAccount, false, i);
                                     if (!TextUtils.isEmpty(accent.patternSlug)) {
                                     }
                                 }
-                                accent.isDefault = theme.isDefault;
+                                accent.isDefault = t.isDefault;
                             }
                         }
                     } else {
-                        String key = "remote" + theme.id;
+                        String key = "remote" + t.id;
                         ThemeInfo info = themesDict.get(key);
                         if (info == null) {
                             info = new ThemeInfo();
@@ -6827,8 +6970,8 @@ public class Theme {
                         } else {
                             oldServerThemes.remove(info);
                         }
-                        info.name = theme.title;
-                        info.info = theme;
+                        info.name = t.title;
+                        info.info = t;
                         themesDict.put(info.getKey(), info);
                     }
                 }
@@ -7334,14 +7477,23 @@ public class Theme {
                                 String key = line.substring(0, idx);
                                 String param = line.substring(idx + 1);
                                 int value;
-                                if (param.length() > 0 && param.charAt(0) == '#') {
+                                boolean harmonize = param.trim().endsWith("h");
+                                if (harmonize) {
+                                    param = param.substring(0, param.length() - 1);
+                                }
+                                if (param.startsWith("#")) {
                                     try {
                                         value = Color.parseColor(param);
                                     } catch (Exception ignore) {
                                         value = Utilities.parseInt(param);
                                     }
+                                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && (param.startsWith("a") || param.startsWith("n") || param.startsWith("m"))) {
+                                    value = MonetUtils.getColor(param.trim());
                                 } else {
                                     value = Utilities.parseInt(param);
+                                }
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && harmonize) {
+                                    value = MonetUtils.harmonize(value);
                                 }
                                 int keyFromString = ThemeColors.stringKeyToInt(key);
                                 if (keyFromString >= 0) {
@@ -7384,6 +7536,9 @@ public class Theme {
             dividerExtraPaint = new Paint();
             dividerExtraPaint.setStrokeWidth(1);
 
+            forcedDividerPaint = new Paint();
+            forcedDividerPaint.setStrokeWidth(1);
+
             avatar_backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
             checkboxSquare_checkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -7425,6 +7580,7 @@ public class Theme {
             avatarDrawables[22] = resources.getDrawable(R.drawable.filled_giveaway_premium);
             avatarDrawables[23] = resources.getDrawable(R.drawable.filled_giveaway_stars);
             avatarDrawables[24] = resources.getDrawable(R.drawable.filled_suggest_chat_avatar);
+            avatarDrawables[25] = resources.getDrawable(R.drawable.ic_feed_filled);
 
             if (dialogs_archiveAvatarDrawable != null) {
                 dialogs_archiveAvatarDrawable.setCallback(null);
@@ -7471,10 +7627,11 @@ public class Theme {
             return;
         }
         dividerPaint.setColor(getColor(key_divider));
+        forcedDividerPaint.setColor(getDividerColor(null));
         linkSelectionPaint.setColor(getColor(key_windowBackgroundWhiteLinkSelection));
 
-        for (int a = 0; a < avatarDrawables.length; a++) {
-            setDrawableColorByKey(avatarDrawables[a], key_avatar_text);
+        for (Drawable avatarDrawable : avatarDrawables) {
+            setDrawableColorByKey(avatarDrawable, key_avatar_text);
         }
 
         dialogs_archiveAvatarDrawable.beginApplyLayerColors();
@@ -7596,6 +7753,7 @@ public class Theme {
             dialogs_unmuteDrawable = resources.getDrawable(R.drawable.list_unmute).mutate();
             dialogs_hiddenDrawable = resources.getDrawable(R.drawable.mini_ephemeral_hidden_16).mutate();
             dialogs_verifiedDrawable = resources.getDrawable(R.drawable.verified_area).mutate();
+            dialogs_holidayDrawable = resources.getDrawable(R.drawable.newyear).mutate();
             dialogs_scamDrawable = new ScamDrawable(11, 0);
             dialogs_fakeDrawable = new ScamDrawable(11, 1);
             dialogs_spamDrawable = new ScamDrawable(11, ScamDrawable.TYPE_SPAM);
@@ -7727,6 +7885,7 @@ public class Theme {
         }
         if (dialogs_namePaint != null) {
             dialogs_namePaint = null;
+            dividerPaint = null;
             createDialogsResources(context);
         }
         if (profile_verifiedDrawable != null) {
@@ -7991,6 +8150,11 @@ public class Theme {
                 chat_psaHelpDrawable[a] = resources.getDrawable(R.drawable.msg_psa).mutate();
             }
 
+            // exteraGram
+            chat_pencilIconDrawable = resources.getDrawable(R.drawable.pencil).mutate();
+            chat_channelIconDrawable = resources.getDrawable(R.drawable.channel).mutate();
+            // exteraGram
+
             calllog_msgCallUpRedDrawable = resources.getDrawable(R.drawable.mini_call_out_16).mutate();
             calllog_msgCallUpGreenDrawable = resources.getDrawable(R.drawable.mini_call_out_16).mutate();
             calllog_msgCallDownRedDrawable = resources.getDrawable(R.drawable.mini_call_in_16).mutate();
@@ -8047,6 +8211,10 @@ public class Theme {
 
             chat_flameIcon = resources.getDrawable(R.drawable.filled_fire).mutate();
             chat_gifIcon = resources.getDrawable(R.drawable.msg_round_gif_m).mutate();
+            chat_pluginIcon = resources.getDrawable(R.drawable.plugins_filled).mutate();
+            chat_settingsIcon = resources.getDrawable(R.drawable.filled_profile_settings).mutate();
+            chat_stickersIcon = resources.getDrawable(R.drawable.stickers_filled).mutate();
+            chat_pillIcon = resources.getDrawable(R.drawable.filled_pill).mutate();
 
             chat_fileStatesDrawable[0][0] = createCircleDrawableWithIcon(dp(44), R.drawable.msg_round_play_m);
             chat_fileStatesDrawable[0][1] = createCircleDrawableWithIcon(dp(44), R.drawable.msg_round_play_m);
@@ -8080,6 +8248,8 @@ public class Theme {
             addChatDrawable(key_drawable_botInvite, chat_botInviteDrawable, key_chat_serviceIcon);
             addChatDrawable(key_drawable_goIcon, chat_goIconDrawable, key_chat_serviceIcon);
             addChatDrawable(key_drawable_commentSticker, chat_commentStickerDrawable, key_chat_serviceIcon);
+            addChatDrawable(key_drawable_comment, chat_commentDrawable, key_chat_inInstant);
+            addChatDrawable(key_drawable_commentArrow, chat_commentArrowDrawable, key_chat_inInstant);
             addChatDrawable(key_drawable_msgError, chat_msgErrorDrawable, key_chat_sentErrorIcon);
             addChatDrawable(key_drawable_msgIn, chat_msgInDrawable, -1);
             addChatDrawable(key_drawable_msgInSelected, chat_msgInSelectedDrawable, -1);
@@ -8270,8 +8440,8 @@ public class Theme {
             setDrawableColorByKey(calllog_msgCallDownRedDrawable, key_fill_RedNormal);
             setDrawableColorByKey(calllog_msgCallDownGreenDrawable, key_calls_callReceivedGreenIcon);
 
-            for (int i = 0; i < chat_status_drawables.length; i++) {
-                setDrawableColorByKey(chat_status_drawables[i], key_chats_actionMessage);
+            for (StatusDrawable chat_status_drawable : chat_status_drawables) {
+                setDrawableColorByKey(chat_status_drawable, key_chats_actionMessage);
             }
 
             for (int a = 0; a < 5; a++) {
@@ -8721,6 +8891,9 @@ public class Theme {
             return;
         }
         animatingColors.put(key, value);
+        if (key == key_divider && forcedDividerPaint != null) {
+            forcedDividerPaint.setColor(getDividerColor(null));
+        }
     }
 
     public static int getDefaultAccentColor(int key) {
@@ -8744,7 +8917,20 @@ public class Theme {
         return getColor(key, null, true);
     }
 
+    public static int getNonAnimatedColor(int key, ResourcesProvider provider) {
+        if (key == key_divider && !resolvingDividerColor && ExteraConfig.getDividerStyle() != DividerStyle.LINE) {
+            return 0x00ffffff;
+        }
+        if (provider != null) {
+            return provider.getColor(key);
+        }
+        return getColor(key, null, true);
+    }
+
     public static int getColor(int key, ResourcesProvider provider) {
+        if (key == key_divider && !resolvingDividerColor && ExteraConfig.getDividerStyle() != DividerStyle.LINE) {
+            return 0x00ffffff;
+        }
         if (provider != null) {
             if (provider.isCompactMode()) {
                 final Integer compactColor = getCompactColor(key, provider);
@@ -8777,6 +8963,31 @@ public class Theme {
                 return compactColor;
             }
         }
+        if (key == key_divider && !resolvingDividerColor && ExteraConfig.getDividerStyle() != DividerStyle.LINE) {
+            return 0x00ffffff;
+        }
+        return getRawColor(key, isDefault, ignoreAnimation);
+    }
+
+    private static boolean resolvingDividerColor;
+
+    public static int getDividerColor(@Nullable ResourcesProvider provider) {
+        DividerStyle style = ExteraConfig.getDividerStyle();
+        if (style == DividerStyle.HIDDEN) {
+            return 0x00ffffff;
+        }
+        resolvingDividerColor = true;
+        try {
+            if (provider != null) {
+                return provider.getColor(key_divider);
+            }
+            return getRawColor(key_divider, null, style != DividerStyle.LINE);
+        } finally {
+            resolvingDividerColor = false;
+        }
+    }
+
+    private static int getRawColor(int key, boolean[] isDefault, boolean ignoreAnimation) {
         if (!ignoreAnimation && animatingColors != null) {
             int index = animatingColors.indexOfKey(key);
             if (index >= 0) {
@@ -8971,6 +9182,11 @@ public class Theme {
             mapCompact(COMPACT_DIRECT, key_chat_compact_outTranscribeButton, key_chat_outReactionButtonBackground);
             // names, via bots and replies next to stickers sit on the light action pill, not on a wallpaper
             mapCompact(COMPACT_DIRECT, key_chat_compact_actionText, key_chat_stickerNameText, key_chat_stickerViaBotNameText, key_chat_stickerReplyNameText, key_chat_stickerReplyMessageText);
+            mapCompact(COMPACT_DIRECT, key_chat_messageTextIn, key_chat_messageTextOut);
+            mapCompact(COMPACT_DIRECT, key_chat_messageLinkIn, key_chat_messageLinkOut);
+            mapCompact(COMPACT_DIRECT, key_chat_linkSelectBackground, key_chat_outLinkSelectBackground);
+            mapCompact(COMPACT_DIRECT, key_chat_inTextSelectionHighlight, key_chat_outTextSelectionHighlight);
+            mapCompact(COMPACT_DIRECT, key_chat_inCodeBackground, key_chat_outCodeBackground);
         }
         return compactColorMap;
     }
@@ -9014,7 +9230,6 @@ public class Theme {
         }
     }
 
-    @TargetApi(21)
     @SuppressLint("DiscouragedPrivateApi")
     public static void setRippleDrawableForceSoftware(RippleDrawable drawable) {
         if (drawable == null) {
@@ -9255,6 +9470,16 @@ public class Theme {
             int gradientToColor3 = currentColors.get(key_chat_wallpaper_gradient_to3);
             int gradientToColor2 = currentColors.get(key_chat_wallpaper_gradient_to2);
             int gradientToColor1 = currentColors.get(key_chat_wallpaper_gradient_to1);
+            ThemeAccent accent = currentTheme.getAccent(false);
+
+            if (backgroundColor != 0 && MonetAccentHelper.isFallbackPattern(accent)) {
+                int rotation = currentColors.get(key_chat_wallpaper_gradient_rotation, 45);
+                settings.wallpaper = MonetAccentHelper.createFallbackPatternDrawable(backgroundColor, gradientToColor1, gradientToColor2, gradientToColor3, rotation, intensity, false, previousPhase);
+                settings.isWallpaperMotion = wallpaperMotion;
+                settings.isPatternWallpaper = true;
+                settings.isCustomTheme = true;
+                return settings;
+            }
 
             if (backgroundColor != 0) {
                 int rotation = currentColors.get(key_chat_wallpaper_gradient_rotation, -1);
@@ -9534,6 +9759,10 @@ public class Theme {
                 rotation = 45;
             }
             final ThemeAccent accent = currentTheme.getAccent(false);
+            if (MonetAccentHelper.isFallbackPattern(accent) && previousTheme == null) {
+                final int patternIntensity = accent != null ? (int) (accent.patternIntensity * 100) : 34;
+                return MonetAccentHelper.createFallbackPatternDrawable(backgroundColor, gradientToColor1, gradientToColor2, gradientToColor3, rotation, patternIntensity, true, 0);
+            }
             final WallpaperBitmapHolder holder = accent != null && !TextUtils.isEmpty(accent.patternSlug) && previousTheme == null ? WallpaperMaskStore.loadLocal(accent.patternSlug) : null;
             if (gradientToColor1 == 0 && holder == null) {
                 return new ColorDrawable(backgroundColor);
@@ -9792,9 +10021,7 @@ public class Theme {
             if (accent.parentTheme.getKey().equals("Day") && accent.id == 9) {
                 return true;
             }
-            if ((accent.parentTheme.getKey().equals("Night") || accent.parentTheme.getKey().equals("Dark Blue")) && accent.id == 0) {
-                return true;
-            }
+            return (accent.parentTheme.getKey().equals("Night") || accent.parentTheme.getKey().equals("Dark Blue")) && accent.id == 0;
         }
         return false;
     }

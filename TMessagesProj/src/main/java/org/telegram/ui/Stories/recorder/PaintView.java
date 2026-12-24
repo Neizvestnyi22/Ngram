@@ -2717,7 +2717,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
         queue.postRunnable(() -> {
             FaceDetector faceDetector = null;
             try {
-                faceDetector = new FaceDetector.Builder(getContext())
+                faceDetector = new FaceDetector.Builder(ApplicationLoader.applicationContext)
                         .setMode(FaceDetector.ACCURATE_MODE)
                         .setLandmarkType(FaceDetector.ALL_LANDMARKS)
                         .setTrackingEnabled(false).build();
@@ -5475,9 +5475,9 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
         if (emojiView != null) {
             return;
         }
-        emojiView = new EmojiView(null, true, false, false, getContext(), false, null, null, true, resourcesProvider, false);
+        emojiView = new EmojiView(null, true, false, false, getContext(), false, null, null, true, resourcesProvider, false, false, true);
         emojiView.fixBottomTabContainerTranslation = false;
-        emojiView.allowEmojisForNonPremium(true);
+        emojiView.allowEmojisForNonPremium(true, false);
         emojiView.setVisibility(GONE);
         if (AndroidUtilities.isTablet()) {
             emojiView.setForseMultiwindowLayout(true);

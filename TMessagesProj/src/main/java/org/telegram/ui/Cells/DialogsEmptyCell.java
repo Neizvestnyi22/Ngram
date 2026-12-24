@@ -38,6 +38,8 @@ import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.RLottieImageView;
 import org.telegram.ui.Components.TextViewSwitcher;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayList;
@@ -193,6 +195,11 @@ public class DialogsEmptyCell extends LinearLayout {
             help = help.replace('\n', ' ');
         }
         subtitleView.setText(help, false);
+        if ((currentType == TYPE_WELCOME_NO_CONTACTS || currentType == TYPE_WELCOME_WITH_CONTACTS) && ExteraConfig.getHideFloatingButton()) {
+            subtitleView.setVisibility(GONE);
+        } else {
+            subtitleView.setVisibility(VISIBLE);
+        }
     }
 
     public boolean isUtyanAnimationTriggered() {

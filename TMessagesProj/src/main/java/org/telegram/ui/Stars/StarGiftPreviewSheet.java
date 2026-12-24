@@ -701,7 +701,7 @@ public class StarGiftPreviewSheet extends BottomSheetWithRecyclerListView {
 
                 percentageView.setTextColor(ColorUtils.blendARGB(ColorUtils.blendARGB(
                         Theme.getColor(Theme.key_windowBackgroundWhite),
-                        Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), 0.5f), Color.WHITE, isSelected.getFloatValue()));
+                        Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), 0.5f), Theme.isCurrentThemeMonet() ? Theme.getColor(Theme.key_chats_actionIcon) : Color.WHITE, isSelected.getFloatValue()));
             } else {
                 color = ColorUtils.blendARGB(
                     ColorUtils.setAlphaComponent(attributes.backdrop.center_color, 255),

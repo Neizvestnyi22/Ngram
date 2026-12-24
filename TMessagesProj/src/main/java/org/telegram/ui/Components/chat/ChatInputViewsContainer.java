@@ -17,6 +17,7 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.blur3.BlurredBackgroundWithFadeDrawable;
@@ -25,8 +26,8 @@ import org.telegram.ui.Components.inset.InAppKeyboardInsetView;
 import org.telegram.ui.Components.inset.WindowInsetsProvider;
 
 public class ChatInputViewsContainer extends FrameLayout implements Theme.Colorable {
-    public static final int INPUT_BUBBLE_RADIUS = 22;
-    public static final int INPUT_KEYBOARD_RADIUS = 29;
+    public static final int INPUT_BUBBLE_RADIUS = 24;
+    public static final int INPUT_KEYBOARD_RADIUS = 20;
 
     public static final int INPUT_BUBBLE_BOTTOM = 9;
 
@@ -175,6 +176,13 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
 
         if ((inAppKeyboardBubbleContainer.getVisibility() == VISIBLE) != needDrawInAppKeyboard) {
             inAppKeyboardBubbleContainer.setVisibility(needDrawInAppKeyboard ? VISIBLE : GONE);
+            if (needDrawInAppKeyboard && AndroidUtilities.isInMultiwindow) {
+                post(() -> {
+                    if (isAttachedToWindow()) {
+                        requestLayout();
+                    }
+                });
+            }
         }
 
         checkInAppKeyboardViewHeight();

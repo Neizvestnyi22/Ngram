@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
+set(EXTERA_HOOK_EMBEDDED OFF CACHE BOOL "Embed exteraHook sources into tmessages")
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -193,6 +195,14 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
 #voip
 include(${CMAKE_HOME_DIRECTORY}/voip/CMakeLists.txt)
 
+if (EXTERA_HOOK_EMBEDDED)
+    find_package(lsplant REQUIRED CONFIG)
+    find_package(shadowhook REQUIRED CONFIG)
+    find_package(exterahook REQUIRED CONFIG)
+    add_library(extera_analyzer_loader SHARED extera/AnalyzerLoader.c)
+    target_link_libraries(extera_analyzer_loader dl)
+endif()
+
 set(NATIVE_LIB "tmessages.49")
 
 #tmessages
@@ -207,13 +217,21 @@ add_library(${NATIVE_LIB} SHARED
         gifvideo.cpp
         lottie.cpp
         TgNetWrapper.cpp
+        SensitiveRequestPolicy.cpp
+        SensitiveRequestSwitch.cpp
         ffmpeg_jni.cc
         fast-edge.cpp
         genann.c
         secureid_ocr.cpp
+        vpx_mem_wrapper.c
         tde2e/bridge.cpp
+        native_crash_handler.cpp
         tests.cpp
 )
+
+if (EXTERA_HOOK_EMBEDDED)
+    target_compile_definitions(${NATIVE_LIB} PRIVATE EXTERA_HOOK_EMBEDDED=1)
+endif()
 
 # HTML widgets are libtwidget.so, apart from the client library: the isolated engine process loads only it
 # (WidgetEngineService), the client never does. What the client needs of the same code (the gesture policy, the CPU
@@ -274,8 +292,6 @@ target_include_directories(${NATIVE_LIB} PUBLIC
         third_party/ffmpeg
         third_party/libvpx
         third_party/dav1d/include
-        emoji
-        exoplayer/include
         intro
         tlottie/include
         tinylid/include
@@ -321,6 +337,21 @@ target_link_libraries(${NATIVE_LIB}
         android
         OpenSLES
         cpufeatures)
+
+if (EXTERA_HOOK_EMBEDDED)
+    target_link_libraries(${NATIVE_LIB}
+            exterahook::exterahook
+            lsplant::lsplant
+            lsplant::dex_builder_static
+            shadowhook::shadowhook)
+endif()
+
+target_link_options(${NATIVE_LIB} PRIVATE
+    -Wl,--wrap=vpx_malloc
+    -Wl,--wrap=vpx_memalign
+    -Wl,--wrap=vpx_calloc
+    -Wl,--wrap=vpx_free
+)
 
 #if (${ANDROID_ABI} STREQUAL "x86" OR ${ANDROID_ABI} STREQUAL "x86_64")
 #    target_link_libraries(${NATIVE_LIB}

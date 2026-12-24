@@ -26,6 +26,8 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 
+import com.exteragram.messenger.utils.text.LocaleUtils;
+
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
@@ -435,7 +437,7 @@ public class ChatAttachAlertRichLayout extends ChatAttachAlert.AttachAlertLayout
 
     private void addHeadingItem(ItemOptions headers, BlockRow row, TL_iv.PageBlock block, int icon, String label, int textSize, ItemOptions root) {
         headers.addChecked(row != null && row.block.getClass() == block.getClass(), icon, label, () -> { listView.turnIntoKeepList(row, block); root.dismiss(); });
-        headers.getLast().textView.setTypeface(AndroidUtilities.getTypeface("fonts/mw_bold.ttf"));
+        headers.getLast().textView.setTypeface(AndroidUtilities.bold());
         headers.getLast().textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, textSize);
     }
 
@@ -1357,12 +1359,21 @@ public class ChatAttachAlertRichLayout extends ChatAttachAlert.AttachAlertLayout
 
     private void createEmojiView() {
         if (emojiView != null) return;
-        emojiView = new EmojiView(parentAlert.baseFragment, true, false, false, getContext(), true, null, parentAlert.sizeNotifierFrameLayout, true, resourcesProvider, false);
+        final ChatActivity chatActivity = parentAlert.baseFragment instanceof ChatActivity ? (ChatActivity) parentAlert.baseFragment : null;
+        final TLRPC.ChatFull chatInfo = chatActivity != null ? chatActivity.getCurrentChatInfo() : null;
+        final boolean localPremiumEmojis = LocaleUtils.canUseLocalPremiumEmojis(currentAccount);
+        emojiView = new EmojiView(parentAlert.baseFragment, true, false, false, getContext(), true, chatInfo, parentAlert.sizeNotifierFrameLayout, true, resourcesProvider, false, false, localPremiumEmojis);
+        emojiView.allowEmojisForNonPremium(localPremiumEmojis, false);
         emojiView.setVisibility(GONE);
         emojiView.fixBottomTabContainerTranslation = false;
         emojiView.setBottomInset(parentAlert.getSafeInsetBottom());
         emojiView.hideBottomTabContainerBackground();
         emojiView.setDelegate(new EmojiView.EmojiViewDelegate() {
+            @Override
+            public boolean isUserSelf() {
+                return chatActivity != null && UserObject.isUserSelf(chatActivity.getCurrentUser());
+            }
+
             @Override
             public void onSearchOpenClose(int type) {
                 if (type != 0) {

@@ -120,6 +120,8 @@ public class DarkThemeResourceProvider implements Theme.ResourcesProvider {
         sparseIntArray.put(Theme.key_chat_emojiPanelStickerSetNameHighlight, Color.WHITE);
         sparseIntArray.put(Theme.key_windowBackgroundWhiteGrayText4, 0xFF808080);
         sparseIntArray.put(Theme.key_voipgroup_nameText, 0xffffffff);
+        sparseIntArray.put(Theme.key_voipgroup_listSelector, 0x16ffffff);
+        sparseIntArray.put(Theme.key_voipgroup_dialogBackground, 0xff1C2229);
         sparseIntArray.put(Theme.key_voipgroup_inviteMembersBackground, 0xff222A33);
         sparseIntArray.put(Theme.key_dialogScrollGlow, 0xff222A33);
         sparseIntArray.put(Theme.key_chats_secretName, -9316522);

@@ -44,6 +44,8 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
@@ -169,7 +171,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
         // header: who the topics belong to, and what they are
         final MessagesController controller = MessagesController.getInstance(currentAccount);
         final BackupImageView avatarView = new BackupImageView(context);
-        avatarView.setRoundRadius(dp(20));
+        avatarView.setRoundRadius(ExteraConfig.getAvatarCorners(40, false, !saved && !mono && ChatObject.isForum(chat)));
         final AvatarDrawable avatarDrawable = new AvatarDrawable();
         CharSequence title = "";
         CharSequence subtitle;
@@ -224,7 +226,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
                 canvas.restore();
             }
         };
-        headerView.setBackground(Theme.createRadSelectorDrawable(Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteBlackText), .06f), 24, 24));
+        headerView.setBackground(Theme.createRadSelectorDrawable(Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteBlackText), .06f), ExteraConfig.getAvatarCorners(40, true) + 4, ExteraConfig.getAvatarCorners(40, true) + 4));
         headerView.setOnClickListener(v -> {
             if (delegate != null) {
                 delegate.onOpenProfile();
@@ -1364,7 +1366,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
                 muted = false;
                 pinned = d.pinned;
                 final AvatarDrawable avatarDrawable = new AvatarDrawable();
-                iconView.setRoundRadius(dp(10));
+                iconView.setRoundRadius(ExteraConfig.getAvatarCorners(20));
                 if (d.dialogId == UserConfig.getInstance(currentAccount).getClientUserId()) {
                     avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_MY_NOTES);
                     avatarDrawable.setScaleSize(.38f);
@@ -1376,6 +1378,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
                 } else {
                     final TLObject peer = d.dialogId > 0 ? controller.getUser(d.dialogId) : controller.getChat(-d.dialogId);
                     avatarDrawable.setInfo(currentAccount, peer);
+                    iconView.setRoundRadius(ExteraConfig.getAvatarCorners(20, false, peer instanceof TLRPC.Chat && ChatObject.isForum((TLRPC.Chat) peer)));
                     iconView.setForUserOrChat(peer, avatarDrawable);
                 }
             } else if (topic == null) {
@@ -1385,7 +1388,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
                     final AvatarDrawable avatarDrawable = new AvatarDrawable();
                     avatarDrawable.setAvatarType(AvatarDrawable.AVATAR_TYPE_SAVED);
                     avatarDrawable.setScaleSize(.38f);
-                    iconView.setRoundRadius(dp(10));
+                    iconView.setRoundRadius(ExteraConfig.getAvatarCorners(20));
                     iconView.setImageDrawable(avatarDrawable);
                 } else {
                     iconView.setImageResource(R.drawable.other_chats);
@@ -1408,7 +1411,7 @@ public class TopicsSidePanel extends FrameLayout implements NotificationCenter.N
                     final TLObject peer = peerId > 0 ? controller.getUser(peerId) : controller.getChat(-peerId);
                     final AvatarDrawable avatarDrawable = new AvatarDrawable();
                     avatarDrawable.setInfo(currentAccount, peer);
-                    iconView.setRoundRadius(dp(10));
+                    iconView.setRoundRadius(ExteraConfig.getAvatarCorners(20, false, peer instanceof TLRPC.Chat && ChatObject.isForum((TLRPC.Chat) peer)));
                     iconView.setForUserOrChat(peer, avatarDrawable);
                     if (peer instanceof TLRPC.User) title = UserObject.getUserName((TLRPC.User) peer);
                     else if (peer instanceof TLRPC.Chat) title = ((TLRPC.Chat) peer).title;

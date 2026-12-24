@@ -22,6 +22,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 
+import com.exteragram.messenger.utils.ui.PaintTextUiHelper;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.LocaleController;
@@ -366,14 +368,18 @@ public class TextPaintView extends EntityView {
         editText.setShadowLayer(0, 0, 0, 0);
         int textColor = swatch.color;
         if (currentType == 0) {
+            editText.setStrokeColor(0);
             editText.setFrameColor(swatch.color);
             textColor = AndroidUtilities.computePerceivedBrightness(swatch.color) >= .721f ? Color.BLACK : Color.WHITE;
         } else if (currentType == 1) {
             editText.setFrameColor(AndroidUtilities.computePerceivedBrightness(swatch.color) >= .25f ? 0x99000000 : 0x99ffffff);
         } else if (currentType == 2) {
             editText.setFrameColor(AndroidUtilities.computePerceivedBrightness(swatch.color) >= .25f ? Color.BLACK : Color.WHITE);
-        } else {
+        } else if (currentType == 3) {
+            editText.setStrokeColor(0);
             editText.setFrameColor(0);
+        } else {
+            textColor = PaintTextUiHelper.applyOutlined(editText, swatch.color);
         }
         editText.setTextColor(textColor);
         editText.setCursorColor(textColor);

@@ -29,6 +29,7 @@ public class SimpleButtonMenuHost implements MenuOverlayHost {
 
     private View button;
     private boolean shown;
+    private boolean hidesButton;
     private int buttonVisibility = View.VISIBLE;
 
     public SimpleButtonMenuHost(SimpleActionBarMenuOverlay overlay, BaseFragmentSimpleGlass glass, Theme.ResourcesProvider resourcesProvider) {
@@ -95,6 +96,12 @@ public class SimpleButtonMenuHost implements MenuOverlayHost {
 
     @Override
     public boolean getMenuItemGlassRect(@Nullable ActionBarMenuItem item, RectF out) {
+        if (item != null) {
+            final float half = dp(23);
+            final float cx = button.getWidth() / 2f, cy = button.getHeight() / 2f;
+            out.set(cx - half, cy - half, cx + half, cy + half);
+            return false;
+        }
         out.set(0, 0, button.getWidth(), button.getHeight());
         return true;
     }
@@ -113,9 +120,12 @@ public class SimpleButtonMenuHost implements MenuOverlayHost {
         this.shown = shown;
         // the overlay draws the button inside the growing menu
         if (shown) {
-            buttonVisibility = button.getVisibility();
-            button.setVisibility(View.INVISIBLE);
-        } else if (button.getVisibility() == View.INVISIBLE) {
+            hidesButton = item == null;
+            if (hidesButton) {
+                buttonVisibility = button.getVisibility();
+                button.setVisibility(View.INVISIBLE);
+            }
+        } else if (hidesButton && button.getVisibility() == View.INVISIBLE) {
             button.setVisibility(buttonVisibility);
         }
     }

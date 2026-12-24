@@ -11,10 +11,8 @@ import static org.telegram.ui.ChatEditActivity.applyNewSpan;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.text.Editable;
@@ -41,6 +39,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.utils.ui.GlassUiHelper;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BillingController;
@@ -544,7 +545,7 @@ public class ChannelMonetizationLayout extends SiblingRecyclerPagerLayout implem
                 page -> ((ChannelTransactionsView.Page) page).listView);
         setTabs(transactionsLayout.tabsContainer, LayoutHelper.WRAP_CONTENT);
         transactionsLayout.tabsContainer.setLayoutParams(LayoutHelper.createFrame(
-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, -4, 0, -4, 0));
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, GlassUiHelper.PILL_SIDE_MARGIN_DP, 0, GlassUiHelper.PILL_SIDE_MARGIN_DP, 0));
 
         if (glassEngine != null) {
             glassEngine.addScrolledView(listView);
@@ -1555,7 +1556,7 @@ public class ChannelMonetizationLayout extends SiblingRecyclerPagerLayout implem
 //        } else {
         if (transaction instanceof TL_stats.TL_broadcastRevenueTransactionProceeds) {
             FrameLayout chipLayout = new FrameLayout(context);
-            ThemeBind.fillBackground(chipLayout, Theme.createRoundRectDrawable(dp(28), dp(28), Theme.getColor(Theme.key_groupcreate_spanBackground, resourcesProvider)), ThemeBind.of(Theme.key_groupcreate_spanBackground), resourcesProvider);
+            ThemeBind.fillBackground(chipLayout, Theme.createRoundRectDrawable(ExteraConfig.getAvatarCorners(28), ExteraConfig.getAvatarCorners(28), Theme.getColor(Theme.key_groupcreate_spanBackground, resourcesProvider)), ThemeBind.of(Theme.key_groupcreate_spanBackground), resourcesProvider);
 
             String ownerName;
             TLObject owner;
@@ -1570,7 +1571,7 @@ public class ChannelMonetizationLayout extends SiblingRecyclerPagerLayout implem
             }
 
             BackupImageView chipAvatar = new BackupImageView(context);
-            chipAvatar.setRoundRadius(dp(28));
+            chipAvatar.setRoundRadius(ExteraConfig.getAvatarCorners(28));
             AvatarDrawable avatarDrawable = new AvatarDrawable();
             avatarDrawable.setInfo(owner);
             chipAvatar.setForUserOrChat(owner, avatarDrawable);
@@ -1616,7 +1617,7 @@ public class ChannelMonetizationLayout extends SiblingRecyclerPagerLayout implem
         RLottieImageView imageView = new RLottieImageView(context);
         imageView.setScaleType(ImageView.ScaleType.CENTER);
         imageView.setImageResource(R.drawable.large_monetize);
-        imageView.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+        ThemeBind.colorFilter(imageView, Theme.key_featuredStickers_buttonText, resourcesProvider, PorterDuff.Mode.SRC_IN);
         ThemeBind.fillBackground(imageView, Theme.createCircleDrawable(dp(80), Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider)), ThemeBind.of(Theme.key_featuredStickers_addButton), resourcesProvider);
         layout.addView(imageView, LayoutHelper.createLinear(80, 80, Gravity.CENTER_HORIZONTAL, 0, 16, 0, 16));
 

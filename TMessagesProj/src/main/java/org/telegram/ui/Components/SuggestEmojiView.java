@@ -28,6 +28,9 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.exteragram.messenger.api.dto.BadgeDTO;
+import com.exteragram.messenger.badges.BadgesController;
+import com.exteragram.messenger.utils.system.VibratorUtils;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.LocaleController;
@@ -190,6 +193,31 @@ public class SuggestEmojiView extends FrameLayout implements NotificationCenter.
                 }
 
                 @Override
+                public void setAsBadge(TLRPC.Document document) {
+                    if (document == null) return;
+
+                    var oldBadge = BadgesController.INSTANCE.getBadge();
+                    final BaseFragment fragment = enterView == null ? null : enterView.getParentFragment();
+
+                    final Runnable undoAction = () ->
+                            BadgesController.INSTANCE.updateBadge(oldBadge, (res) ->
+                                    AndroidUtilities.runOnUIThread(() -> {
+                                        if (res == null || !res.equals("ok")) {
+                                            BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.UnknownError)).show();
+                                        }
+                                    }));
+
+                    BadgesController.INSTANCE.updateBadge(new BadgeDTO(document.id, oldBadge != null ? oldBadge.getText() : null), (res) ->
+                            AndroidUtilities.runOnUIThread(() -> {
+                                if (res == null || !res.equals("ok")) {
+                                    BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.UnknownError)).show();
+                                } else {
+                                    BulletinFactory.of(fragment).createEmojiBulletin(document, LocaleController.getString(R.string.SetAsBadgeStatusInfo), LocaleController.getString(R.string.UndoNoCaps), undoAction).show();
+                                }
+                            }));
+                }
+
+                @Override
                 public boolean canSchedule() {
                     return false;
                 }
@@ -210,6 +238,32 @@ public class SuggestEmojiView extends FrameLayout implements NotificationCenter.
 
                 @Override
                 public void openSet(TLRPC.InputStickerSet set, boolean clearsInputField) {}
+
+                @Override
+                public boolean needShowEmojiSet(TLRPC.Document document) {
+                    return document != null && MessageObject.getInputStickerSet(document) != null;
+                }
+
+                @Override
+                public void showEmojiSet(TLRPC.Document document) {
+                    TLRPC.InputStickerSet inputStickerSet = MessageObject.getInputStickerSet(document);
+                    if (inputStickerSet == null) {
+                        return;
+                    }
+                    ArrayList<TLRPC.InputStickerSet> inputStickerSets = new ArrayList<>(1);
+                    inputStickerSets.add(inputStickerSet);
+                    final BaseFragment fragment = enterView == null ? null : enterView.getParentFragment();
+                    EmojiPacksAlert alert = new EmojiPacksAlert(fragment, getContext(), resourcesProvider, inputStickerSets);
+                    alert.setPreviewEmoji(document);
+                    if (fragment instanceof ChatActivity) {
+                        alert.setCalcMandatoryInsets(((ChatActivity) fragment).isKeyboardVisible());
+                        ((ChatActivity) fragment).showDialog(alert);
+                    } else if (fragment != null) {
+                        fragment.showDialog(alert);
+                    } else {
+                        alert.show();
+                    }
+                }
 
                 @Override
                 public long getDialogId() {
@@ -743,8 +797,8 @@ public class SuggestEmojiView extends FrameLayout implements NotificationCenter.
                     }
                     Emoji.EmojiSpan[] emojiSpans = editable.getSpans(i, i + replacingLength, Emoji.EmojiSpan.class);
                     if (emojiSpans != null) {
-                        for (int j = 0; j < emojiSpans.length; ++j) {
-                            editable.removeSpan(emojiSpans[j]);
+                        for (Emoji.EmojiSpan emojiSpan : emojiSpans) {
+                            editable.removeSpan(emojiSpan);
                         }
                     }
                     editable.replace(i, i + replacingLength, "");
@@ -757,7 +811,7 @@ public class SuggestEmojiView extends FrameLayout implements NotificationCenter.
             }
         }
         try {
-            performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+            performHapticFeedback(VibratorUtils.getType(HapticFeedbackConstants.KEYBOARD_TAP), HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         } catch (Exception ignore) {}
         Emoji.addRecentEmoji(emojiSource);
         show = false;

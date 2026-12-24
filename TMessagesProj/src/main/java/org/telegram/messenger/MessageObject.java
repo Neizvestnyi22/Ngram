@@ -50,6 +50,10 @@ import androidx.annotation.NonNull;
 import androidx.collection.LongSparseArray;
 import androidx.core.graphics.ColorUtils;
 
+import com.exteragram.messenger.icons.SvgDocumentPreview;
+import com.exteragram.messenger.utils.text.LocaleUtils;
+import com.exteragram.messenger.utils.chats.WidePosts;
+
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.browser.Browser;
 import org.telegram.messenger.ringtone.RingtoneDataStore;
@@ -124,6 +128,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -313,7 +318,7 @@ public class MessageObject {
     public boolean sentHighQuality;
 
     public boolean notime;
-    
+
     public int richMessageMediaType;
 
     public int getChatMode() {
@@ -356,6 +361,7 @@ public class MessageObject {
     public int emojiOnlyCount, animatedEmojiCount;
     public int totalAnimatedEmojiCount;
     private boolean layoutCreated;
+    private int widePostsTextWidth;
     private int generatedWithMinSize;
     private float generatedWithDensity;
     private boolean generatedWithCompactMode;
@@ -453,7 +459,7 @@ public class MessageObject {
         return getTopicId(message.currentAccount, message.messageOwner, false);
     }
 
-    private static long getTopicId(int currentAccount, TLRPC.Message message) {
+    public static long getTopicId(int currentAccount, TLRPC.Message message) {
         return getTopicId(currentAccount, message, false);
     }
 
@@ -667,7 +673,7 @@ public class MessageObject {
                     "sensitive".equals(reason.reason) &&
                     (
                         "all".equals(reason.platform) ||
-                        ("android".equals(reason.platform) || "android-ios".equals(reason.platform) || "ios-android".equals(reason.platform)) && (!ApplicationLoader.isStandaloneBuild() && !BuildVars.isBetaApp() || BuildVars.DEBUG_PRIVATE_VERSION) ||
+                        ("android".equals(reason.platform) || "android-ios".equals(reason.platform) || "ios-android".equals(reason.platform)) && (!BuildVars.isBetaApp() || BuildVars.DEBUG_PRIVATE_VERSION) ||
                         "android-all".equals(reason.platform)
                     )
                 ) {
@@ -684,7 +690,7 @@ public class MessageObject {
                         "sensitive".equals(reason.reason) &&
                         (
                             "all".equals(reason.platform) ||
-                            ("android".equals(reason.platform) || "android-ios".equals(reason.platform) || "ios-android".equals(reason.platform)) && (!ApplicationLoader.isStandaloneBuild() && !BuildVars.isBetaApp() || BuildVars.DEBUG_PRIVATE_VERSION) ||
+                            ("android".equals(reason.platform) || "android-ios".equals(reason.platform) || "ios-android".equals(reason.platform)) && (!BuildVars.isBetaApp() || BuildVars.DEBUG_PRIVATE_VERSION) ||
                             "android-all".equals(reason.platform)
                         )
                     ) {
@@ -845,8 +851,8 @@ public class MessageObject {
     public static class VCardData {
 
         private String company;
-        private ArrayList<String> emails = new ArrayList<>();
-        private ArrayList<String> phones = new ArrayList<>();
+        private final ArrayList<String> emails = new ArrayList<>();
+        private final ArrayList<String> phones = new ArrayList<>();
 
         public static CharSequence parse(String data) {
             try {
@@ -856,7 +862,7 @@ public class MessageObject {
 
                 String line;
                 String originalLine;
-                String pendingLine = null;
+                StringBuilder pendingLine = null;
                 while ((originalLine = line = bufferedReader.readLine()) != null) {
                     if (originalLine.startsWith("PHOTO")) {
                         continue;
@@ -872,12 +878,12 @@ public class MessageObject {
                         }
                     }
                     if (pendingLine != null) {
-                        pendingLine += line;
-                        line = pendingLine;
+                        pendingLine.append(line);
+                        line = pendingLine.toString();
                         pendingLine = null;
                     }
                     if (line.contains("=QUOTED-PRINTABLE") && line.endsWith("=")) {
-                        pendingLine = line.substring(0, line.length() - 1);
+                        pendingLine = new StringBuilder(line.substring(0, line.length() - 1));
                         continue;
                     }
                     int idx = line.indexOf(":");
@@ -912,7 +918,9 @@ public class MessageObject {
                         if (nameEncoding != null && nameEncoding.equalsIgnoreCase("QUOTED-PRINTABLE")) {
                             byte[] bytes = AndroidUtilities.decodeQuotedPrintable(AndroidUtilities.getStringBytes(currentData.company));
                             if (bytes != null && bytes.length != 0) {
-                                currentData.company = new String(bytes, nameCharset);
+                                if (nameCharset != null) {
+                                    currentData.company = new String(bytes, nameCharset);
+                                }
                             }
                         }
                         currentData.company = currentData.company.replace(';', ' ');
@@ -998,7 +1006,6 @@ public class MessageObject {
         public int charactersEnd;
         public int originalWidth;
         public int height;
-        public int heightByOffset;
         public byte directionFlags;
         public List<SpoilerEffect> spoilers = new ArrayList<>();
         public float maxRight;
@@ -1334,6 +1341,8 @@ public class MessageObject {
     }
 
     public static class GroupedMessages {
+        public static final int GROUPED_AVATAR_OFFSET = 108;
+
         public long groupId;
         public boolean hasSibling;
         public boolean hasCaption;
@@ -1394,6 +1403,11 @@ public class MessageObject {
         public boolean reversed;
 
         public void calculate() {
+            calculateInternal();
+            WidePosts.updateGroupedLayout(this, WidePosts.getDefaultGroupWidth());
+        }
+
+        private void calculateInternal() {
             posArray.clear();
             positions.clear();
             positionsArray.clear();
@@ -1417,7 +1431,6 @@ public class MessageObject {
             int maxX = 0;
             boolean forceCalc = false;
             boolean needShare = false;
-            boolean isMusic = false;
             hasSibling = false;
 
             hasCaption = false;
@@ -1433,6 +1446,7 @@ public class MessageObject {
                             messageObject.messageOwner.fwd_from != null && messageObject.messageOwner.fwd_from.saved_from_peer != null ||
                                     messageObject.messageOwner.from_id instanceof TLRPC.TL_peerUser && (messageObject.messageOwner.peer_id.channel_id != 0 || messageObject.messageOwner.peer_id.chat_id != 0 ||
                                             getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaGame || getMedia(messageObject.messageOwner) instanceof TLRPC.TL_messageMediaInvoice)
+                            || messageObject.searchType == ChatActivity.SEARCH_FEED
                     );
                     if (messageObject.isMusic() || messageObject.isDocument()) {
                         isDocuments = true;
@@ -1731,7 +1745,6 @@ public class MessageObject {
                 }
 
                 int index = 0;
-                float y = 0.0f;
 
                 for (int i = 0; i < optimal.lineCounts.length; i++) {
                     int c = optimal.lineCounts[i];
@@ -1768,10 +1781,9 @@ public class MessageObject {
                     }
                     posToFix.pw += spanLeft;
                     posToFix.spanSize += spanLeft;
-                    y += lineHeight;
                 }
             }
-            int avatarOffset = 108;
+            int avatarOffset = GROUPED_AVATAR_OFFSET;
             final boolean compactIn = !isOut && !messages.isEmpty() && messages.get(0).isCompactMode();
             for (int a = 0; a < count; a++) {
                 GroupedMessagePosition pos = posArray.get(a);
@@ -2085,11 +2097,6 @@ public class MessageObject {
             replyMessageObject = new MessageObject(currentAccount, message.replyMessage, null, users, chats, sUsers, sChats, false, checkMediaExists, eid);
         }
 
-        TLRPC.User fromUser = null;
-        if (message.from_id instanceof TLRPC.TL_peerUser) {
-            fromUser = getUser(users, sUsers, message.from_id.user_id);
-        }
-
         updateMessageText(users, chats, sUsers, sChats);
         setType();
         if (generateLayout) {
@@ -2161,7 +2168,7 @@ public class MessageObject {
                     emojiAnimatedStickerColor = "";
                 }
                 if (!TextUtils.isEmpty(emojiAnimatedStickerColor) && index + 2 < messageText.length()) {
-                    emoji = emoji.toString() + messageText.subSequence(index + 2, messageText.length()).toString();
+                    emoji = emoji.toString() + messageText.subSequence(index + 2, messageText.length());
                 }
                 if (TextUtils.isEmpty(emojiAnimatedStickerColor) || EmojiData.emojiColoredMap.contains(emoji.toString())) {
                     emojiAnimatedSticker = MediaDataController.getInstance(currentAccount).getEmojiAnimatedSticker(emoji);
@@ -2257,14 +2264,14 @@ public class MessageObject {
             totalAnimatedEmojiCount = aspans == null ? 0 : aspans.length;
             animatedEmojiCount = 0;
             if (aspans != null) {
-                for (int i = 0; i < aspans.length; ++i) {
-                    if (!aspans[i].standard) {
+                for (AnimatedEmojiSpan aspan : aspans) {
+                    if (!aspan.standard) {
                         animatedEmojiCount++;
                     }
                 }
             }
             hasUnwrappedEmoji = emojiOnlyCount - (spans == null ? 0 : spans.length) - (aspans == null ? 0 : aspans.length) > 0;
-            if (emojiOnlyCount == 0 || hasUnwrappedEmoji) {
+            if (hasUnwrappedEmoji) {
                 if (aspans != null && aspans.length > 0) {
                     for (int a = 0; a < aspans.length; a++) {
                         aspans[a].replaceFontMetrics(Theme.chat_msgTextPaint.getFontMetricsInt(), (int) (Theme.chat_msgTextPaint.getTextSize() + dp(4)), -1);
@@ -2309,16 +2316,16 @@ public class MessageObject {
                     emojiPaint = Theme.chat_msgTextPaintEmoji[5];
                     break;
             }
-            int size = (int) (emojiPaint.getTextSize() + dp(large ? 4 : 4));
+            int size = (int) (emojiPaint.getTextSize() + dp(4));
             if (spans != null && spans.length > 0) {
-                for (int a = 0; a < spans.length; a++) {
-                    spans[a].replaceFontMetrics(emojiPaint.getFontMetricsInt(), size);
+                for (Emoji.EmojiSpan span : spans) {
+                    span.replaceFontMetrics(emojiPaint.getFontMetricsInt(), size);
                 }
             }
             if (aspans != null && aspans.length > 0) {
-                for (int a = 0; a < aspans.length; a++) {
-                    aspans[a].replaceFontMetrics(emojiPaint.getFontMetricsInt(), size, cacheType);
-                    aspans[a].full = true;
+                for (AnimatedEmojiSpan aspan : aspans) {
+                    aspan.replaceFontMetrics(emojiPaint.getFontMetricsInt(), size, cacheType);
+                    aspan.full = true;
                 }
             }
         } else {
@@ -2736,7 +2743,7 @@ public class MessageObject {
                 }
                 String str = getString(R.string.EventLogRestrictedUntil);
                 int offset = str.indexOf("%1$s");
-                rights = new StringBuilder(String.format(str, getUserName(whoUser, messageOwner.entities, offset), bannedDuration.toString()));
+                rights = new StringBuilder(String.format(str, getUserName(whoUser, messageOwner.entities, offset), bannedDuration));
                 boolean added = false;
                 if (o == null) {
                     o = new TLRPC.TL_chatBannedRights();
@@ -3100,7 +3107,6 @@ public class MessageObject {
             }
         } else if (event.action instanceof TLRPC.TL_channelAdminLogEventActionChangeStickerSet) {
             TLRPC.InputStickerSet newStickerset = ((TLRPC.TL_channelAdminLogEventActionChangeStickerSet) event.action).new_stickerset;
-            TLRPC.InputStickerSet oldStickerset = ((TLRPC.TL_channelAdminLogEventActionChangeStickerSet) event.action).new_stickerset;
             if (newStickerset == null || newStickerset instanceof TLRPC.TL_inputStickerSetEmpty) {
                 messageText = replaceWithLink(getString(R.string.EventLogRemovedStickersSet), "un1", fromUser);
             } else {
@@ -3614,7 +3620,6 @@ public class MessageObject {
         } else {
             messageText = "unsupported " + event.action;
         }
-
         if (messageOwner == null) {
             messageOwner = new TLRPC.TL_messageService();
         }
@@ -3734,7 +3739,7 @@ public class MessageObject {
                     messageOwner.entities.add(spoiler);
                 }
             } catch (Exception e) {
-                FileLog.e(e, false);
+                FileLog.e(e);
             }
             spoiledLoginCode = true;
         }
@@ -3828,6 +3833,9 @@ public class MessageObject {
     public boolean translated = false;
     public boolean summarized = false;
     public boolean updateTranslation(boolean force) {
+        if (messageOwner != null && LocaleUtils.parseCustomEmojis(messageOwner.message, messageOwner.entities) && !force) {
+            force = true;
+        }
         boolean replyUpdated = replyMessageObject != null && replyMessageObject != this && replyMessageObject.updateTranslation(force);
         TranslateController translateController = MessagesController.getInstance(currentAccount).getTranslateController();
         final TLRPC.TL_textWithEntities translatedText = messageOwner != null ? (messageOwner.voiceTranscriptionOpen ? messageOwner.translatedVoiceTranscription : messageOwner.translatedText) : null;
@@ -4283,12 +4291,10 @@ public class MessageObject {
             return;
         }
         emojiAnimatedStickerLoading = true;
-        AnimatedEmojiDrawable.getDocumentFetcher(currentAccount).fetchDocument(emojiAnimatedStickerId, document -> {
-            AndroidUtilities.runOnUIThread(() -> {
-                this.emojiAnimatedSticker = document;
-                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.animatedEmojiDocumentLoaded, this);
-            });
-        });
+        AnimatedEmojiDrawable.getDocumentFetcher(currentAccount).fetchDocument(emojiAnimatedStickerId, document -> AndroidUtilities.runOnUIThread(() -> {
+            this.emojiAnimatedSticker = document;
+            NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.animatedEmojiDocumentLoaded, this);
+        }));
     }
 
     public boolean isPollClosed() {
@@ -5888,7 +5894,7 @@ public class MessageObject {
                         int start = text.indexOf("%1$s");
                         SpannableString str = new SpannableString(String.format(text, domain));
                         if (start >= 0 && !TextUtils.isEmpty(domain)) {
-                            str.setSpan(new URLSpanNoUnderlineBold("http://" + domain), start, start + domain.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                            str.setSpan(new URLSpanNoUnderlineBold(AndroidUtilities.defaultUrlScheme(domain) + domain), start, start + domain.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                         }
                         messageText = str;
                     }
@@ -6355,7 +6361,6 @@ public class MessageObject {
                 }
             }
         }
-
         if (messageText == null) {
             messageText = "";
         }
@@ -6873,11 +6878,21 @@ public class MessageObject {
     }
 
     private boolean hasNonEmojiEntities() {
-        if (messageOwner == null || messageOwner.entities == null)
+        if (messageOwner == null || messageOwner.entities == null) {
             return false;
-        for (int i = 0; i < messageOwner.entities.size(); ++i)
-            if (!(messageOwner.entities.get(i) instanceof TLRPC.TL_messageEntityCustomEmoji))
-                return true;
+        }
+        for (int i = 0; i < messageOwner.entities.size(); ++i) {
+            TLRPC.MessageEntity entity = messageOwner.entities.get(i);
+            if (entity instanceof TLRPC.TL_messageEntityCustomEmoji) {
+                continue;
+            }
+            if (entity instanceof TLRPC.TL_messageEntityTextUrl entityTextUrl) {
+                if (entityTextUrl.url != null && entityTextUrl.url.startsWith(LocaleUtils.CUSTOM_EMOJI_PREFIX)) {
+                    continue;
+                }
+            }
+            return true;
+        }
         return false;
     }
 
@@ -7077,7 +7092,8 @@ public class MessageObject {
     }
 
     public boolean checkLayout() {
-        if (type != TYPE_TEXT && type != TYPE_EMOJIS && type != TYPE_ARTICLE || messageOwner.peer_id == null || messageText == null || messageText.length() == 0 && !isBotPendingDraft) {
+        boolean widePostsStoryMention = type == TYPE_STORY_MENTION && widePostsTextWidth > 0;
+        if (type != TYPE_TEXT && type != TYPE_EMOJIS && type != TYPE_ARTICLE && !widePostsStoryMention || messageOwner.peer_id == null || messageText == null || messageText.length() == 0 && !isBotPendingDraft) {
             return false;
         }
         if (layoutCreated) {
@@ -7123,6 +7139,16 @@ public class MessageObject {
 
     public void resetLayout() {
         layoutCreated = false;
+    }
+
+    public void setWidePostsTextWidth(int width) {
+        width = Math.max(0, width);
+        if (widePostsTextWidth != width) {
+            widePostsTextWidth = width;
+            cachedTextHeight = null;
+            cachedApproximateHeight = null;
+            resetLayout();
+        }
     }
 
     public String getMimeType() {
@@ -7182,6 +7208,9 @@ public class MessageObject {
     }
 
     public static boolean canPreviewDocument(TLRPC.Document document) {
+        if (SvgDocumentPreview.isSvg(document)) {
+            return document.size <= SvgDocumentPreview.MAX_FILE_SIZE;
+        }
         if (document != null && document.mime_type != null) {
             String mime = document.mime_type;
             if (isDocumentHasThumb(document) && (mime.equalsIgnoreCase("image/png") || mime.equalsIgnoreCase("image/jpg") || mime.equalsIgnoreCase("image/jpeg")) || (Build.VERSION.SDK_INT >= 26 && (mime.equalsIgnoreCase("image/heic")))) {
@@ -7196,9 +7225,7 @@ public class MessageObject {
                 String fileName = FileLoader.getDocumentFileName(document);
                 if (fileName.startsWith("tg_secret_sticker") && fileName.endsWith("json")) {
                     return true;
-                } else if (fileName.endsWith(".svg")) {
-                    return true;
-                }
+                } else return fileName.endsWith(".svg");
             }
         }
         return false;
@@ -7217,9 +7244,7 @@ public class MessageObject {
                     round = attribute.round_message;
                 }
             }
-            if (round && width <= 1280 && height <= 1280) {
-                return true;
-            }
+            return round && width <= 1280 && height <= 1280;
         }
         return false;
     }
@@ -7238,9 +7263,8 @@ public class MessageObject {
                     height = attribute.h;
                 }
             }
-            if (/*animated && */width <= 1280 && height <= 1280) {
-                return true;
-            }
+            /*animated && */
+            return width <= 1280 && height <= 1280;
         }
         return false;
     }
@@ -7259,9 +7283,7 @@ public class MessageObject {
                     height = attribute.h;
                 }
             }
-            if (animated && width <= 1280 && height <= 1280) {
-                return true;
-            }
+            return animated && width <= 1280 && height <= 1280;
         }
         return false;
     }
@@ -7828,11 +7850,17 @@ public class MessageObject {
     }
 
     public float measureVoiceTranscriptionHeight() {
+        return measureVoiceTranscriptionHeight(needDrawAvatar());
+    }
+
+    public float measureVoiceTranscriptionHeight(boolean avatarVisibleOutside) {
         CharSequence voiceTranscription = getVoiceTranscription();
         if (voiceTranscription == null) {
             return 0;
         }
-        int width = AndroidUtilities.displaySize.x - dp(this.needDrawAvatar() ? 147 : 95);
+        int width = widePostsTextWidth > 0
+                ? Math.max(dp(10), widePostsTextWidth - dp(type != TYPE_ROUND_VIDEO ? 14 : 0))
+                : AndroidUtilities.displaySize.x - dp(avatarVisibleOutside ? 147 : 95);
         StaticLayout captionLayout;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             captionLayout = StaticLayout.Builder.obtain(voiceTranscription, 0, voiceTranscription.length(), Theme.chat_msgTextPaint, width)
@@ -7995,7 +8023,7 @@ public class MessageObject {
                 matcher = instagramUrlPattern.matcher(charSequence);
             } else {
                 if (urlPattern == null) {
-                    urlPattern = Pattern.compile("(^|\\s)/[a-zA-Z@\\d_]{1,255}|(^|\\s|\\()@[a-zA-Z\\d_]{1,32}|(^|\\s|\\()#[^0-9][\\w.]+(@[^0-9][\\w.]+)?|(^|\\s|\\()\\$[^0-9][\\w.]+(@[^0-9][\\w.]+)?|(^|\\s)\\$[A-Z]{3,8}([ ,.]|$)");
+                    urlPattern = Pattern.compile("(^|\\s)/[a-zA-Z@\\d_]{1,255}(?![a-zA-Z@\\d_/])|(^|\\s|\\()@[a-zA-Z\\d_]{1,32}|(^|\\s|\\()#[^0-9][\\w.]+(@[^0-9][\\w.]+)?|(^|\\s|\\()\\$[^0-9][\\w.]+(@[^0-9][\\w.]+)?|(^|\\s)\\$[A-Z]{3,8}([ ,.]|$)");
                 }
                 matcher = urlPattern.matcher(charSequence);
             }
@@ -8009,7 +8037,6 @@ public class MessageObject {
                 int end = matcher.end();
                 URLSpanNoUnderline url = null;
                 if (patternType == 3 || patternType == 4) {
-                    int count = matcher.groupCount();
                     int s1 = matcher.start(1);
                     int e1 = matcher.end(1);
                     int s2 = matcher.start(2);
@@ -8059,15 +8086,15 @@ public class MessageObject {
                     }
                     if (patternType == 1) {
                         if (ch == '@') {
-                            url = new URLSpanNoUnderline("https://instagram.com/" + charSequence.subSequence(start + 1, end).toString());
+                            url = new URLSpanNoUnderline("https://instagram.com/" + charSequence.subSequence(start + 1, end));
                         } else {
-                            url = new URLSpanNoUnderline("https://www.instagram.com/explore/tags/" + charSequence.subSequence(start + 1, end).toString());
+                            url = new URLSpanNoUnderline("https://www.instagram.com/explore/tags/" + charSequence.subSequence(start + 1, end));
                         }
                     } else if (patternType == 2) {
                         if (ch == '@') {
-                            url = new URLSpanNoUnderline("https://twitter.com/" + charSequence.subSequence(start + 1, end).toString());
+                            url = new URLSpanNoUnderline("https://twitter.com/" + charSequence.subSequence(start + 1, end));
                         } else {
-                            url = new URLSpanNoUnderline("https://twitter.com/hashtag/" + charSequence.subSequence(start + 1, end).toString());
+                            url = new URLSpanNoUnderline("https://twitter.com/hashtag/" + charSequence.subSequence(start + 1, end));
                         }
                     } else {
                         if (charSequence.charAt(start) == '/') {
@@ -8231,7 +8258,7 @@ public class MessageObject {
     }
 
     public void replaceEmojiToLottieFrame(CharSequence text, int[] emojiOnly) {
-        if (!(text instanceof Spannable)) {
+        if (!(text instanceof Spannable) || SharedConfig.useSystemEmoji) {
             return;
         }
         Spannable spannable = (Spannable) text;
@@ -8241,8 +8268,8 @@ public class MessageObject {
         if (spans == null || (emojiOnly == null ? 0 : emojiOnly[0]) - spans.length - (aspans == null ? 0 : aspans.length) > 0) {
             return;
         }
-        for (int i = 0; i < spans.length; ++i) {
-            CharSequence emoji = spans[i].emoji;
+        for (Emoji.EmojiSpan emojiSpan : spans) {
+            CharSequence emoji = emojiSpan.emoji;
             boolean invert = false;
             if (Emoji.endsWithRightArrow(emoji)) {
                 emoji = emoji.subSequence(0, emoji.length() - 2);
@@ -8250,10 +8277,10 @@ public class MessageObject {
             }
             TLRPC.Document lottieDocument = MediaDataController.getInstance(currentAccount).getEmojiAnimatedSticker(emoji);
             if (lottieDocument != null) {
-                int start = spannable.getSpanStart(spans[i]);
-                int end = spannable.getSpanEnd(spans[i]);
-                spannable.removeSpan(spans[i]);
-                AnimatedEmojiSpan span = new AnimatedEmojiSpan(lottieDocument, spans[i].fontMetrics);
+                int start = spannable.getSpanStart(emojiSpan);
+                int end = spannable.getSpanEnd(emojiSpan);
+                spannable.removeSpan(emojiSpan);
+                AnimatedEmojiSpan span = new AnimatedEmojiSpan(lottieDocument, emojiSpan.fontMetrics);
                 span.standard = true;
                 span.invert = invert;
                 spannable.setSpan(span, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -8275,6 +8302,9 @@ public class MessageObject {
             if (messageOwner.voiceTranscriptionOpen) {
                 return messageOwner.translatedVoiceTranscription != null ? messageOwner.translatedVoiceTranscription.entities : null;
             } else {
+                if (messageOwner.translatedText == null) {
+                    return null;
+                }
                 return messageOwner.translatedText != null ? messageOwner.translatedText.entities : null;
             }
         }
@@ -8323,8 +8353,8 @@ public class MessageObject {
                 if (messageEntity.offset + messageEntity.length <= spannable.length()) {
                     AnimatedEmojiSpan[] animatedSpans = spannable.getSpans(messageEntity.offset, messageEntity.offset + messageEntity.length, AnimatedEmojiSpan.class);
                     if (animatedSpans != null && animatedSpans.length > 0) {
-                        for (int j = 0; j < animatedSpans.length; ++j) {
-                            spannable.removeSpan(animatedSpans[j]);
+                        for (AnimatedEmojiSpan animatedSpan : animatedSpans) {
+                            spannable.removeSpan(animatedSpan);
                         }
                     }
 
@@ -8334,6 +8364,7 @@ public class MessageObject {
                     } else {
                         span = new AnimatedEmojiSpan(entity.document_id, scale, fontMetricsInt);
                     }
+                    span.local = entity.local;
                     span.top = top;
                     spannable.setSpan(span, messageEntity.offset, messageEntity.offset + messageEntity.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     limitCount--;
@@ -8437,7 +8468,6 @@ public class MessageObject {
             TextStyleSpan.TextStyleRun newRun = new TextStyleSpan.TextStyleRun();
             newRun.start = entity.offset;
             newRun.end = newRun.start + entity.length;
-            TLRPC.MessageEntity urlEntity = null;
             if (entity instanceof TLRPC.TL_messageEntitySpoiler) {
                 newRun.flags = TextStyleSpan.FLAG_STYLE_SPOILER;
             } else if (entity instanceof TLRPC.TL_messageEntityStrike) {
@@ -8582,7 +8612,7 @@ public class MessageObject {
                 linksCount++;
                 hasUrls = true;
                 String lowerCase = url.toLowerCase();
-                url = !lowerCase.contains("://") ? (BotWebViewContainer.isTonsite(url) ? "tonsite://" : "http://") + url : url;
+                url = !lowerCase.contains("://") ? (BotWebViewContainer.isTonsite(url) ? "tonsite://" : AndroidUtilities.defaultUrlScheme(url)) + url : url;
                 if (url != null) {
                     url = url.replaceAll("∕|⁄|%E2%81%84|%E2%88%95", "/");
                 }
@@ -8630,6 +8660,11 @@ public class MessageObject {
                 spannable.setSpan(new TextStyleSpan(run), run.start, run.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
         }
+        // Some clients split a single quote at every formatting boundary, including whitespace.
+        int quoteStart = -1;
+        int quoteEnd = -1;
+        int quotePieceStart = -1;
+        boolean quoteCollapsed = false;
         for (int a = 0, N = entitiesCopy.size(); a < N; a++) {
             TLRPC.MessageEntity entity = entitiesCopy.get(a);
             if (entity.length <= 0 || entity.offset < 0 || entity.offset >= text.length()) {
@@ -8639,7 +8674,32 @@ public class MessageObject {
             }
 
             if (entity instanceof TLRPC.TL_messageEntityBlockquote) {
-                QuoteSpan.putQuote(spannable, entity.offset, entity.offset + entity.length, entity.collapsed);
+                int entityEnd = entity.offset + entity.length;
+                boolean continues = quoteStart >= 0 && entity.offset <= quoteEnd && quoteCollapsed == entity.collapsed;
+                if (continues && quoteEnd > 0 && quoteEnd <= text.length() && text.charAt(quoteEnd - 1) == '\n') {
+                    boolean pieceIsBlank = true;
+                    for (int i = Math.max(0, quotePieceStart); i < quoteEnd; ++i) {
+                        if (!Character.isWhitespace(text.charAt(i))) {
+                            pieceIsBlank = false;
+                            break;
+                        }
+                    }
+                    continues = pieceIsBlank;
+                }
+                if (continues) {
+                    if (entityEnd > quoteEnd) {
+                        quoteEnd = entityEnd;
+                        quotePieceStart = entity.offset;
+                    }
+                } else {
+                    if (quoteStart >= 0) {
+                        QuoteSpan.putQuote(spannable, quoteStart, quoteEnd, quoteCollapsed);
+                    }
+                    quoteStart = entity.offset;
+                    quoteEnd = entityEnd;
+                    quotePieceStart = entity.offset;
+                    quoteCollapsed = entity.collapsed;
+                }
             } else if (entity instanceof TLRPC.TL_messageEntityPre) {
                 if (codesCount >= 50) continue;
                 codesCount++;
@@ -8651,6 +8711,9 @@ public class MessageObject {
                 final int end = entity.offset + entity.length;
                 spannable.setSpan(new SquigglyLinesSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
+        }
+        if (quoteStart >= 0) {
+            QuoteSpan.putQuote(spannable, quoteStart, quoteEnd, quoteCollapsed);
         }
         return hasUrls;
     }
@@ -8728,9 +8791,7 @@ public class MessageObject {
             if (isSupergroup()) {
                 return false;
             }
-            if (messageOwner.peer_id.channel_id != 0 && (messageOwner.via_bot_id == 0 && messageOwner.reply_to == null || type != TYPE_STICKER && type != TYPE_ANIMATED_STICKER)) {
-                return true;
-            }
+            return messageOwner.peer_id.channel_id != 0 && (messageOwner.via_bot_id == 0 && messageOwner.reply_to == null || type != TYPE_STICKER && type != TYPE_ANIMATED_STICKER);
         }
         return false;
     }
@@ -8823,10 +8884,10 @@ public class MessageObject {
                 maxWidth -= dp(10);
             }
         }
-        if (emojiOnlyCount >= 1 && totalAnimatedEmojiCount <= 100 && (emojiOnlyCount - totalAnimatedEmojiCount) < (SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH ? 100 : 50) && (hasValidReplyMessageObject() || isForwarded())) {
+        if (emojiOnlyCount >= 1 && totalAnimatedEmojiCount <= 100 && (emojiOnlyCount - totalAnimatedEmojiCount) < (SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH ? 200 : 100) && (hasValidReplyMessageObject() || isForwarded())) {
             maxWidth = Math.min(maxWidth, (int) (generatedWithMinSize * .65f));
         }
-        return maxWidth;
+        return widePostsTextWidth > 0 ? widePostsTextWidth : maxWidth;
     }
 
     public boolean updateSideMenuEnabled(boolean enabled) {
@@ -9011,6 +9072,9 @@ public class MessageObject {
                     old.detach(old.view);
                 }
             }
+            if (widePostsTextWidth > 0) {
+                textWidth = widePostsTextWidth;
+            }
             return;
         }
         if (type != TYPE_TEXT && type != TYPE_EMOJIS && type != TYPE_STORY_MENTION || messageOwner.peer_id == null || TextUtils.isEmpty(messageText) && !isBotPendingDraft) {
@@ -9070,6 +9134,7 @@ public class MessageObject {
         CharSequence text = messageText;
         try {
             textLayoutOriginalWidth = maxWidth;
+            text = LocaleUtils.insertHexColorsPreview(text);
             textLayout = makeStaticLayout(text, paint, maxWidth, 1f, totalAnimatedEmojiCount >= 4 ? -1 : 0, emojiOnlyCount > 0);
         } catch (Exception e) {
             FileLog.e(e);
@@ -9116,6 +9181,7 @@ public class MessageObject {
 
                 try {
                     textLayoutOriginalWidth = maxWidth;
+                    text = LocaleUtils.insertHexColorsPreview(text);
                     textLayout = makeStaticLayout(text, paint, maxWidth, 1f, totalAnimatedEmojiCount >= 4 ? -1 : 0, emojiOnlyCount > 0);
                 } catch (Exception e) {
                     FileLog.e(e);
@@ -9451,6 +9517,9 @@ public class MessageObject {
 
         hasWideCode = hasCode && textWidth > generatedWithMinSize - dp(80 + (needDrawAvatarInternal() && !isOutOwner() && !messageOwner.isThreadMessage ? 52 : 0));
         factCheckText = null;
+        if (widePostsTextWidth > 0) {
+            textWidth = widePostsTextWidth;
+        }
     }
 
     private Integer cachedTextHeight;
@@ -9518,6 +9587,7 @@ public class MessageObject {
         }
 
         public TextLayoutBlocks(MessageObject messageObject, @NonNull CharSequence text, TextPaint textPaint, int width) {
+            text = LocaleUtils.insertHexColorsPreview(text);
             this.text = text;
             textWidth = 0;
             boolean noforwards = messageObject != null && messageObject.messageOwner != null && messageObject.messageOwner.noforwards;
@@ -9598,6 +9668,7 @@ public class MessageObject {
                             tp.setColor(Theme.chat_msgTextPaint.linkColor);
                         }
                     }, text.length() - readMore.length(), text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    text = LocaleUtils.insertHexColorsPreview(text);
 
                     try {
                         textLayoutOriginalWidth = width;
@@ -9949,6 +10020,9 @@ public class MessageObject {
         if (type == TYPE_JOINED_CHANNEL) {
             return false;
         }
+        if (isSponsored()) {
+            return searchType == ChatActivity.SEARCH_FEED;
+        }
         if (isRepostPreview) {
             return true;
         }
@@ -9976,6 +10050,9 @@ public class MessageObject {
     }
 
     private boolean needDrawAvatarInternal() {
+        if (isSponsored()) {
+            return searchType == ChatActivity.SEARCH_FEED;
+        }
         if (isRepostPreview) {
             return true;
         }
@@ -10258,6 +10335,10 @@ public class MessageObject {
         return messageOwner.realId != 0 ? messageOwner.realId : messageOwner.id;
     }
 
+    public int getFeedRealId() {
+        return searchType == ChatActivity.SEARCH_FEED ? getRealId() : getId();
+    }
+
     public static long getMessageSize(TLRPC.Message message) {
         return getMediaSize(getMedia(message));
     }
@@ -10451,10 +10532,7 @@ public class MessageObject {
                 return attribute.supports_streaming;
             }
         }
-        if (SharedConfig.streamMkv && "video/x-matroska".equals(document.mime_type)) {
-            return true;
-        }
-        return false;
+        return SharedConfig.streamMkv && "video/x-matroska".equals(document.mime_type);
     }
 
     public static long getDialogId(TLRPC.Message message) {
@@ -10737,11 +10815,9 @@ public class MessageObject {
             }
             if (!TextUtils.isEmpty(document.mime_type)) {
                 String mime = document.mime_type.toLowerCase();
-                if (mime.equals("audio/flac") || mime.equals("audio/ogg") || mime.equals("audio/opus") || mime.equals("audio/x-opus+ogg")) {
+                if (mime.equals("audio/flac") || mime.equals("audio/ogg") || mime.equals("audio/opus") || mime.equals("audio/x-opus+ogg") || mime.equals("audio/wav") || mime.equals("audio/x-wav")) {
                     return true;
-                } else if (mime.equals("application/octet-stream") && FileLoader.getDocumentFileName(document).endsWith(".opus")) {
-                    return true;
-                }
+                } else return mime.equals("application/octet-stream") && FileLoader.getDocumentFileName(document).endsWith(".opus");
             }
         }
         return false;
@@ -10998,7 +11074,7 @@ public class MessageObject {
         if (message != null && message.action != null && message.action.photo != null) {
             return message.action.photo instanceof TLRPC.TL_photo;
         }
-        return getMedia(message) instanceof TLRPC.TL_messageMediaPhoto;
+        return getMedia(message) instanceof TLRPC.TL_messageMediaPhoto photo && !photo.live_photo;
     }
 
     public static boolean isVoiceMessage(TLRPC.Message message) {
@@ -11164,13 +11240,9 @@ public class MessageObject {
         if (document == null) {
             return false;
         }
-        TLRPC.InputStickerSet set = MessageObject.getInputStickerSet(document);
         for (int a = 0, N = document.attributes.size(); a < N; a++) {
             TLRPC.DocumentAttribute attribute = document.attributes.get(a);
             if (attribute instanceof TLRPC.TL_documentAttributeCustomEmoji) {
-                if (attribute.stickerset instanceof TLRPC.TL_inputStickerSetID && attribute.stickerset.id == 1269403972611866647L) {
-                    return true;
-                }
                 return ((TLRPC.TL_documentAttributeCustomEmoji) attribute).text_color;
             }
         }
@@ -11210,7 +11282,7 @@ public class MessageObject {
             return false;
         }
         ArrayList<TLRPC.Document> documents = covered instanceof TLRPC.TL_stickerSetFullCovered ? ((TLRPC.TL_stickerSetFullCovered) covered).documents : covered.covers;
-        if (covered != null && documents != null) {
+        if (documents != null) {
             for (int i = 0; i < documents.size(); ++i) {
                 if (!MessageObject.isFreeEmoji(documents.get(i))) {
                     return true;
@@ -11800,8 +11872,8 @@ public class MessageObject {
                     String performer = attribute.performer;
                     String title = attribute.title;
                     if (!TextUtils.isEmpty(performer)) {
-                        for (int a = 0; a < excludeWords.length; a++) {
-                            performer = performer.replace(excludeWords[a], " ");
+                        for (String excludeWord : excludeWords) {
+                            performer = performer.replace(excludeWord, " ");
                         }
                     }
                     if (TextUtils.isEmpty(performer) && TextUtils.isEmpty(title)) {
@@ -12029,11 +12101,8 @@ public class MessageObject {
         if (ChatObject.isChannel(chat) && !chat.megagroup && (chat.creator || chat.admin_rights != null && chat.admin_rights.edit_messages)) {
             return true;
         }
-        if (message.out && chat != null && chat.megagroup && (chat.creator || chat.admin_rights != null && chat.admin_rights.pin_messages || chat.default_banned_rights != null && !chat.default_banned_rights.pin_messages)) {
-            return true;
-        }
+        return message.out && chat != null && chat.megagroup && (chat.creator || chat.admin_rights != null && chat.admin_rights.pin_messages || chat.default_banned_rights != null && !chat.default_banned_rights.pin_messages);
         //
-        return false;
     }
 
     public static boolean canEditMessageScheduleTime(int currentAccount, TLRPC.Message message, TLRPC.Chat chat) {
@@ -12047,10 +12116,7 @@ public class MessageObject {
         if (!ChatObject.isChannel(chat) || chat.megagroup || chat.creator) {
             return true;
         }
-        if (chat.admin_rights != null && (chat.admin_rights.edit_messages || message.out)) {
-            return true;
-        }
-        return false;
+        return chat.admin_rights != null && (chat.admin_rights.edit_messages || message.out);
     }
 
     public static boolean canEditMessage(int currentAccount, TLRPC.Message message, TLRPC.Chat chat, boolean scheduled) {
@@ -12190,6 +12256,17 @@ public class MessageObject {
         return DialogObject.getPeerDialogId(messageOwner.fwd_from.from_id);
     }
 
+    public TLRPC.Peer getSignatureProfileAuthorPeer() {
+        final TLRPC.MessageFwdHeader fwd = messageOwner.fwd_from;
+        if (!isSaved || fwd == null) {
+            return messageOwner.from_id;
+        }
+        if (fwd.saved_from_id != null && fwd.saved_from_peer != null && fwd.from_id != null && DialogObject.getPeerDialogId(fwd.saved_from_peer) == DialogObject.getPeerDialogId(fwd.from_id)) {
+            return fwd.saved_from_id;
+        }
+        return fwd.from_id;
+    }
+
     public TLObject getForwardedFromPeerObject() {
         final Long id = getForwardedFromId();
         if (id == null) return null;
@@ -12311,7 +12388,6 @@ public class MessageObject {
     }
 
     public void checkMediaExistance(boolean useFileDatabaseQueue) {
-        File cacheFile = null;
         attachPathExists = false;
         mediaExists = false;
         if (type == TYPE_EXTENDED_MEDIA_PREVIEW) {
@@ -12451,8 +12527,7 @@ public class MessageObject {
             String[] words = musicAuthor.split("[^\\p{L}#$]+");
             searchForWords.addAll(Arrays.asList(words));
         }
-        for (int k = 0; k < queryWord.length; k++) {
-            String currentQuery = queryWord[k];
+        for (String currentQuery : queryWord) {
             if (currentQuery.length() < 2) {
                 continue;
             }
@@ -12493,8 +12568,8 @@ public class MessageObject {
         if (!foundWords.isEmpty()) {
             boolean foundExactly = false;
             for (int i = 0; i < foundWords.size(); i++) {
-                for (int j = 0; j < queryWord.length; j++) {
-                    if (foundWords.get(i).contains(queryWord[j])) {
+                for (String s : queryWord) {
+                    if (foundWords.get(i).contains(s)) {
                         foundExactly = true;
                         break;
                     }
@@ -12506,8 +12581,8 @@ public class MessageObject {
             if (foundExactly) {
                 for (int i = 0; i < foundWords.size(); i++) {
                     boolean findMatch = false;
-                    for (int j = 0; j < queryWord.length; j++) {
-                        if (foundWords.get(i).contains(queryWord[j])) {
+                    for (String s : queryWord) {
+                        if (foundWords.get(i).contains(s)) {
                             findMatch = true;
                             break;
                         }
@@ -13120,13 +13195,19 @@ public class MessageObject {
             }
         }
         if (replyMessageObject != null) {
-            if (DialogObject.isChatDialog(replyMessageObject.getSenderId())) {
+            if (replyMessageObject.messageOwner instanceof TLRPC.TL_messageEmpty) {
+                senderName = new SpannableStringBuilder(userSpan()).append(" ").append(getString(R.string.StarsTransactionUnknown));
+            } else if (DialogObject.isChatDialog(replyMessageObject.getSenderId())) {
                 if (chatName == null) {
                     chatName = peerNameWithIcon(currentAccount, replyMessageObject.getSenderId());
                 }
             } else {
                 if (senderName == null) {
-                    senderName = peerNameWithIcon(currentAccount, replyMessageObject.getSenderId());
+                    if (replyMessageObject.messageOwner.fwd_from != null) {
+                        senderName = replyMessageObject.getForwardedName();
+                    } else {
+                        senderName = peerNameWithIcon(currentAccount, replyMessageObject.getSenderId());
+                    }
                 }
             }
         }
@@ -13215,6 +13296,8 @@ public class MessageObject {
 
         final TreeSet<Integer> cutIndexes = new TreeSet<>();
         final HashMap<Integer, Integer> cutToType = new HashMap<>();
+        final HashMap<Integer, Boolean> quoteStartsCollapsed = new HashMap<>();
+        final HashMap<Integer, Boolean> quoteEndsCollapsed = new HashMap<>();
 
         Spanned spanned = (Spanned) text;
         QuoteSpan.QuoteStyleSpan[] quoteSpans = spanned.getSpans(0, spanned.length(), QuoteSpan.QuoteStyleSpan.class);
@@ -13223,12 +13306,15 @@ public class MessageObject {
 
             int start = spanned.getSpanStart(quoteSpans[i]);
             int end = spanned.getSpanEnd(quoteSpans[i]);
+            boolean collapsed = quoteSpans[i].span.isCollapsing;
 
             cutIndexes.add(start);
-            cutToType.put(start, (cutToType.containsKey(start) ? cutToType.get(start) : 0) | (quoteSpans[i].span.isCollapsing ? QUOTE_START_COLLAPSE : QUOTE_START));
+            cutToType.put(start, (cutToType.containsKey(start) ? cutToType.get(start) : 0) | (collapsed ? QUOTE_START_COLLAPSE : QUOTE_START));
+            quoteStartsCollapsed.put(start, collapsed);
 
             cutIndexes.add(end);
             cutToType.put(end, (cutToType.containsKey(end) ? cutToType.get(end) : 0) | QUOTE_END);
+            quoteEndsCollapsed.put(end, collapsed);
         }
 
         // join quotes: some clients cut their quotes when formatting is inside :|
@@ -13241,6 +13327,7 @@ public class MessageObject {
             if ((type & (QUOTE_START | QUOTE_START_COLLAPSE)) != 0 && (type & QUOTE_END) != 0) {
                 if (spanned.charAt(index) == '\n') continue;
                 if (index - 1 > 0 && spanned.charAt(index - 1) == '\n') continue;
+                if (!Objects.equals(quoteStartsCollapsed.get(index), quoteEndsCollapsed.get(index))) continue;
                 I.remove();
                 cutToType.remove(index);
             }

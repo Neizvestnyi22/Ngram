@@ -10,7 +10,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.telegram.messenger.BuildConfig;
+import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 import org.telegram.utils.settings.SharedSettings;
@@ -43,7 +43,7 @@ public class RoundVideoSettingsActivity extends BaseFragment {
     private static final int ROW_COMPOSITION_HEADER = 6;
     private static final int ROW_COMPOSITION = 7;
     private static final int ROW_COMPOSITION_INFO = 8;
-    private static final int ROW_COUNT = BuildConfig.DEBUG_PRIVATE_VERSION ? 9 : 6;
+    private static final int ROW_COUNT = BuildVars.DEBUG_PRIVATE_VERSION ? 9 : 6;
 
     private static final int[] BITRATES = {
             750_000,
@@ -133,7 +133,7 @@ public class RoundVideoSettingsActivity extends BaseFragment {
             );
         } else if (position == ROW_BITRATE) {
             CharSequence[] labels = new CharSequence[BITRATES.length];
-            for (int i = 0; i < (BITRATES.length - (BuildConfig.DEBUG_PRIVATE_VERSION ? 0 : 1)); i++) {
+            for (int i = 0; i < (BITRATES.length - (BuildVars.DEBUG_PRIVATE_VERSION ? 0 : 1)); i++) {
                 labels[i] = formatBitrate(BITRATES[i]);
             }
             showChoice(

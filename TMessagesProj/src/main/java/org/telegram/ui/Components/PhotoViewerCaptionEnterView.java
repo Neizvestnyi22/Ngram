@@ -44,6 +44,8 @@ import android.widget.LinearLayout;
 
 import androidx.core.graphics.ColorUtils;
 
+import com.exteragram.messenger.utils.text.LocaleUtils;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLog;
@@ -604,9 +606,7 @@ public class PhotoViewerCaptionEnterView extends FrameLayout implements Notifica
                 return -9539985;
             } else if (key == Theme.key_chat_emojiBottomPanelIcon) {
                 return -9539985;
-            } else if (key == Theme.key_chat_emojiPanelIconSelected) {
-                return -10177041;
-            } else if (key == Theme.key_chat_emojiPanelStickerPackSelectorLine) {
+            } else if (key == Theme.key_chat_emojiPanelIconSelected || key == Theme.key_chat_emojiPanelStickerPackSelectorLine) {
                 return -10177041;
             } else if (key == Theme.key_chat_emojiPanelBackground) {
                 return -14803425;
@@ -618,7 +618,7 @@ public class PhotoViewerCaptionEnterView extends FrameLayout implements Notifica
                 return 771751936;
             } else if (key == Theme.key_divider) {
                 return -16777216;
-            } else if (key == Theme.key_chat_editMediaButton) {
+            } else if (key == Theme.key_dialogFloatingButton || key == Theme.key_chats_actionBackground || key == Theme.key_chat_editMediaButton) {
                 return -10177041;
             } else if (key == Theme.key_dialogFloatingIcon) {
                 return 0xffffffff;
@@ -637,7 +637,8 @@ public class PhotoViewerCaptionEnterView extends FrameLayout implements Notifica
         if (emojiView != null) {
             return;
         }
-        emojiView = new EmojiView(null, true, false, false, getContext(), false, null, null, true, resourcesProvider, false);
+        final boolean localPremiumEmojis = LocaleUtils.canUseLocalPremiumEmojis(currentAccount);
+        emojiView = new EmojiView(null, UserConfig.getInstance(currentAccount).isPremium() || localPremiumEmojis, false, false, getContext(), false, null, null, true, resourcesProvider, false, false, localPremiumEmojis);
         emojiView.emojiCacheType = AnimatedEmojiDrawable.CACHE_TYPE_ALERT_PREVIEW;
         emojiView.setDelegate(new EmojiView.EmojiViewDelegate() {
             @Override
@@ -922,10 +923,10 @@ public class PhotoViewerCaptionEnterView extends FrameLayout implements Notifica
         if (height > AndroidUtilities.dp(50) && keyboardVisible && !AndroidUtilities.isInMultiwindow && !forceFloatingEmoji) {
             if (isWidthGreater) {
                 keyboardHeightLand = height;
-                MessagesController.getGlobalEmojiSettings().edit().putInt("kbd_height_land3", keyboardHeightLand).commit();
+                MessagesController.getGlobalEmojiSettings().edit().putInt("kbd_height_land3", keyboardHeightLand).apply();
             } else {
                 keyboardHeight = height;
-                MessagesController.getGlobalEmojiSettings().edit().putInt("kbd_height", keyboardHeight).commit();
+                MessagesController.getGlobalEmojiSettings().edit().putInt("kbd_height", keyboardHeight).apply();
             }
         }
 

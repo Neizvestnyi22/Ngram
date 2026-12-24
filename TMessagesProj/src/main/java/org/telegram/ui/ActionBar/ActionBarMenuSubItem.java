@@ -20,6 +20,8 @@ import android.widget.TextView;
 
 import androidx.core.graphics.ColorUtils;
 
+import org.telegram.messenger.AndroidUtilities;
+import com.exteragram.messenger.utils.ui.UIUtil;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.LocaleController;
@@ -55,6 +57,9 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
     private Drawable appliedSelectorBackground;
 
     int selectorRad = 12;
+    private int selectorRadOverride = -1;
+    private int selectorBasePaddingOverride = -1;
+    private int extraHeightOverride;
     boolean top;
     boolean bottom;
 
@@ -108,6 +113,7 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
         textView.setEllipsize(TextUtils.TruncateAt.END);
         textView.setTextColor(textColor);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        textView.setTypeface(AndroidUtilities.regular());
         addView(textView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL));
 
         checkViewLeft = LocaleController.isRTL;
@@ -138,9 +144,9 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         final int insets = edgeInsetTop + edgeInsetBottom;
-        super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(dp(itemHeight) + insets, View.MeasureSpec.EXACTLY));
+        super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(dp(itemHeight + extraHeightOverride) + insets, View.MeasureSpec.EXACTLY));
         if (expandIfMultiline && textView.getLayout().getLineCount() > 1) {
-            super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(dp(itemHeight + 8) + insets, View.MeasureSpec.EXACTLY));
+            super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(dp(itemHeight + extraHeightOverride + 8) + insets, View.MeasureSpec.EXACTLY));
         }
     }
 
@@ -205,11 +211,17 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
         }
         FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) textView.getLayoutParams();
         if (LocaleController.isRTL) {
-            layoutParams.leftMargin = rightIcon != null ? dp(32) : 0;
+            layoutParams.leftMargin = rightIcon != null ? dp(43) : 0;
         } else {
-            layoutParams.rightMargin = rightIcon != null ? dp(32) : 0;
+            layoutParams.rightMargin = rightIcon != null ? dp(43) : 0;
         }
         textView.setLayoutParams(layoutParams);
+        if (subtextView != null) {
+            FrameLayout.LayoutParams subtextParams = (FrameLayout.LayoutParams) subtextView.getLayoutParams();
+            subtextParams.leftMargin = layoutParams.leftMargin;
+            subtextParams.rightMargin = layoutParams.rightMargin;
+            subtextView.setLayoutParams(subtextParams);
+        }
         setPadding(dp(LocaleController.isRTL ? 8 : 18), 0, dp(LocaleController.isRTL ? 18 : 8), 0);
         if (icon == 0) {
             rightIcon.setVisibility(View.GONE);
@@ -256,6 +268,9 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
             iconResId = 0;
             imageView.setVisibility(INVISIBLE);
             textView.setPadding(0, 0, 0, 0);
+        }
+        if (subtextView != null) {
+            subtextView.setPadding(textView.getPaddingLeft(), 0, textView.getPaddingRight(), 0);
         }
     }
 
@@ -413,8 +428,12 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
             ThemeBind.textColor(subtextView, Theme.key_groupcreate_sectionText, resourcesProvider);
             subtextView.setVisibility(GONE);
             subtextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
-            subtextView.setPadding(LocaleController.isRTL ? 0 : dp(43), 0, LocaleController.isRTL ? dp(43) : 0, 0);
-            addView(subtextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL, 0, 10, 0, 0));
+            subtextView.setPadding(textView.getPaddingLeft(), 0, textView.getPaddingRight(), 0);
+            FrameLayout.LayoutParams textParams = (FrameLayout.LayoutParams) textView.getLayoutParams();
+            FrameLayout.LayoutParams subtextParams = LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL, 0, 10, 0, 0);
+            subtextParams.leftMargin = textParams.leftMargin;
+            subtextParams.rightMargin = textParams.rightMargin;
+            addView(subtextView, subtextParams);
         }
         boolean visible = !TextUtils.isEmpty(text);
         boolean oldVisible = subtextView.getVisibility() == VISIBLE;
@@ -479,8 +498,25 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
         updateBackground();
     }
 
+    public void setSelectorOverride(int selectorRad, int basePadding, int extraHeight) {
+        if (selectorRadOverride == selectorRad && selectorBasePaddingOverride == basePadding && extraHeightOverride == extraHeight) {
+            return;
+        }
+        selectorRadOverride = selectorRad;
+        selectorBasePaddingOverride = basePadding;
+        if (extraHeightOverride != extraHeight) {
+            extraHeightOverride = extraHeight;
+            requestLayout();
+        }
+        updateBackground();
+    }
+
     public void updateBackground() {
-        setBackground(appliedSelectorBackground = Theme.createRadSelectorDrawable(selectorColor, top ? selectorRad : 0, bottom ? selectorRad : 0));
+        final int rad = selectorRadOverride >= 0 ? selectorRadOverride : selectorRad;
+        final int basePadding = selectorBasePaddingOverride >= 0 ? selectorBasePaddingOverride : 3;
+        setBackground(appliedSelectorBackground = Theme.createRadSelectorDrawable(selectorColor, rad, rad));
+        final boolean overridden = selectorRadOverride >= 0;
+        UIUtil.applyScaleStateListAnimator(this, rad, top && !overridden, bottom && !overridden, basePadding, 0.04f, 1.5f);
     }
 
     private int getThemedColor(int key) {
@@ -499,6 +535,10 @@ public class ActionBarMenuSubItem extends FrameLayout implements Theme.Colorable
 
     public ImageView getRightIcon() {
         return rightIcon;
+    }
+
+    public TextView getSubtextView() {
+        return subtextView;
     }
 
     @Override

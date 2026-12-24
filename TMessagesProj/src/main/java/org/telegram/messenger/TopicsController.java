@@ -759,6 +759,16 @@ public class TopicsController extends BaseController {
         return null;
     }
 
+    public CharSequence getTopicIconNameSafe(TLRPC.Chat chat, long topicId, TextPaint paint, Drawable[] drawableToSet) {
+        if (topicId != 0) {
+            TLRPC.TL_forumTopic topic = findTopic(chat.id, topicId);
+            if (topic != null) {
+                return ForumUtilities.getTopicSpannedName(topic, paint, drawableToSet, false);
+            }
+        }
+        return null;
+    }
+
     private final static int[] countsTmp = new int[5];
 
     public int[] getForumUnreadCount(long chatId) {

@@ -172,6 +172,10 @@ public class ProfileGalleryBlurView extends View {
     public void setSize(int size) {
         if (this.actionSize != size) {
             invalidate();
+            requestLayout();
+            if (view != null) {
+                view.setPadding(0, 0, 0, size);
+            }
         }
         this.actionSize = size;
         this.size = (int) (dp(64) * 1.5f);
@@ -442,14 +446,15 @@ public class ProfileGalleryBlurView extends View {
             }
             canvas.scale(scale, scale);
             float hAction = actionSize / scale;
+            final float stretch = getEdgeStretch();
 
             if (paints[0].getShader() != null) {
                 canvas.save();
                 canvas.translate(-offset / scale, 0f);
 
                 canvas.save();
-                canvas.scale(1f, 2f, 0, frameHeight);
-                canvas.drawRect(0, frameHeight, frameWidth, frameHeight + hAction, paints[0]);
+                canvas.scale(1f, stretch, 0, frameHeight);
+                canvas.drawRect(0, frameHeight, frameWidth, frameHeight + hAction * 2f / stretch, paints[0]);
                 canvas.restore();
 
                 paints[0].setAlpha((int) (0xFF * alpha));
@@ -463,8 +468,8 @@ public class ProfileGalleryBlurView extends View {
                 canvas.translate((-offset + width) / scale, 0f);
 
                 canvas.save();
-                canvas.scale(1f, 2f, 0, frameHeight);
-                canvas.drawRect(0, frameHeight, frameWidth, frameHeight + hAction, paints[1]);
+                canvas.scale(1f, stretch, 0, frameHeight);
+                canvas.drawRect(0, frameHeight, frameWidth, frameHeight + hAction * 2f / stretch, paints[1]);
                 canvas.restore();
 
                 paints[1].setAlpha((int) (0xFF * alpha));
@@ -489,7 +494,7 @@ public class ProfileGalleryBlurView extends View {
 
             float r = getBlurRadius();
             blurNode.setRenderEffect(RenderEffect.createBlendModeEffect(
-                    RenderEffect.createBlurEffect(r, r, Shader.TileMode.CLAMP),
+                    RenderEffect.createBlurEffect(r * 2f, r, Shader.TileMode.CLAMP),
                     RenderEffect.createShaderEffect(renderNodeAlphaGradient),
                     BlendMode.DST_IN
             ));
@@ -542,7 +547,7 @@ public class ProfileGalleryBlurView extends View {
             recordingCanvas.save();
             recordingCanvas.scale(1f, -1f);
             recordingCanvas.translate(0f, -h - size);
-            recordingCanvas.scale(1f, 2f, 0, h);
+            recordingCanvas.scale(1f, getEdgeStretch(), 0, h);
             drawingView.draw(recordingCanvas);
             recordingCanvas.restore();
         }
@@ -605,7 +610,7 @@ public class ProfileGalleryBlurView extends View {
         recordingCanvas.save();
         recordingCanvas.scale(1f, -1f);
         recordingCanvas.translate(0f, -height - scaledSize);
-        recordingCanvas.scale(1f, 2f, 0, height);
+        recordingCanvas.scale(1f, getEdgeStretch(), 0, height);
         imageReceiver.draw(recordingCanvas);
         recordingCanvas.restore();
 
@@ -618,6 +623,10 @@ public class ProfileGalleryBlurView extends View {
         if (alpha != 0f && usingRenderNode) {
             invalidate();
         }
+    }
+
+    private float getEdgeStretch() {
+        return Math.max(2f, actionSize / AndroidUtilities.dpf2(8));
     }
 
     private float getRenderNodeScale() {

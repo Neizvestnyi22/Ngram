@@ -40,6 +40,8 @@ import androidx.dynamicanimation.animation.FloatValueHolder;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ContactsController;
@@ -128,10 +130,11 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
         currentType = type;
 
         imageView = new BackupImageView(context);
-        imageView.setRoundRadius(dp(28));
         if (type == TYPE_CREATE) {
+            imageView.setRoundRadius(ExteraConfig.getAvatarCorners(48));
             addView(imageView, LayoutHelper.createFrame(48, 48, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 7, 0, 0));
         } else {
+            imageView.setRoundRadius(ExteraConfig.getAvatarCorners(56));
             addView(imageView, LayoutHelper.createFrame(56, 56, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, 7, 0, 0));
         }
 
@@ -262,7 +265,7 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
                 nameTextView.setText(userName);
                 imageView.setForUserOrChat(user, avatarDrawable);
             }
-            imageView.setRoundRadius(dp(28));
+            imageView.setRoundRadius(ExteraConfig.getAvatarCorners(56));
         } else {
             user = null;
             premiumBlocked = false;
@@ -287,7 +290,7 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
                 avatarDrawable.setInfo(currentAccount, chat);
                 imageView.setForUserOrChat(chat, avatarDrawable);
             }
-            imageView.setRoundRadius(chat != null && (chat.forum || chat.monoforum)? dp(16) : dp(28));
+            imageView.setRoundRadius(ExteraConfig.getAvatarCorners(56, false, chat != null && (chat.forum || chat.monoforum)));
         }
         currentDialog = uid;
         checkBox.setChecked(checked, false);
@@ -434,12 +437,28 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
 
                 boolean isOnline = !premiumBlocked && !user.self && !user.bot && (user.status != null && user.status.expires > ConnectionsManager.getInstance(currentAccount).getCurrentTime() || MessagesController.getInstance(currentAccount).onlinePrivacy.containsKey(user.id));
                 if (isOnline || onlineProgress != 0) {
-                    int top = imageView.getBottom() - dp(6);
-                    int left = imageView.getRight() - dp(10);
+                    float s = imageView.getScaleX();
+                    float hw = imageView.getWidth() / 2.0f * s;
+                    float cx = imageView.getX() + imageView.getWidth() / 2.0f;
+                    float cy = imageView.getY() + imageView.getHeight() / 2.0f;
+
+                    float right = cx + hw;
+                    float left = cx - hw;
+                    float bottom = cy + hw;
+
+                    float outerR = ExteraConfig.getOnlineDotOuterRadius();
+                    float innerR = ExteraConfig.getOnlineDotInnerRadius();
+                    float ox = ExteraConfig.getOnlineDotOffset((float) dp(10), outerR);
+                    float oy = ExteraConfig.getOnlineDotOffset((float) dp(6), outerR);
+
+                    float dotX = LocaleController.isRTL ? (left + ox) : (right - ox);
+                    float dotY = bottom - oy;
+
+                    float onlineT = onlineProgress * (1.0f - lockT) * (1.0f - priceT);
                     Theme.dialogs_onlineCirclePaint.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
-                    canvas.drawCircle(left, top, dp(7) * onlineProgress * (1.0f - lockT) * (1.0f - priceT), Theme.dialogs_onlineCirclePaint);
+                    canvas.drawCircle(dotX, dotY, outerR * onlineT, Theme.dialogs_onlineCirclePaint);
                     Theme.dialogs_onlineCirclePaint.setColor(getThemedColor(Theme.key_chats_onlineCircle));
-                    canvas.drawCircle(left, top, dp(5) * onlineProgress * (1.0f - lockT) * (1.0f - priceT), Theme.dialogs_onlineCirclePaint);
+                    canvas.drawCircle(dotX, dotY, innerR * onlineT, Theme.dialogs_onlineCirclePaint);
                     if (isOnline) {
                         if (onlineProgress < 1.0f) {
                             onlineProgress += dt / 150.0f;
@@ -473,7 +492,7 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
         Theme.checkboxSquare_checkPaint.setAlpha((int) (checkBox.getProgress() * 255));
         int radius = dp(currentType == TYPE_CREATE ? 24 : 28);
         AndroidUtilities.rectTmp.set(cx - radius, cy - radius, cx + radius, cy + radius);
-        canvas.drawRoundRect(AndroidUtilities.rectTmp, imageView.getRoundRadius()[0], imageView.getRoundRadius()[0], Theme.checkboxSquare_checkPaint);
+        canvas.drawRoundRect(AndroidUtilities.rectTmp, imageView.getRoundRadius()[0] + AndroidUtilities.dp(2), imageView.getRoundRadius()[0] + AndroidUtilities.dp(2), Theme.checkboxSquare_checkPaint);
         super.onDraw(canvas);
     }
 
@@ -497,6 +516,7 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
         private final RLottieDrawable lottieDrawable;
         private final Drawable drawable;
         private final Theme.ResourcesProvider resourcesProvider;
+        private final boolean monet;
         private int gradientColor1, gradientColor2;
 
         public RepostStoryDrawable(Context context, View parentView, boolean animate, Theme.ResourcesProvider resourcesProvider) {
@@ -509,31 +529,36 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
 
         public RepostStoryDrawable(Context context, View parentView, boolean animate, @DrawableRes int drawableRes, Theme.ResourcesProvider resourcesProvider) {
             this.resourcesProvider = resourcesProvider;
-            gradientColor1 = Theme.getColor(Theme.key_stories_circle1, resourcesProvider);
-            gradientColor2 = Theme.getColor(Theme.key_stories_circle2, resourcesProvider);
+            monet = Theme.isCurrentThemeMonet();
+            gradientColor1 = Theme.getColor(monet ? Theme.key_featuredStickers_addButton : Theme.key_stories_circle1, resourcesProvider);
+            gradientColor2 = Theme.getColor(monet ? Theme.key_featuredStickers_addButton : Theme.key_stories_circle2, resourcesProvider);
             gradient = new LinearGradient(0, 0, dp(56), dp(56), new int[] {
                 gradientColor1,
                 gradientColor2
             }, new float[] { 0, 1 }, Shader.TileMode.CLAMP);
             paint.setShader(gradient);
 
+            final int iconColor = monet ? Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider) : Color.WHITE;
             if (animate) {
                 lottieDrawable = new RLottieDrawable(R.raw.story_repost, dp(42), dp(42), true, null);
                 lottieDrawable.setMasterParent(parentView);
+                if (monet) {
+                    lottieDrawable.setColorFilter(new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN));
+                }
                 AndroidUtilities.runOnUIThread(lottieDrawable::start, 450);
                 drawable = null;
             } else {
                 lottieDrawable = null;
                 drawable = context.getResources().getDrawable(drawableRes).mutate();
-                drawable.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
+                drawable.setColorFilter(new PorterDuffColorFilter(iconColor, PorterDuff.Mode.SRC_IN));
             }
         }
 
         // the gradient is rebuilt only when the theme colors changed since it was made
         private void checkThemeColors() {
             try {
-                final int c1 = Theme.getColor(Theme.key_stories_circle1, resourcesProvider);
-                final int c2 = Theme.getColor(Theme.key_stories_circle2, resourcesProvider);
+                final int c1 = Theme.getColor(monet ? Theme.key_featuredStickers_addButton : Theme.key_stories_circle1, resourcesProvider);
+                final int c2 = Theme.getColor(monet ? Theme.key_featuredStickers_addButton : Theme.key_stories_circle2, resourcesProvider);
                 if (c1 != gradientColor1 || c2 != gradientColor2) {
                     gradientColor1 = c1;
                     gradientColor2 = c2;
@@ -552,7 +577,7 @@ public class ShareDialogCell extends FrameLayout implements NotificationCenter.N
             canvas.translate(getBounds().left, getBounds().top);
             AndroidUtilities.rectTmp.set(0, 0, getBounds().width(), getBounds().height());
             paint.setAlpha(alpha);
-            float r2 = Math.min(getBounds().width(), getBounds().height()) / 2f * ((float) alpha / 0xFF);
+            float r2 = ExteraConfig.getAvatarCorners(getBounds().width(), true);
             canvas.drawRoundRect(AndroidUtilities.rectTmp, r2, r2, paint);
             canvas.restore();
 

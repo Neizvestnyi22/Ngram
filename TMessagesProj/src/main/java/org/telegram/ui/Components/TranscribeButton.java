@@ -9,11 +9,11 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.RippleDrawable;
-import android.os.Build;
 import android.os.SystemClock;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -27,6 +27,11 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.speech.VoiceRecognitionController;
+import com.exteragram.messenger.speech.utils.MediaLoader;
+import com.exteragram.messenger.utils.chats.ChatUtils;
+import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChatObject;
@@ -40,6 +45,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.RequestDelegate;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Cells.ChatMessageCell;
@@ -193,7 +199,7 @@ public class TranscribeButton {
         if (action == MotionEvent.ACTION_DOWN) {
             pressed = true;
         }
-        if (pressed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && selectorDrawable instanceof RippleDrawable) {
+        if (pressed && selectorDrawable instanceof RippleDrawable) {
             selectorDrawable.setHotspot(x, y);
             selectorDrawable.setState(pressedState);
             parent.invalidate();
@@ -209,7 +215,7 @@ public class TranscribeButton {
         boolean processClick, toOpen = !shouldBeOpen;
         if (!shouldBeOpen) {
             processClick = !loading;
-            if ((premium || canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject())) && parent.getMessageObject().isSent()) {
+            if ((premium || canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject()) || VoiceRecognitionController.isCustomRecognitionEnabled()) && parent.getMessageObject().isSent()) {
                 setLoading(true, true);
             }
         } else {
@@ -217,30 +223,16 @@ public class TranscribeButton {
             setOpen(false, true);
             setLoading(false, true);
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && selectorDrawable instanceof RippleDrawable) {
+        if (selectorDrawable instanceof RippleDrawable) {
             selectorDrawable.setState(StateSet.NOTHING);
             parent.invalidate();
         }
         pressed = false;
         if (processClick) {
-            if (!premium && toOpen) {
-                if (canTranscribeTrial(parent.getMessageObject()) || useLocal(parent.getMessageObject()) || parent.getMessageObject() != null && parent.getMessageObject().messageOwner != null && !TextUtils.isEmpty(parent.getMessageObject().messageOwner.voiceTranscription)) {
-                    transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
-                } else {
-                    if (parent.getDelegate() != null) {
-                        if (MessagesController.getInstance(parent.currentAccount).transcribeAudioTrialWeeklyNumber > 0) {
-                            parent.getDelegate().needShowPremiumBulletin(3);
-                        } else {
-                            parent.getDelegate().needShowPremiumBulletin(0);
-                        }
-                    }
-                }
-            } else {
-                if (toOpen) {
-                    clickedToOpen = true;
-                }
-                transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
+            if (toOpen) {
+                clickedToOpen = true;
             }
+            transcribePressed(parent.getMessageObject(), toOpen, parent.getDelegate());
         }
     }
 
@@ -269,6 +261,9 @@ public class TranscribeButton {
             selectorDrawable.setCallback(parent);
         }
         if (newColor) {
+            final PorterDuffColorFilter iconFilter = new PorterDuffColorFilter(ColorUtils.setAlphaComponent(this.iconColor, 255), PorterDuff.Mode.SRC_IN);
+            inIconDrawable.setColorFilter(iconFilter);
+            outIconDrawable.setColorFilter(iconFilter);
             inIconDrawable.beginApplyLayerColors();
             inIconDrawable.setLayerColor("Artboard Outlines", this.iconColor);
             inIconDrawable.commitApplyLayerColors();
@@ -667,7 +662,8 @@ public class TranscribeButton {
     public static boolean isTranscribing(MessageObject messageObject) {
         return (
             (transcribeOperationsByDialogPosition != null && (transcribeOperationsByDialogPosition.containsValue(messageObject) || transcribeOperationsByDialogPosition.containsKey((Integer) reqInfoHash(messageObject)))) ||
-            (transcribeOperationsById != null && messageObject != null && messageObject.messageOwner != null && transcribeOperationsById.containsKey(messageObject.messageOwner.voiceTranscriptionId))
+            (transcribeOperationsById != null && messageObject != null && messageObject.messageOwner != null && transcribeOperationsById.containsKey(messageObject.messageOwner.voiceTranscriptionId)) ||
+            messageObject != null && VoiceRecognitionController.getInstance().isRecognizing(messageObject.getDialogId(), messageObject.getId())
         );
     }
 
@@ -701,9 +697,11 @@ public class TranscribeButton {
             } else if (isSecret(messageObject)) {
                 localFailed(messageObject); // nothing to ask the server about: it has no such message
             } else {
+
                 if (BuildVars.LOGS_ENABLED) {
                     FileLog.d("sending Transcription request, msg_id=" + messageId + " dialog_id=" + dialogId);
                 }
+
                 TLRPC.TL_messages_transcribeAudio req = new TLRPC.TL_messages_transcribeAudio();
                 req.peer = peer;
                 req.msg_id = messageId;
@@ -717,7 +715,8 @@ public class TranscribeButton {
                 if (!UserConfig.getInstance(account).isPremium()) {
                     flags |= ConnectionsManager.RequestFlagDoNotWaitFloodWait;
                 }
-                ConnectionsManager.getInstance(account).sendRequest(req, (res, err) -> {
+
+                RequestDelegate requestDelegate = (response, err) -> {
                     if (cloudAbandoned.remove(cloudKey)) { // [DICTATION] switched to on-device meanwhile: that one's in charge now
                         if (BuildVars.LOGS_ENABLED) {
                             FileLog.d("Transcription reply for msg_id=" + messageId + " dropped: on-device now");
@@ -726,21 +725,21 @@ public class TranscribeButton {
                     }
                     String text;
                     long id = 0;
-                    boolean isFinal = false;
-                    if (res instanceof TLRPC.TL_messages_transcribedAudio) {
-                        TLRPC.TL_messages_transcribedAudio r = (TLRPC.TL_messages_transcribedAudio) res;
-                        text = r.text;
-                        id = r.transcription_id;
-                        isFinal = !r.pending;
+                    boolean isFinal;
+                    var res = (TLRPC.TL_messages_transcribedAudio) response;
+                    if (res != null) {
+                        text = res.text;
+                        id = res.transcription_id;
+                        isFinal = !res.pending;
                         if (TextUtils.isEmpty(text)) {
                             text = !isFinal ? null : "";
                         }
-                        if ((r.flags & 2) != 0) {
-                            MessagesController.getInstance(account).updateTranscribeAudioTrialCurrentNumber(r.trial_remains_num);
-                            MessagesController.getInstance(account).updateTranscribeAudioTrialCooldownUntil(r.trial_remains_until_date);
+                        if ((res.flags & 2) != 0) {
+                            MessagesController.getInstance(account).updateTranscribeAudioTrialCurrentNumber(res.trial_remains_num);
+                            MessagesController.getInstance(account).updateTranscribeAudioTrialCooldownUntil(res.trial_remains_until_date);
                             AndroidUtilities.runOnUIThread(() -> {
                                 if (delegate != null) {
-                                    delegate.needShowPremiumBulletin(r.trial_remains_num > 0 ? 1 : 2);
+                                    delegate.needShowPremiumBulletin(res.trial_remains_num > 0 ? 1 : 2);
                                 }
                             });
                         }
@@ -756,7 +755,7 @@ public class TranscribeButton {
                                 MessagesController.getInstance(account).updateTranscribeAudioTrialCooldownUntil(ConnectionsManager.getInstance(account).getCurrentTime() + Utilities.parseInt(err.text));
                                 AndroidUtilities.runOnUIThread(() -> {
                                     if (transcribeOperationsByDialogPosition != null) {
-                                        transcribeOperationsByDialogPosition.remove((Integer) reqInfoHash(messageObject));
+                                        transcribeOperationsByDialogPosition.remove(reqInfoHash(messageObject));
                                     }
                                     if (delegate != null) {
                                         delegate.needShowPremiumBulletin(3);
@@ -764,8 +763,15 @@ public class TranscribeButton {
                                     NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject);
                                     NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.updateTranscriptionLock);
                                 });
-                                return;
+                            } else {
+                                AndroidUtilities.runOnUIThread(() -> {
+                                    if (transcribeOperationsByDialogPosition != null) {
+                                        transcribeOperationsByDialogPosition.remove(reqInfoHash(messageObject));
+                                    }
+                                    NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject);
+                                });
                             }
+                            return;
                         }
 
                         text = "";
@@ -787,12 +793,20 @@ public class TranscribeButton {
                     if (isFinal) {
                         AndroidUtilities.runOnUIThread(() -> finishTranscription(messageObject, finalId, finalText), Math.max(0, minDuration - duration));
                     }
-                }, flags);
+                };
+
+                if (VoiceRecognitionController.isCustomRecognitionEnabled() && !UserConfig.getInstance(UserConfig.selectedAccount).isPremium()) {
+                    MediaLoader.loadFiles(AccountInstance.getInstance(account), new ArrayList<>() {{
+                        add(messageObject);
+                    }}, count -> transcribeLocally(messageObject, requestDelegate));
+                } else {
+                    ConnectionsManager.getInstance(account).sendRequest(req, requestDelegate, flags);
+                }
             }
         } else {
             stopLocal(messageObject); // [DICTATION] closing it stops an on-device transcription in progress
             if (transcribeOperationsByDialogPosition != null) {
-                transcribeOperationsByDialogPosition.remove((Integer) reqInfoHash(messageObject));
+                transcribeOperationsByDialogPosition.remove(reqInfoHash(messageObject));
             }
             messageObject.messageOwner.voiceTranscriptionOpen = false;
             MessagesStorage.getInstance(account).updateMessageVoiceTranscriptionOpen(dialogId, messageId, messageObject.messageOwner);
@@ -800,6 +814,62 @@ public class TranscribeButton {
                 NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, messageObject, null, null, (Boolean) false, null);
             });
         }
+    }
+
+    private static void transcribeLocally(MessageObject messageObject, RequestDelegate onComplete) {
+        var mediaPath = ChatUtils.getInstance().getPathToMessage(messageObject);
+        if (TextUtils.isEmpty(mediaPath)) {
+            var err = new TLRPC.TL_error();
+            err.text = "RECOGNIZE_FAILED";
+            onComplete.run(null, err);
+            return;
+        }
+
+        int account = messageObject.currentAccount;
+        TLRPC.InputPeer peer = MessagesController.getInstance(account).getInputPeer(messageObject.messageOwner.peer_id);
+        long dialogId = DialogObject.getPeerDialogId(peer);
+        int messageId = messageObject.messageOwner.id;
+
+        var recognitionController = VoiceRecognitionController.getInstance();
+        var key = recognitionController.key(dialogId, messageId);
+        var hashCode = Long.valueOf(key.hashCode());
+
+        recognitionController.startRecognition(key, ExteraConfig.getRecognitionLanguage(), mediaPath, "vosk", new VoiceRecognitionController.RecognitionCallback() {
+            @Override
+            public void onChunk(String text) {
+                var res = new TLRPC.TL_messages_transcribedAudio();
+                res.text = text;
+                res.pending = true;
+                res.transcription_id = hashCode;
+                onComplete.run(res, null);
+            }
+
+            @Override
+            public void onCompleted(String finalText) {
+                var res = new TLRPC.TL_messages_transcribedAudio();
+                res.text = finalText;
+                res.pending = false;
+                res.transcription_id = hashCode;
+                onComplete.run(res, null);
+            }
+
+            @Override
+            public void onError(Exception e) {
+                var err = new TLRPC.TL_error();
+                err.text = "RECOGNIZE_FAILED";
+                onComplete.run(null, err);
+            }
+
+            @Override
+            public void onLanguageNotDownloaded(String language) {
+
+            }
+
+            @Override
+            public void onLanguageNotSupported(String language) {
+
+            }
+        });
     }
 
     public static boolean finishTranscription(MessageObject messageObject, long transcription_id, String text) {
@@ -816,14 +886,14 @@ public class TranscribeButton {
             }
             final MessageObject finalMessageObject = messageObject;
             if (transcribeOperationsByDialogPosition != null) {
-                transcribeOperationsByDialogPosition.remove((Integer) reqInfoHash(messageObject));
+                transcribeOperationsByDialogPosition.remove(reqInfoHash(messageObject));
             }
             messageObject.messageOwner.voiceTranscriptionFinal = true;
             messageObject.messageOwner.voiceTranscriptionLocal = false;
             messageObject.messageOwner.voiceTranscriptionWords = null;
             MessagesStorage.getInstance(messageObject.currentAccount).updateMessageVoiceTranscription(messageObject.getDialogId(), messageObject.getId(), text, messageObject.messageOwner);
             AndroidUtilities.runOnUIThread(() -> {
-                NotificationCenter.getInstance(finalMessageObject.currentAccount).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, finalMessageObject, (Long) transcription_id, (String) text, (Boolean) true, (Boolean) true);
+                NotificationCenter.getInstance(finalMessageObject.currentAccount).postNotificationName(NotificationCenter.voiceTranscriptionUpdate, finalMessageObject, transcription_id, text, true, true);
             });
             return true;
         } catch (Exception ignore) {}
@@ -1214,6 +1284,9 @@ public class TranscribeButton {
         if (messageObject == null || messageObject.messageOwner == null) {
             return false;
         }
+        if (VoiceRecognitionController.isCustomRecognitionEnabled()) {
+            return false;
+        }
         if (isFreeTranscribeInChat(messageObject) || useLocal(messageObject)) {
             return false;
         }
@@ -1226,5 +1299,14 @@ public class TranscribeButton {
             return false;
         }
         return mc.transcribeAudioTrialCooldownUntil != 0 && cc.getCurrentTime() <= mc.transcribeAudioTrialCooldownUntil && mc.transcribeAudioTrialCurrentNumber <= 0;
+    }
+
+    public boolean isIconReady() {
+        RLottieDrawable icon = isOpen ? inIconDrawable : outIconDrawable;
+        if (icon == null || icon.hasBitmap()) {
+            return true;
+        }
+        icon.setAllowDecodeSingleFrame(true);
+        return false;
     }
 }

@@ -87,6 +87,9 @@ import androidx.dynamicanimation.animation.DynamicAnimation;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 
+import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.utils.system.SystemUtils;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
 import org.telegram.messenger.ApplicationLoader;
@@ -377,9 +380,11 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
             src.hasShadow = true;
             src.backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
             src.backgroundPaint.setColor(Theme.getColor(Theme.key_chats_actionBackground));
-            src.iconDrawable = floatingButton.getContext().getResources().getDrawable(R.drawable.story_camera).mutate();
+            Drawable drawable = floatingButton.getContext().getResources().getDrawable(R.drawable.story_camera).mutate();
+            drawable.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_chats_actionIcon), PorterDuff.Mode.MULTIPLY));
+            src.iconDrawable = drawable;
             src.iconSize = AndroidUtilities.dp(56);
-            src.rounding = Math.max(src.screenRect.width(), src.screenRect.height()) / 2f;
+            src.rounding = ExteraConfig.getSquareFab() ? AndroidUtilities.dp(16) : Math.max(src.screenRect.width(), src.screenRect.height()) / 2f;
             return src;
         }
 
@@ -1051,6 +1056,11 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
         }
         if (collageLayoutView != null) {
             collageLayoutView.clear(true);
+        }
+
+        // fix official memory leak
+        if (captionEdit != null && captionEdit.editText != null) {
+            captionEdit.editText.onDestroy();
         }
     }
 
@@ -7230,18 +7240,18 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
     private boolean requestGalleryPermission() {
         if (activity != null) {
             boolean noGalleryPermission = false;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                noGalleryPermission = (
-                    activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED ||
-                    activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED
-                );
-                if (noGalleryPermission) {
-                    activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO}, 114);
-                }
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                noGalleryPermission = activity.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED;
-                if (noGalleryPermission) {
-                    activity.requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, 114);
+//            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+//                noGalleryPermission = (
+//                    activity.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED ||
+//                    activity.checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED
+//                );
+//                if (noGalleryPermission) {
+//                    activity.requestPermissions(new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO}, 114);
+//                }
+//            } else
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (noGalleryPermission = !SystemUtils.isImagesAndVideoPermissionGranted()) {
+                    SystemUtils.requestImagesAndVideoPermission(activity);
                 }
             }
             return !noGalleryPermission;

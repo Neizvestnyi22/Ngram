@@ -329,6 +329,7 @@ public class ChannelBoostLayout extends FrameLayout {
         this.dialogId = dialogId;
         this.currentChat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
         listView = new RecyclerListView(context);
+        listView.setSegmentedSectionsEnabled(false);
         listView.setSections(true);
         listView.setCaptureSectionsDecoratorAllowed(true);
         listView.setLayoutManager(new LinearLayoutManager(context));

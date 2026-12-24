@@ -40,6 +40,8 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.graphics.ColorUtils;
 
+import com.exteragram.messenger.icons.SvgDocumentPreview;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.DispatchQueuePriority;
@@ -458,7 +460,7 @@ public class ImageLoader {
                         }
                     }
                 } catch (Exception e) {
-                    FileLog.e(e, false);
+                    FileLog.e(e);
                 }
                 httpConnectionStream = httpConnection.getInputStream();
 
@@ -504,7 +506,7 @@ public class ImageLoader {
                 } else if (e instanceof FileNotFoundException) {
                     canRetry = false;
                 }
-                FileLog.e(e, false);
+                FileLog.e(e);
             } finally {
                 try {
                     if (httpConnection != null) {
@@ -638,7 +640,7 @@ public class ImageLoader {
                     } else if (e instanceof InterruptedIOException) {
                         sentLogs = false;
                     }
-                    FileLog.e(e, sentLogs);
+                    FileLog.e(e);
                 }
             }
 
@@ -651,7 +653,7 @@ public class ImageLoader {
                         }
                     }
                 } catch (Exception e) {
-                    FileLog.e(e, false);
+                    FileLog.e(e);
                 }
                 if (imageSize == 0 && httpConnection != null) {
                     try {
@@ -930,6 +932,8 @@ public class ImageLoader {
                     FileLog.e(e);
                 }
                 onPostExecute(bitmapDrawable);
+            } else if (cacheImage.imageType == FileLoader.IMAGE_TYPE_SVG_DOCUMENT) {
+                onPostExecute(SvgDocumentPreview.decode(cacheImage.finalFilePath, SvgDocumentPreview.THUMB_FILTER.equals(cacheImage.filter)));
             } else if (cacheImage.imageType == FileLoader.IMAGE_TYPE_SVG || cacheImage.imageType == FileLoader.IMAGE_TYPE_SVG_WHITE) {
                 int w = AndroidUtilities.displaySize.x;
                 int h = AndroidUtilities.displaySize.y;
@@ -1046,7 +1050,7 @@ public class ImageLoader {
                             compressed = true;
                         }
                     } catch (Exception e) {
-                        FileLog.e(e, false);
+                        FileLog.e(e);
                     } finally {
                         if (randomAccessFile != null) {
                             try {
@@ -1372,7 +1376,7 @@ public class ImageLoader {
                     if (e instanceof FileNotFoundException) {
                         sentLog = false;
                     }
-                    FileLog.e(e, sentLog);
+                    FileLog.e(e);
                 }
 
                 if (cacheImage.type == ImageReceiver.TYPE_THUMB) {
@@ -1474,14 +1478,10 @@ public class ImageLoader {
                             }
                         }
                     } catch (Throwable e) {
-                        FileLog.e(e, !(e instanceof FileNotFoundException));
+                        FileLog.e(e);
                     }
                 } else {
                     try {
-                        int delay = 20;
-                        if (mediaId != null) {
-                            delay = 0;
-                        }
                         lastCacheOutTime = SystemClock.elapsedRealtime();
                         synchronized (sync) {
                             if (isCancelled) {
@@ -1547,7 +1547,9 @@ public class ImageLoader {
                                     byte[] data = bytes != null && bytes.length >= len ? bytes : null;
                                     if (data == null) {
                                         bytes = data = new byte[len];
-                                        bytesLocal.set(bytes);
+                                        if (len < 1024 * 1024 * 50) { // 50 mb
+                                            bytesLocal.set(bytes);
+                                        }
                                     }
                                     f.readFully(data, 0, len);
                                     f.close();
@@ -1630,7 +1632,7 @@ public class ImageLoader {
                             }
                         }
                     } catch (Throwable e) {
-                        FileLog.e(e, !(e instanceof FileNotFoundException));
+                        FileLog.e(e);
                     }
                 }
                 Thread.interrupted();
@@ -2515,14 +2517,14 @@ public class ImageLoader {
                     try {
                         if (ApplicationLoader.applicationContext.getExternalMediaDirs().length > 0) {
                             publicMediaDir = getPublicStorageDir();
-                            publicMediaDir = new File(publicMediaDir, "Telegram");
+                            publicMediaDir = new File(publicMediaDir, "exteraGram");
                             publicMediaDir.mkdirs();
                         }
                     } catch (Exception e) {
                         FileLog.e(e);
                     }
                     newPath = ApplicationLoader.applicationContext.getExternalFilesDir(null);
-                    telegramPath = new File(newPath, "Telegram");
+                    telegramPath = new File(newPath, "exteraGram");
                 } else {
                     boolean isSdCard = !TextUtils.isEmpty(SharedConfig.storageCacheDir) && path.getAbsolutePath().startsWith(SharedConfig.storageCacheDir);
                     if (!isSdCard) {
@@ -2531,7 +2533,7 @@ public class ImageLoader {
                             path = ApplicationLoader.applicationContext.getExternalFilesDir(null);
                         }
                     }
-                    telegramPath = new File(path, "Telegram");
+                    telegramPath = new File(path, "exteraGram");
                 }
                 telegramPath.mkdirs();
 
@@ -2541,7 +2543,7 @@ public class ImageLoader {
                         File dir = dirs.get(a);
                         if (dir != null && !TextUtils.isEmpty(SharedConfig.storageCacheDir) && dir.getAbsolutePath().startsWith(SharedConfig.storageCacheDir)) {
                             path = dir;
-                            telegramPath = new File(path, "Telegram");
+                            telegramPath = new File(path, "exteraGram");
                             telegramPath.mkdirs();
                             break;
                         }
@@ -2550,7 +2552,7 @@ public class ImageLoader {
 
                 if (telegramPath.isDirectory()) {
                     try {
-                        File imagePath = new File(telegramPath, "Telegram Images");
+                        File imagePath = new File(telegramPath, "exteraGram Images");
                         imagePath.mkdir();
                         if (imagePath.isDirectory() && canMoveFiles(cachePath, imagePath, FileLoader.MEDIA_DIR_IMAGE)) {
                             mediaDirs.put(FileLoader.MEDIA_DIR_IMAGE, imagePath);
@@ -2563,7 +2565,7 @@ public class ImageLoader {
                     }
 
                     try {
-                        File videoPath = new File(telegramPath, "Telegram Video");
+                        File videoPath = new File(telegramPath, "exteraGram Video");
                         videoPath.mkdir();
                         if (videoPath.isDirectory() && canMoveFiles(cachePath, videoPath, FileLoader.MEDIA_DIR_VIDEO)) {
                             mediaDirs.put(FileLoader.MEDIA_DIR_VIDEO, videoPath);
@@ -2576,7 +2578,7 @@ public class ImageLoader {
                     }
 
                     try {
-                        File audioPath = new File(telegramPath, "Telegram Audio");
+                        File audioPath = new File(telegramPath, "exteraGram Audio");
                         audioPath.mkdir();
                         if (audioPath.isDirectory() && canMoveFiles(cachePath, audioPath, FileLoader.MEDIA_DIR_AUDIO)) {
                             AndroidUtilities.createEmptyFile(new File(audioPath, ".nomedia"));
@@ -2590,7 +2592,7 @@ public class ImageLoader {
                     }
 
                     try {
-                        File documentPath = new File(telegramPath, "Telegram Documents");
+                        File documentPath = new File(telegramPath, "exteraGram Documents");
                         documentPath.mkdir();
                         if (documentPath.isDirectory() && canMoveFiles(cachePath, documentPath, FileLoader.MEDIA_DIR_DOCUMENT)) {
                             AndroidUtilities.createEmptyFile(new File(documentPath, ".nomedia"));
@@ -2604,7 +2606,7 @@ public class ImageLoader {
                     }
 
                     try {
-                        File normalNamesPath = new File(telegramPath, "Telegram Files");
+                        File normalNamesPath = new File(telegramPath, "exteraGram Files");
                         normalNamesPath.mkdir();
                         if (normalNamesPath.isDirectory() && canMoveFiles(cachePath, normalNamesPath, FileLoader.MEDIA_DIR_FILES)) {
                             AndroidUtilities.createEmptyFile(new File(normalNamesPath, ".nomedia"));
@@ -2618,7 +2620,7 @@ public class ImageLoader {
                     }
 
                     try {
-                        File normalNamesPath = new File(telegramPath, "Telegram Stories");
+                        File normalNamesPath = new File(telegramPath, "exteraGram Stories");
                         normalNamesPath.mkdir();
                         if (normalNamesPath.isDirectory() && canMoveFiles(cachePath, normalNamesPath, FileLoader.MEDIA_DIR_STORIES)) {
                             AndroidUtilities.createEmptyFile(new File(normalNamesPath, ".nomedia"));
@@ -2633,7 +2635,7 @@ public class ImageLoader {
                 }
                 if (publicMediaDir != null && publicMediaDir.isDirectory()) {
                     try {
-                        File imagePath = new File(publicMediaDir, "Telegram Images");
+                        File imagePath = new File(publicMediaDir, "exteraGram Images");
                         imagePath.mkdir();
                         if (imagePath.isDirectory() && canMoveFiles(cachePath, imagePath, FileLoader.MEDIA_DIR_IMAGE)) {
                             mediaDirs.put(FileLoader.MEDIA_DIR_IMAGE_PUBLIC, imagePath);
@@ -2646,7 +2648,7 @@ public class ImageLoader {
                     }
 
                     try {
-                        File videoPath = new File(publicMediaDir, "Telegram Video");
+                        File videoPath = new File(publicMediaDir, "exteraGram Video");
                         videoPath.mkdir();
                         if (videoPath.isDirectory() && canMoveFiles(cachePath, videoPath, FileLoader.MEDIA_DIR_VIDEO)) {
                             mediaDirs.put(FileLoader.MEDIA_DIR_VIDEO_PUBLIC, videoPath);
@@ -2884,11 +2886,13 @@ public class ImageLoader {
         }
         WebInstantView.cancelLoadPhoto(imageReceiver);
         ArrayList<Runnable> runnables = imageReceiver.getLoadingOperations();
-        if (!runnables.isEmpty()) {
-            for (int i = 0; i < runnables.size(); i++) {
-                imageLoadQueue.cancelRunnable(runnables.get(i));
+        synchronized (runnables) {
+            if (!runnables.isEmpty()) {
+                for (int i = 0; i < runnables.size(); i++) {
+                    imageLoadQueue.cancelRunnable(runnables.get(i));
+                }
+                runnables.clear();
             }
-            runnables.clear();
         }
         imageReceiver.addLoadingImageRunnable(null);
         imageLoadQueue.postRunnable(() -> {
@@ -2906,9 +2910,7 @@ public class ImageLoader {
                 }
                 int TAG = imageReceiver.getTag(type);
                 if (TAG != 0) {
-                    if (a == 0) {
-                        removeFromWaitingForThumb(TAG, imageReceiver);
-                    }
+                    removeFromWaitingForThumb(TAG, imageReceiver);
                     CacheImage ei = imageLoadingByTag.get(TAG);
                     if (ei != null) {
                         ei.removeImageReceiver(imageReceiver);
@@ -3593,6 +3595,8 @@ public class ImageLoader {
                 url = url + "." + getHttpUrlExtension(object.webFile.url, defaultExt);
             } else if (object.secureDocument != null) {
                 url = url + "." + ext;
+            } else if (object.imageType == FileLoader.IMAGE_TYPE_SVG_DOCUMENT) {
+                url = FileLoader.getAttachFileName(object.document);
             } else if (object.document != null) {
                 if (a == 0 && qualityThumb) {
                     key = "q_" + key;
@@ -4381,13 +4385,7 @@ public class ImageLoader {
         } catch (Throwable e) {
             FileLog.e(e);
             ImageLoader.getInstance().clearMemory();
-            System.gc();
-            try {
-                return scaleAndSaveImageInternal(photoSize, bitmap, compressFormat, progressive, w, h, photoW, photoH, scaleFactor, quality, cache, scaleAnyway, forceCacheDir);
-            } catch (Throwable e2) {
-                FileLog.e(e2);
-                return null;
-            }
+            return null;
         }
     }
 

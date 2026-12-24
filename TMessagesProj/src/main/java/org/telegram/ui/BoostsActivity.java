@@ -769,6 +769,7 @@ public class BoostsActivity extends GradientHeaderActivity implements Notificati
             super(context);
             setWillNotDraw(false);
             imageView = new ImageView(context);
+            imageView.setColorFilter(Color.WHITE);
             textView = new TextView(context);
             textView.setTextColor(Color.WHITE);
             textView.setTypeface(AndroidUtilities.bold());
@@ -798,6 +799,7 @@ public class BoostsActivity extends GradientHeaderActivity implements Notificati
     @Override
     public View createView(Context context) {
         View rootView = super.createView(context);
+        listView.setSegmentedSectionsEnabled(false);
         resetHeader(false);
         DefaultItemAnimator defaultItemAnimator = new DefaultItemAnimator();
         defaultItemAnimator.setSupportsChangeAnimations(false);

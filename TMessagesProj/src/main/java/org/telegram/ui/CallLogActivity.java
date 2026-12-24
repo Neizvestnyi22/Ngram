@@ -37,6 +37,11 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.exteragram.messenger.config.BottomNavigationBar;
+import com.exteragram.messenger.utils.ui.tabs.HideOnScrollTracker;
+import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
+import com.exteragram.messenger.utils.ui.GlassUiHelper;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DialogObject;
@@ -127,6 +132,9 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	private HintView2 hideCallTabsHintView;
 	private boolean needFinishFragment = true;
 	private boolean hasMainTabs;
+	private MainTabsActivityController mainTabsActivityController;
+	private boolean mainTabsHiddenByScroll;
+	private final HideOnScrollTracker hideOnScrollTracker = new HideOnScrollTracker();
 
 
 	private ActionBarMenuItem otherItem;
@@ -166,6 +174,10 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 	public CallLogActivity(Bundle args) {
 		super(args);
+	}
+
+	public void setMainTabsActivityController(MainTabsActivityController controller) {
+		mainTabsActivityController = controller;
 	}
 
 	private class EmptyTextProgressView extends FrameLayout {
@@ -351,7 +363,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				}
 			}
 			if (otherItem != null) {
-				otherItem.setVisibility(calls.isEmpty() ? View.GONE : View.VISIBLE);
+				otherItem.setVisibility(calls.isEmpty() && !getUserConfig().showCallsTab ? View.GONE : View.VISIBLE);
 			}
 		} else if (id == NotificationCenter.messagesDeleted) {
 			if (!firstLoaded) {
@@ -704,8 +716,8 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 			hasMainTabs = arguments.getBoolean("hasMainTabs", false);
 		}
 
-		additionNavigationBarHeight = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS) : 0;
-		additionFloatingButtonOffset = hasMainTabs ? dp(DialogsActivity.MAIN_TABS_HEIGHT + DialogsActivity.MAIN_TABS_MARGIN) : 0;
+		additionNavigationBarHeight = MainTabsUiHelper.getAdditionalNavigationBarHeight(hasMainTabs);
+		additionFloatingButtonOffset = MainTabsUiHelper.getTabsFabOffset(hasMainTabs);
 
 		return true;
 	}
@@ -717,6 +729,9 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 			observersGroup = null;
 		}
 		super.onFragmentDestroy();
+
+		// fix official memory leak
+		Bulletin.removeDelegate(this);
 	}
 
 	@Override
@@ -726,6 +741,8 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 
 	@Override
 	public View createView(Context context) {
+		additionNavigationBarHeight = MainTabsUiHelper.getAdditionalNavigationBarHeight(hasMainTabs);
+		additionFloatingButtonOffset = MainTabsUiHelper.getTabsFabOffset(hasMainTabs);
 		setHasOwnBackground(true);
 		if (!hasMainTabs) {
 			simpleActionBar.setBackButtonDrawable(new BackDrawable(false));
@@ -817,8 +834,11 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 					}
 				}
 
-				if (dy != 0 && scrollUpdated) {
-					floatingButton.setButtonVisible(dy < 0, true);
+				final Boolean hide = scrollUpdated ? hideOnScrollTracker.onScrolled(dy, !recyclerView.canScrollVertically(1)) : null;
+				if (hide != null) {
+					floatingButton.setButtonVisible(!hide, true);
+					mainTabsHiddenByScroll = BottomNavigationBar.floating() && hide;
+					updateMainTabsVisibility();
 				}
 				scrollUpdated = true;
 			}
@@ -857,8 +877,8 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		};
 		fragmentContextViewWrapper.addView(fragmentContextView);
 		topPanelLayout.setCallFragmentContextView(fragmentContextView);
-		// its glass 6dp from the sides of the screen (the layout's background is 4dp from its sides, inset by 7dp)
-		contentView.addView(topPanelLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, -5, -14, -5, 0));
+		// its glass 12dp from the sides of the screen (the layout's background is 4dp from its sides, inset by 7dp)
+		contentView.addView(topPanelLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, GlassUiHelper.SIDE_PADDING_DP - 11, -14, GlassUiHelper.SIDE_PADDING_DP - 11, 0));
 		contentView.addView(simpleActionBar);
 
 		Bulletin.addDelegate(this, new Bulletin.Delegate() {
@@ -974,6 +994,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	private void onClick(UItem item, View view, int position, float x, float y) {
 		if (item.id == ID_SHOW_IN_MAIN_TABS) {
 			setCallsTabVisible(true);
+            otherItem.setVisibility(View.VISIBLE);
 			BulletinFactory.of(CallLogActivity.this)
 				.createSimpleBulletin(R.raw.contact_check, AndroidUtilities.replaceTags(getString(R.string.GroupCallTabWasShownTitle)), getString(R.string.UndoNoCaps), Bulletin.DURATION_PROLONG, true, () -> setCallsTabVisible(false))
 				.setDuration(Bulletin.DURATION_PROLONG)
@@ -1096,7 +1117,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				calls.clear();
 				loading = false;
 				endReached = true;
-				otherItem.setVisibility(View.GONE);
+                if (!getUserConfig().showCallsTab) otherItem.setVisibility(View.GONE);
 				listView.adapter.update(true);
 			} else {
 				getMessagesController().deleteMessages(new ArrayList<>(selectedIds), null, null, 0, 0, checks[0], 0);
@@ -1336,7 +1357,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 				resumeDelayedFragmentAnimation();
 			}
 			firstLoaded = true;
-			otherItem.setVisibility(calls.isEmpty() ? View.GONE : View.VISIBLE);
+			otherItem.setVisibility(calls.isEmpty() && !getUserConfig().showCallsTab ? View.GONE : View.VISIBLE);
 			if (emptyView != null) {
 				emptyView.showTextView();
 			}
@@ -1350,6 +1371,9 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 	@Override
 	public void onResume() {
 		super.onResume();
+		mainTabsHiddenByScroll = false;
+		hideOnScrollTracker.reset();
+		updateMainTabsVisibility();
 		if (listView != null) {
 			listView.adapter.update(true);
 		}
@@ -1421,9 +1445,17 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
         floatingButton.setTranslationY(-navigationBarHeight - additionFloatingButtonOffset - additionalFloatingTranslation);
 	}
 
+	@Override
+	public void updateMainTabsVisibility() {
+		if (mainTabsActivityController != null) {
+			mainTabsActivityController.setTabsVisible(BottomNavigationBar.visible() && !mainTabsHiddenByScroll);
+		}
+	}
+
 	private void checkUi_listViewPadding() {
+		int floatingPadding = MainTabsUiHelper.getFloatingTabsPadding(hasMainTabs);
 		BaseFragmentSimpleGlass.setListViewParams(listView, mSystemInsets.top, mSystemInsets.bottom,
-			ActionBar.getCurrentActionBarHeight() + (int) topPanelLayout.getAnimatedHeightWithPadding(dp(7)), additionNavigationBarHeight);
+			ActionBar.getCurrentActionBarHeight() + (int) topPanelLayout.getAnimatedHeightWithPadding(dp(7)), additionNavigationBarHeight + floatingPadding);
 
 		actionBarBackground.getLayoutParams().height = mSystemInsets.top
 			+ ActionBar.getCurrentActionBarHeight() + simpleActionBar.getExtraHeight()
@@ -1433,7 +1465,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		((ViewGroup.MarginLayoutParams) topPanelLayout.getLayoutParams()).topMargin = BaseFragmentSimpleGlass.getPillGlassTop(mSystemInsets.top) - dp(14) - dp(7);
 		((ViewGroup.MarginLayoutParams) emptyView.getLayoutParams()).topMargin = mSystemInsets.top + ActionBar.getCurrentActionBarHeight();
 
-		emptyView.setPadding(0, 0, 0, navigationBarHeight + additionNavigationBarHeight);
+		emptyView.setPadding(0, 0, 0, navigationBarHeight + additionNavigationBarHeight + floatingPadding);
 	}
 
 	@Override
@@ -1496,6 +1528,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
 		ImageView imageView = new ImageView(context);
 		imageView.setScaleType(ImageView.ScaleType.CENTER);
 		imageView.setImageResource(R.drawable.story_link);
+		imageView.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_featuredStickers_buttonText, resourcesProvider), PorterDuff.Mode.SRC_IN));
 		imageView.setScaleX(2f);
 		imageView.setScaleY(2f);
 		circle.addView(imageView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER));

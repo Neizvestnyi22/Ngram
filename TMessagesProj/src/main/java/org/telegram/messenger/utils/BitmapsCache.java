@@ -13,6 +13,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.Components.RLottieDrawable;
 
+import java.io.Closeable;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -103,9 +104,7 @@ public class BitmapsCache {
         if (SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH) {
             fileExist = file.exists();
             if (fileExist) {
-                RandomAccessFile randomAccessFile = null;
-                try {
-                    randomAccessFile = new RandomAccessFile(file, "r");
+                try (RandomAccessFile randomAccessFile = new RandomAccessFile(file, "r")) {
                     cacheCreated = randomAccessFile.readBoolean();
                     if (cacheCreated && frameOffsets.isEmpty()) {
                         randomAccessFile.seek(randomAccessFile.readInt());
@@ -114,31 +113,21 @@ public class BitmapsCache {
                             count = 0;
                         }
                         fillFrames(randomAccessFile, count);
-                        if (frameOffsets.size() == 0) {
+                        if (frameOffsets.isEmpty()) {
                             cacheCreated = false;
                             fileExist = false;
                             checked = true;
                             file.delete();
                         } else {
-                            if (cachedFile != randomAccessFile) {
-                                closeCachedFile();
-                            }
-                            cachedFile = randomAccessFile;
+                            closeCachedFile();
+                            cachedFile = new RandomAccessFile(file, "r");
                         }
                     }
                 } catch (Throwable e) {
-                    e.printStackTrace();
+                    FileLog.e(e);
                     file.delete();
                     fileExist = false;
                     checked = true;
-                } finally {
-                    try {
-                        if (cachedFile != randomAccessFile && randomAccessFile != null) {
-                            randomAccessFile.close();
-                        }
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
                 }
             }
             checked = true;
@@ -540,7 +529,7 @@ public class BitmapsCache {
         } catch (FileNotFoundException e) {
 
         } catch (Throwable e) {
-            FileLog.e(e, false);
+            FileLog.e(e);
             tryCount++;
             if (tryCount > 10) {
                 error = true;

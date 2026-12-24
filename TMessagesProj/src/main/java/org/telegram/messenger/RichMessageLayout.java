@@ -69,6 +69,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
+import com.exteragram.messenger.utils.ui.FontUtils;
+import com.exteragram.messenger.ExteraFileHandler;
+
 import org.telegram.PhoneFormat.PhoneFormat;
 import org.telegram.messenger.utils.DrawableUtils;
 import org.telegram.messenger.utils.tlutils.TLKeyboardHelper;
@@ -220,6 +223,11 @@ public class RichMessageLayout {
         this.messageObject = messageObject;
         this.maxWidth = maxWidth;
         this.currentAccount = messageObject.currentAccount;
+        if (prev != null) {
+            this.resourcesProvider = prev.resourcesProvider;
+        }
+        textPaint.setTypeface(AndroidUtilities.regular());
+        numTextPaint.setTypeface(AndroidUtilities.regular());
         layout(prev);
     }
 
@@ -351,6 +359,8 @@ public class RichMessageLayout {
         this.cell = cell;
         this.delegate = delegate;
     }
+
+    public Utilities.Callback<URLSpan> onLinkPress;
 
     public int getGap() {
         return 0;
@@ -1816,6 +1826,23 @@ public class RichMessageLayout {
         return pressedBlock != null && pressedBlock.isHorizontallyDragging();
     }
 
+    public boolean canScrollHorizontallyAt(float y) {
+        int yAcc = 0;
+        boolean lastVisible = false;
+        for (int i = 0; i < blocks.size(); i++) {
+            final RichBlock block = blocks.get(i);
+            if (!block.isVisible()) continue;
+            if (lastVisible) yAcc += getGap();
+            final int h = block.getHeight();
+            if (y >= yAcc && y < yAcc + h) {
+                return block.canDragHorizontally();
+            }
+            yAcc += h;
+            lastVisible = true;
+        }
+        return false;
+    }
+
     public boolean isPressingLink() {
         return pressedBlock != null && pressedBlock.isPressingLink();
     }
@@ -2409,6 +2436,14 @@ public class RichMessageLayout {
                     p.setColor(getTextColor());
             }
 
+            if (isBold() && !FontUtils.isMediumWeightSupported()) {
+                p.setStrokeWidth(0.65f);
+                p.setStyle(Paint.Style.FILL_AND_STROKE);
+            }
+            if (isItalic() && !FontUtils.isItalicSupported()) {
+                p.setTextSkewX(-0.25f);
+            }
+
             if (hasFlag(flags, TEXT_FLAG_SUPERSCRIPT)) {
                 p.baselineShift -= dp(6.0f);
             } else if (hasFlag(flags, TEXT_FLAG_SUBSCRIPT)) {
@@ -2456,30 +2491,35 @@ public class RichMessageLayout {
             return root.getThemedColor(root.isOut() ? Theme.key_chat_messageTextOut : Theme.key_chat_messageTextIn);
         }
 
+        public boolean isBold() {
+            final int block = flags & TEXT_FLAG_BLOCKS;
+            return hasFlag(flags, TEXT_FLAG_BOLD) || block == TEXT_FLAG_BLOCK_QUOTE_CAPTION ||
+                block >= TEXT_FLAG_BLOCK_HEADING1 && block <= TEXT_FLAG_BLOCK_HEADING6;
+        }
+
+        public boolean isItalic() {
+            final int block = flags & TEXT_FLAG_BLOCKS;
+            return hasFlag(flags, TEXT_FLAG_ITALIC) || block == TEXT_FLAG_BLOCK_PULLQUOTE;
+        }
+
         public Typeface getTypeface() {
             final int block = flags & TEXT_FLAG_BLOCKS;
+            final boolean heading = block >= TEXT_FLAG_BLOCK_HEADING1 && block <= TEXT_FLAG_BLOCK_HEADING6;
             if (block == TEXT_FLAG_BLOCK_CODE) {
                 return Typeface.MONOSPACE;
-            } else if (block == TEXT_FLAG_BLOCK_QUOTE_CAPTION) {
-                return AndroidUtilities.bold();
-            } else if (block >= 1 && block <= 6) {
-                if (hasFlag(flags, TEXT_FLAG_ITALIC)) {
-                    return AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_MEDIUM_ITALIC);
-                }
-                return AndroidUtilities.bold();
-            } else if (hasFlag(flags, TEXT_FLAG_MONO)) {
+            } else if (hasFlag(flags, TEXT_FLAG_MONO) && !heading && block != TEXT_FLAG_BLOCK_QUOTE_CAPTION) {
                 return Typeface.MONOSPACE;
             }
-            final boolean bold = hasFlag(flags, TEXT_FLAG_BOLD);
-            final boolean italic = hasFlag(flags, TEXT_FLAG_ITALIC) || block == TEXT_FLAG_BLOCK_PULLQUOTE;
-            if (bold && italic) {
+            final boolean bold = isBold();
+            final boolean italic = isItalic();
+            if (bold && italic && FontUtils.isMediumWeightSupported() && FontUtils.isItalicSupported()) {
                 return AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_MEDIUM_ITALIC);
-            } else if (bold) {
+            } else if (bold && FontUtils.isMediumWeightSupported()) {
                 return AndroidUtilities.bold();
-            } else if (italic) {
-                return AndroidUtilities.getTypeface("fonts/ritalic.ttf");
+            } else if (italic && FontUtils.isItalicSupported()) {
+                return AndroidUtilities.getTypeface(AndroidUtilities.TYPEFACE_ROBOTO_ITALIC);
             } else {
-                return null;
+                return AndroidUtilities.regular();
             }
         }
 
@@ -3206,14 +3246,22 @@ public class RichMessageLayout {
 
         private void dispatchLinkClick(CharacterStyle span, boolean longPress) {
             if (span == null) return;
-            if (!longPress && span instanceof URLSpan && !(span instanceof URLSpanNoUnderline)) {
-                final String url = ((URLSpan) span).getURL();
-                if (url != null && url.startsWith("#") && root.handleAnchorClick(url)) {
+            String url = null;
+            if (!longPress && span instanceof URLSpan) {
+                url = ((URLSpan) span).getURL();
+                if (!(span instanceof URLSpanNoUnderline) && url != null && url.startsWith("#") && root.handleAnchorClick(url)) {
                     if (view != null) {
                         view.playSoundEffect(SoundEffectConstants.CLICK);
                     }
                     return;
                 }
+            }
+            if (url != null && !url.startsWith("#") && root.onLinkPress != null) {
+                if (view != null) {
+                    view.playSoundEffect(SoundEffectConstants.CLICK);
+                }
+                root.onLinkPress.run((URLSpan) span);
+                return;
             }
             CharacterStyle dispatched = span;
             if (span instanceof StyleSpan && hasFlag(((StyleSpan) span).flags, TEXT_FLAG_MONO)) {
@@ -4350,31 +4398,7 @@ public class RichMessageLayout {
                 tableLayout.setCellPadding(dp(5), dp(5), dp(5));
             }
             tableLayout.setMinimumCellHeight(dp(block.compact ? 18 : 36));
-
-            int maxCols = 0;
-            if (!block.rows.isEmpty()) {
-                final TL_iv.pageTableRow row0 = block.rows.get(0);
-                for (int c = 0; c < row0.cells.size(); ++c) {
-                    final TL_iv.pageTableCell cell = row0.cells.get(c);
-                    maxCols += (cell.colspan != 0 ? cell.colspan : 1);
-                }
-            }
-            for (int r = 0; r < block.rows.size(); ++r) {
-                final TL_iv.pageTableRow row = block.rows.get(r);
-                int cols = 0;
-                for (int c = 0; c < row.cells.size(); ++c) {
-                    final TL_iv.pageTableCell cell = row.cells.get(c);
-                    final int colspan = (cell.colspan != 0 ? cell.colspan : 1);
-                    final int rowspan = (cell.rowspan != 0 ? cell.rowspan : 1);
-                    if (cell.text != null) {
-                        tableLayout.addChild(cell, cols, r, colspan);
-                    } else {
-                        tableLayout.addChild(cols, r, colspan, rowspan);
-                    }
-                    cols += colspan;
-                }
-            }
-            tableLayout.setColumnCount(maxCols);
+            tableLayout.addRows(block.rows);
 
             tableLayout.measure(
                 View.MeasureSpec.makeMeasureSpec(this.maxWidth, View.MeasureSpec.UNSPECIFIED),
@@ -4757,6 +4781,11 @@ public class RichMessageLayout {
         @Override
         public boolean isHorizontallyDragging() {
             return dragging || (scroller != null && !scroller.isFinished());
+        }
+
+        @Override
+        public boolean canDragHorizontally() {
+            return maxScrollX > 0;
         }
 
         @Override
@@ -6391,6 +6420,11 @@ public class RichMessageLayout {
         }
 
         @Override
+        public boolean canDragHorizontally() {
+            return maxScrollX > 0;
+        }
+
+        @Override
         public boolean findLink(CharacterStyle link, int blockY, FoundLink out) {
             if (text.fillFoundLink(link, out)) {
                 out.x = padding.left + dp(HPAD) - scrollX - text.left;
@@ -6615,6 +6649,11 @@ public class RichMessageLayout {
         @Override
         public boolean isHorizontallyDragging() {
             return dragging || (scroller != null && !scroller.isFinished());
+        }
+
+        @Override
+        public boolean canDragHorizontally() {
+            return maxScrollX > 0;
         }
     }
 
@@ -7228,6 +7267,7 @@ public class RichMessageLayout {
         private void ensureProgress() {
             if (radialProgress == null && view != null) {
                 radialProgress = new RadialProgress2(view);
+                radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
                 radialProgress.setProgressColor(0xffffffff);
                 radialProgress.setColors(0x66000000, 0x7f000000, 0xffffffff, 0xffd9d9d9);
                 radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
@@ -7693,6 +7733,7 @@ public class RichMessageLayout {
             this.currentMessageObject = root.audioBlocks.get(block);
             this.currentDocument = currentMessageObject != null ? currentMessageObject.getDocument() : null;
             this.observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
+            audioTimePaint.setTypeface(AndroidUtilities.regular());
 
             radialProgress = new RadialProgress2(null);
             radialProgress.setCircleRadius(dp(24));
@@ -7732,7 +7773,7 @@ public class RichMessageLayout {
                 }
                 audioTimePaint.setTextSize(dp(16));
                 final int titleWidth = seekBarWidth + dp(50);
-                final CharSequence stringFinal = TextUtils.ellipsize(stringBuilder, Theme.chat_audioTitlePaint, titleWidth, TextUtils.TruncateAt.END);
+                final CharSequence stringFinal = TextUtils.ellipsize(stringBuilder, audioTimePaint, titleWidth, TextUtils.TruncateAt.END);
                 titleLayout = new StaticLayout(stringFinal, audioTimePaint, titleWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false);
                 seekBarY = buttonY + (size - dp(30)) / 2 + dp(11);
             } else {
@@ -7883,6 +7924,7 @@ public class RichMessageLayout {
                 root.isOut() ? Theme.key_chat_outMediaIconSelected : Theme.key_chat_inMediaIconSelected
             );
             radialProgress.setProgressColor(root.getThemedColor(root.isOut() ? Theme.key_chat_outFileProgress : Theme.key_chat_inFileProgress));
+            radialProgress.setResourcesProvider(root.resourcesProvider);
             radialProgress.draw(canvas);
 
             seekBar.setColors(
@@ -7994,6 +8036,7 @@ public class RichMessageLayout {
         protected void onAttachedToWindow() {
             if (view != null) {
                 radialProgress.setParent(view);
+                radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
                 seekBar.setParent(view);
             }
             updateButtonState(false);
@@ -8165,7 +8208,7 @@ public class RichMessageLayout {
             if (file != null && file.exists()) {
                 DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this);
                 buttonState = 0;
-                radialProgress.setIcon(hasPreview ? MediaActionDrawable.ICON_NONE : MediaActionDrawable.ICON_FILE, false, animated);
+                radialProgress.setIcon(hasPreview ? MediaActionDrawable.ICON_NONE : ExteraFileHandler.getFileIcon(file, FileLoader.getDocumentFileName(document), null), false, animated);
             } else if (!TextUtils.isEmpty(fileName)) {
                 DownloadController.getInstance(root.currentAccount).addLoadingFileObserver(fileName, null, this);
                 if (FileLoader.getInstance(root.currentAccount).isLoadingFile(fileName)) {
@@ -8188,7 +8231,7 @@ public class RichMessageLayout {
             if (buttonState == 0) {
                 final Activity activity = findActivity(view == null ? null : view.getContext());
                 final File file = path();
-                if (activity != null && file != null) AndroidUtilities.openForView(file, FileLoader.getDocumentFileName(document), document.mime_type, activity, root.resourcesProvider, false);
+                if (activity != null && file != null && (root.cell == null || root.delegate == null || !root.delegate.didPressRichDocument(root.cell, document, file))) AndroidUtilities.openForView(file, FileLoader.getDocumentFileName(document), document.mime_type, activity, root.resourcesProvider, false);
             } else if (buttonState == 1 && document != null) {
                 FileLoader.getInstance(root.currentAccount).loadFile(document, root.messageObject, 1, 1);
                 buttonState = 2;
@@ -8218,6 +8261,7 @@ public class RichMessageLayout {
                 previewBackgroundPaint.setColor(root.getThemedColor(root.isOut() ? Theme.key_chat_outFileBackground : Theme.key_chat_inFileBackground));
                 canvas.drawRoundRect(previewX, dp(10), previewX + dp(86), dp(96), dp(6), dp(6), previewBackgroundPaint);
             }
+            radialProgress.setResourcesProvider(root.resourcesProvider);
             radialProgress.draw(canvas);
             titlePaint.setColor(root.getThemedColor(root.isOut() ? Theme.key_chat_outFileNameText : Theme.key_chat_inFileNameText));
             sizePaint.setColor(root.getThemedColor(root.isOut() ? Theme.key_chat_outTimeText : Theme.key_chat_inTimeText));
@@ -8283,7 +8327,7 @@ public class RichMessageLayout {
             return layoutWidth + padding.right - dp(32);
         }
 
-        @Override protected void onAttachedToWindow() { if (view != null) { radialProgress.setParent(view); previewImage.setParentView(view); } previewImage.onAttachedToWindow(); updateButtonState(false); }
+        @Override protected void onAttachedToWindow() { if (view != null) { radialProgress.setParent(view); radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT); previewImage.setParentView(view); } previewImage.onAttachedToWindow(); updateButtonState(false); }
         @Override protected void onDetachedFromWindow() { previewImage.onDetachedFromWindow(); DownloadController.getInstance(root.currentAccount).removeLoadingFileObserver(this); }
         @Override public int getObserverTag() { return observerTag; }
         @Override public void onFailedDownload(String fileName, boolean canceled) { updateButtonState(true); }
@@ -8491,6 +8535,7 @@ public class RichMessageLayout {
         public void ensureProgress(View view) {
             if (radialProgress == null && view != null) {
                 radialProgress = new RadialProgress2(view);
+                radialProgress.setStyle(RadialProgress2.STYLE_MATERIAL3_FLAT);
                 radialProgress.setProgressColor(0xffffffff);
                 radialProgress.setColors(0x66000000, 0x7f000000, 0xffffffff, 0xffd9d9d9);
                 radialProgress.setProgressRect(buttonX, buttonY, buttonX + buttonSize, buttonY + buttonSize);
@@ -9238,8 +9283,8 @@ public class RichMessageLayout {
             int targetDelta = 0;
             if (velocityX < 0 && currentPage < cells.size() - 1) targetDelta = 1;
             else if (velocityX > 0 && currentPage > 0) targetDelta = -1;
-            else if (pageOffset > 0.5f && currentPage < cells.size() - 1) targetDelta = 1;
-            else if (pageOffset < -0.5f && currentPage > 0) targetDelta = -1;
+            else if (pageOffset > 0.15f && currentPage < cells.size() - 1) targetDelta = 1;
+            else if (pageOffset < -0.15f && currentPage > 0) targetDelta = -1;
             final int target = currentPage + targetDelta;
             final float from = pageOffset;
             final float to = (target - currentPage);
@@ -9279,6 +9324,11 @@ public class RichMessageLayout {
         @Override
         public boolean isHorizontallyDragging() {
             return dragging || (settleAnimator != null && settleAnimator.isRunning());
+        }
+
+        @Override
+        public boolean canDragHorizontally() {
+            return cells.size() > 1;
         }
 
         @Override protected void onAttachedToWindow() { for (MediaCell c : cells) c.attach(view); }
@@ -9931,6 +9981,7 @@ public class RichMessageLayout {
             root.getDelegate().didToggleRichMessageCheckbox(root.getCell(), newChecked, revertOnError);
         }
         public boolean isHorizontallyDragging() { return false; }
+        public boolean canDragHorizontally() { return false; }
         public boolean isPressingLink() {
             final TextSelectionHelper.TextLayoutBlock[] texts = getText();
             if (texts == null) return false;
@@ -10088,6 +10139,7 @@ public class RichMessageLayout {
     public static class PreviewView extends View implements TextSelectionHelper.ArticleSelectableView {
 
         private final int currentAccount;
+        private final int touchSlop;
         private Theme.ResourcesProvider resourcesProvider;
 
         private MessageObject messageObject;
@@ -10103,6 +10155,7 @@ public class RichMessageLayout {
             super(context);
             this.currentAccount = currentAccount;
             this.resourcesProvider = resourcesProvider;
+            this.touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
             NotificationCenter.listenEmojiLoading(this);
         }
 
@@ -10146,6 +10199,12 @@ public class RichMessageLayout {
             this.textSelectionHelper = textSelectionHelper;
         }
 
+        private Utilities.Callback<URLSpan> onLinkPress;
+        public void setOnLinkPress(Utilities.Callback<URLSpan> onLinkPress) {
+            this.onLinkPress = onLinkPress;
+            if (layout != null) layout.onLinkPress = onLinkPress;
+        }
+
         public void set(TL_iv.RichMessage rich_message) {
             if (richMessage == rich_message) return;
             richMessage = rich_message;
@@ -10172,6 +10231,7 @@ public class RichMessageLayout {
             if (layout != null) layout.detach(this);
             layout = new RichMessageLayout(messageObject, width, null);
             layout.forceTranslationLoading = translationLoading;
+            layout.onLinkPress = onLinkPress;
             layout.setResourcesProvider(resourcesProvider);
             layout.invalidateAnimatedEmojiInParent = true;
             layout.checkQuoteLine(null, null);
@@ -10268,14 +10328,23 @@ public class RichMessageLayout {
         }
 
         private Runnable textSelectionLongPressRunnable;
+        private float pressedX, pressedY;
 
         @Override
         public boolean onTouchEvent(MotionEvent event) {
             if (!allowActions) {
                 return super.onTouchEvent(event);
             }
+            final int action = event.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                pressedX = event.getX();
+                pressedY = event.getY();
+            } else if (action == MotionEvent.ACTION_MOVE && textSelectionHelper != null &&
+                Math.abs(event.getX() - pressedX) < touchSlop && Math.abs(event.getY() - pressedY) < touchSlop) {
+                return true;
+            }
             if (textSelectionHelper != null) {
-                switch (event.getAction()) {
+                switch (action) {
                     case MotionEvent.ACTION_DOWN:
                         textSelectionHelper.setMaybeView(
                             (int) event.getX(),
@@ -10304,9 +10373,14 @@ public class RichMessageLayout {
                 event.offsetLocation(-insetLeft, -insetTop);
                 final boolean handled = layout.onTouchEvent(event);
                 event.offsetLocation(insetLeft, insetTop);
-                if (handled) return true;
+                if (handled) {
+                    if (action == MotionEvent.ACTION_UP) {
+                        requestLayout();
+                    }
+                    return true;
+                }
             }
-            return super.onTouchEvent(event);
+            return super.onTouchEvent(event) || textSelectionHelper != null && action == MotionEvent.ACTION_DOWN;
         }
 
         public static final class Factory extends UItem.UItemFactory<PreviewView> {

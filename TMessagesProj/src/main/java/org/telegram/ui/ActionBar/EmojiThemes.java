@@ -280,9 +280,28 @@ public class EmojiThemes {
         return themeItem;
     }
 
-    public void initColors() {
-        getPreviewColors(0, 0);
-        getPreviewColors(0, 1);
+    public interface ColorsLoadedCallback {
+        void onColorsLoaded();
+    }
+
+    public void initColors(ColorsLoadedCallback callback) {
+        if (items.get(0).currentPreviewColors != null && items.get(1).currentPreviewColors != null) {
+            if (callback != null) {
+                callback.onColorsLoaded();
+            }
+            return;
+        }
+
+        Utilities.themeQueue.postRunnable(() -> {
+            getPreviewColors(currentAccount, 0);
+            getPreviewColors(currentAccount, 1);
+
+            AndroidUtilities.runOnUIThread(() -> {
+                if (callback != null) {
+                    callback.onColorsLoaded();
+                }
+            });
+        });
     }
 
     @Deprecated
@@ -337,7 +356,7 @@ public class EmojiThemes {
         return items.get(index).settingsIndex;
     }
 
-    public SparseIntArray getPreviewColors(int currentAccount, int index) {
+    public SparseIntArray getPreviewColors(int currentAccount, int index) { //
         SparseIntArray currentColors = items.get(index).currentPreviewColors;
         if (currentColors != null) {
             return currentColors;

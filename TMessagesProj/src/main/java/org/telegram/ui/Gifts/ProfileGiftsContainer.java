@@ -54,6 +54,8 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.exteragram.messenger.profilecolor.ProfileColorTheme;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BirthdayController;
 import org.telegram.messenger.ChatObject;
@@ -128,6 +130,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
     private final StarsController.GiftsList list;
     public final StarsController.GiftsCollections collections;
     private final Theme.ResourcesProvider resourcesProvider;
+    private final Theme.ResourcesProvider overlayResourcesProvider;
     private int backgroundColor;
 
     private final ViewPagerFixed viewPager;
@@ -237,6 +240,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
         private final ProfileGiftsContainer parent;
         private final int currentAccount;
         private final Theme.ResourcesProvider resourcesProvider;
+        private final Theme.ResourcesProvider overlayResourcesProvider;
 
         public boolean isCollection;
         @Nullable
@@ -263,6 +267,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
             this.parent = parent;
             this.currentAccount = currentAccount;
             this.resourcesProvider = resourcesProvider;
+            this.overlayResourcesProvider = ProfileColorTheme.unwrap(resourcesProvider);
 
             listView = new UniversalRecyclerView(context, currentAccount, 0, false, this::fillItems, this::onItemClick, this::onItemLongPress, resourcesProvider, 3, LinearLayoutManager.VERTICAL) {
                 @Override
@@ -771,7 +776,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
                         listView.scrollToPosition(0);
                     }
                 } else {
-                    new StarGiftSheet(getContext(), currentAccount, parent.dialogId, Theme.getWindowsProvider(resourcesProvider))
+                    new StarGiftSheet(getContext(), currentAccount, parent.dialogId, Theme.getWindowsProvider(overlayResourcesProvider))
                         .setOnGiftUpdatedListener(() -> {
                             update(false);
                         })
@@ -925,7 +930,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
 
                             final boolean newPinned = !savedStarGift.pinned_to_top;
                             if (list.togglePinned(savedStarGift, newPinned, false)) {
-                                new UnpinSheet(getContext(), parent.dialogId, savedStarGift, Theme.getWindowsProvider(resourcesProvider), () -> {
+                                new UnpinSheet(getContext(), parent.dialogId, savedStarGift, Theme.getWindowsProvider(overlayResourcesProvider), () -> {
                                     ((GiftSheet.GiftCell) view).setPinned(newPinned, true);
                                     listView.scrollToPosition(0);
                                     return BulletinFactory.of(parent.fragment);
@@ -962,7 +967,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
                     if (isMineWithActions(currentAccount, DialogObject.getPeerDialogId(gift.owner_id))) {
                         final boolean worn = StarGiftSheet.isWorn(currentAccount, gift);
                         o.add(worn ? R.drawable.menu_takeoff : R.drawable.menu_wear, getString(worn ? R.string.Gift2Unwear : R.string.Gift2Wear), () -> {
-                            new StarGiftSheet(getContext(), currentAccount, parent.dialogId, Theme.getWindowsProvider(resourcesProvider)) {
+                            new StarGiftSheet(getContext(), currentAccount, parent.dialogId, Theme.getWindowsProvider(overlayResourcesProvider)) {
                                 @Override
                                 public BulletinFactory getBulletinFactory() {
                                     return BulletinFactory.of(parent.fragment);
@@ -979,7 +984,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
                             .show();
                     });
                     o.addIf(link != null, R.drawable.msg_share, getString(R.string.ShareFile), () -> {
-                        new StarGiftSheet(getContext(), currentAccount, parent.dialogId, Theme.getWindowsProvider(resourcesProvider)) {
+                        new StarGiftSheet(getContext(), currentAccount, parent.dialogId, Theme.getWindowsProvider(overlayResourcesProvider)) {
                             @Override
                             public BulletinFactory getBulletinFactory() {
                                 return BulletinFactory.of(parent.fragment);
@@ -1015,7 +1020,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
                     final long selfId = UserConfig.getInstance(currentAccount).getClientUserId();
                     final boolean canTransfer = DialogObject.getPeerDialogId(gift.owner_id) == selfId;
                     o.addIf(canTransfer, R.drawable.menu_transfer, getString(R.string.Gift2TransferOption), () -> {
-                        new StarGiftSheet(getContext(), currentAccount, parent.dialogId, Theme.getWindowsProvider(resourcesProvider)) {
+                        new StarGiftSheet(getContext(), currentAccount, parent.dialogId, Theme.getWindowsProvider(overlayResourcesProvider)) {
                             @Override
                             public BulletinFactory getBulletinFactory() {
                                 return BulletinFactory.of(parent.fragment);
@@ -1112,6 +1117,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
         }
         this.list.load();
         this.resourcesProvider = resourcesProvider;
+        this.overlayResourcesProvider = ProfileColorTheme.unwrap(resourcesProvider);
 
         viewPager = new ViewPagerFixed(context, resourcesProvider) {
             @Override
@@ -1324,7 +1330,7 @@ public class ProfileGiftsContainer extends FrameLayout implements NotificationCe
                 .addIf(isMine, R.drawable.menu_gift_add, getString(R.string.Gift2CollectionsAdd), this::addGifts)
                 .addIf(!TextUtils.isEmpty(username), R.drawable.msg_share, getString(R.string.Gift2CollectionsShare), () -> {
                     final String link = MessagesController.getInstance(currentAccount).linkPrefix + "/" + username + "/c/" + collection.collection_id;
-                    new ShareAlert(context, null, link, false, link, false, resourcesProvider) {
+                    new ShareAlert(context, null, link, false, link, false, overlayResourcesProvider) {
                         @Override
                         protected void onSend(LongSparseArray<TLRPC.Dialog> dids, int count, TLRPC.TL_forumTopic topic, boolean showToast) {
                             if (!showToast) return;

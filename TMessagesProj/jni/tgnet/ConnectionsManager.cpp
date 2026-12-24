@@ -70,10 +70,14 @@ ConnectionsManager::ConnectionsManager(int32_t instance) {
     eventFd = eventfd(0, EFD_NONBLOCK);
     if (eventFd != -1) {
         struct epoll_event event = {0};
-        event.data.ptr = new EventObject(&eventFd, EventObjectTypeEvent);
+        wakeupEventObject = new EventObject(&eventFd, EventObjectTypeEvent);
+        event.data.ptr = wakeupEventObject;
         event.events = EPOLLIN | EPOLLET;
         if (epoll_ctl(epolFd, EPOLL_CTL_ADD, eventFd, &event) == -1) {
+            close(eventFd);
             eventFd = -1;
+            delete wakeupEventObject;
+            wakeupEventObject = nullptr;
             FileLog::e("unable to add eventfd");
         }
     }
@@ -104,11 +108,11 @@ ConnectionsManager::ConnectionsManager(int32_t instance) {
             exit(1);
         }
 
-        auto eventObject = new EventObject(pipeFd, EventObjectTypePipe);
+        pipeEventObject = new EventObject(pipeFd, EventObjectTypePipe);
 
         epoll_event eventMask = {};
         eventMask.events = EPOLLIN;
-        eventMask.data.ptr = eventObject;
+        eventMask.data.ptr = pipeEventObject;
         if (epoll_ctl(epolFd, EPOLL_CTL_ADD, pipeFd[0], &eventMask) != 0) {
             if (LOGS_ENABLED) DEBUG_E("can't add pipe to epoll");
             exit(1);
@@ -152,9 +156,42 @@ ConnectionsManager& ConnectionsManager::getInstance(int32_t instanceNum) {
             static ConnectionsManager instance3(3);
             return instance3;
         case 4:
-        default:
             static ConnectionsManager instance4(4);
             return instance4;
+        case 5:
+            static ConnectionsManager instance5(5);
+            return instance5;
+        case 6:
+            static ConnectionsManager instance6(6);
+            return instance6;
+        case 7:
+            static ConnectionsManager instance7(7);
+            return instance7;
+        case 8:
+            static ConnectionsManager instance8(8);
+            return instance8;
+        case 9:
+            static ConnectionsManager instance9(9);
+            return instance9;
+        case 10:
+            static ConnectionsManager instance10(10);
+            return instance10;
+        case 11:
+            static ConnectionsManager instance11(11);
+            return instance11;
+        case 12:
+            static ConnectionsManager instance12(12);
+            return instance12;
+        case 13:
+            static ConnectionsManager instance13(13);
+            return instance13;
+        case 14:
+            static ConnectionsManager instance14(14);
+            return instance14;
+        case 15:
+        default:
+            static ConnectionsManager instance15(15);
+            return instance15;
     }
 }
 
@@ -1981,8 +2018,10 @@ int32_t ConnectionsManager::sendRequestInternal(TLObject *object, onCompleteFunc
     if (cancelledIterator != tokensToBeCancelled.end()) {
         if (LOGS_ENABLED) DEBUG_D("(3) request is cancelled before sending, token %d", request->requestToken);
         tokensToBeCancelled.erase(cancelledIterator);
+        auto token = request->requestToken;
         delete request;
-        return request->requestToken;
+
+        return token;
     }
     if (!currentUserId && !(flags & RequestFlagWithoutLogin)) {
         if (LOGS_ENABLED) DEBUG_D("can't do request without login %s, reschedule token %d", typeid(*object).name(), request->requestToken);
@@ -2307,7 +2346,8 @@ void ConnectionsManager::failNotRunningRequest(int32_t token) {
                 if (LOGS_ENABLED) DEBUG_D("cancelled queued rpc request %p - %s", request->rawRequest, typeid(*request->rawRequest).name());
                 requestsQueue.erase(iter);
                 removeRequestFromGuid(token);
-                return true;
+                delete error;
+                return;
             }
         }
     });
@@ -4056,17 +4096,17 @@ void ConnectionsManager::resumeNetwork(bool partial) {
 }
 
 void ConnectionsManager::pauseNetwork() {
-    if (lastPauseTime != 0) {
-        return;
-    }
-    lastMonotonicPauseTime = lastPauseTime = getCurrentTimeMonotonicMillis();
-    lastSystemPauseTime = getCurrentTime();
-    if (engineMode) {
-        scheduleTask([&] {
+    scheduleTask([&] {
+        if (lastPauseTime != 0) {
+            return;
+        }
+        lastMonotonicPauseTime = lastPauseTime = getCurrentTimeMonotonicMillis();
+        lastSystemPauseTime = getCurrentTime();
+        if (engineMode) {
             engineSetOnline(false);
-        });
-    }
-    saveConfig();
+        }
+        saveConfig();
+    });
 }
 
 void ConnectionsManager::setNetworkAvailable(bool value, int32_t type, bool slow) {

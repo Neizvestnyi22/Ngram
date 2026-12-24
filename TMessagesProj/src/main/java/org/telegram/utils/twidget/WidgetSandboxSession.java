@@ -394,6 +394,8 @@ public final class WidgetSandboxSession {
      */
     public static void prewarmEngine(Context context) {
         if (!WidgetEngine.isolated || disabledByConfig()) return;
+        String buildType = org.telegram.messenger.BuildConfig.BUILD_TYPE;
+        if (buildType.equals("nonMinifiedRelease") || buildType.startsWith("benchmark")) return;
         android.app.ActivityManager activityManager = (android.app.ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         if (activityManager == null || activityManager.isLowRamDevice()) return;
         org.telegram.ui.Components.ForegroundDetector detector = org.telegram.ui.Components.ForegroundDetector.getInstance();

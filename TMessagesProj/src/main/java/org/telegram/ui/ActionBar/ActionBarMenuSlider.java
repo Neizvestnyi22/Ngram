@@ -37,6 +37,8 @@ import android.widget.FrameLayout;
 import androidx.core.graphics.ColorUtils;
 import androidx.core.math.MathUtils;
 
+import com.exteragram.messenger.utils.ui.material.ColorTones;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LiteMode;
@@ -643,6 +645,9 @@ public class ActionBarMenuSlider extends FrameLayout implements Theme.Colorable 
 
         @Override
         protected int getColorValue(float value) {
+            if (Theme.isCurrentThemeMonet()) {
+                return ColorTones.withTone(Theme.getColor(Theme.key_featuredStickers_addButton, resourcesProvider), 40f, 64.0);
+            }
             final float speed = MIN_SPEED + value * (MAX_SPEED - MIN_SPEED);
             return ColorUtils.blendARGB(
                 Theme.getColor(Theme.key_color_lightblue, resourcesProvider),

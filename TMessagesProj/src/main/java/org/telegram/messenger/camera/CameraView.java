@@ -3211,13 +3211,15 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                             bufferInfo.flags = videoBufferInfo.flags;
                             bufferInfo.presentationTimeUs = videoBufferInfo.presentationTimeUs;
                             ByteBuffer byteBuffer = AndroidUtilities.cloneByteBuffer(encodedData);
-                            fileWriteQueue.postRunnable(() -> {
-                                try {
-                                    mediaMuxer.writeSampleData(videoTrackIndex, byteBuffer, bufferInfo, true);
-                                } catch (Exception e) {
-                                    FileLog.e(e);
-                                }
-                            });
+                            if (byteBuffer != null) {
+                                fileWriteQueue.postRunnable(() -> {
+                                    try {
+                                        mediaMuxer.writeSampleData(videoTrackIndex, byteBuffer, bufferInfo, true);
+                                    } catch (Exception e) {
+                                        FileLog.e(e);
+                                    }
+                                });
+                            }
                         } else if (videoTrackIndex == -5) {
                             if (outputMimeType.equals("video/hevc")) {
                                 throw new RuntimeException("need fix parsing csd data");
@@ -3286,13 +3288,15 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
                         bufferInfo.flags = audioBufferInfo.flags;
                         bufferInfo.presentationTimeUs = audioBufferInfo.presentationTimeUs;
                         ByteBuffer byteBuffer = AndroidUtilities.cloneByteBuffer(encodedData);
-                        fileWriteQueue.postRunnable(() -> {
-                            try {
-                                mediaMuxer.writeSampleData(audioTrackIndex, byteBuffer, bufferInfo, false);
-                            } catch (Exception e) {
-                                FileLog.e(e);
-                            }
-                        });
+                        if (byteBuffer != null) {
+                            fileWriteQueue.postRunnable(() -> {
+                                try {
+                                    mediaMuxer.writeSampleData(audioTrackIndex, byteBuffer, bufferInfo, false);
+                                } catch (Exception e) {
+                                    FileLog.e(e);
+                                }
+                            });
+                        }
                     }
                     audioEncoder.releaseOutputBuffer(encoderStatus, false);
                     if ((audioBufferInfo.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {

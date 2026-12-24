@@ -201,7 +201,8 @@ class ChatMessageLinkPreview {
                 cell.photoImage.setImageX(linkX + width - cell.photoImage.getImageWidth() - dp(6));
                 cell.photoImage.setImageY(smallImageStartY);
             } else {
-                cell.photoImage.setImageX(linkX + (cell.hasInvoicePreview ? -dp(6.3f) : dp(10)));
+                final float xInset = cell.documentAttachType == ChatMessageCell.DOCUMENT_ATTACH_TYPE_DOCUMENT && cell.drawPhotoImage ? dp(4) : 0;
+                cell.photoImage.setImageX(linkX + (cell.hasInvoicePreview ? -dp(6.3f) : dp(10)) + xInset);
                 cell.photoImage.setImageY(linkPreviewY);
             }
             if (cell.transitionParams != null && cell.transitionParams.animateSmallImage) {
@@ -543,7 +544,8 @@ class ChatMessageLinkPreview {
                 cell.photoImage.setImageX(linkX + width - cell.photoImage.getImageWidth() - dp(6));
                 cell.photoImage.setImageY(smallImageStartY);
             } else {
-                cell.photoImage.setImageX(linkX + (cell.hasInvoicePreview ? -dp(6.3f) : dp(10)));
+                final float xInset = cell.documentAttachType == ChatMessageCell.DOCUMENT_ATTACH_TYPE_DOCUMENT && cell.drawPhotoImage ? dp(4) : 0;
+                cell.photoImage.setImageX(linkX + (cell.hasInvoicePreview ? -dp(6.3f) : dp(10)) + xInset);
                 cell.photoImage.setImageY(linkPreviewY);
             }
             if (cell.transitionParams != null && cell.transitionParams.animateSmallImage) {
@@ -651,8 +653,14 @@ class ChatMessageLinkPreview {
             canvas.restore();
         }
         cell.drawVideoTimestamps(canvas, cell.linkLine.getColor());
-        cell.giveawayMessageCell.draw(canvas, cell.namesOffset, linkX, cell.resourcesProvider);
-        cell.giveawayResultsMessageCell.draw(canvas, cell.namesOffset, linkX, cell.resourcesProvider);
+        int giveawayMessageX = linkX;
+        int giveawayResultsX = linkX;
+        if (cell.isWidePostsBackground()) {
+            giveawayMessageX += Math.max(0, (width - cell.giveawayMessageCell.getMeasuredWidth()) / 2);
+            giveawayResultsX += Math.max(0, (width - cell.giveawayResultsMessageCell.getMeasuredWidth()) / 2);
+        }
+        cell.giveawayMessageCell.draw(canvas, cell.namesOffset, giveawayMessageX, cell.resourcesProvider);
+        cell.giveawayResultsMessageCell.draw(canvas, cell.namesOffset, giveawayResultsX, cell.resourcesProvider);
 
         if (cell.drawInstantView) {
             Drawable instantDrawable;
@@ -742,6 +750,10 @@ class ChatMessageLinkPreview {
                 }
             } else {
                 int instantY = startY + linkPreviewHeight + dp(cell.currentMessageObject.isUnsupported() ? -5 : 10);
+                int instantX = linkX;
+                if (cell.isWidePostsBackground() && cell.currentMessageObject.isGiveawayOrGiveawayResults()) {
+                    instantX += Math.max(0, (width - cell.instantWidth) / 2);
+                }
                 if (instantButtonLoading != null && !loading && !instantButtonLoading.isDisappeared() && !instantButtonLoading.isDisappearing()) {
                     instantButtonLoading.disappear();
                 }
@@ -753,7 +765,7 @@ class ChatMessageLinkPreview {
                     instantButtonLoading.reset();
                     instantButtonLoading.resetDisappear();
                 }
-                cell.instantButtonRect.set(linkX, instantY, linkX + cell.instantWidth, instantY + dp(36));
+                cell.instantButtonRect.set(instantX, instantY, instantX + cell.instantWidth, instantY + dp(36));
                 float scale = cell.instantButtonBounce.getScale(.02f);
                 boolean scaleRestore = scale != 1;
                 if (scaleRestore) {
@@ -762,7 +774,7 @@ class ChatMessageLinkPreview {
                 }
                 cell.selectorDrawableMaskType[0] = 0;
                 cell.createSelectorDrawable(0);
-                cell.selectorDrawable[0].setBounds(linkX, instantY, linkX + cell.instantWidth, instantY + dp(36));
+                cell.selectorDrawable[0].setBounds(instantX, instantY, instantX + cell.instantWidth, instantY + dp(36));
                 cell.selectorDrawable[0].draw(canvas);
                 if (instantButtonLoading != null && !instantButtonLoading.isDisappeared()) {
                     instantButtonLoading.setBounds(cell.instantButtonRect);
@@ -772,7 +784,7 @@ class ChatMessageLinkPreview {
                 }
                 canvas.drawRoundRect(cell.instantButtonRect, dp(6), dp(6), Theme.chat_instantViewButtonPaint);
                 if (cell.drawInstantViewType == 0) {
-                    cell.setDrawableBounds(instantDrawable, cell.instantTextLeftX + cell.instantTextX + linkX - dp(15), instantY + dp(11.5f), dp(9), dp(13));
+                    cell.setDrawableBounds(instantDrawable, cell.instantTextLeftX + cell.instantTextX + instantX - dp(15), instantY + dp(11.5f), dp(9), dp(13));
                     instantDrawable.setAlpha((int) (0xFF * alpha));
                     instantDrawable.draw(canvas);
                 } else if (cell.drawInstantViewType == 16) {
@@ -798,7 +810,7 @@ class ChatMessageLinkPreview {
                 }
                 if (cell.instantViewLayout != null) {
                     canvas.save();
-                    canvas.translate(linkX + cell.instantTextX, instantY + dp(10.5f));
+                    canvas.translate(instantX + cell.instantTextX, instantY + dp(10.5f));
                     cell.instantViewLayout.draw(canvas);
                     canvas.restore();
                 }
@@ -936,10 +948,10 @@ class ChatMessageLinkPreview {
                         if (cell.delegate != null) {
                             cell.delegate.didPressInstantButton(cell, cell.drawInstantViewType);
                         }
-                    } else if (cell.drawPhotoImage && (cell.documentAttachType == cell.DOCUMENT_ATTACH_TYPE_GIF || cell.documentAttachType == cell.DOCUMENT_ATTACH_TYPE_VIDEO || authorLayout == null && cell.titleLayout == null && cell.descriptionLayout == null && cell.siteNameLayout == null)) {
-                        if (cell.delegate != null) {
-                            cell.delegate.didPressImage(cell, cell.lastTouchX, cell.lastTouchY, true);
-                        }
+//                    } else if (cell.drawPhotoImage && (cell.documentAttachType == cell.DOCUMENT_ATTACH_TYPE_GIF || cell.documentAttachType == cell.DOCUMENT_ATTACH_TYPE_VIDEO || authorLayout == null && cell.titleLayout == null && cell.descriptionLayout == null && cell.siteNameLayout == null)) {
+//                        if (cell.delegate != null) {
+//                            cell.delegate.didPressImage(cell, cell.lastTouchX, cell.lastTouchY, true);
+//                        }
                     } else if (cell.currentMessageObject != null && !cell.currentMessageObject.preview) {
                         TLRPC.WebPage webPage = MessageObject.getMedia(cell.currentMessageObject.messageOwner).webpage;
                         if (webPage != null && !TextUtils.isEmpty(webPage.embed_url)/* && TextUtils.isEmpty(WebPlayerView.getYouTubeVideoId(webPage.embed_url))*/) {
@@ -948,7 +960,11 @@ class ChatMessageLinkPreview {
                             }
                         } else if (webPage != null) {
                             if (cell.delegate != null) {
-                                cell.delegate.didPressWebPage(cell, webPage, webPage.url, MessageObject.getMedia(cell.currentMessageObject.messageOwner).safe);
+                                if (cell.drawPhotoImage && cell.photoImage.isInsideImage(x, y)) {
+                                    cell.delegate.didPressImage(cell, cell.lastTouchX, cell.lastTouchY, false);
+                                } else {
+                                    cell.delegate.didPressWebPage(cell, webPage, webPage.url, MessageObject.getMedia(cell.currentMessageObject.messageOwner).safe);
+                                }
                             } else {
                                 Browser.openUrl(cell.getContext(), webPage.url);
                             }

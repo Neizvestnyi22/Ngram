@@ -37,6 +37,7 @@ public class NotificationCenter {
     private static int totalEvents = 1;
 
     public static final int didReceiveNewMessages = totalEvents++;
+    public static final int onUpdateLoginToken = totalEvents++;
     public static final int updateInterfaces = totalEvents++;
     public static final int dialogsNeedReload = totalEvents++;
     public static final int closeChats = totalEvents++;
@@ -135,7 +136,6 @@ public class NotificationCenter {
     public static final int didUpdatePollResults = totalEvents++;
     public static final int chatOnlineCountDidLoad = totalEvents++;
     public static final int videoLoadingStateChanged = totalEvents++;
-    public static final int newPeopleNearbyAvailable = totalEvents++;
     public static final int stopAllHeavyOperations = totalEvents++;
     public static final int startAllHeavyOperations = totalEvents++;
     public static final int stopSpoilers = totalEvents++;
@@ -323,6 +323,7 @@ public class NotificationCenter {
     public static final int proxySettingsChanged = totalEvents++;
     public static final int proxyCheckDone = totalEvents++;
     public static final int proxyChangedByRotation = totalEvents++;
+    public static final int proxyPingUpdated = totalEvents++;
     public static final int liveLocationsChanged = totalEvents++;
     public static final int newLocationAvailable = totalEvents++;
     public static final int liveLocationsCacheChanged = totalEvents++;
@@ -387,12 +388,32 @@ public class NotificationCenter {
     public static final int tlSchemeParseException = totalEvents++;
     public static final int memoryLeakFoundException = totalEvents++;
     public static final int callTabsVisibleToggled = totalEvents++;
+    public static final int contactsTabVisibleToggled = totalEvents++;
+    public static final int feedTabVisibleToggled = totalEvents++;
+    public static final int feedNeedReload = totalEvents++;
     public static final int contactsPermissionBadgeCheck = totalEvents++;
     public static final int guardBotDecisionResult = totalEvents++;
     public static final int webBrowserSettingsUpdate = totalEvents++;
     public static final int communityPendingRequestsUpdate = totalEvents++;
     public static final int communitySwitchedCollapsed = totalEvents++;
     public static final int aiChatStyleUpdated = totalEvents++; // [AI-ALWAYS] args: dialogId
+
+    public static int nowPlayingUpdated = totalEvents++;
+    public static int rolesUpdated = totalEvents++;
+    public static int servicesUpdated = totalEvents++;
+    public static int pluginsUpdated = totalEvents++;
+    public static int pluginIsNotResponding = totalEvents++;
+    public static int pluginSettingsRegistered = totalEvents++;
+    public static int pluginSettingsUnregistered = totalEvents++;
+    public static int pluginMenuItemsUpdated = totalEvents++;
+    public static int iconPackUpdated = totalEvents++;
+    public static int pillStackSettingsChanged = totalEvents++;
+    public static int pillStackLayoutChanged = totalEvents++;
+    public static int pluginsPySdkInfoChanged = totalEvents++;
+    public static int pluginAnalyzerUpdateChanged = totalEvents++;
+    public static int pluginCatalogUpdated = totalEvents++;
+    public static int playerColorsChanged = totalEvents++;
+    public static int exportStateChanged = totalEvents++;
 
     public static boolean alreadyLogged;
 
@@ -427,13 +448,13 @@ public class NotificationCenter {
             this.args = args;
         }
 
-        private int id;
-        private Object[] args;
+        private final int id;
+        private final Object[] args;
     }
 
-    private int currentAccount;
+    private final int currentAccount;
     private int currentHeavyOperationFlags;
-    private static volatile NotificationCenter[] Instance = new NotificationCenter[UserConfig.MAX_ACCOUNT_COUNT];
+    private static final NotificationCenter[] Instance = new NotificationCenter[UserConfig.MAX_ACCOUNT_COUNT];
     private static volatile NotificationCenter globalInstance;
 
     @UiThread
@@ -697,7 +718,7 @@ public class NotificationCenter {
         if (objects != null && !objects.isEmpty()) {
             for (int a = 0; a < objects.size(); a++) {
                 NotificationCenterDelegate obj = objects.get(a);
-                obj.didReceivedNotification(id, currentAccount, args);
+                if (obj != null) obj.didReceivedNotification(id, currentAccount, args);
             }
         }
         broadcasting--;
@@ -944,7 +965,7 @@ public class NotificationCenter {
         if (BuildVars.DEBUG_VERSION && !alreadyLogged) {
             if (objects.size() > 1000) {
                 alreadyLogged = true;
-                FileLog.e(new RuntimeException("Total observers more than 1000, need check for memory leak. " + id), true);
+                FileLog.e(new RuntimeException("Total observers more than 1000, need check for memory leak. " + id));
             }
         }
     }

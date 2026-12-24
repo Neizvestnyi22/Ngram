@@ -159,12 +159,6 @@ public class ReassignBoostBottomSheet extends BottomSheetWithRecyclerListView {
         fixNavigationBar();
         updateTitle();
         updateActionButton(false);
-        Bulletin.addDelegate(container, new Bulletin.Delegate() {
-            @Override
-            public int getTopOffset(int tag) {
-                return AndroidUtilities.statusBarHeight;
-            }
-        });
     }
 
     @Override
@@ -199,12 +193,23 @@ public class ReassignBoostBottomSheet extends BottomSheetWithRecyclerListView {
 
             }
         };
+
+        // fix official memory leak
+        Bulletin.addDelegate(container, new Bulletin.Delegate() {
+            @Override
+            public int getTopOffset(int tag) {
+                return AndroidUtilities.statusBarHeight;
+            }
+        });
     }
 
     @Override
     public void onDetachedFromWindow() {
         super.onDetachedFromWindow();
         timer.cancel();
+
+        // fix official memory leak
+        Bulletin.removeDelegate(container);
     }
 
     @Override

@@ -12,6 +12,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.collection.LongSparseArray;
 
+import com.exteragram.messenger.ExteraConfig;
+
 import org.telegram.SQLite.SQLiteCursor;
 import org.telegram.SQLite.SQLiteDatabase;
 import org.telegram.SQLite.SQLitePreparedStatement;
@@ -248,7 +250,7 @@ public class StoriesController {
     }
 
     public boolean hasStories(long dialogId) {
-        if (dialogId == 0) {
+        if (dialogId == 0 || ExteraConfig.getHideStories()) {
             return false;
         }
         if (hasUploadingStories(dialogId)) {
@@ -281,10 +283,21 @@ public class StoriesController {
     }
 
     public boolean hasStories() {
+        if (ExteraConfig.getHideStories()) {
+            return false;
+        }
         return (dialogListStories != null && dialogListStories.size() > 0) || hasSelfStories();
     }
 
     public void loadStories() {
+        if (ExteraConfig.getHideStories()) {
+            dialogListStories.clear();
+            hiddenListStories.clear();
+            allStoriesMap.clear();
+            loadingDialogsStories.clear();
+            NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.storiesUpdated);
+            return;
+        }
         if (firstLoad) {
             loadingFromDatabase = true;
             storiesStorage.getAllStories(allStories -> {
@@ -306,6 +319,10 @@ public class StoriesController {
     }
 
     public void loadHiddenStories() {
+        if (ExteraConfig.getHideStories()) {
+            hiddenListStories.clear();
+            return;
+        }
         if (hasMoreHidden) {
             loadFromServer(true);
         }
@@ -1794,7 +1811,7 @@ public class StoriesController {
     }
 
     public boolean hasHiddenStories() {
-        return !hiddenListStories.isEmpty();
+        return !hiddenListStories.isEmpty() && !ExteraConfig.getHideStories();
     }
 
     public void checkExpiredStories() {
@@ -2603,7 +2620,7 @@ public class StoriesController {
         return getStoryAlbumsList(dialogId, true);
     }
 
-    private StoriesCollections getStoryAlbumsList(long dialogId, boolean create) {
+    public StoriesCollections getStoryAlbumsList(long dialogId, boolean create) {
         StoriesCollections list = storiesCollections.get(dialogId);
         if (list == null && create) {
             storiesCollections.put(dialogId, list = new StoriesCollections(currentAccount, dialogId));
@@ -3450,7 +3467,7 @@ public class StoriesController {
             this.dialogId = dialogId;
             this.type = type;
             this.albumId = albumId;
-            this.destroyRunnable = () -> destroy.run(this);
+            this.destroyRunnable = destroy != null ? () -> destroy.run(this) : null;
 
             /*if (BuildConfig.DEBUG_PRIVATE_VERSION && type != TYPE_ALBUMS && albumId > 0 || type == TYPE_ALBUMS && albumId <= 0) {
                 throw new IllegalArgumentException();
@@ -4323,6 +4340,9 @@ public class StoriesController {
     }
 
     public boolean hasOnlySelfStories() {
+        if (ExteraConfig.getHideStories()) {
+            return false;
+        }
         return hasSelfStories() && (getDialogListStories().isEmpty() || (getDialogListStories().size() == 1 && DialogObject.getPeerDialogId(getDialogListStories().get(0).peer) == UserConfig.getInstance(currentAccount).clientUserId));
     }
 

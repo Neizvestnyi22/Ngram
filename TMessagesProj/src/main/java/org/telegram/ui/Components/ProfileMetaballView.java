@@ -22,6 +22,7 @@ import android.view.View;
 
 import androidx.annotation.RequiresApi;
 
+import com.exteragram.messenger.ExteraConfig;
 import com.google.zxing.common.detector.MathUtils;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -384,10 +385,13 @@ public class ProfileMetaballView extends View {
         float scaledRadius;
 
         if (!isBackward && !imageView.hasStories) {
-            imageView.setRoundRadiusCollapse(lerp(dp(22), radius, Utilities.clamp01((vr - dp(34)) / dp(6))));
+            var cornersRadius = ExteraConfig.getAvatarCorners(44);
+            imageView.setRoundRadiusCollapse(lerp(cornersRadius, radius, Utilities.clamp01((vr - dp(34)) / dp(6))));
+
             scaledRadius = vr / dp(22) * imageView.roundRadiusCollapse;
         } else {
-            scaledRadius = vr / dp(21) * radius;
+            var cornersRadius = ExteraConfig.getAvatarCorners(42);
+            scaledRadius = vr / cornersRadius * radius;
         }
 
         if (createMetaballPath(r, vr, v)) {
