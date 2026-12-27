@@ -1,0 +1,15 @@
+name: Check the list
+on:
+  push:
+    branches: [catalogue]
+  pull_request:
+    branches: [catalogue]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: python check.py
+      - run: python -m unittest discover tests
