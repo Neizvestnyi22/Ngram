@@ -1,3 +1,7 @@
 {
-  "notices": []
+  "notices": [],
+  "update": {
+    "version": "4.3",
+    "text": "Тест"
+  }
 }
