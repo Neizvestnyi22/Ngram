@@ -356,7 +356,7 @@ NgramIconGold|Gold|Золото|Золото
 NgramPluginFromFile|Install from file|Установить из файла|Встановити з файлу
 NgramPluginWrongFile|This is not a plugin. exteraGram plugins are files that end in .plugin|Это не плагин. Плагины exteraGram — это файлы с расширением .plugin|Це не плагін. Плагіни exteraGram — це файли з розширенням .plugin
 NgramClipsSave|Save to Saved Messages|Сохранить в Избранное|Зберегти в Збережене
-NgramClipsFast|2× speed|Скорость 2×|Швидкість 2×
+NgramClipsFast|%1$s× speed|Скорость %1$s×|Швидкість %1$s×
 NgramClipsMore|More|Ещё|Ще
 NgramClipsLess|Less|Свернуть|Згорнути
 NgramClipsWrite|Write a comment…|Написать комментарий…|Написати коментар…
@@ -390,9 +390,8 @@ NgramClipsHideSeen|Hide what I have watched|Скрывать просмотре�
 NgramClipsHideSeenInfo|In “For you” only|Только во вкладке «Для вас»|Лише у вкладці «Для вас»
 NgramClipsLength|Longest video|Самое длинное видео|Найдовше відео
 NgramClipsMinutes|%1$d min|%1$d мин|%1$d хв
-NgramClipsAnyLength|Any|Любое|Будь-яке
+NgramClipsAnyLength|Any|Не важно|Не важливо
 NgramClipsPlayback|Playback|Воспроизведение|Відтворення
-NgramClipsAutoNext|Go to the next clip at the end|В конце переходить к следующему|Наприкінці переходити до наступного
 NgramClipsStartMuted|Without sound|Без звука|Без звуку
 NgramClipsPreload|Load the next video ahead|Загружать следующее видео заранее|Завантажувати наступне відео заздалегідь
 NgramClipsPreloadInfo|It starts at once, but uses a little more traffic|Начинается сразу, но тратит чуть больше трафика|Починається одразу, але витрачає трохи більше трафіку
@@ -438,7 +437,7 @@ NgramClipsLearnedNothing|Nothing yet. Watch a few clips.|Пока ничего. 
 NgramClipsForget|Forget everything|Забыть всё|Забути все
 NgramClipsForgetSure|Your taste and the list of watched clips will be deleted from this phone. This cannot be undone.|Ваши вкусы и список просмотренных клипов удалятся с этого телефона. Отменить это нельзя.|Ваші вподобання та список переглянутих кліпів видаляться з цього телефону. Скасувати це не можна.
 NgramClipsForgotten|The clips start from a clean slate|Клипы начинают с чистого листа|Кліпи починають з чистого аркуша
-NgramClipsDataInfo|All of it is kept only on this phone.|Всё это хранится только на этом телефоне.|Усе це зберігається лише на цьому телефоні.
+NgramClipsDataInfo|All of it is kept on this phone. It leaves it only if you turn on the sync or the copy of settings yourself.|Всё это хранится на телефоне. Наружу уходит, только если вы сами включите синхронизацию или копию настроек.|Усе це зберігається на телефоні. Назовні йде, лише якщо ви самі ввімкнете синхронізацію або копію налаштувань.
 NgramPostFilter|Post filters|Фильтры постов|Фільтри дописів
 NgramPostNoReposts|Hide reposts|Скрывать репосты|Приховувати репости
 NgramPostNoText|Hide posts without media|Скрывать посты без фото и видео|Приховувати дописи без фото й відео
@@ -446,3 +445,501 @@ NgramPostFilterInfo|They work on this phone, in the news and in the feed. Telegr
 NgramExperiments|Experiments|Эксперименты|Експерименти
 NgramRustNetwork|New network engine|Новый сетевой движок|Новий мережевий рушій
 NgramRustNetworkInfo|Telegram's own connection engine written in Rust. Telegram tests it in its beta versions. Works after a restart. If something loads worse, switch it off. After three failed starts in a row it switches off by itself.|Собственный движок Telegram для связи с серверами, написанный на Rust. Telegram проверяет его в своих бета-версиях. Работает после перезапуска. Если что-то стало загружаться хуже, выключите его. После трёх неудачных запусков подряд он выключится сам.|Власний рушій Telegram для зв'язку із серверами, написаний на Rust. Telegram перевіряє його у своїх бета-версіях. Працює після перезапуску. Якщо щось стало завантажуватися гірше, вимкніть його. Після трьох невдалих запусків поспіль він вимкнеться сам.
+NgramIos|iOS look and glass|Стиль iOS и стекло|Стиль iOS і скло
+NgramIosPreview|Drag the glass|Потяните стекло|Потягніть скло
+NgramIosOn|iOS look|Стиль iOS|Стиль iOS
+NgramIosOnInfo|Turns everything below on or off at once|Включает и выключает всё, что ниже, сразу|Вмикає й вимикає все, що нижче, одразу
+NgramIosGlass|Glass|Стекло|Скло
+NgramIosRefract|Refraction|Преломление|Заломлення
+NgramIosRefractInfo|The edges of the glass bend what is under them, like a real lens|Края стекла изгибают то, что под ними, как настоящая линза|Краї скла вигинають те, що під ними, як справжня лінза
+NgramIosAllow|Allow glass in power saving|Включить стекло всё равно|Дозволити скло в енергозбереженні
+NgramIosAllowInfo|Telegram has the glass turned off in the power saving settings, so it is not seen in the app yet.|Стекло выключено в настройках энергосбережения Telegram, поэтому в приложении его пока не видно.|Скло вимкнено в налаштуваннях енергозбереження Telegram, тому в застосунку його поки не видно.
+NgramIosGlassInfo|The glass takes some power. If the phone gets slow, turn the refraction off first.|Стекло расходует заряд. Если телефон тормозит, сначала выключите преломление.|Скло витрачає заряд. Якщо телефон гальмує, спершу вимкніть заломлення.
+NgramIosOldAndroid|Refraction needs Android 13 or newer. The motion and the layout work without it.|Для преломления нужен Android 13 или новее. Движение и раскладка работают и без него.|Для заломлення потрібен Android 13 або новіший. Рух і розкладка працюють і без нього.
+NgramIosBend|Bend|Изгиб|Вигин
+NgramIosRainbow|Rainbow at the edge|Радуга по краю|Веселка по краю
+NgramIosFrost|Frost|Матовость|Матовість
+NgramIosLight|Shine|Блик|Полиск
+NgramIosMotion|Motion|Движение|Рух
+NgramIosSprings|Springs|Пружины|Пружини
+NgramIosSpringsInfo|Glass swells under a finger, stretches after it and swings back|Стекло набухает под пальцем, тянется за ним и пружинит обратно|Скло набрякає під пальцем, тягнеться за ним і пружинить назад
+NgramIosStrength|Strength|Сила|Сила
+NgramIosDrop|Drop on the tabs|Капля на вкладках|Крапля на вкладках
+NgramIosDropInfo|The chosen tab is a drop of glass that can be dragged|Выбранная вкладка — капля стекла, её можно тянуть|Вибрана вкладка — крапля скла, її можна тягнути
+NgramIosLayout|Layout|Раскладка|Розкладка
+NgramIosTitles|Titles in the middle|Заголовки по центру|Заголовки по центру
+NgramIosChat|Chat header|Шапка чата|Шапка чату
+NgramIosChatInfo|The name is in the middle, the picture at the right opens the menu|Имя посередине, фото справа открывает меню|Ім’я посередині, фото праворуч відкриває меню
+NgramIosField|Message field|Поле сообщения|Поле повідомлення
+NgramIosFieldInfo|The clip and the microphone on round glass of their own, the smiley inside the field|Скрепка и микрофон на своих круглых стёклах, смайлик внутри поля|Скріпка й мікрофон на своїх круглих стеклах, смайлик усередині поля
+NgramIosCompose|New message in the header|Новое сообщение в шапке|Нове повідомлення в шапці
+NgramIosComposeInfo|Instead of the button at the bottom; hold it to post a story|Вместо кнопки внизу; удержание открывает историю|Замість кнопки внизу; утримання відкриває історію
+NgramIosSwitches|Switches|Переключатели|Перемикачі
+NgramIosLayoutInfo|The changes are seen when you leave this screen.|Изменения видны после выхода с этого экрана.|Зміни видно після виходу з цього екрана.
+NgramIosReset|Reset the sliders|Сбросить ползунки|Скинути повзунки
+NgramIosCredits|Based on Glisse|По мотивам Glisse|За мотивами Glisse
+NgramIosCreditsInfo|The optics of the glass and the numbers of the springs are taken from Glisse by Kelvin Zhang (MIT License).|Оптика стекла и параметры пружин взяты из Glisse, автор Kelvin Zhang (лицензия MIT).|Оптика скла та параметри пружин узяті з Glisse, автор Kelvin Zhang (ліцензія MIT).
+NgramClipsFindComment|Search in comments|Поиск в комментариях|Пошук у коментарях
+NgramClipsNothingFound|Nothing found|Ничего не нашлось|Нічого не знайдено
+NgramClipsLoadFailed|Could not load the comments. Tap to try again|Не удалось загрузить комментарии. Нажмите, чтобы повторить|Не вдалося завантажити коментарі. Натисніть, щоб повторити
+NgramClipsThreads|Answers under comments|Ответы под комментариями|Відповіді під коментарями
+NgramClipsShowAnswers|Show more answers: %1$d|Показать ещё ответы: %1$d|Показати ще відповіді: %1$d
+NgramClipsHideAnswers|Hide answers|Скрыть ответы|Сховати відповіді
+NgramClipsNewComments|New comments: %1$d|Новые комментарии: %1$d|Нові коментарі: %1$d
+NgramClipsEditing|Editing your comment|Изменение комментария|Редагування коментаря
+NgramClipsDeleteComment|Delete this comment for everyone?|Удалить этот комментарий у всех?|Видалити цей коментар для всіх?
+NgramClipsNotSent|Not sent|Не отправлено|Не надіслано
+NgramClipsCommentsWide|Open on the whole screen|Открывать на весь экран|Відкривати на весь екран
+NgramClipsQuickEmoji|Quick emoji above the field|Быстрые эмодзи над полем|Швидкі емодзі над полем
+NgramClipsWhyMood|Close to what you are watching now|Похоже на то, что вы смотрите сейчас|Схоже на те, що ви дивитеся зараз
+NgramClipsWhyNear|Similar to channels you like|Похоже на каналы, которые вам нравятся|Схоже на канали, які вам подобаються
+NgramClipsLessLikeDone|There will be fewer posts like this|Похожих постов станет меньше|Схожих дописів стане менше
+NgramClipsGoesOn|From %1$s|С места %1$s|З місця %1$s
+NgramClipsTurn|Turn on its side|Повернуть на весь экран|Повернути на весь екран
+NgramClipsLoopFrom|Repeat from here|Повторять отсюда|Повторювати звідси
+NgramClipsLoopTo|Repeat up to here|Повторять до этого места|Повторювати до цього місця
+NgramClipsLoopOff|Stop repeating the part|Не повторять отрезок|Не повторювати уривок
+NgramClipsFrame|Save this frame|Сохранить кадр|Зберегти кадр
+NgramClipsNoFrame|There is no picture yet|Картинки пока нет|Зображення ще немає
+NgramClipsViewing|Viewing|Просмотр|Перегляд
+NgramClipsSleep|Sleep timer|Таймер сна|Таймер сну
+NgramClipsSleepEnd|At the end of the clip|В конце этого клипа|Наприкінці цього кліпу
+NgramClipsSleepSet|The video will stop in %1$d min|Видео остановится через %1$d мин|Відео зупиниться через %1$d хв
+NgramClipsAsleep|Stopped by the sleep timer|Остановлено таймером сна|Зупинено таймером сну
+NgramClipsBreak|Time for a break?|Сделаем перерыв?|Зробимо перерву?
+NgramClipsBreakText|You have been watching for %1$d min in a row.|Вы смотрите клипы уже %1$d мин подряд.|Ви дивитеся кліпи вже %1$d хв поспіль.
+NgramClipsBreakTake|Finish|Закончить|Завершити
+NgramClipsBreakAfter|Offer a break|Предлагать перерыв|Пропонувати перерву
+NgramClipsFindMore|Find more|Найти ещё|Знайти ще
+NgramClipsOfChannel|Clips of this channel|Клипы этого канала|Кліпи цього каналу
+NgramClipsSimilar|Clips like these|Похожие клипы|Схожі кліпи
+NgramClipsSimilarTo|Like %1$s|Похоже на %1$s|Схоже на %1$s
+NgramClipsSearch|Search clips|Поиск клипов|Пошук кліпів
+NgramClipsSearchHint|For example: space, football, recipes|Например: космос, футбол, рецепты|Наприклад: космос, футбол, рецепти
+NgramClipsHistory|Watched|Просмотренное|Переглянуте
+NgramClipsAtLeast|from %1$s|от %1$s|від %1$s
+NgramClipsFollowers|Followers of the channel|Подписчики канала|Підписники каналу
+NgramClipsViews|Views of the post|Просмотры поста|Перегляди допису
+NgramClipsAge|Not older than|Не старше|Не старше ніж
+NgramClipsShape|Shape of the video|Форма видео|Форма відео
+NgramClipsUpright|vertical|вертикальные|вертикальні
+NgramClipsLying|horizontal|горизонтальные|горизонтальні
+NgramClipsShortest|Not shorter than|Не короче|Не коротше ніж
+NgramClipsAtEnd|At the end of a video|В конце видео|Наприкінці відео
+NgramClipsAtEndRepeat|repeat|повторять|повторювати
+NgramClipsAtEndNext|next clip|следующий клип|наступний кліп
+NgramClipsAtEndStop|stop|остановиться|зупинитися
+NgramClipsHoldRate|Speed while holding|Скорость при удержании|Швидкість під час утримання
+NgramClipsEdgeSeek|Double tap at the edge|Двойное касание у края|Подвійний дотик біля краю
+NgramClipsCaptionSize|Size of the description|Размер описания|Розмір опису
+NgramClipsCaptionLines|Lines of the description|Строк описания|Рядків опису
+NgramClipsCommentOrder|Order of comments|Порядок комментариев|Порядок коментарів
+NgramClipsNewest|newest first|сначала новые|спочатку нові
+NgramClipsOldest|oldest first|сначала старые|спочатку старі
+NgramClipsBest|popular first|популярные|популярні
+NgramClipsByTags|Search by hashtags too|Искать ещё и по хештегам|Шукати ще й за хештегами
+NgramClipsByTagsInfo|Without it channels are found by each other, by reposts and by their names|Без этого каналы находятся друг через друга, по репостам и по названиям|Без цього канали знаходяться один через одного, за репостами й за назвами
+NgramClipsStartAdded|Open on “My channels”|Открывать на «Мои каналы»|Відкривати на «Мої канали»
+NgramClipsCatalogue|Open list on GitHub|Открытый список на GitHub|Відкритий список на GitHub
+NgramClipsCatalogueOn|Use the list of channels|Использовать список каналов|Використовувати список каналів
+NgramClipsCatalogueNow|Update now|Обновить сейчас|Оновити зараз
+NgramClipsCatalogueInfo|The list is made by people. The app only downloads it, at most once an hour, and sends nothing about you.|Список составляют люди. Приложение только скачивает его, не чаще раза в час, и ничего о вас не отправляет.|Список складають люди. Застосунок лише завантажує його, не частіше ніж раз на годину, і нічого про вас не надсилає.
+NgramClipsMood|Follow the mood|Учитывать настроение|Враховувати настрій
+NgramClipsMoodInfo|What you have just been watching matters more|Важнее то, что вы смотрели только что|Важливіше те, що ви дивилися щойно
+NgramClipsLanguages|Languages of posts|Языки постов|Мови дописів
+NgramClipsLanguagesInfo|None chosen: any language. Posts without words are always shown.|Ничего не выбрано — любые языки. Посты без слов показываются всегда.|Нічого не вибрано — будь-які мови. Дописи без слів показуються завжди.
+NgramClipsIncognito|Incognito|Инкогнито|Інкогніто
+NgramClipsIncognitoInfo|What you watch is not remembered and does not change the feed|Просмотры не запоминаются и не меняют ленту|Перегляди не запам’ятовуються й не змінюють стрічку
+NgramClipsStats|How much you watch|Сколько вы смотрите|Скільки ви дивитеся
+NgramClipsStatsToday|Today|Сегодня|Сьогодні
+NgramClipsStatsWeek|7 days|За 7 дней|За 7 днів
+NgramClipsStatsMonth|30 days|За 30 дней|За 30 днів
+NgramClipsStatsLine|%1$s, clips: %2$d|%1$s, клипов: %2$d|%1$s, кліпів: %2$d
+NgramClipsResume|Go on from the same place|Продолжать с того же места|Продовжувати з того самого місця
+NgramClipsResumeInfo|For videos longer than 40 seconds|Для видео длиннее 40 секунд|Для відео, довших за 40 секунд
+NgramClipsKeepSpeed|Remember the speed|Запоминать скорость|Запам’ятовувати швидкість
+NgramClipsWifiPreload|Load ahead on Wi-Fi only|Загружать заранее только по Wi‑Fi|Завантажувати заздалегідь лише через Wi‑Fi
+NgramClipsSaver|Save mobile data|Экономить мобильный трафик|Заощаджувати мобільний трафік
+NgramClipsSaverInfo|Without Wi-Fi videos are played in lower quality, if the channel has it|Без Wi‑Fi видео идут в низком качестве, если оно есть у канала|Без Wi‑Fi відео відтворюються в нижчій якості, якщо вона є в каналу
+NgramClipsGestures|Gestures|Жесты|Жести
+NgramClipsGesturesInfo|Two fingers enlarge the picture while they are held.|Двумя пальцами картинку можно увеличить, пока они на экране.|Двома пальцями зображення можна збільшити, доки вони на екрані.
+NgramClipsZoom|Enlarge with two fingers|Увеличивать двумя пальцами|Збільшувати двома пальцями
+NgramClipsCare|Rest|Отдых|Відпочинок
+NgramClipsNight|Dim at night|Затемнять ночью|Затемнювати вночі
+NgramClipsNightInfo|From 22:00 to 7:00|С 22:00 до 7:00|З 22:00 до 7:00
+NgramClipsLeftHanded|Buttons on the left|Кнопки слева|Кнопки ліворуч
+NgramClipsSaveButton|“Save” button|Кнопка «Сохранить»|Кнопка «Зберегти»
+NgramClipsShareButton|“Share” button|Кнопка «Поделиться»|Кнопка «Поділитися»
+NgramClipsProgress|Progress line|Полоса прогресса|Смуга прогресу
+NgramClipsAtEndTwice|play twice, then the next one|два раза, потом следующий|двічі, потім наступний
+NgramClipsPeople|Channels that people recommend|Каналы, которые советуют люди|Канали, які радять люди
+NgramClipsPeopleInfo|The app matches the recommendations with your tastes on your phone|Приложение сверяет советы с вашими вкусами прямо на телефоне|Застосунок звіряє поради з вашими вподобаннями просто на телефоні
+NgramClipsCollections|Collections and topics|Подборки и темы|Добірки й теми
+NgramClipsCollectionsChosen|Collections|Подборки|Добірки
+NgramClipsNew|New channels|Новые каналы|Нові канали
+NgramClipsRecommend|Recommend channels|Посоветовать каналы|Порадити канали
+NgramClipsRecommendInfo|There are %1$d channels on the list. It is counted again every two hours from what people have sent.|В списке каналов: %1$d. Раз в два часа он пересчитывается по тому, что прислали люди.|Каналів у списку: %1$d. Раз на дві години він перераховується за тим, що надіслали люди.
+NgramClipsRecommendHow|Tick the public channels worth watching for others too. Nothing is ticked for you, and nothing is sent by itself.|Отметьте открытые каналы, которые стоит посмотреть и другим. Заранее ничего не отмечено, и само ничего не отправляется.|Позначте відкриті канали, які варто подивитися й іншим. Заздалегідь нічого не позначено, і саме нічого не надсилається.
+NgramClipsRecommendNone|You do not follow any public channels yet|Вы пока не подписаны на открытые каналы|Ви поки не підписані на відкриті канали
+NgramClipsRecommendGo|Continue on GitHub|Продолжить на GitHub|Продовжити на GitHub
+NgramClipsRecommendHold|Hold a channel to change its topic.|Удерживайте канал, чтобы сменить тему.|Утримуйте канал, щоб змінити тему.
+NgramClipsRecommendMost|No more than %1$d channels|Не больше %1$d каналов|Не більше %1$d каналів
+NgramClipsRecommendChoose|Tick at least one channel|Отметьте хотя бы один канал|Позначте хоча б один канал
+NgramClipsRecommendSure|A page on GitHub will open with the chosen channels: %1$d. You send it yourself. **Everybody will see the list under your GitHub name.** Close the page on GitHub later to take your voice back.|Откроется страница GitHub с выбранными каналами: %1$d. Отправите её вы сами. **Список увидят все, под вашим именем на GitHub.** Чтобы забрать голос, потом закройте эту запись на GitHub.|Відкриється сторінка GitHub із вибраними каналами: %1$d. Надішлете її ви самі. **Список побачать усі, під вашим іменем на GitHub.** Щоб забрати голос, потім закрийте цей запис на GitHub.
+NgramClipsAbout|Clips: %1$s|Клипы: %1$s|Кліпи: %1$s
+NgramClipsTopicMore|More: %1$s|Чаще: %1$s|Частіше: %1$s
+NgramClipsTopicLess|Less: %1$s|Реже: %1$s|Рідше: %1$s
+NgramClipsShowTopic|Topic above the channel name|Тема над названием канала|Тема над назвою каналу
+NgramClipsShowTopicInfo|Tap it to see more or less of this|Нажмите на неё, чтобы видеть такое чаще или реже|Натисніть на неї, щоб бачити таке частіше чи рідше
+NgramClipsShowWhy|Say why a clip was chosen|Писать, почему выбран клип|Писати, чому вибрано кліп
+NgramClipsLiked|Clips you liked|Понравившиеся|Вподобані
+NgramClipsLater|Watch later|Смотреть позже|Дивитися пізніше
+NgramClipsLaterAdd|Watch later|Смотреть позже|Дивитися пізніше
+NgramClipsLaterRemove|Remove from “Watch later”|Убрать из «Смотреть позже»|Прибрати з «Дивитися пізніше»
+NgramClipsLaterAdded|Added. Find it in “Find more”|Добавлено. Список — в «Найти ещё»|Додано. Список — у «Знайти ще»
+NgramClipsLaterRemoved|Removed|Убрано|Прибрано
+NgramClipsGoBack|Bring back the previous feed|Вернуть прошлую ленту|Повернути попередню стрічку
+NgramClipsSaveAll|Save all to gallery: %1$d|Сохранить все в галерею: %1$d|Зберегти все в галерею: %1$d
+NgramClipsLinkAt|Copy link from %1$s|Ссылка с места %1$s|Посилання з місця %1$s
+NgramClipsSnooze|Hide the channel for 30 days|Скрыть канал на 30 дней|Приховати канал на 30 днів
+NgramClipsSnoozed|%1$s will come back in 30 days|%1$s вернётся через 30 дней|%1$s повернеться через 30 днів
+NgramClipsEnough|Enough for today?|Хватит на сегодня?|Досить на сьогодні?
+NgramClipsEnoughText|You wanted to watch clips for no more than %1$d min a day.|Вы хотели смотреть клипы не больше %1$d мин в день.|Ви хотіли дивитися кліпи не більше %1$d хв на день.
+NgramClipsEnoughMore|%1$d more min|Ещё %1$d мин|Ще %1$d хв
+NgramClipsDayLimit|Limit for a day|Предел на день|Межа на день
+NgramClipsQualityBest|the best|лучшее|найкраща
+NgramClipsQualityLight|light, less data|лёгкое, меньше трафика|легка, менше трафіку
+NgramClipsAhead|Clips to load in advance|Сколько клипов загружать заранее|Скільки кліпів завантажувати наперед
+NgramClipsKeepFeed|Open the feed at the same clip|Открывать ленту на том же клипе|Відкривати стрічку на тому самому кліпі
+NgramClipsKeepFeedInfo|If no more than half an hour has passed|Если прошло не больше получаса|Якщо минуло не більше пів години
+NgramClipsSwipe|Swipe left: clips of the channel|Смахивание влево: клипы канала|Змахування вліво: кліпи каналу
+NgramClipsVolume|Volume button turns the sound on|Кнопка громкости включает звук|Кнопка гучності вмикає звук
+NgramClipsHaptics|Vibrate on gestures|Вибрация при жестах|Вібрація під час жестів
+NgramClipsPack|Hide: %1$s|Скрывать: %1$s|Приховувати: %1$s
+NgramClipsClearHistory|Clear watch history|Очистить историю просмотров|Очистити історію переглядів
+NgramClipsClearHistorySure|The list of watched clips and searches will be gone. Your tastes will stay.|Список просмотренных клипов и поисков исчезнет. Вкусы останутся.|Список переглянутих кліпів і пошуків зникне. Вподобання залишаться.
+NgramClipsClearHistoryDone|History cleared|История очищена|Історію очищено
+NgramClipsStatsAverage|A day on average this week|В среднем за день на этой неделе|У середньому за день цього тижня
+NgramClipsLearnedAllChannels|Channels|Каналы|Канали
+NgramClipsForgetMood|Forget the mood|Забыть настроение|Забути настрій
+NgramClipsForgetMoodInfo|The last clips will not matter for what comes next. Everything else stays.|Последние клипы перестанут влиять на то, что будет дальше. Остальное сохранится.|Останні кліпи перестануть впливати на те, що буде далі. Решта збережеться.
+NgramClipsForgetMoodDone|Done: the feed starts with a clear head|Готово: лента начнёт с чистого листа|Готово: стрічка почне з чистого аркуша
+NgramClipsTasteMore|Show more often|Показывать чаще|Показувати частіше
+NgramClipsTasteLess|Show less often|Показывать реже|Показувати рідше
+NgramClipsTasteForget|Forget this|Забыть это|Забути це
+NgramServiceClips|Clips of the day|Клипы за день|Кліпи за день
+NgramClipsDigestLook|Worth a look|Стоит посмотреть|Варто подивитися
+NgramPrompter|Video Prompter|Видеосуфлёр|Відеосуфлер
+FtPrompter|Video Prompter|Видеосуфлёр|Відеосуфлер
+FtPrompterInfo|Type a text and hold the send button: it runs under the camera while you record a round video.|Напишите текст и удерживайте кнопку отправки: он побежит под камерой, пока вы записываете кружок.|Напишіть текст і утримуйте кнопку надсилання: він побіжить під камерою, поки ви записуєте кружечок.
+FtUnwrap|Unwrap screenshots|Распаковка скриншотов|Розпакування скриншотів
+FtUnwrapInfo|A button on a photo that shows a post, a TON address, a Wi-Fi network, a phone number or a place. It turns the photo into what it shows, only for you. The photo is read on the phone; Latin letters only.|Кнопка на фото, где виден пост, адрес TON, сеть Wi-Fi, номер телефона или место. Превращает фото в то, что на нём показано, только у вас. Фото читается на телефоне; только латинские буквы.|Кнопка на фото, де видно допис, адресу TON, мережу Wi-Fi, номер телефону або місце. Перетворює фото на те, що на ньому показано, лише у вас. Фото читається на телефоні; лише латинські літери.
+NgramUnwrapBadge|SCREENSHOT · UNWRAP|СКРИНШОТ · РАСПАКОВАТЬ|СКРИНШОТ · РОЗПАКУВАТИ
+NgramUnwrapHeader|Screenshot|Скриншот|Скриншот
+NgramUnwrapOriginal|View Original|Показать оригинал|Показати оригінал
+NgramUnwrapNothing|Couldn’t find the original|Не удалось найти оригинал|Не вдалося знайти оригінал
+NgramUnwrapJoin|JOIN|ПОДКЛЮЧИТЬСЯ|ПІДКЛЮЧИТИСЯ
+NgramUnwrapWallet|SEND IN WALLET|ОТПРАВИТЬ В КОШЕЛЬКЕ|НАДІСЛАТИ В ГАМАНЦІ
+NgramUnwrapMap|OPEN MAP|ОТКРЫТЬ КАРТУ|ВІДКРИТИ КАРТУ
+NgramUnwrapTon|TON wallet|Кошелёк TON|Гаманець TON
+NgramUnwrapPassword|Password: %1$s|Пароль: %1$s|Пароль: %1$s
+NgramUnwrapOpenNetwork|Network without a password|Сеть без пароля|Мережа без пароля
+NgramUnwrapCopied|Password copied|Пароль скопирован|Пароль скопійовано
+NgramInterpreter|Voice Translator|Голосовой переводчик|Голосовий перекладач
+FtInterpreterInfo|Speak in one language, and the phone shows and says it in another. Can also translate the captions of videos.|Говорите на одном языке, а телефон покажет и произнесёт это на другом. Может переводить и субтитры к видео.|Говоріть однією мовою, а телефон покаже й вимовить це іншою. Може перекладати й субтитри до відео.
+NgramInterpreterHint|Tap a microphone and speak.\nYour words will appear here in the other language.|Нажмите на микрофон и говорите.\nВаши слова появятся здесь на другом языке.|Натисніть на мікрофон і говоріть.\nВаші слова з’являться тут іншою мовою.
+NgramInterpreterSwap|Swap languages|Поменять языки местами|Поміняти мови місцями
+NgramInterpreterSpeak|Speak: %1$s|Говорить: %1$s|Говорити: %1$s
+NgramInterpreterCopy|Copy translation|Копировать перевод|Копіювати переклад
+NgramInterpreterCopySaid|Copy what was said|Копировать сказанное|Копіювати сказане
+NgramInterpreterDeaf|This phone can’t recognize this language: %1$s|Телефон не умеет распознавать этот язык: %1$s|Телефон не вміє розпізнавати цю мову: %1$s
+NgramInterpreterFailed|Couldn’t recognize the speech|Не удалось распознать речь|Не вдалося розпізнати мовлення
+NgramInterpreterNoTranslation|No translation. Check the connection.|Нет перевода. Проверьте связь.|Немає перекладу. Перевірте зв’язок.
+NgramInterpreterMute|This phone has no voice for this language: %1$s|В телефоне нет голоса для этого языка: %1$s|У телефоні немає голосу для цієї мови: %1$s
+NgramInterpreterAloud|Say the translation|Произносить перевод|Вимовляти переклад
+NgramInterpreterTurns|Listen to the answer by itself|Сразу слушать ответ|Одразу слухати відповідь
+NgramInterpreterLarge|Large text|Крупный текст|Великий текст
+NgramInterpreterRate|Voice speed: %1$s|Скорость голоса: %1$s|Швидкість голосу: %1$s
+NgramInterpreterRateTitle|Voice speed|Скорость голоса|Швидкість голосу
+NgramInterpreterCaptions|Video captions: %1$s|Субтитры видео: %1$s|Субтитри відео: %1$s
+NgramInterpreterCaptionsOff|As spoken|Как в видео|Як у відео
+NgramInterpreterModels|Recognition languages|Языки распознавания|Мови розпізнавання
+NgramInterpreterLanguage|Language|Язык|Мова
+NgramInterpreterClear|Clear|Очистить|Очистити
+NgramInterpreterPrivacy|Where the words go|Куда уходят слова|Куди йдуть слова
+NgramInterpreterPrivacyIn|Speech is recognized on this phone.|Речь распознаётся на этом телефоне.|Мовлення розпізнається на цьому телефоні.
+NgramInterpreterPrivacyOut|For at least one of these languages the speech is recognized by the service of the phone, which may use the Internet.|Хотя бы для одного из этих языков речь распознаёт служба телефона, и она может использовать интернет.|Принаймні для однієї з цих мов мовлення розпізнає служба телефону, і вона може використовувати інтернет.
+NgramInterpreterPrivacyText|The text is translated by the service chosen in the translator settings and is sent to it. The talk is not saved.|Текст переводит служба, выбранная в настройках переводчика, и он отправляется ей. Разговор не сохраняется.|Текст перекладає служба, вибрана в налаштуваннях перекладача, і він надсилається їй. Розмова не зберігається.
+NgramSync|Sync|Синхронизация|Синхронізація
+NgramSyncOld|Sync needs Android 8 or newer.|Для синхронизации нужен Android 8 или новее.|Для синхронізації потрібен Android 8 або новіший.
+NgramSyncSignIn|Sign in with GitHub|Войти через GitHub|Увійти через GitHub
+NgramSyncToken|Connect GitHub|Подключить GitHub|Підключити GitHub
+NgramSyncTokenInfo|Create a token with the only permission “gist” and paste it here. It is kept encrypted on this phone and is sent only to GitHub.|Создайте токен с единственным разрешением «gist» и вставьте его сюда. Он хранится на этом телефоне в зашифрованном виде и отправляется только в GitHub.|Створіть токен з єдиним дозволом «gist» і вставте його сюди. Він зберігається на цьому телефоні в зашифрованому вигляді й надсилається лише до GitHub.
+NgramTokenOpen|Open GitHub|Открыть GitHub|Відкрити GitHub
+NgramTokenStep1|1. Press the button. A page opens where everything is already filled in. Sign in to GitHub if it asks.|1. Нажмите кнопку. Откроется страница, где всё уже заполнено. Если GitHub попросит, войдите в свой аккаунт.|1. Натисніть кнопку. Відкриється сторінка, де все вже заповнено. Якщо GitHub попросить, увійдіть у свій акаунт.
+NgramTokenStep2|2. Scroll the page to the very bottom and press the green “Generate token” button. Change nothing else.|2. Прокрутите страницу в самый низ и нажмите зелёную кнопку «Generate token». Больше ничего не меняйте.|2. Прокрутіть сторінку в самий низ і натисніть зелену кнопку «Generate token». Більше нічого не змінюйте.
+NgramTokenStep2Panel|2. Find “Repository access”, choose “Only select repositories” and pick Ngram in the list. Then press the green “Generate token” button at the bottom and confirm.|2. Найдите «Repository access», выберите «Only select repositories» и отметьте в списке Ngram. Потом внизу нажмите зелёную кнопку «Generate token» и подтвердите.|2. Знайдіть «Repository access», виберіть «Only select repositories» і позначте у списку Ngram. Потім унизу натисніть зелену кнопку «Generate token» і підтвердьте.
+NgramTokenStep3|3. GitHub shows a long line that begins with %1$s. Press the copy icon next to it, come back here and press:|3. GitHub покажет длинную строку, которая начинается с %1$s. Нажмите рядом с ней значок копирования, вернитесь сюда и нажмите:|3. GitHub покаже довгий рядок, який починається з %1$s. Натисніть поруч із ним значок копіювання, поверніться сюди й натисніть:
+NgramTokenPaste|Paste and connect|Вставить и подключить|Вставити й підключити
+NgramTokenNone|There is no token in the clipboard. Press the copy icon on GitHub and come back.|В буфере обмена нет токена. Нажмите на GitHub значок копирования и вернитесь.|У буфері обміну немає токена. Натисніть на GitHub значок копіювання й поверніться.
+NgramTokenOther|This token is for something else. Press “Open GitHub” here and create a new one.|Это токен для другого. Нажмите здесь «Открыть GitHub» и создайте новый.|Це токен для іншого. Натисніть тут «Відкрити GitHub» і створіть новий.
+NgramTokenNoRight|The token cannot write to the Ngram repository. Create a new one and pick Ngram in step 2.|Этому токену нельзя писать в репозиторий Ngram. Создайте новый и на шаге 2 отметьте Ngram.|Цьому токену не можна писати в репозиторій Ngram. Створіть новий і на кроці 2 позначте Ngram.
+NgramTokenByHand|Enter by hand|Ввести вручную|Ввести вручну
+NgramTokenSafe|The token is kept encrypted on this phone and sent only to GitHub. Once connected, it is erased from the clipboard. Do not show it to anyone.|Токен хранится на этом телефоне в зашифрованном виде и отправляется только в GitHub. После подключения он стирается из буфера обмена. Никому его не показывайте.|Токен зберігається на цьому телефоні в зашифрованому вигляді й надсилається лише в GitHub. Після підключення він стирається з буфера обміну. Нікому його не показуйте.
+NgramSyncTokenWrong|GitHub did not accept the token|GitHub не принял токен|GitHub не прийняв токен
+NgramSyncInfo|Your topics, tastes, watch history and Ngram settings will be the same on all your phones. They are kept in a secret gist of your own GitHub account and are encrypted before they leave the phone. Ngram gets access to all your gists: GitHub has no narrower permission.|Ваши темы, вкусы, история просмотра и настройки Ngram будут одинаковыми на всех ваших телефонах. Они лежат в секретном Gist вашего аккаунта GitHub и шифруются ещё на телефоне. Ngram получит доступ ко всем вашим Gist: более узкого разрешения у GitHub нет.|Ваші теми, смаки, історія перегляду й налаштування Ngram будуть однаковими на всіх ваших телефонах. Вони лежать у секретному Gist вашого акаунта GitHub і шифруються ще на телефоні. Ngram отримає доступ до всіх ваших Gist: вужчого дозволу GitHub не має.
+NgramSyncPassword|Set the sync password|Задать пароль синхронизации|Задати пароль синхронізації
+NgramSyncPasswordInfo|At least 8 characters, the same on all phones. Nobody else knows it: if you forget it, the copy on GitHub can’t be opened, but the settings on the phone stay.|Не меньше 8 знаков, одинаковый на всех телефонах. Его не знает никто, кроме вас: если забудете, копию на GitHub не открыть, но настройки на телефоне останутся.|Щонайменше 8 знаків, однаковий на всіх телефонах. Його не знає ніхто, крім вас: якщо забудете, копію на GitHub не відкрити, але налаштування на телефоні залишаться.
+NgramSyncNow|Sync now|Синхронизировать сейчас|Синхронізувати зараз
+NgramSyncItself|Sync automatically|Синхронизировать автоматически|Синхронізувати автоматично
+NgramSyncWhat|Topics, tastes and history of the clips, feed settings, Ngram features and look, word bans, translator settings. Messages, drafts, AI keys and the Telegram account are never copied.|Темы, вкусы и история клипов, настройки ленты, функции и оформление Ngram, запреты слов, настройки переводчика. Сообщения, черновики, ключи ИИ и аккаунт Telegram не копируются никогда.|Теми, смаки та історія кліпів, налаштування стрічки, функції та вигляд Ngram, заборони слів, налаштування перекладача. Повідомлення, чернетки, ключі ШІ та акаунт Telegram не копіюються ніколи.
+NgramSyncShow|Open my gists|Открыть мои Gist|Відкрити мої Gist
+NgramSyncWipe|Delete the copy from GitHub|Удалить копию с GitHub|Видалити копію з GitHub
+NgramSyncWipeInfo|The encrypted copy will be deleted from your GitHub for good. The settings on this phone stay.|Зашифрованная копия будет удалена из вашего GitHub навсегда. Настройки на этом телефоне останутся.|Зашифровану копію буде видалено з вашого GitHub назавжди. Налаштування на цьому телефоні залишаться.
+NgramSyncSignOut|Sign out (%1$s)|Выйти (%1$s)|Вийти (%1$s)
+NgramSyncSignOutInfo|After signing out the copy stays on GitHub. The access itself can be taken back in the GitHub settings.|После выхода копия останется на GitHub. Сам доступ можно отозвать в настройках GitHub.|Після виходу копія залишиться на GitHub. Сам доступ можна відкликати в налаштуваннях GitHub.
+NgramSyncCode|Enter this code on the GitHub page. It will be copied when you open the page.|Введите этот код на странице GitHub. Он скопируется, когда вы откроете страницу.|Введіть цей код на сторінці GitHub. Він скопіюється, коли ви відкриєте сторінку.
+NgramSyncCodeOpen|Open GitHub|Открыть GitHub|Відкрити GitHub
+NgramSyncDone|Everything is up to date|Всё синхронизировано|Усе синхронізовано
+NgramSyncWrong|Wrong password: it does not open the copy on GitHub|Неверный пароль: копия на GitHub им не открывается|Неправильний пароль: копія на GitHub ним не відкривається
+NgramSyncNoNetwork|No connection to GitHub|Нет связи с GitHub|Немає зв’язку з GitHub
+NgramSyncAgain|Sign in to GitHub again|Войдите в GitHub ещё раз|Увійдіть у GitHub ще раз
+NgramSyncFailed|Couldn’t sync. Try again later.|Не удалось синхронизировать. Попробуйте позже.|Не вдалося синхронізувати. Спробуйте пізніше.
+NgramCaptions|Captions and translation|Субтитры и перевод|Субтитри й переклад
+NgramCaptionsTranslate|Caption language|Язык субтитров|Мова субтитрів
+NgramCaptionsNone|Off|Выключены|Вимкнено
+NgramCaptionsSilent|No speech in a language the phone can recognize|Нет речи на языке, который телефон умеет распознавать|Немає мовлення мовою, яку телефон уміє розпізнавати
+NgramCaptionsAbout|Speech is recognized on the phone; the model of its language is downloaded once. For a translation, the words are sent to the service chosen in the translator settings.|Речь распознаётся на телефоне, модель языка загружается один раз. Для перевода слова отправляются службе, выбранной в настройках переводчика.|Мовлення розпізнається на телефоні, модель мови завантажується один раз. Для перекладу слова надсилаються службі, вибраній у налаштуваннях перекладача.
+FtNoticesInfo|News from the author: new versions and important notices|Новости от автора: новые версии и важные объявления|Новини від автора: нові версії та важливі оголошення
+NgramFeatureBroken|Temporarily off: a fault was found. It will come back by itself once it is repaired|Временно отключено: нашлась неисправность. Включится само, когда её исправят|Тимчасово вимкнено: знайдено несправність. Увімкнеться само, коли її виправлять
+NgramNotice|Ngram news|Новости Ngram|Новини Ngram
+NgramService|Service channel|Служебный канал|Службовий канал
+NgramServiceInfo|A private channel in your account where Ngram writes about itself: new versions, notices, faults, clips of the day. Only you see it. When it is off, the channel stays, and you can delete it like any other|Закрытый канал в вашем аккаунте, куда Ngram пишет о себе: новые версии, объявления, сбои, клипы за день. Его видите только вы. Если выключить, канал останется, удалить его можно как любой другой|Закритий канал у вашому акаунті, куди Ngram пише про себе: нові версії, оголошення, збої, кліпи за день. Його бачите лише ви. Якщо вимкнути, канал залишиться, видалити його можна як будь-який інший
+NgramServiceSure|Ngram will create a private channel in your account and write there without sound. Fault reports hold only the lines of the code and the model of the phone, no messages|Ngram создаст в вашем аккаунте закрытый канал и будет писать туда без звука. В отчётах о сбоях есть только строки кода и модель телефона, сообщений в них нет|Ngram створить у вашому акаунті закритий канал і писатиме туди без звуку. У звітах про збої є лише рядки коду та модель телефону, повідомлень у них немає
+NgramServiceName|Ngram Service|Ngram · служебный|Ngram · службовий
+NgramServiceAbout|Ngram writes here about itself: versions, notices, faults|Здесь Ngram пишет о себе: версии, объявления, сбои|Тут Ngram пише про себе: версії, оголошення, збої
+NgramServiceHello|The channel is ready. Ngram %1$s is installed|Канал готов. Установлен Ngram %1$s|Канал готовий. Встановлено Ngram %1$s
+NgramServiceOpen|Open the channel|Открыть канал|Відкрити канал
+NgramServiceVersions|New versions|Новые версии|Нові версії
+NgramServiceNotices|Notices of Ngram|Объявления Ngram|Оголошення Ngram
+NgramServiceCrashes|Faults of the app|Сбои приложения|Збої застосунку
+NgramBadge|%1$s has a badge of Ngram|У %1$s есть бейдж Ngram|У %1$s є бейдж Ngram
+NgramBadgeTeam|Ngram team|Команда Ngram|Команда Ngram
+NgramBadgeFounder|Founder of Ngram|Основатель Ngram|Засновник Ngram
+NgramBadgeDeveloper|Developer|Разработчик|Розробник
+NgramBadgeTester|Tester|Тестировщик|Тестувальник
+NgramBadgeHunter|Bug hunter|Охотник за багами|Мисливець за багами
+NgramBadgeDesigner|Designer|Дизайнер|Дизайнер
+NgramBadgeTranslator|Translator|Переводчик|Перекладач
+NgramBadgePlugins|Plugin author|Автор плагинов|Автор плагінів
+NgramBadgeModerator|Moderator|Модератор|Модератор
+NgramBadgeHelper|Helper|Помощник|Помічник
+NgramBadgeSupporter|Supports the project|Поддерживает проект|Підтримує проєкт
+NgramBadgeFriend|Friend of the project|Друг проекта|Друг проєкту
+NgramBadgeVip|VIP|VIP|VIP
+NgramBadgeLegend|Legend|Легенда|Легенда
+NgramBadgeBlogger|Blogger|Блогер|Блогер
+NgramBadgeVeteran|With us from the first versions|С нами с первых версий|З нами з перших версій
+NgramBadgeActive|Active member|Активный участник|Активний учасник
+NgramBadgeMusician|Musician|Музыкант|Музикант
+NgramBadgeNoText|no caption|без подписи|без підпису
+NgramAdmin|Ngram admin panel|Админка Ngram|Адмінка Ngram
+NgramAdminBadges|Badges|Бейджи|Бейджі
+NgramAdminBadgesInfo|Everyone who uses Ngram sees a badge next to the name. The list with IDs is public. It reaches everybody within an hour or so|Бейдж рядом с именем видят все, у кого установлен Ngram. Список с ID открытый. До всех доходит примерно за час|Бейдж поруч з ім’ям бачать усі, у кого встановлено Ngram. Список з ID відкритий. До всіх доходить приблизно за годину
+NgramAdminBadgeGive|Give to someone from the chats|Выдать кому-то из чатов|Видати комусь із чатів
+NgramAdminBadgeName|Give by name or ID|Выдать по имени или ID|Видати за ім’ям або ID
+NgramAdminBadgeNameInfo|@username, a link or a number, several with commas. The ID of a channel or a group begins with a minus|@имя, ссылка или число, можно несколько через запятую. ID канала или группы начинается с минуса|@ім’я, посилання або число, можна кілька через кому. ID каналу чи групи починається з мінуса
+NgramAdminBadgeEmoji|Any emoji of Telegram…|Любой эмодзи Telegram…|Будь-який емодзі Telegram…
+NgramAdminBadgeText|A caption of your own, if the ready one does not fit. {name} is replaced with the name|Своя подпись, если готовая не подходит. {name} заменится на имя|Власний підпис, якщо готовий не підходить. {name} заміниться на ім’я
+NgramAdminBadgeEdit|Tap the badge to choose an emoji. The caption is shown when the badge is tapped|Нажмите на бейдж, чтобы выбрать эмодзи. Подпись видна при нажатии на бейдж|Натисніть на бейдж, щоб вибрати емодзі. Підпис видно при натисканні на бейдж
+NgramAdminBadgeTake|Take the badge back|Забрать бейдж|Забрати бейдж
+NgramAdminNotices|Notices|Объявления|Оголошення
+NgramAdminNoticesInfo|A notice is shown once to everyone who uses Ngram and has not switched notices off|Объявление один раз увидят все, у кого установлен Ngram и не выключены объявления|Оголошення один раз побачать усі, у кого встановлено Ngram і не вимкнено оголошення
+NgramAdminNoticeNew|New notice|Новое объявление|Нове оголошення
+NgramAdminNoticeTitle|Title|Заголовок|Заголовок
+NgramAdminNoticeText|Text|Текст|Текст
+NgramAdminNoticeLink|The link has to begin with https://|Ссылка должна начинаться с https://|Посилання має починатися з https://
+NgramAdminNoticeSure|Show it to everyone who uses Ngram?|Показать всем, у кого установлен Ngram?|Показати всім, у кого встановлено Ngram?
+NgramAdminNoticePublish|Publish|Опубликовать|Опублікувати
+NgramAdminNoticeGone|Delete the notice? Those who have seen it have seen it|Удалить объявление? Те, кто его уже видел, его видели|Видалити оголошення? Ті, хто його вже бачив, його бачили
+NgramAdminOff|Switched off functions|Отключённые функции|Вимкнені функції
+NgramAdminOffInfo|If a function turns out to be broken, switch it off for everyone until the next version. Nobody can be made to switch a function on|Если функция сломалась, отключите её у всех до следующей версии. Включить что-то у других нельзя|Якщо функція зламалася, вимкніть її в усіх до наступної версії. Увімкнути щось в інших не можна
+NgramAdminOffSave|Apply for everyone|Применить для всех|Застосувати для всіх
+NgramAdminOffSure|These will stop working for everyone: %1$s|У всех перестанут работать: %1$s|У всіх перестануть працювати: %1$s
+NgramAdminOffNone|All functions will work again|Все функции снова заработают|Усі функції знову запрацюють
+NgramAdminChannels|Channels of the feed|Каналы для ленты|Канали для стрічки
+NgramAdminChannelsInfo|The open list from which “For you” in Clips takes channels. It is kept in the repository on GitHub|Открытый список, из которого «Для вас» в клипах берёт каналы. Хранится в репозитории на GitHub|Відкритий список, з якого «Для вас» у кліпах бере канали. Зберігається в репозиторії на GitHub
+NgramAdminChannelAdd|Add a channel|Добавить канал|Додати канал
+NgramAdminChannelAddInfo|A public channel and its language, for example ru. After that choose the topics|Открытый канал и его язык, например ru. Потом выберите темы|Відкритий канал і його мова, наприклад uk. Потім виберіть теми
+NgramAdminChannelLanguage|Language, two letters|Язык, две буквы|Мова, дві літери
+NgramAdminChannelTopic|Choose at least one topic|Выберите хотя бы одну тему|Виберіть хоча б одну тему
+NgramAdminChannelRemove|Remove the channel? It will not come back even if people recommend it.|Убрать канал? Он не вернётся, даже если его посоветуют люди.|Прибрати канал? Він не повернеться, навіть якщо його порадять люди.
+NgramAdminInfo|Only you and your helpers can write here, Telegram and GitHub check that. Changes reach everybody within about an hour|Писать сюда можете только вы и ваши помощники, это проверяют Telegram и GitHub. До всех изменения доходят примерно за час|Писати сюди можете лише ви та ваші помічники, це перевіряють Telegram і GitHub. До всіх зміни доходять приблизно за годину
+NgramAdminNumbers|Numbers from GitHub|Цифры с GitHub|Цифри з GitHub
+NgramAdminStars|Stars|Звёзды|Зірки
+NgramAdminIssues|Open issues|Открытые обращения|Відкриті звернення
+NgramAdminDownloadsAll|Downloads of all versions: %1$d|Скачиваний всех версий: %1$d|Завантажень усіх версій: %1$d
+NgramAdminHistory|History of changes on GitHub|История изменений на GitHub|Історія змін на GitHub
+NgramAdminToken|Connect GitHub|Подключить GitHub|Підключити GitHub
+NgramAdminTokenInfo|Needed for the channels of the feed and the number of downloads. If the data channel is private, others see badges and notices only through GitHub too|Нужно для каналов ленты и числа скачиваний. Если канал данных закрытый, бейджи и объявления доходят до других тоже только через GitHub|Потрібно для каналів стрічки та кількості завантажень. Якщо канал даних закритий, бейджі й оголошення доходять до інших теж лише через GitHub
+NgramAdminTokenAsk|Create a token for the Ngram repository only, with the Contents permission set to “Read and write”, and paste it here. It is kept encrypted on this phone|Создайте токен только для репозитория Ngram с правом Contents «Read and write» и вставьте его сюда. Он хранится на этом телефоне в зашифрованном виде|Створіть токен лише для репозиторію Ngram з правом Contents «Read and write» і вставте його сюди. Він зберігається на цьому телефоні в зашифрованому вигляді
+NgramAdminDone|Done|Готово|Готово
+NgramAdminNoRight|This account may not write here|У этого аккаунта нет права сюда писать|Цей акаунт не має права сюди писати
+NgramVaultName|Ngram data|Данные Ngram|Дані Ngram
+NgramVaultAbout|Badges and notices of the Ngram app. Written by the app, please do not edit by hand|Бейджи и объявления приложения Ngram. Сюда пишет приложение, не правьте вручную|Бейджі та оголошення застосунку Ngram. Сюди пише застосунок, не редагуйте вручну
+NgramVaultCreate|Create an open channel|Создать открытый канал|Створити відкритий канал
+NgramVaultCreateInfo|Think of a public name for the channel: without one the other copies of Ngram cannot read it|Придумайте каналу открытое имя: без него другие Ngram не смогут его прочитать|Придумайте каналу відкрите ім’я: без нього інші Ngram не зможуть його прочитати
+NgramVaultInfo|A public channel in your Telegram with IDs, badges, notices and switched off functions. The app writes there by itself, only you can change it, and every Ngram reads it without joining|Открытый канал в вашем Telegram, где лежат ID, бейджи, объявления и отключённые функции. Приложение пишет туда само, менять его можете только вы, а все Ngram читают его без подписки|Відкритий канал у вашому Telegram, де лежать ID, бейджі, оголошення та вимкнені функції. Застосунок пише туди сам, змінювати його можете лише ви, а всі Ngram читають його без підписки
+NgramVaultAddress|Copy the address of the channel|Скопировать адрес канала|Скопіювати адресу каналу
+NgramVaultAddressInfo|Until this address is built into Ngram, the badges are seen only on this phone|Пока этот адрес не встроен в Ngram, бейджи видны только на этом телефоне|Поки цю адресу не вбудовано в Ngram, бейджі видно лише на цьому телефоні
+NgramVaultName5|From 5 to 32 letters, digits and _, beginning with a letter|От 5 до 32 латинских букв, цифр и _, первой должна быть буква|Від 5 до 32 латинських літер, цифр і _, першою має бути літера
+NgramVaultTaken|This name is taken or not allowed|Это имя занято или не подходит|Це ім’я зайняте або не підходить
+NgramBadgeRow|Ngram badge|Бейдж Ngram|Бейдж Ngram
+NgramAdminBadgeTitle|Name of the badge|Название бейджа|Назва бейджа
+NgramAdminBadgeAbout|Description in the profile|Описание в профиле|Опис у профілі
+NgramAdminBadgeLink|Link (https://…), if needed|Ссылка (https://…), если нужна|Посилання (https://…), якщо потрібне
+NgramAdminBadgeWords|Name, description and link…|Название, описание и ссылка…|Назва, опис і посилання…
+NgramAdminBadgeGiven|Badge given|Выдан бейдж|Видано бейдж
+NgramAdminAtOnce|At once|Сразу|Одразу
+NgramAdminBadgeDays|For how many days, empty means forever|На сколько дней, пусто — навсегда|На скільки днів, порожньо — назавжди
+NgramAdminBadgeMemo|Remark for yourself, nobody else sees it|Пометка для себя, другие её не увидят|Примітка для себе, інші її не побачать
+NgramAdminBadgeOther|Another badge|Другой бейдж|Інший бейдж
+NgramAdminBadgesCount|People: %1$d, groups and channels: %2$d. Ending this week: %3$d, already over: %4$d|Людей: %1$d, групп и каналов: %2$d. Закончатся за неделю: %3$d, уже закончились: %4$d|Людей: %1$d, груп і каналів: %2$d. Закінчаться за тиждень: %3$d, уже закінчилися: %4$d
+NgramAdminChannelRemoved|Channel removed from the list|Канал убран из списка|Канал прибрано зі списку
+NgramAdminClean|Remove what has expired|Убрать просроченное|Прибрати прострочене
+NgramAdminCopy|Copy all data|Скопировать все данные|Скопіювати всі дані
+NgramAdminCopyId|Copy ID|Скопировать ID|Скопіювати ID
+NgramAdminCopyInfo|Pasting replaces everything: badges, notices and the rest. The journal can bring back what was there|Вставка заменит всё: бейджи, объявления и остальное. Вернуть прежнее можно в журнале|Вставка замінить усе: бейджі, оголошення та інше. Повернути попереднє можна в журналі
+NgramAdminData|Data and channel|Данные и канал|Дані та канал
+NgramAdminDownloaded|Downloads by version|Скачивания по версиям|Завантаження за версіями
+NgramAdminEnded|Badges that are over|Бейджи, срок которых вышел|Бейджі, строк яких минув
+NgramAdminEnding|Badges ending within three days|Бейджи, которые закончатся за три дня|Бейджі, що закінчаться за три дні
+NgramAdminEverybody|Everybody|Всем|Усім
+NgramAdminForever|For good|Навсегда|Назавжди
+NgramAdminForks|Forks|Копии проекта|Копії проєкту
+NgramAdminFound|Badges: %1$d, notices: %2$d, functions switched off: %3$d|Бейджей: %1$d, объявлений: %2$d, отключённых функций: %3$d|Бейджів: %1$d, оголошень: %2$d, вимкнених функцій: %3$d
+NgramAdminHelperAdd|Add a helper|Добавить помощника|Додати помічника
+NgramAdminHelperRemove|The panel will disappear for this person. Their rights in the channel and on GitHub have to be taken away separately|Панель у этого человека исчезнет. Права в канале и на GitHub заберите отдельно|Панель у цієї людини зникне. Права в каналі та на GitHub заберіть окремо
+NgramAdminHelpers|Helpers|Помощники|Помічники
+NgramAdminHelpersInfo|A helper is a person who also sees this panel. To change anything they need the right to post in the data channel and their own GitHub token|Помощник — это человек, который тоже видит эту панель. Чтобы что-то менять, ему нужны право писать в канал данных и свой токен GitHub|Помічник — це людина, яка теж бачить цю панель. Щоб щось змінювати, їй потрібні право писати в канал даних і власний токен GitHub
+NgramAdminJournal|Journal|Журнал|Журнал
+NgramAdminJournalEmpty|Nothing has been changed from this phone yet|С этого телефона ещё ничего не меняли|З цього телефона ще нічого не змінювали
+NgramAdminJournalInfo|The last 40 changes made on this phone. Tap one to bring back what was before it|Последние 40 изменений с этого телефона. Нажмите на любое, чтобы вернуть то, что было до него|Останні 40 змін із цього телефона. Натисніть на будь-яку, щоб повернути те, що було до неї
+NgramAdminKind|Own badge|Свой бейдж|Власний бейдж
+NgramAdminKindDelete|Delete this badge|Удалить этот бейдж|Видалити цей бейдж
+NgramAdminKindNew|Make a badge|Создать бейдж|Створити бейдж
+NgramAdminKinds|Own badges|Свои бейджи|Власні бейджі
+NgramAdminKindsInfo|Any emoji with your name and description. Change it here, and it changes for everybody who has it|Любой эмодзи со своим названием и описанием. Измените его здесь, и он изменится у всех, кому выдан|Будь-який емодзі зі своєю назвою та описом. Змініть його тут, і він зміниться в усіх, кому виданий
+NgramAdminLinkAdd|Add a link|Добавить ссылку|Додати посилання
+NgramAdminLinks|Official links|Официальные ссылки|Офіційні посилання
+NgramAdminLinksInfo|Everybody sees them in the settings of Ngram: a channel, a chat, a site|Их видят все в настройках Ngram: канал, чат, сайт|Їх бачать усі в налаштуваннях Ngram: канал, чат, сайт
+NgramAdminLook|What others see|Что видят другие|Що бачать інші
+NgramAdminLookInfo|Reads the data anew, as a phone without this panel does|Читает данные заново, как телефон без этой панели|Читає дані наново, як телефон без цієї панелі
+NgramAdminLookNothing|Others see nothing yet, or there is no network|Другие пока ничего не видят, или нет сети|Інші поки нічого не бачать, або немає мережі
+NgramAdminMany|Badge for %1$d at once|Бейдж сразу для %1$d|Бейдж одразу для %1$d
+NgramAdminNotFound|Not found: %1$s|Не нашлись: %1$s|Не знайдено: %1$s
+NgramAdminNotice|Notice|Объявление|Оголошення
+NgramAdminNoticeAgain|Show once more|Показать ещё раз|Показати ще раз
+NgramAdminNoticeButton|Link and button|Ссылка и кнопка|Посилання та кнопка
+NgramAdminNoticeDelete|Delete the notice|Удалить объявление|Видалити оголошення
+NgramAdminNoticeFrom|When to show|Когда показать|Коли показати
+NgramAdminNoticeFromInfo|In how many hours. Empty means at once|Через сколько часов. Пусто — сразу|Через скільки годин. Порожньо — одразу
+NgramAdminNoticeLanguages|Languages|Языки|Мови
+NgramAdminNoticeLanguagesInfo|Codes of languages with spaces, for example ru uk en. Empty means everybody|Коды языков через пробел, например ru uk en. Пусто — всем|Коди мов через пробіл, наприклад ru uk en. Порожньо — усім
+NgramAdminNoticeLoud|Window in the middle of the screen|Окно посередине экрана|Вікно посередині екрана
+NgramAdminNoticeLoudInfo|When off, the notice slides in below and goes away by itself|Если выключить, объявление выедет снизу и само уйдёт|Якщо вимкнути, оголошення виїде знизу й саме зникне
+NgramAdminNoticeUntil|When to remove|Когда убрать|Коли прибрати
+NgramAdminNoticeUntilInfo|In how many days. Empty means never|Через сколько дней. Пусто — никогда|Через скільки днів. Порожньо — ніколи
+NgramAdminNoticeVersions|Versions of Ngram|Версии Ngram|Версії Ngram
+NgramAdminNoticeVersionsInfo|From which version and up to which. Empty means any|С какой версии и по какую. Пусто — любая|З якої версії та по яку. Порожньо — будь-яка
+NgramAdminNoticeWrite|Write the text|Написать текст|Написати текст
+NgramAdminOffUntil|Repaired in version, for example 4.3|Исправлено в версии, например 4.3|Виправлено у версії, наприклад 4.3
+NgramAdminOffWhy|What is wrong, people will see it|Что случилось, это увидят люди|Що сталося, це побачать люди
+NgramAdminOpen|Open the profile|Открыть профиль|Відкрити профіль
+NgramAdminOver|Over|Закончилось|Закінчилося
+NgramAdminPaste|Paste data|Вставить данные|Вставити дані
+NgramAdminPasteWrong|There is no copied data of Ngram in the clipboard|В буфере обмена нет скопированных данных Ngram|У буфері обміну немає скопійованих даних Ngram
+NgramAdminPreview|Preview|Посмотреть, как выглядит|Переглянути, як виглядає
+NgramAdminPushed|Last change of the code|Последнее изменение кода|Остання зміна коду
+NgramAdminShown|Shown now|Показываются|Показуються
+NgramAdminUndo|Bring back|Вернуть как было|Повернути як було
+NgramAdminUndoSure|Everything will become as it was before this change, including what was changed later|Всё станет таким, как до этого изменения. То, что меняли позже, тоже вернётся назад|Усе стане таким, як до цієї зміни. Те, що змінювали пізніше, теж повернеться назад
+NgramAdminUnknown|This phone does not know this profile yet, open it in a chat first|Этот профиль телефону пока незнаком, сначала откройте его в чате|Цей профіль телефону поки незнайомий, спершу відкрийте його в чаті
+NgramAdminUntil|until %1$s|до %1$s|до %1$s
+NgramAdminUpdate|Request to update|Просьба обновиться|Прохання оновитися
+NgramAdminUpdateAsk|Ask to update to version|Попросить обновиться до версии|Попросити оновитися до версії
+NgramAdminUpdateInfo|Everybody with an older version sees a window with a button to download the new one. For urgent repairs|Все, у кого версия старее, увидят окно с кнопкой скачать новую. Для срочных исправлений|Усі, у кого версія старіша, побачать вікно з кнопкою завантажити нову. Для термінових виправлень
+NgramAdminUpdateStop|Stop asking|Больше не просить|Більше не просити
+NgramAdminWaiting|Waiting for their time|Ждут своего часа|Чекають свого часу
+NgramLinks|Ngram on the web|Ngram в сети|Ngram у мережі
+NgramUpdateNeeded|This version has a serious fault. Please install the new one|В этой версии серьёзная ошибка. Установите, пожалуйста, новую|У цій версії серйозна помилка. Встановіть, будь ласка, нову
+NgramReportClips|Clips watched|Просмотрено клипов|Переглянуто кліпів
+NgramReportFree|Free space|Свободно места|Вільно місця
+NgramReportMessages|Messages sent and received|Сообщений отправлено и получено|Повідомлень надіслано й отримано
+NgramReportMobile|Of it over mobile network|Из них через мобильную сеть|З них через мобільну мережу
+NgramReportOpened|Opened|Открытий|Відкриттів
+NgramReportStart|Time to start|Запуск занимает|Запуск триває
+NgramReportTime|Time in the app|Время в приложении|Час у застосунку
+NgramReportTopics|Favourite topics|Любимые темы|Улюблені теми
+NgramReportTraffic|Traffic|Трафик|Трафік
+NgramServiceAdmin|For the admin|Для администратора|Для адміністратора
+NgramServiceAndroid|The phone was updated: %1$s|Телефон обновился: %1$s|Телефон оновився: %1$s
+NgramServiceBackground|Android does not let Ngram work in the background, so messages may come late. Allow it in the battery settings of the app|Android не даёт Ngram работать в фоне, поэтому сообщения могут приходить с опозданием. Разрешите это в настройках батареи для приложения|Android не дає Ngram працювати у фоні, тому повідомлення можуть приходити із запізненням. Дозвольте це в налаштуваннях батареї для застосунку
+NgramServiceBackup|Weekly copy of the settings|Копия настроек раз в неделю|Копія налаштувань раз на тиждень
+NgramServiceBackupFile|Copy of the settings. Tap the file to restore them. Keys of AI services are not in it|Копия настроек. Чтобы вернуть их, нажмите на файл. Ключей от ИИ в нём нет|Копія налаштувань. Щоб повернути їх, натисніть на файл. Ключів від ШІ в ньому немає
+NgramServiceBackupInfo|The copy holds the settings of exteraGram and Ngram, your tastes and lists of clips, without messages, passwords and keys of AI services|В копии настройки exteraGram и Ngram, ваши вкусы и списки клипов. Сообщений, паролей и ключей от ИИ в ней нет|У копії налаштування exteraGram і Ngram, ваші вподобання та списки кліпів. Повідомлень, паролів і ключів від ШІ в ній немає
+NgramServiceBackupNow|Save the settings now|Сохранить настройки сейчас|Зберегти налаштування зараз
+NgramServiceBadge|%1$s has got a badge: %2$s|%1$s: выдан бейдж «%2$s»|%1$s: видано бейдж «%2$s»
+NgramServiceBadgeGone|%1$s no longer has a badge|%1$s: бейджа больше нет|%1$s: бейджа більше немає
+NgramServiceBadges|My badges|Мои бейджи|Мої бейджі
+NgramServiceBroken|Off because of a fault|Отключено из-за ошибки|Вимкнено через помилку
+NgramServiceEvery|Report every, days|Отчёт раз в столько дней|Звіт раз на стільки днів
+NgramServiceFeatures|Functions switched on and off|Включение и отключение функций|Увімкнення та вимкнення функцій
+NgramServiceHealth|State of the phone|Состояние телефона|Стан телефона
+NgramServiceInstalled|Installed|Установлены|Встановлено
+NgramServiceIsOff|Off|Выключен|Вимкнено
+NgramServiceIsOn|On|Включён|Увімкнено
+NgramServiceKeep|Delete messages older than, days|Удалять сообщения старше, дней|Видаляти повідомлення, старші за, днів
+NgramServiceKeepInfo|The pinned summary and the copy of the settings always stay|Закреплённая сводка и копия настроек остаются всегда|Закріплене зведення та копія налаштувань залишаються завжди
+NgramServiceNever|Never|Никогда|Ніколи
+NgramServiceNoCopy|There is no copy of the settings in the channel|В канале нет копии настроек|У каналі немає копії налаштувань
+NgramServiceNotifications|Notifications of Ngram are off in Android, new messages will not be seen|Уведомления Ngram выключены в Android, о новых сообщениях вы не узнаете|Сповіщення Ngram вимкнено в Android, про нові повідомлення ви не дізнаєтеся
+NgramServiceOff|Switched off|Выключено|Вимкнено
+NgramServiceOn|Switched on|Включено|Увімкнено
+NgramServicePluginFault|With a fault|С ошибкой|З помилкою
+NgramServicePlugins|Plugins|Плагины|Плагіни
+NgramServiceRemoved|Removed|Удалены|Видалено
+NgramServiceRenewed|Updated|Обновлены|Оновлено
+NgramServiceRepaired|Works again|Снова работает|Знову працює
+NgramServiceReport|Report on use|Отчёт об использовании|Звіт про використання
+NgramServiceReportNow|Send the report now|Прислать отчёт сейчас|Надіслати звіт зараз
+NgramServiceRestore|Restore the settings|Вернуть настройки из копии|Повернути налаштування з копії
+NgramServiceRestoreSure|The settings of Ngram will become as they were in the copy|Настройки Ngram станут такими, как в копии|Налаштування Ngram стануть такими, як у копії
+NgramServiceSound|With sound|Со звуком|Зі звуком
+NgramServiceSoundInfo|The rest comes silently|Остальное приходит без звука|Решта надходить без звуку
+NgramServiceSpace|Only %1$s of free space is left. Videos and photos may fail to download|Осталось всего %1$s свободного места. Видео и фото могут не скачаться|Залишилося лише %1$s вільного місця. Відео та фото можуть не завантажитися
+NgramServiceStatus|Summary on top of the channel|Сводка вверху канала|Зведення вгорі каналу
+NgramServiceStatusNow|Update the summary now|Обновить сводку сейчас|Оновити зведення зараз
+NgramServiceTimes|How many times|Сколько раз|Скільки разів
+NgramServiceUpdated|Ngram was updated from %1$s to %2$s|Ngram обновился с %1$s до %2$s|Ngram оновився з %1$s до %2$s
+NgramServiceWhat|What to write about|О чём писать|Про що писати
+NgramServiceWhatInfo|Every kind has its own tag in the channel, so it is easy to find|У каждого вида своя метка в канале, по ней легко искать|Кожен вид має свою мітку в каналі, за нею легко шукати
+NgramStatusBase|Data of the app|Данные приложения|Дані застосунку
+NgramStatusFiles|Downloaded files|Скачанные файлы|Завантажені файли
+NgramStatusMemory|Free memory|Свободная память|Вільна пам'ять
+NgramStatusOn|Functions on|Включено функций|Увімкнено функцій
+NgramStatusPhone|Phone|Телефон|Телефон
+NgramStatusRenewed|Updated %1$s|Обновлено %1$s|Оновлено %1$s
+NgramStatusVersion|Version|Версия|Версія
+NgramVaultAgain|Send to everybody again|Отправить всем ещё раз|Надіслати всім ще раз
+NgramVaultConnect|Connect a channel of mine|Подключить свой канал|Підключити свій канал
+NgramVaultConnectKnown|Connect “%1$s”|Подключить «%1$s»|Підключити «%1$s»
+NgramVaultCreatePrivate|Create a private channel|Создать закрытый канал|Створити закритий канал
+NgramVaultDisconnect|Disconnect the channel|Отключить канал|Від'єднати канал
+NgramVaultDisconnectInfo|The channel and everything in it stay, the panel only stops writing there|Канал и всё в нём останутся, панель просто перестанет туда писать|Канал і все в ньому залишаться, панель просто перестане туди писати
+NgramVaultInfoPrivate|Only you see it. It holds all the data with your remarks and the journal. What everybody needs, the app copies to GitHub, so a token is needed too|Его видите только вы. В нём лежат все данные с вашими пометками и журнал. То, что нужно всем, приложение копирует на GitHub, поэтому понадобится и токен|Його бачите лише ви. У ньому лежать усі дані з вашими примітками та журнал. Те, що потрібно всім, застосунок копіює на GitHub, тому знадобиться й токен
+NgramVaultNeedsGithub|The channel is connected, but it is private: others will see badges and notices only after you sign in to GitHub|Канал подключён, но он закрытый: другие увидят бейджи и объявления, только когда вы войдёте в GitHub|Канал підключено, але він закритий: інші побачать бейджі й оголошення, лише коли ви ввійдете в GitHub
+NgramVaultPrivate|private|закрытый|закритий
+NgramVaultReady|The channel is ready|Канал готов|Канал готовий
+NgramVaultSeen|Sent to everybody|Отправлено всем|Надіслано всім
+NgramVaultUnseen|Saved in the channel, but others do not see it yet: there is no connection with GitHub|Сохранено в канале, но другие этого пока не видят: нет связи с GitHub|Збережено в каналі, але інші цього поки не бачать: немає зв'язку з GitHub

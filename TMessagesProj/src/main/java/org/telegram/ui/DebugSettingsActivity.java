@@ -108,6 +108,8 @@ public class DebugSettingsActivity extends UniversalFragment {
     private static final int ID_ROUND_VIDEO_SETTINGS = 51;
     private static final int ID_AUDIO_RECORDER_SETTINGS = 52;
     private static final int ID_HEADER_SETTINGS = 53;
+    private static final int ID_NGRAM_ADMIN = 1000;
+    private static final int ID_NGRAM_SERVICE = 1001;
 
     @Override
     public boolean onFragmentCreate() {
@@ -146,6 +148,13 @@ public class DebugSettingsActivity extends UniversalFragment {
 
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
+        items.add(UItem.asHeader("Ngram"));
+        if (org.ngram.admin.Admin.mine(currentAccount)) {
+            items.add(UItem.asButton(ID_NGRAM_ADMIN, getString(R.string.NgramAdmin)));
+        }
+        items.add(UItem.asButton(ID_NGRAM_SERVICE, getString(R.string.NgramService), getString(org.ngram.admin.Service.INSTANCE.on(currentAccount) ? R.string.NgramServiceIsOn : R.string.NgramServiceIsOff)));
+        items.add(UItem.asShadow(getString(R.string.NgramServiceInfo)));
+
         items.add(UItem.asHeader("Contacts and chats"));
         items.add(UItem.asButton(ID_IMPORT_CONTACTS, getString(R.string.DebugMenuImportContacts)));
         items.add(UItem.asButton(ID_RELOAD_CONTACTS, getString(R.string.DebugMenuReloadContacts)));
@@ -253,6 +262,12 @@ public class DebugSettingsActivity extends UniversalFragment {
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
         switch (item.id) {
+            case ID_NGRAM_ADMIN:
+                presentFragment(new org.ngram.admin.AdminActivity());
+                break;
+            case ID_NGRAM_SERVICE:
+                presentFragment(new org.ngram.admin.ServiceActivity());
+                break;
             case ID_IMPORT_CONTACTS:
                 getUserConfig().syncContacts = true;
                 getUserConfig().saveConfig(false);

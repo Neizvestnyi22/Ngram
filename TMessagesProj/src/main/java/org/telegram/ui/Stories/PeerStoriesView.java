@@ -2070,6 +2070,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                         if (!MessagesController.getInstance(currentAccount).premiumFeaturesBlocked() && currentStory.isVideo) {
                             createQualityItem(popupLayout);
                         }
+                        if (!isSelf) createVideoCaptionsItem(popupLayout);
 
                         if (!unsupported && allowShare && !currentStory.isLive) {
                             if (UserConfig.getInstance(currentAccount).isPremium() || true) {
@@ -2184,6 +2185,8 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                             }
                         }
                     }
+
+                    if (isSelf) createVideoCaptionsItem(popupLayout);
 
                     final boolean hasStickers = currentStory != null && (
 //                        currentStory.uploadingStory != null && currentStory.uploadingStory.entry != null && currentStory.uploadingStory.entry.stickers != null && !currentStory.uploadingStory.entry.stickers.isEmpty() ||
@@ -6019,7 +6022,97 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
         }
     }
 
+    // Ngram: the speech of the story being watched as text, in any language (org.ngram.voice.CaptionPicker)
+    private org.telegram.ui.Components.VideoPlayerCaptions videoCaptions;
+    private Uri videoCaptionsUri;
+
+    private org.telegram.ui.Components.VideoPlayerCaptions getVideoCaptions() {
+        if (videoCaptions == null) {
+            videoCaptions = new org.telegram.ui.Components.VideoPlayerCaptions(new org.telegram.ui.Components.VideoPlayerCaptions.Host() {
+                @Override
+                public FrameLayout getContainer() {
+                    return storyContainer;
+                }
+
+                @Override
+                public Theme.ResourcesProvider getResourcesProvider() {
+                    return resourcesProvider;
+                }
+
+                @Override
+                public long getVideoPosition() {
+                    return playerSharedScope.player != null ? playerSharedScope.player.currentPosition : 0;
+                }
+
+                @Override
+                public float getCaptionsBottom() {
+                    float bottom = storyContainer.getHeight() - dp(BIG_SCREEN ? 16 : 72);
+                    if (storyCaptionView != null && storyCaptionView.getVisibility() == View.VISIBLE) {
+                        bottom = Math.min(bottom, storyCaptionView.getTop() + storyCaptionView.getTextTop());
+                    }
+                    return Math.max(bottom, dp(160));
+                }
+
+                @Override
+                public int getCaptionsViewIndex() {
+                    return storyContainer.indexOfChild(storyCaptionView);
+                }
+
+                @Override
+                public void onCaptionsStateChanged() {}
+
+                @Override
+                public void onNoSpeech() {
+                    if (isActive) BulletinFactory.of(storyContainer, resourcesProvider).createSimpleBulletin(R.raw.error, getString(R.string.NgramCaptionsSilent)).show();
+                }
+
+                @Override
+                public void onNoTranslation() {
+                    if (isActive) BulletinFactory.of(storyContainer, resourcesProvider).createSimpleBulletin(R.raw.error, getString(R.string.NgramInterpreterNoTranslation)).show();
+                }
+
+                @Override
+                public boolean canTranslateCaptions() {
+                    return currentStory.allowScreenshots() && org.ngram.voice.CaptionPicker.translates();
+                }
+            });
+        }
+        return videoCaptions;
+    }
+
+    /** The language of a story is listened to only once captions are wanted: most stories are left in seconds. */
+    private void updateVideoCaptions(boolean asked) {
+        org.telegram.ui.Stories.recorder.StoryCaptions.Source source = null;
+        final Uri uri = isActive ? videoCaptionsUri : null;
+        if (uri != null && (asked || org.telegram.ui.Components.VideoPlayerCaptions.isWanted()) && org.ngram.voice.CaptionPicker.offered(currentAccount)) {
+            if ("file".equals(uri.getScheme()) && uri.getPath() != null) {
+                source = org.telegram.ui.Stories.recorder.StoryCaptions.fromFile(new File(uri.getPath()));
+            } else if ("tg".equals(uri.getScheme())) {
+                source = org.telegram.ui.Stories.recorder.StoryCaptions.fromStream(uri);
+            }
+        }
+        if (source == null && videoCaptions == null) return;
+        getVideoCaptions().setVideo(currentAccount, source);
+    }
+
+    private void createVideoCaptionsItem(ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout) {
+        if (unsupported || currentStory.isLive || !currentStory.isVideo() || !org.ngram.voice.CaptionPicker.offered(currentAccount)) return;
+        final boolean translate = currentStory.allowScreenshots();
+        final ActionBarMenuSubItem item = ActionBarMenuItem.addItem(popupLayout, R.drawable.outline_caption_24, getString(R.string.NgramCaptions), false, resourcesProvider);
+        item.setItemHeight(56);
+        item.setSubtext(org.ngram.voice.CaptionPicker.state(org.telegram.ui.Components.VideoPlayerCaptions.isWanted(), translate));
+        item.setOnClickListener(v -> {
+            if (popupMenu != null) {
+                popupMenu.dismiss();
+            }
+            if (delegate != null) {
+                delegate.showDialog(org.ngram.voice.CaptionPicker.watching(getContext(), resourcesProvider, getVideoCaptions(), translate, () -> updateVideoCaptions(true)));
+            }
+        });
+    }
+
     private void requestVideoPlayer(long t) {
+        videoCaptionsUri = null;
         if (isActive) {
             Uri uri = null;
             if (currentStory.isLive()) {
@@ -6059,6 +6152,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                     FileLog.d("PeerStoriesView.requestVideoPlayer(" + t + "): playing from null?");
                 }
                 delegate.requestPlayer(document, uri, t, playerSharedScope);
+                videoCaptionsUri = uri;
                 storyContainer.invalidate();
             } else {
                 FileLog.d("PeerStoriesView.requestVideoPlayer(" + t + "): null, not a video");
@@ -6069,6 +6163,7 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
         } else {
             playerSharedScope.renderView = null;
         }
+        updateVideoCaptions(false);
 //        imageReceiver.setImage(ImageLocation.getForPath(uploadingStory.path), ImageLoader.AUTOPLAY_FILTER, null, null, /*messageObject.strippedThumb*/null, 0, null, null, 0);
     }
 
@@ -6327,6 +6422,8 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
                     FileLog.d("StoryViewer displayed story dialogId=" + dialogId + " storyId=" + currentStory.storyItem.id + " " + currentStory.getMediaDebugString());
                 }
             } else {
+                videoCaptionsUri = null;
+                updateVideoCaptions(false);
                 cancelTextSelection();
                 muteIconView.clearAnimationDrawable();
                 viewsThumbImageReceiver = null;

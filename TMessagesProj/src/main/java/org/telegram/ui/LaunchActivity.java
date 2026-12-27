@@ -496,6 +496,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         ApplicationLoader.postInitApplication();
         IconManager.INSTANCE.awaitInitialization();
         AndroidUtilities.checkDisplaySize(this, getResources().getConfiguration());
+        org.ngram.glass.IosStyle.start();
         if (BuildConfig.NGRAM_DEMO) {
             org.ngram.debug.Demo.onLaunch(getIntent());
         }
@@ -6361,6 +6362,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 return;
             }
             if (release != null) {
+                org.ngram.admin.Service.release(release.getVersion(), release.getNotes(), release.getUrl());
                 NgramUpdater.show(LaunchActivity.this, release);
             } else if (force) {
                 BaseFragment fragment = getLastFragment();
@@ -7134,6 +7136,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onPause() {
         super.onPause();
+        org.ngram.admin.Usage.closed();
         isResumed = false;
         WidgetMedia.onAppPaused(true);
         PipCoordinator.getInstance().onActivityPause(this);
@@ -7461,6 +7464,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onResume() {
         super.onResume();
+        org.ngram.sync.Sync.maybe(false);
+        org.ngram.admin.Board.maybe();
+        org.ngram.admin.Service.report();
         WidgetMedia.onAppPaused(false);
         isResumed = true;
         PipCoordinator.getInstance().onActivityResume(this);
@@ -8971,6 +8977,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             if (baseFragment != null && baseFragment.getLastStoryViewer() != null) {
                 baseFragment.getLastStoryViewer().dispatchKeyEvent(event);
                 return true;
+            }
+            if (baseFragment instanceof org.ngram.clips.ClipsActivity clips && event.getAction() == KeyEvent.ACTION_DOWN) {
+                clips.onVolume(event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP);
             }
         }
         if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP || event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN) {

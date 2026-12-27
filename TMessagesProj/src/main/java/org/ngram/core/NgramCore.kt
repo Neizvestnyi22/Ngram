@@ -56,8 +56,8 @@ object NgramCore {
     }
 
     /** The best order of clips and then the reason of each, see clips.rs for the ten [numbers]. Null: no library, keep the order. */
-    fun rankClips(numbers: FloatArray, channels: LongArray, weights: FloatArray, seed: Long, recent: LongArray): IntArray? =
-        if (available) nativeRankClips(numbers, channels, weights, seed, recent) else null
+    fun rankClips(numbers: FloatArray, channels: LongArray, topics: IntArray, weights: FloatArray, seed: Long, recent: LongArray): IntArray? =
+        if (available) nativeRankClips(numbers, channels, topics, weights, seed, recent) else null
 
     /** From dislike to liking of a clip after [watched] ms of its [length], see taste.rs. */
     fun verdict(watched: Float, length: Float, usual: Float): Float = if (available) nativeVerdict(watched, length, usual) else 0f
@@ -191,7 +191,7 @@ object NgramCore {
     @JvmStatic private external fun nativeHeardTopic(text: String): Int
     @JvmStatic private external fun nativeSeenTopic(names: Array<String>, sure: FloatArray): Int
     @JvmStatic private external fun nativePickTopics(scores: FloatArray, tries: FloatArray, explore: Float, seed: Long): IntArray?
-    @JvmStatic private external fun nativeRankClips(numbers: FloatArray, channels: LongArray, weights: FloatArray, seed: Long, recent: LongArray): IntArray?
+    @JvmStatic private external fun nativeRankClips(numbers: FloatArray, channels: LongArray, topics: IntArray, weights: FloatArray, seed: Long, recent: LongArray): IntArray?
     @JvmStatic private external fun nativeBands(ring: FloatArray, start: Int, from: IntArray, to: IntArray, levels: FloatArray): Float
     @JvmStatic private external fun nativeAutocorrelation(values: FloatArray, count: Int, lags: Int, out: FloatArray): Boolean
     @JvmStatic private external fun nativeWaveform(samples: ShortArray, count: Int): ByteArray?

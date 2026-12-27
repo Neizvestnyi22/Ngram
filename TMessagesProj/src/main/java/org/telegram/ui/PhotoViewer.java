@@ -489,7 +489,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
 
             container = new FrameLayout(context);
-            container.setPadding(ExteraConfig.getCenterTitle() ? 0 : dp(72 - 16), 0, 0, 0);
+            container.setPadding(org.ngram.glass.IosStyle.centered() ? 0 : dp(72 - 16), 0, 0, 0);
             addView(container, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));
 
             titleLayout = new FrameLayout(context) {
@@ -500,32 +500,32 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 }
             };
             titleLayout.setPivotX(dp(16));
-            titleLayout.setPadding(ExteraConfig.getCenterTitle() ? 0 : dp(16), 0, 0, 0);
+            titleLayout.setPadding(org.ngram.glass.IosStyle.centered() ? 0 : dp(16), 0, 0, 0);
             titleLayout.setClipToPadding(false);
             container.addView(titleLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));
 
             titleTextView = new SimpleTextView[2];
             for (int i = 0; i < 2; ++i) {
                 titleTextView[i] = new SimpleTextView(context);
-                titleTextView[i].setGravity(ExteraConfig.getCenterTitle() ? Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL : Gravity.LEFT | Gravity.CENTER_VERTICAL);
+                titleTextView[i].setGravity(org.ngram.glass.IosStyle.centered() ? Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL : Gravity.LEFT | Gravity.CENTER_VERTICAL);
                 titleTextView[i].setTextColor(0xffffffff);
                 titleTextView[i].setTextSize(20);
                 titleTextView[i].setTypeface(AndroidUtilities.bold());
                 titleTextView[i].setDrawablePadding(dp(4));
                 titleTextView[i].setScrollNonFitText(true);
-                titleLayout.addView(titleTextView[i], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, ExteraConfig.getCenterTitle() ? Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL : Gravity.LEFT | Gravity.CENTER_VERTICAL));
+                titleLayout.addView(titleTextView[i], LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, org.ngram.glass.IosStyle.centered() ? Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL : Gravity.LEFT | Gravity.CENTER_VERTICAL));
             }
 
             subtitleTextView = new AnimatedTextView(context, true, false, false);
             subtitleTextView.setAnimationProperties(.4f, 0, 320, CubicBezierInterpolator.EASE_OUT_QUINT);
             subtitleTextView.setTextSize(dp(14));
-            subtitleTextView.setGravity(ExteraConfig.getCenterTitle() ? Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL : Gravity.LEFT | Gravity.CENTER_VERTICAL);
+            subtitleTextView.setGravity(org.ngram.glass.IosStyle.centered() ? Gravity.CENTER_HORIZONTAL | Gravity.CENTER_VERTICAL : Gravity.LEFT | Gravity.CENTER_VERTICAL);
             subtitleTextView.setTextColor(0xffffffff);
             subtitleTextView.setEllipsizeByGradient(true);
             subtitleTextView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             subtitleTextView.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-            container.addView(subtitleTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 20, ExteraConfig.getCenterTitle() ? Gravity.CENTER_HORIZONTAL | Gravity.TOP : Gravity.LEFT | Gravity.TOP, ExteraConfig.getCenterTitle() ? 0 : 16, 0, 0, 0));
-            if (ExteraConfig.getCenterTitle()) {
+            container.addView(subtitleTextView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 20, org.ngram.glass.IosStyle.centered() ? Gravity.CENTER_HORIZONTAL | Gravity.TOP : Gravity.LEFT | Gravity.TOP, org.ngram.glass.IosStyle.centered() ? 0 : 16, 0, 0, 0));
+            if (org.ngram.glass.IosStyle.centered()) {
                 updateCenterTitleInset(0);
             }
         }
@@ -657,9 +657,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     ArrayList<Animator> arrayList = new ArrayList<>();
                     arrayList.add(ObjectAnimator.ofFloat(subtitleTextView, View.ALPHA, haveSubtitle ? 1 : 0));
                     arrayList.add(ObjectAnimator.ofFloat(subtitleTextView, View.TRANSLATION_Y, subtitleTranslation));
-                    arrayList.add(ObjectAnimator.ofFloat(titleLayout, View.TRANSLATION_Y, haveSubtitle ? dp(-9 - (ExteraConfig.getCenterTitle() ? 2 : 4)) : 0));
-                    arrayList.add(ObjectAnimator.ofFloat(titleLayout, View.SCALE_X, haveSubtitle && !ExteraConfig.getCenterTitle() ? .95f : 1));
-                    arrayList.add(ObjectAnimator.ofFloat(titleLayout, View.SCALE_Y, haveSubtitle && !ExteraConfig.getCenterTitle() ? .95f : 1));
+                    arrayList.add(ObjectAnimator.ofFloat(titleLayout, View.TRANSLATION_Y, haveSubtitle ? dp(-9 - (org.ngram.glass.IosStyle.centered() ? 2 : 4)) : 0));
+                    arrayList.add(ObjectAnimator.ofFloat(titleLayout, View.SCALE_X, haveSubtitle && !org.ngram.glass.IosStyle.centered() ? .95f : 1));
+                    arrayList.add(ObjectAnimator.ofFloat(titleLayout, View.SCALE_Y, haveSubtitle && !org.ngram.glass.IosStyle.centered() ? .95f : 1));
                     subtitleAnimator = new AnimatorSet();
                     subtitleAnimator.playTogether(arrayList);
                     subtitleAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
@@ -667,9 +667,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 } else {
                     subtitleTextView.setAlpha(haveSubtitle ? 1 : 0);
                     subtitleTextView.setTranslationY(subtitleTranslation);
-                    titleLayout.setTranslationY(haveSubtitle ? dp(-9 - (ExteraConfig.getCenterTitle() ? 2 : 4)) : 0);
-                    titleLayout.setScaleX(haveSubtitle && !ExteraConfig.getCenterTitle() ? .95f : 1);
-                    titleLayout.setScaleY(haveSubtitle && !ExteraConfig.getCenterTitle() ? .95f : 1);
+                    titleLayout.setTranslationY(haveSubtitle ? dp(-9 - (org.ngram.glass.IosStyle.centered() ? 2 : 4)) : 0);
+                    titleLayout.setScaleX(haveSubtitle && !org.ngram.glass.IosStyle.centered() ? .95f : 1);
+                    titleLayout.setScaleY(haveSubtitle && !org.ngram.glass.IosStyle.centered() ? .95f : 1);
                 }
             }
             subtitleTextView.setText(subtitle, animated);
@@ -688,7 +688,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         private ValueAnimator rightPaddingAnimator;
         private float rightPadding;
         public void updateRightPadding(float rightPadding, boolean animated) {
-            if (ExteraConfig.getCenterTitle()) {
+            if (org.ngram.glass.IosStyle.centered()) {
                 updateCenterTitleInset(rightPadding);
                 return;
             }
@@ -2401,6 +2401,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     private final static int gallery_menu_chromecast = 24;
     private final static int gallery_menu_create_sticker = 25;
     private final static int gallery_menu_live_captions = 126;
+    private final static int gallery_menu_ngram_captions = 942;
 
     // Live captions of the video being watched (VideoPlayerCaptions): their item in the player's menu, as in calls
     private org.telegram.ui.Components.VideoPlayerCaptions playerCaptions;
@@ -2408,6 +2409,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     private long playerCaptionsQualitySize;
     private final Runnable retryPlayerCaptionsVideo = this::updatePlayerCaptionsVideo;
     private ActionBarMenuSubItem liveCaptionsItem;
+    private ActionBarMenuSubItem captionsLanguageItem;
     private org.telegram.ui.Components.voip.LiveCaptionsDrawable liveCaptionsDrawable;
 
     private org.telegram.ui.Components.VideoPlayerCaptions getPlayerCaptions() {
@@ -2452,6 +2454,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 @Override
                 public void onCaptionsStateChanged() {
                     updateLiveCaptionsItem(true);
+                }
+
+                @Override
+                public boolean canTranslateCaptions() {
+                    return org.ngram.voice.CaptionPicker.canTranslate(currentMessageObject);
+                }
+
+                @Override
+                public void onNoTranslation() {
+                    BulletinFactory.of(containerView, resourcesProvider).createSimpleBulletin(R.raw.error, LocaleController.getString(R.string.NgramInterpreterNoTranslation)).show();
                 }
             });
         }
@@ -2507,6 +2519,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         menuItem.setSubItemShown(gallery_menu_live_captions, available);
         liveCaptionsDrawable.setOn(on, animated);
         liveCaptionsItem.setSubtext(getString(on ? R.string.VideoPlayerLiveCaptionsOn : R.string.VideoPlayerLiveCaptionsOff));
+        final boolean translates = available && org.ngram.voice.CaptionPicker.canTranslate(currentMessageObject);
+        menuItem.setSubItemShown(gallery_menu_ngram_captions, translates);
+        captionsLanguageItem.setSubtext(org.ngram.voice.CaptionPicker.state(on, translates));
     }
     private final static int gallery_menu_delete2 = 26;
 
@@ -6154,6 +6169,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         menuItem.hideSubItem(gallery_menu_hide_translation);
                     }, 32);
                     updateCaptionTranslated();
+                } else if (id == gallery_menu_ngram_captions) {
+                    if (playerCaptions != null && playerCaptions.isAvailable() && parentActivity != null) {
+                        final AlertDialog dialog = org.ngram.voice.CaptionPicker.watching(parentActivity, resourcesProvider, playerCaptions, true, null);
+                        dialog.setOnDismissListener(d -> updateLiveCaptionsItem(false));
+                        dialog.show();
+                    }
                 } else if (id == gallery_menu_live_captions) {
                     if (playerCaptions != null) {
                         playerCaptions.toggle();
@@ -6436,6 +6457,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             }
         });
         menuItem.hideSubItem(gallery_menu_live_captions);
+        captionsLanguageItem = menuItem.addSubItem(gallery_menu_ngram_captions, R.drawable.msg_translate, getString(R.string.NgramCaptionsTranslate));
+        captionsLanguageItem.setColors(0xfffafafa, 0xfffafafa);
+        captionsLanguageItem.setItemHeight(56);
+        captionsLanguageItem.setSubtext(getString(R.string.NgramInterpreterCaptionsOff));
+        menuItem.hideSubItem(gallery_menu_ngram_captions);
         allMediaItem = menuItem.addSubItem(gallery_menu_showall, R.drawable.msg_media, getString(R.string.ShowAllMedia));
         allMediaItem.setColors(0xfffafafa, 0xfffafafa);
         menuItem.addSubItem(gallery_menu_savegif, R.drawable.msg_gif, getString(R.string.SaveToGIFs)).setColors(0xfffafafa, 0xfffafafa);
@@ -14909,7 +14935,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     }
 
     private void setItemVisible(View itemView, boolean visible, boolean animate, float maxAlpha) {
-        if ((itemView == masksItem || itemView == editItem || itemView == sendItem) && ExteraConfig.getCenterTitle() && visible) {
+        if ((itemView == masksItem || itemView == editItem || itemView == sendItem) && org.ngram.glass.IosStyle.centered() && visible) {
             return;
         }
         Boolean visibleNow = actionBarItemsVisibility.get(itemView);
@@ -15215,7 +15241,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     needSearchImageInArr = false;
                     if (messageObject.canForwardMessage() && !noforwards) {
                         setItemVisible(sendItem, true, false);
-                        if (ExteraConfig.getCenterTitle()) {
+                        if (org.ngram.glass.IosStyle.centered()) {
                             menuItem.showSubItem(gallery_menu_send2);
                         }
                     }
@@ -15238,14 +15264,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                         menuItem.showSubItem(gallery_menu_showall);
                     }
                     setItemVisible(sendItem, !noforwards, false);
-                    if (!noforwards && ExteraConfig.getCenterTitle()) {
+                    if (!noforwards && org.ngram.glass.IosStyle.centered()) {
                         menuItem.showSubItem(gallery_menu_send2);
                     } else {
                         menuItem.hideSubItem(gallery_menu_send2);
                     }
                 } else if (isEmbedVideo && messageObject.eventId == 0) {
                     setItemVisible(sendItem, true, false);
-                    if (ExteraConfig.getCenterTitle()) {
+                    if (org.ngram.glass.IosStyle.centered()) {
                         menuItem.showSubItem(gallery_menu_send2);
                     }
                 }
@@ -15337,7 +15363,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 }
                 if (openingObject.canForwardMessage() && !noforwards) {
                     setItemVisible(sendItem, true, false);
-                    if (ExteraConfig.getCenterTitle()) {
+                    if (org.ngram.glass.IosStyle.centered()) {
                         menuItem.showSubItem(gallery_menu_send2);
                     }
                 }
@@ -15777,7 +15803,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     }
                     setItemVisible(editItem, canPaint, animated && !pipItemVisible && !shouldMasksItemBeVisible);
                     setItemVisible(masksItem, shouldMasksItemBeVisible, !pipItemVisible);
-                    if (canPaint && ExteraConfig.getCenterTitle()) {
+                    if (canPaint && org.ngram.glass.IosStyle.centered()) {
                         menuItem.showSubItem(gallery_menu_paint2);
                     } else {
                         menuItem.hideSubItem(gallery_menu_paint2);

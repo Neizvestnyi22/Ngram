@@ -1,0 +1,802 @@
+NgramUpdateTitle|يتوفر Ngram %1$s
+NgramUpdateOpen|فتح على GitHub
+NgramUpdateNoNotes|صدر إصدار جديد.
+NgramUpdateFailed|تعذر التحقق من التحديثات. حاول لاحقًا.
+NgramBasedOn|مبني على exteraGram
+NgramFeatures|الميزات
+NgramFeaturesInfo|أوقف كل ما لا تحتاجه. الرسائل والمكالمات وجهات الاتصال تبقى دائمًا.
+NgramPlainMode|مراسل بسيط
+NgramPlainModeInfo|يخفي كل الإضافات دفعة واحدة. تُحفظ اختياراتك أدناه وتعود عند إيقاف هذا الخيار.
+NgramGroupNgram|Ngram
+NgramGroupTelegram|من تيليجرام نفسه
+NgramGroupExtera|من exteraGram
+NgramGroupAll|كل ميزات هذه المجموعة
+NgramFeatureCount|%1$d من %2$d قيد التشغيل
+NgramPlainOn|متوقفة ما دام «مراسل بسيط» مفعّلًا.
+FtStories|القصص
+FtStoriesInfo|القصص في قائمة الدردشات والملفات الشخصية وعند النشر
+FtPremium|عروض تيليجرام المميز
+FtPremiumInfo|عناصر المميز والأعمال. اشتراكك الحالي يستمر في العمل.
+FtStars|النجوم وGRAM
+FtStarsInfo|أسطر الرصيد في الإعدادات
+FtGifts|الهدايا
+FtGiftsInfo|أزرار الهدايا وتبويب الهدايا في الملفات الشخصية
+FtTgAi|ذكاء تيليجرام الاصطناعي
+FtTgAiInfo|محرر نصوص ذكي وملخصات
+FtNews|تبويب الأخبار
+FtNewsInfo|صفحة الأخبار في الشريط السفلي
+FtMiniApps|التطبيقات المصغرة
+FtMiniAppsInfo|تطبيقات البوتات في قائمة المرفقات
+FtSimilar|قنوات مشابهة
+FtSimilarInfo|توصيات في القنوات والملفات الشخصية
+FtEffects|تأثيرات الرسائل
+FtEffectsInfo|تأثيرات بملء الشاشة على الرسائل والتفاعلات
+FtExPlugins|الإضافات البرمجية
+FtExPluginsInfo|محرك إضافات Python. يسري بعد إعادة التشغيل.
+FtExAi|مساعد ذكي
+FtExAiInfo|خدمات الذكاء الاصطناعي الخاصة بك في الدردشات
+FtExPlayer|مشغل موسيقى موسّع
+FtExPlayerInfo|كلمات عبر الإنترنت وأغلفة متحركة وتأثيرات
+FtExInline|إجابات أثناء الكتابة
+FtExInlineInfo|حساب وعملات ووحدات ومناطق زمنية
+FtExFeed|موجز القنوات
+FtExFeedInfo|منشورات كل القنوات في تبويب واحد
+FtExMenu|إجراءات إضافية للرسائل
+FtExMenuInfo|تكرار وتفاصيل وسجل ومسح وغيرها
+FtExDrawer|القائمة الجانبية
+FtExDrawerInfo|الدرج بالنمط القديم
+FtExLook|تعديلات المظهر
+FtExLookInfo|شكل الصورة والترويسة والفواصل وأنماط العناصر
+FtExGestures|إيماءات مخصصة
+FtExGesturesInfo|إجراءات النقر المزدوج والسحب
+FtExAdblock|مانع الإعلانات في المتصفح
+FtExAdblockInfo|لصفحات الويب المفتوحة داخل التطبيق
+FtExTranslator|مترجمون آخرون
+FtExTranslatorInfo|من دونه يترجم تيليجرام بنفسه
+FtWallet|المحفظة
+FtWalletInfo|يخفي العناصر فقط. لا تُمس أموالك ولا مفاتيحك.
+FtVoice|مغيّر الصوت
+FtVoiceInfo|استمع إلى رسالة صوتية مسجلة بصوت سنجاب أو روبوت أو عملاق وأرسلها هكذا.
+NgramVoiceEffect|تأثير الصوت
+NgramVoiceNone|صوتي
+NgramVoiceChipmunk|سنجاب
+NgramVoiceRobot|روبوت
+NgramVoiceEcho|صدى
+NgramVoiceGiant|عملاق
+NgramVoiceWalkie|لاسلكي
+NgramVoiceCave|كهف
+FtSwipe|سحب الرسالة في ثلاثة اتجاهات
+FtSwipeInfo|اسحب رسالة إلى اليسار وأبقِ إصبعك: لأعلى تُعاد توجيهها، ولأسفل تُنسخ أو تُحفظ. يحل محل قائمة إجراءات السحب.
+FtHoldReact|اضغط مطولًا للتفاعل
+FtHoldReactInfo|انقر نقرًا مزدوجًا على رسالة وأبقِ النقرة الثانية ثم اسحب إلى تفاعل.
+FtDial|الجدولة بالقرص
+FtDialInfo|اضغط مطولًا على إرسال واسحب إلى اليسار: تظهر أوقات الإرسال حول إصبعك.
+NgramDialMinutes|%1$d د
+NgramDialHours|%1$d س
+NgramDialIn|خلال %1$s، %2$s
+NgramDialToday|اليوم في %1$s
+NgramDialTomorrow|غدًا في %1$s
+NgramDialMorning|9:00
+NgramDialCustom|اختيار التاريخ والوقت
+NgramDialDone|مجدولة: %1$s
+FtPrices|الأسعار بعملتك
+FtPricesInfo|تُبرز الأسعار في الرسائل: انقر على أحدها لتحويله. تُختار العملة في إعدادات الإجابات أثناء الكتابة.
+NgramPriceLoading|جارٍ جلب الأسعار…
+FtUnreadSwipe|السحب إلى غير المقروء
+FtUnreadSwipeInfo|اسحب الدردشة بعد آخر رسالة: تُفتح الدردشات غير المقروءة فوق حقل الكتابة.
+NgramUnreadChats|دردشات غير مقروءة
+NgramUnreadNone|كل شيء مقروء
+FtWordBan|حظر الكلمات
+FtWordBanInfo|حدد كلمة في رسالة شخص آخر واحظرها: تُغطى أو تُستبدل في هذه الدردشة لك وحدك.
+FtAnswered|أُجيب عنه سابقًا
+FtAnsweredInfo|أثناء كتابة سؤال في مجموعة تظهر إجابته من رسائل سابقة فوق حقل الكتابة. يجري البحث على الهاتف.
+NgramAnswered|أُجيب عنه سابقًا
+NgramBanWord|حظر الكلمة
+NgramBanTitle|حظر كلمة
+NgramBanStrip|تغطية
+NgramBanReplace|استبدال
+NgramBanHint|نصك أو رمزك التعبيري
+NgramBanSimilar|كلمات مشابهة
+NgramBanSimilarInfo|وكذلك الصيغ الأخرى والكتابة الممطوطة
+NgramBanTime|لأي مدة
+NgramBanForever|إلى الأبد
+NgramBanDo|حظر «%1$s»
+NgramBanDone|«%1$s» محظورة في هذه الدردشة
+NgramBanShow|إظهار الكلمات
+NgramBanHide|إخفاء الكلمات
+NgramUnban|إلغاء حظر «%1$s»
+FtStay|الرد دون تمرير
+FtStayInfo|الرسالة المرسلة من وسط الدردشة تبقيك حيث كنت تقرأ.
+FtBlackHole|ثقب أسود
+FtBlackHoleInfo|عند مسح السجل تنجذب الرسائل إلى ثقب أسود. فعّله لتراه هنا.
+NgramSentBelow|أُرسلت. أنت حيث كنت تقرأ.
+NgramSentShow|إظهار
+FtCooldown|فترة تهدئة
+FtCooldownInfo|اقفل دردشة خاصة طوال الليل. لإرسال رسالة رغم ذلك، أمسك البطة 6 مرات من 8.
+NgramCooldownTitle|سهرة كبيرة؟
+NgramCooldownInfo|الليلة لن تُرسل رسالة إلى %1$s إلا بعد لعبة ردود فعل. يمكن إلغاء القفل بعد 12 ساعة، ولن يعلم %1$s بذلك.
+NgramCooldownOnInfo|الدردشة مقفلة من %1$s إلى %2$s.
+NgramCooldownFrom|من
+NgramCooldownUntil|إلى
+NgramCooldownLock|اقفل الليلة
+NgramCooldownOn|%1$s مقفلة من %2$s إلى %3$s
+NgramCooldownOff|إيقاف
+NgramCooldownOffAt|يمكن الإيقاف في %1$s
+NgramCooldownStop|الساعة %1$s. هل أنت متأكد؟
+NgramCooldownGame|لقد قفلت هذه الدردشة لليل. أمسك البطة 6 مرات من 8 ويمكنك إرسال الرسالة.
+NgramCooldownStart|اختبار ردود الفعل
+NgramCooldownCancel|عدم الإرسال
+NgramCooldownAgain|حاول مجددًا بعد %1$s
+NgramCooldownWon|ردود فعلك جيدة
+NgramCooldownWonInfo|يمكنك إرسالها.
+NgramCooldownSend|إرسال الآن
+NgramCooldownLost|ليست أفضل لحظاتك
+NgramCooldownLostInfo|البط الذي أمسكته: %1$d من %2$d. الرسالة ما زالت في الحقل، نم عليها.
+FtPinch|حجم اللوحة بإصبعين
+FtPinchInfo|قرّب إصبعيك أو باعدهما على الرموز والملصقات وصور GIF لترى المزيد أو بحجم أكبر. لكل منها حجمه.
+FtNotes|ملاحظات على الكلمات وكبسولة زمنية
+FtNotesInfo|حدد نصًا في الحقل: أرفق ملاحظة بكلمة أو اختم النص حتى وقت تختاره. ستعرض التطبيقات الأخرى رابطًا.
+FtMultiReply|الرد على عدة رسائل
+FtMultiReplyInfo|حدد من 2 إلى 5 رسائل وانقر على رد: تأتي اقتباسات في رد واحد.
+FtPostDrafts|مسودات المنشورات
+FtPostDraftsInfo|عدة مسودات نصية لكل قناة من قنواتك في قائمة القناة. تُحفظ على هذا الجهاز.
+FtSimilarPosts|تنبيه عن المشابه
+FtSimilarPostsInfo|القناة المكتومة تنبهك مع ذلك إلى المنشورات التي تحوي كلمات تختارها. اضغط مطولًا على منشور لاختيارها.
+FtCompare|قبل وبعد
+FtCompareInfo|صورتان من ألبوم واحد فوق بعضهما مع فاصل يُسحب: اضغط مطولًا على الألبوم واختر مقارنة.
+NgramNote|ملاحظة
+NgramNoteTo|ملاحظة على «%1$s»
+NgramNoteHint|ماذا تعني
+NgramCapsule|كبسولة زمنية
+NgramCapsuleOpen|الكبسولة مفتوحة
+NgramCapsuleClosed|تُفتح %1$s.
+NgramCapsuleSeal|ختم
+NgramCapsuleUntil|مختومة حتى %1$s
+NgramCapsuleLong|تتسع الكبسولة حتى %1$d حرفًا.
+NgramCompare|مقارنة
+NgramBefore|قبل
+NgramAfter|بعد
+NgramSimilarInfo|تبقى القناة مكتومة، لكن منشورًا يحوي أيًّا من هذه الكلمات سينبهك.
+NgramSimilarHint|كلماتك، مفصولة بفواصل
+NgramSimilarOn|ستُنبَّه إلى مثل هذه المنشورات
+NgramSimilarOff|القناة مكتومة بالكامل
+NgramDraftSave|حفظ النص الحالي
+NgramDraftsEmpty|لا مسودات بعد. اكتب منشورًا واحفظه هنا.
+FtSuggestReply|اقتراح رد
+FtSuggestReplyInfo|اضغط مطولًا على رسالة: تقدم خدمتك الذكية ثلاثة ردود قصيرة. لا يُرسل شيء من دونك.
+NgramSuggestConsent|ستُرسل الرسالة وما يصل إلى 6 رسائل قبلها إلى %1$s، الخدمة المختارة في إعدادات الذكاء الاصطناعي. متابعة؟
+NgramSuggestWait|جارٍ التفكير في ردود…
+FtFindPhotos|البحث في الصور
+FtFindPhotosInfo|في بحث الدردشة اكتب ما في الصورة واختر «البحث في الصور» من المرشحات. يتم التعرف على الصور على الجهاز.
+NgramPhotosTitle|صور: %1$s
+NgramPhotosEmpty|اكتب أولًا ما في الصورة
+NgramPhotosWord|لا أعرف هذه الكلمات. جرّب أبسط منها: قطة، بحر، سيارة، طعام.
+NgramPhotosProgress|فُحص %1$d من %2$d، ووُجد %3$d
+NgramPhotosFound|وُجد: %1$d
+NgramPhotosNone|لا شيء بين الصور المحفوظة في هذه الدردشة
+NgramPhotosFailed|التعرف غير متاح: خدمات Google Play مطلوبة
+FtScratch|بطاقة الكشط
+FtScratchInfo|أرسل صورة تحت غطاء يُكشط بالإصبع: اختر صورة ثم ⋮. تعرض التطبيقات الأخرى غطاءً عاديًا.
+NgramScratchPlain|غطاء بسيط
+NgramScratchHint|انقر واكشط
+FtPhotoQuote|الرد على جزء
+FtPhotoQuoteInfo|اضغط مطولًا على صورة واختر الجزء الذي ترد عليه. تعرض التطبيقات الأخرى ردًا عاديًا على الصورة.
+NgramRegionTitle|اختر جزءًا
+NgramRegionShown|جزء من الصورة
+NgramRegionGo|الانتقال إلى الصورة
+FtClips|المقاطع
+FtClipsInfo|منشورات القنوات، واحد في كل شاشة: فيديوهات وألبومات وتعليقات وترتيب يتعلم على هاتفك. في القائمة الرئيسية.
+NgramClipsForYou|لك
+NgramClipsAdded|المضافة
+NgramClipsNoneForYou|ليس لدى تيليجرام توصيات لك بعد
+NgramClipsNoneAdded|لا توجد فيديوهات قصيرة في قنواتك
+NgramClipsLike|إعجاب
+NgramClipsFrom|من أين تأتي المنشورات
+NgramClipsFromInfo|يأخذ «لك» منشورات عامة من كل تيليجرام حسب المواضيع ومن قنوات مشابهة. تُضاف قنواتك فقط إذا اخترت ذلك هنا، حتى نصف الموجز. تُرسل المواضيع وكلماتك إلى تيليجرام كبحث عادي.
+NgramClipsTopics|المواضيع
+NgramClipsTopicsNews|كما في أخبار تيليجرام
+NgramClipsTopicsNewsInfo|هذا الاختيار للمقاطع فقط. تُضبط اهتمامات تبويب الأخبار في إعداداته
+NgramClipsTopicsMore|مواضيع أخرى
+NgramClipsTopicsAll|الكل
+NgramClipsEyes|الموضوع من الصورة
+NgramClipsEyesInfo|إذا خلا المنشور من النص تُفحص صورته. يعمل على الهاتف
+NgramClipsEars|الموضوع من الكلام
+NgramClipsEarsInfo|إذا لم يكفِ النص والصورة يُبحث عن موضع الكلام ويُتعرف عليه على الهاتف. ينزّل نموذج لغة بنحو 35 م.ب وفيديوهات حتى 20 م.ب عبر Wi-Fi
+NgramClipsTunes|الموضوع من الموسيقى
+NgramClipsTunesInfo|الفيديوهات بلا كلام مع موسيقى مستمرة تذهب إلى موضوع الموسيقى. يحمّل فيديوهات حتى 20 م.ب عبر Wi-Fi
+NgramClipsTopicsInfo|عند اختيار مواضيع يعرض «لك» منشورات عنها فقط. يُضبط مقدار غيرها في الشاشة السابقة. من دون اختيار تتناوب كل المواضيع. يُعرف الموضوع من النص والقناة والصورة.
+NgramClipsAi|مساعد ذكي
+NgramClipsAiOn|الذكاء الاصطناعي يفرز المنشورات
+NgramClipsAiOnInfo|يقرأ نصوص المنشورات العامة: عمّ تتحدث، وهل هي إعلانات، وهل تناسبك
+NgramClipsWish|ماذا تعرض لي
+NgramClipsWishSet|محدد
+NgramClipsWishHint|بكلماتك: قطط وإصلاح المنزل، بلا سياسة
+NgramClipsAiTaste|الضبط حسب ذوقي
+NgramClipsAiTasteAsk|سيُرسل هذا إلى %1$s، وسيقترح الذكاء الاصطناعي مواضيع وكلمات:
+NgramClipsAiInfo|يذهب طلبك ونصوص المنشورات العامة إلى %1$s، الخدمة المختارة في إعدادات الذكاء الاصطناعي. لا تُرسل الدردشات والقنوات التي تتابعها. قد تكون الطلبات مدفوعة هناك. المتبقي اليوم: %2$d من %3$d.
+NgramClipsAiInfoPhone|يعمل النموذج المختار على الهاتف، ولا يُرسل شيء إلى أي مكان.
+NgramClipsAiConsent|سيُرسل طلبك ونصوص منشورات القنوات العامة إلى **%1$s**. لا تُرسل الدردشات والقنوات التي تتابعها. حتى 60 طلبًا في اليوم، وقد تتقاضى الخدمة مقابلها. متابعة؟
+NgramClipsAiSetup|إعداد الذكاء الاصطناعي
+NgramClipsAiSetupInfo|بمفتاحك يستطيع الذكاء الاصطناعي فرز المنشورات وضبط الموجز بناءً على طلب بكلماتك.
+NgramClipsAiPlan|يقترح الذكاء الاصطناعي
+NgramClipsAiPlanInfo|ستحل المواضيع محل المختارة وتُضاف الكلمات. يمكن تغيير كل شيء في الإعدادات.
+NgramClipsAiApply|تطبيق
+NgramClipsAiNoPlan|لم يقترح الذكاء الاصطناعي شيئًا. جرّب كلمات أخرى
+NgramClipsAiEnough|انتهت طلبات الذكاء الاصطناعي لليوم
+NgramClipsWhyWish|يرى الذكاء الاصطناعي أنه يناسب طلبك
+NgramClipsMode|الوضع
+NgramClipsModeCustom|خاص
+NgramClipsModeBalanced|متوازن
+NgramClipsModeBalancedInfo|قليل من كل شيء
+NgramClipsModeFresh|الأحدث
+NgramClipsModeFreshInfo|آخر المنشورات أولًا
+NgramClipsModePopular|الرائج
+NgramClipsModePopularInfo|ما يشاهده الناس ويشاركونه
+NgramClipsModeMine|على ذوقي
+NgramClipsModeMineInfo|مثل ما شاهدته وأعجبك
+NgramClipsModeDiscover|اكتشافات
+NgramClipsModeDiscoverInfo|قنوات لم ترها من قبل
+NgramClipsPreviewTitle|**سيبدأ الموجز بـ:**
+NgramClipsPreviewEmpty|افتح «لك» مرة واحدة: بعدها سترى هنا ما تغيّره أشرطة التمرير.
+NgramClipsWhy|لماذا أرى هذا؟
+NgramClipsWhyMixed|قليل من كل شيء: يناسب إعداداتك
+NgramClipsWhyChannel|أعجبتك منشورات هذه القناة
+NgramClipsWhyTopic|شاهدت منشورات عن الأمر نفسه
+NgramClipsWhyTopicOf|يعجبك موضوع «%1$s»
+NgramClipsOffline|لا اتصال
+NgramClipsWhyFresh|منشور جديد
+NgramClipsWhyPopular|يشاهده ويشاركه كثيرون
+NgramClipsWhyUnknown|قناة لا تعرفها بعد
+NgramClipsWhyAsked|فيه الكلمات التي طلبتها
+NgramClipsWhyJoined|أنت تتابع هذه القناة
+NgramTopicNews|أخبار
+NgramTopicHumor|فكاهة
+NgramTopicTech|تقنية
+NgramTopicScience|علوم وطبيعة
+NgramTopicGames|ألعاب
+NgramTopicMovies|أفلام ومسلسلات
+NgramTopicMusic|موسيقى
+NgramTopicSport|رياضة
+NgramTopicTravel|سفر
+NgramTopicFood|طعام
+NgramTopicAnimals|حيوانات
+NgramTopicArt|فن وتصميم
+NgramTopicCars|سيارات
+NgramTopicDiy|نصائح وأعمال يدوية
+NgramTopicPolitics|سياسة
+NgramTopicBusiness|أعمال ومال
+NgramTopicCrypto|عملات مشفرة
+NgramTopicHealth|صحة
+NgramTopicFashion|أزياء وجمال
+NgramTopicEducation|تعليم
+NgramTopicBooks|كتب
+NgramTopicPsychology|علم النفس
+NgramTopicHistory|تاريخ
+NgramTopicFamily|الأسرة والأطفال
+NgramTopicNature|طبيعة
+NgramTopicAnime|أنمي
+NgramTopicStars|مشاهير
+NgramTopicHome|المنزل والديكور
+NgramTopicDance|رقص
+NgramTopicAi|الذكاء الاصطناعي
+NgramTopicBiotech|التقنية الحيوية
+NgramTopicInspiration|إلهام
+NgramClipsJoin|اشتراك
+NgramClipsJoined|مشترك
+NgramClipsSound|تشغيل الصوت
+NgramClipsMute|كتم
+NgramClipsHide|لا تهمني هذه القناة
+NgramClipsProtected|لا تسمح هذه القناة بالمشاركة
+FtOnePhoto|صورة واحدة من ألبوم
+FtOnePhotoInfo|اضغط مطولًا على صورة في ألبوم للرد عليها أو تحديدها وحدها.
+NgramOnePhotoSelect|تحديد هذه فقط
+FtScreenQuality|جودة مشاركة الشاشة
+FtScreenQualityInfo|يسأل عن حدة الصورة وسلاستها قبل مشاركة الشاشة.
+NgramScreenAuto|كما يقرر تيليجرام
+NgramScreenSmooth|سلسة: حتى 720p و60 إطارًا
+NgramScreenSharp|حادة: حتى 1080p و30 إطارًا
+NgramScreenText|للنص: حتى 1440p و15 إطارًا
+FtVideoNotes|ملاحظات على فيديو
+FtVideoNotesInfo|في قائمة فيديو مفتوح: ملاحظات على لحظاته تُرسل في رد واحد. النقر على وقت يفتح الفيديو عنده.
+NgramVideoNoteHint|ماذا في هذه اللحظة
+NgramVideoNoteAt|ملاحظة عند
+NgramVideoNoteMore|إضافة المزيد
+NgramVideoNoteClear|مسح الكل
+FtGramRequest|طلب GRAM
+FtGramRequestInfo|زر بجوار إرسال في تبويب GRAM: رسالة بالمبلغ ورابط يفتح المحفظة.
+NgramGramRequest|طلب
+NgramGramAsk|من فضلك أرسل لي %1$s GRAM
+NgramGramPay|فتح المحفظة
+FtParty|حفلة
+FtPartyInfo|في قائمة الدردشة: كرة مرايا مع أشعة ضوء. النقر يغيّر الألوان والسحب يديرها والضغط المطول ينهي الحفلة. تراها أنت وحدك.
+FtGiftStats|إحصاءات الهدايا
+FtGiftStatsInfo|مقياس أسعار المجموعة في نافذة قيمة الهدية.
+NgramGiftFloor|الأدنى
+NgramGiftAverage|المتوسط
+NgramGiftLast|آخر بيع
+NgramGiftThis|هذه الهدية
+NgramGiftCompare|مقارنة بالأدنى
+NgramGiftOnSale|معروض للبيع الآن
+NgramGiftAbove|أعلى بنسبة %1$d%%
+NgramGiftBelow|أقل بنسبة %1$d%%
+FtStoryAi|تغيير صورة القصة بالذكاء الاصطناعي
+FtStoryAiInfo|ارسم دائرة حول مكان في الصورة وقل ما يجب أن يكون هناك. يحتاج إلى خدمة تعدّل الصور في إعدادات الذكاء الاصطناعي.
+NgramStoryAiCircle|ارسم دائرة حول ما يجب تغييره
+NgramStoryAiHint|ماذا يجب أن يكون هنا
+NgramStoryAiModel|نموذج الصور
+NgramStoryAiModelInfo|اسم النموذج الذي يعدّل الصور. يُستخدم مع عنوان ومفتاح الخدمة المختارة في إعدادات الذكاء الاصطناعي.
+NgramStoryAiConsent|ستُرسل الصورة ونصك إلى %1$s، الخدمة المختارة في إعدادات الذكاء الاصطناعي.
+NgramStoryAiNoService|الخدمة المختارة في إعدادات الذكاء الاصطناعي لا تعدّل الصور
+NgramStoryAiFailed|تعذر إنشاء الصورة
+FtExQuick|صور وملصقات سريعة
+FtExQuickInfo|اضغط مطولًا على المشبك أو زر الملصقات لاختيار عنصر حديث.
+FtExExport|الرسائل كصورة
+FtExExportInfo|ينشئ صورة نظيفة من الرسائل المختارة أو من لقطة للدردشة.
+NgramIconDefault|Ngram
+NgramIconMonet|Material You
+NgramIconStonks|Stonks
+NgramIconFine|كل شيء بخير
+NgramIconGoose|إوزة بسكين
+NgramIconCapybara|كابيبارا
+NgramIconShiba|Much wow
+NgramIconCool|Deal with it
+NgramIconBread|قطة في الخبز
+NgramIconBanana|فن حديث
+NgramIconRainbow|رحلة قوس قزح
+NgramIconLoading|99%
+NgramIconBsod|شاشة زرقاء
+NgramIconMissing|نسيج مفقود
+NgramIconMatrix|مطر رقمي
+NgramIconBlock|كتلة بكسل
+NgramIconBliss|تل أخضر
+NgramIconVaporwave|Vaporwave
+NgramIconCassette|شريط كاسيت
+NgramIconMidnight|منتصف الليل
+NgramIconGold|ذهب
+NgramPluginFromFile|التثبيت من ملف
+NgramPluginWrongFile|هذه ليست إضافة. إضافات exteraGram ملفات تنتهي بـ .plugin
+NgramClipsSave|حفظ في الرسائل المحفوظة
+NgramClipsFast|سرعة %1$s×
+NgramClipsMore|المزيد
+NgramClipsLess|أقل
+NgramClipsWrite|اكتب تعليقًا…
+NgramClipsOrder|ترتيب التعليقات
+NgramClipsOpenChat|فتح في الدردشة
+NgramClipsNoComments|التعليقات مغلقة لهذا المنشور
+NgramClipsFirstComment|لا تعليقات بعد. كن الأول!
+NgramClipsJoinChat|انضم إلى النقاش لتكتب
+NgramClipsPopularFirst|الرائجة أولًا
+NgramClipsNewFirst|الجديدة أولًا
+NgramClipsOldFirst|القديمة أولًا
+NgramClipsAnswerTo|رد على %1$s
+NgramClipsAuthor|الكاتب
+NgramClipsSending|جارٍ الإرسال…
+NgramClipsRetry|انقر للتحديث
+NgramClipsNoReactions|أوقفت هذه القناة التفاعلات
+NgramClipsClean|شاشة نظيفة
+NgramClipsCleanHint|انقر على الشاشة لإعادة الأزرار
+NgramClipsPost|منشور
+NgramClipsCopyText|نسخ النص
+NgramClipsOpenPost|فتح في القناة
+NgramClipsMoreLike|المزيد مثل هذا
+NgramClipsMoreLikeDone|ستظهر منشورات أكثر من هذا النوع
+NgramClipsLessLike|غير مهتم
+NgramClipsHidden|أُخفيت %1$s من المقاطع
+NgramClipsSettings|إعدادات المقاطع
+NgramClipsWhat|ماذا يُعرض
+NgramClipsPhotos|منشورات الصور
+NgramClipsPhotosInfo|ليس الفيديو فقط. تُعرض الألبومات التي فيها فيديو كاملة دائمًا.
+NgramClipsHideSeen|إخفاء ما شاهدته
+NgramClipsHideSeenInfo|في «لك» فقط
+NgramClipsLength|أطول فيديو
+NgramClipsMinutes|%1$d د
+NgramClipsAnyLength|أي مدة
+NgramClipsPlayback|التشغيل
+NgramClipsStartMuted|بلا صوت
+NgramClipsPreload|تحميل الفيديو التالي مسبقًا
+NgramClipsPreloadInfo|يبدأ فورًا لكنه يستهلك بيانات أكثر قليلًا
+NgramClipsDoubleTap|النقر المزدوج يضع تفاعلًا
+NgramClipsHoldSpeed|الضغط المطول لسرعة 2×
+NgramClipsLook|المظهر
+NgramClipsFillAuto|تلقائي
+NgramClipsFillFit|الإطار كاملًا
+NgramClipsFillFull|ملء الشاشة
+NgramClipsBackdrop|خلفية ضبابية
+NgramClipsCaptions|نص المنشور
+NgramClipsCounters|المشاهدات والعدادات الأخرى
+NgramClipsAlgorithm|ترتيب «لك»
+NgramClipsSmart|تعلّم ما يعجبني
+NgramClipsSmartInfo|مما تشاهده حتى النهاية ويعجبك وتحفظه وتتخطاه
+NgramClipsSmartAdded|استخدامه في «قنواتي» أيضًا
+NgramClipsSmartAddedInfo|وإلا تأتي أحدث المنشورات أولًا
+NgramClipsTaste|ذوقي
+NgramClipsFresh|منشورات حديثة
+NgramClipsPopular|منشورات رائجة
+NgramClipsVariety|تنوع القنوات
+NgramClipsExplore|شيء جديد
+NgramClipsOwn|قنواتي
+NgramClipsOthers|خارج المواضيع
+NgramClipsOff|متوقف
+NgramClipsResetOrder|إعادة ضبط الترتيب
+NgramClipsAlgorithmInfo|تأتي القنوات الموصى بها من تيليجرام. يُحسب الترتيب على هذا الهاتف، ولا يُرسل ما تشاهده إلى أحد لأجل ذلك.
+NgramClipsFilters|كلمات وقنوات
+NgramClipsLoved|المزيد مما فيه كلمات
+NgramClipsBlocked|عدم عرض ما فيه كلمات
+NgramClipsHiddenChannels|قنوات مخفية
+NgramClipsFiltersInfo|يُبحث عن الكلمات في نص المنشور.
+NgramClipsWordsHint|كلمات مفصولة بفواصل
+NgramClipsNone|لا شيء
+NgramClipsNoHidden|لا قنوات مخفية
+NgramClipsReturnChannel|انقر على قناة لإظهارها مجددًا
+NgramClipsData|ما تم تعلمه
+NgramClipsLearned|عرض ذوقي
+NgramClipsLearnedChannels|قنوات تعجبك
+NgramClipsLearnedWords|كلمات من منشورات تعجبك
+NgramClipsLearnedNot|ما تتخطاه
+NgramClipsLearnedNothing|لا شيء بعد. شاهد بضعة مقاطع.
+NgramClipsForget|نسيان كل شيء
+NgramClipsForgetSure|سيُحذف ذوقك وقائمة المقاطع المشاهدة من هذا الهاتف. لا يمكن التراجع.
+NgramClipsForgotten|تبدأ المقاطع من صفحة بيضاء
+NgramClipsDataInfo|كل هذا محفوظ على الهاتف، ولا يخرج منه إلا إذا فعّلت المزامنة أو نسخة الإعدادات بنفسك.
+NgramPostFilter|مرشحات المنشورات
+NgramPostNoReposts|إخفاء المنشورات المعاد توجيهها
+NgramPostNoText|إخفاء المنشورات بلا وسائط
+NgramPostFilterInfo|تعمل على هذا الهاتف في الأخبار والموجز. تبقى إعلانات تيليجرام كما هي.
+NgramExperiments|تجارب
+NgramRustNetwork|محرك شبكة جديد
+NgramRustNetworkInfo|محرك اتصال تيليجرام نفسه مكتوب بلغة Rust. يختبره تيليجرام في إصداراته التجريبية. يعمل بعد إعادة التشغيل. إذا ساء التحميل فأوقفه. بعد ثلاث مرات فاشلة متتالية يتوقف من تلقاء نفسه.
+NgramIos|مظهر iOS والزجاج
+NgramIosPreview|اسحب الزجاج
+NgramIosOn|مظهر iOS
+NgramIosOnInfo|يشغّل أو يوقف كل ما أدناه دفعة واحدة
+NgramIosGlass|الزجاج
+NgramIosRefract|الانكسار
+NgramIosRefractInfo|تثني حواف الزجاج ما تحته كعدسة حقيقية
+NgramIosAllow|السماح بالزجاج عند توفير الطاقة
+NgramIosAllowInfo|الزجاج متوقف في إعدادات توفير الطاقة في تيليجرام، لذا لا يظهر في التطبيق بعد.
+NgramIosGlassInfo|يستهلك الزجاج بعض الطاقة. إذا أبطأ الهاتف فأوقف الانكسار أولًا.
+NgramIosOldAndroid|يحتاج الانكسار إلى Android 13 أو أحدث. تعمل الحركة والتخطيط من دونه.
+NgramIosBend|الانحناء
+NgramIosRainbow|قوس قزح عند الحافة
+NgramIosFrost|الصقيع
+NgramIosLight|اللمعان
+NgramIosMotion|الحركة
+NgramIosSprings|النوابض
+NgramIosSpringsInfo|ينتفخ الزجاج تحت الإصبع ويتمدد خلفه ثم يعود متأرجحًا
+NgramIosStrength|القوة
+NgramIosDrop|قطرة على التبويبات
+NgramIosDropInfo|التبويب المختار قطرة زجاج يمكن سحبها
+NgramIosLayout|التخطيط
+NgramIosTitles|العناوين في الوسط
+NgramIosChat|ترويسة الدردشة
+NgramIosChatInfo|الاسم في الوسط، والصورة على اليمين تفتح القائمة
+NgramIosField|حقل الرسالة
+NgramIosFieldInfo|المشبك والميكروفون على زجاج مستدير خاص، والوجه المبتسم داخل الحقل
+NgramIosCompose|رسالة جديدة في الترويسة
+NgramIosComposeInfo|بدلًا من الزر في الأسفل؛ اضغط مطولًا لنشر قصة
+NgramIosSwitches|المفاتيح
+NgramIosLayoutInfo|تظهر التغييرات عند مغادرة هذه الشاشة.
+NgramIosReset|إعادة ضبط الأشرطة
+NgramIosCredits|مبني على Glisse
+NgramIosCreditsInfo|بصريات الزجاج وقيم النوابض مأخوذة من Glisse لكيلفن تشانغ (رخصة MIT).
+NgramClipsFindComment|البحث في التعليقات
+NgramClipsNothingFound|لم يُعثر على شيء
+NgramClipsLoadFailed|تعذر تحميل التعليقات. انقر للمحاولة مجددًا
+NgramClipsThreads|ردود تحت التعليقات
+NgramClipsShowAnswers|إظهار ردود أكثر: %1$d
+NgramClipsHideAnswers|إخفاء الردود
+NgramClipsNewComments|تعليقات جديدة: %1$d
+NgramClipsEditing|تعديل تعليقك
+NgramClipsDeleteComment|حذف هذا التعليق للجميع؟
+NgramClipsNotSent|لم يُرسل
+NgramClipsCommentsWide|فتح على الشاشة كلها
+NgramClipsQuickEmoji|رموز سريعة فوق الحقل
+NgramClipsWhyMood|قريب مما تشاهده الآن
+NgramClipsWhyNear|مشابه لقنوات تعجبك
+NgramClipsLessLikeDone|ستقل المنشورات من هذا النوع
+NgramClipsGoesOn|من %1$s
+NgramClipsTurn|تدوير على الجانب
+NgramClipsLoopFrom|التكرار من هنا
+NgramClipsLoopTo|التكرار حتى هنا
+NgramClipsLoopOff|إيقاف تكرار الجزء
+NgramClipsFrame|حفظ هذا الإطار
+NgramClipsNoFrame|لا صورة بعد
+NgramClipsViewing|المشاهدة
+NgramClipsSleep|مؤقت النوم
+NgramClipsSleepEnd|عند نهاية المقطع
+NgramClipsSleepSet|سيتوقف الفيديو خلال %1$d د
+NgramClipsAsleep|أوقفه مؤقت النوم
+NgramClipsBreak|حان وقت الراحة؟
+NgramClipsBreakText|تشاهد منذ %1$d د متواصلة.
+NgramClipsBreakTake|إنهاء
+NgramClipsBreakAfter|اقتراح استراحة
+NgramClipsFindMore|العثور على المزيد
+NgramClipsOfChannel|مقاطع هذه القناة
+NgramClipsSimilar|مقاطع مثل هذا
+NgramClipsSimilarTo|مثل %1$s
+NgramClipsSearch|البحث في المقاطع
+NgramClipsSearchHint|مثلًا: الفضاء، كرة القدم، وصفات
+NgramClipsHistory|شوهدت
+NgramClipsAtLeast|من %1$s
+NgramClipsFollowers|متابعو القناة
+NgramClipsViews|مشاهدات المنشور
+NgramClipsAge|ليس أقدم من
+NgramClipsShape|شكل الفيديو
+NgramClipsUpright|عمودي
+NgramClipsLying|أفقي
+NgramClipsShortest|ليس أقصر من
+NgramClipsAtEnd|عند نهاية الفيديو
+NgramClipsAtEndRepeat|تكرار
+NgramClipsAtEndNext|المقطع التالي
+NgramClipsAtEndStop|توقف
+NgramClipsHoldRate|السرعة أثناء الضغط
+NgramClipsEdgeSeek|نقرتان عند الحافة
+NgramClipsCaptionSize|حجم الوصف
+NgramClipsCaptionLines|أسطر الوصف
+NgramClipsCommentOrder|ترتيب التعليقات
+NgramClipsNewest|الأحدث أولًا
+NgramClipsOldest|الأقدم أولًا
+NgramClipsBest|الرائجة أولًا
+NgramClipsByTags|البحث بالوسوم أيضًا
+NgramClipsByTagsInfo|من دونه تُكتشف القنوات بعضها من بعض ومن إعادات التوجيه ومن أسمائها
+NgramClipsStartAdded|الفتح على «قنواتي»
+NgramClipsCatalogue|قائمة مفتوحة على GitHub
+NgramClipsCatalogueOn|استخدام قائمة القنوات
+NgramClipsCatalogueNow|تحديث الآن
+NgramClipsCatalogueInfo|يجمع الناس القائمة يدويًا. التطبيق ينزّلها فقط، مرة في الساعة على الأكثر، ولا يرسل عنك شيئًا.
+NgramClipsMood|متابعة المزاج
+NgramClipsMoodInfo|ما شاهدته للتو له وزن أكبر
+NgramClipsLanguages|لغات المنشورات
+NgramClipsLanguagesInfo|لا اختيار: أي لغة. تُعرض المنشورات بلا كلمات دائمًا.
+NgramClipsIncognito|التصفح المتخفي
+NgramClipsIncognitoInfo|لا يُحفظ ما تشاهده ولا يغيّر الموجز
+NgramClipsStats|كم تشاهد
+NgramClipsStatsToday|اليوم
+NgramClipsStatsWeek|7 أيام
+NgramClipsStatsMonth|30 يومًا
+NgramClipsStatsLine|%1$s، المقاطع: %2$d
+NgramClipsResume|المتابعة من المكان نفسه
+NgramClipsResumeInfo|للفيديوهات الأطول من 40 ثانية
+NgramClipsKeepSpeed|تذكر السرعة
+NgramClipsWifiPreload|التحميل المسبق عبر Wi-Fi فقط
+NgramClipsSaver|توفير بيانات الهاتف
+NgramClipsSaverInfo|من دون Wi-Fi تُشغّل الفيديوهات بجودة أقل إن توفرت في القناة
+NgramClipsGestures|الإيماءات
+NgramClipsGesturesInfo|إصبعان يكبّران الصورة ما داما على الشاشة.
+NgramClipsZoom|التكبير بإصبعين
+NgramClipsCare|الراحة
+NgramClipsNight|التعتيم ليلًا
+NgramClipsNightInfo|من 22:00 إلى 7:00
+NgramClipsLeftHanded|الأزرار على اليسار
+NgramClipsSaveButton|زر «حفظ»
+NgramClipsShareButton|زر «مشاركة»
+NgramClipsProgress|خط التقدم
+NgramPrompter|ملقّن الفيديو
+FtPrompter|ملقّن الفيديو
+FtPrompterInfo|اكتب نصًا واضغط مطولًا على زر الإرسال: يمر النص تحت الكاميرا أثناء تسجيل فيديو دائري.
+FtUnwrap|فتح لقطات الشاشة
+FtUnwrapInfo|زر على صورة تعرض منشورًا أو عنوان TON أو شبكة Wi-Fi أو رقم هاتف أو مكانًا. يحوّل الصورة إلى ما تعرضه، لك وحدك. تُقرأ الصورة على الهاتف؛ الحروف اللاتينية فقط.
+NgramUnwrapBadge|SCREENSHOT · UNWRAP
+NgramUnwrapHeader|لقطة شاشة
+NgramUnwrapOriginal|عرض الأصل
+NgramUnwrapNothing|تعذر العثور على الأصل
+NgramUnwrapJoin|اتصال
+NgramUnwrapWallet|إرسال عبر المحفظة
+NgramUnwrapMap|فتح الخريطة
+NgramUnwrapTon|محفظة TON
+NgramUnwrapPassword|كلمة المرور: %1$s
+NgramUnwrapOpenNetwork|شبكة بلا كلمة مرور
+NgramUnwrapCopied|نُسخت كلمة المرور
+NgramInterpreter|مترجم صوتي
+FtInterpreterInfo|تحدث بلغة فيعرض الهاتف الكلام وينطقه بلغة أخرى. ويمكنه أيضًا ترجمة نصوص الفيديو.
+NgramInterpreterHint|انقر على ميكروفون وتحدث.\nستظهر كلماتك هنا باللغة الأخرى.
+NgramInterpreterSwap|تبديل اللغتين
+NgramInterpreterSpeak|تحدث: %1$s
+NgramInterpreterCopy|نسخ الترجمة
+NgramInterpreterCopySaid|نسخ ما قيل
+NgramInterpreterDeaf|لا يستطيع هذا الهاتف التعرف على هذه اللغة: %1$s
+NgramInterpreterFailed|تعذر التعرف على الكلام
+NgramInterpreterNoTranslation|لا ترجمة. تحقق من الاتصال.
+NgramInterpreterMute|لا صوت لهذه اللغة في هذا الهاتف: %1$s
+NgramInterpreterAloud|نطق الترجمة
+NgramInterpreterTurns|الاستماع إلى الرد تلقائيًا
+NgramInterpreterLarge|نص كبير
+NgramInterpreterRate|سرعة الصوت: %1$s
+NgramInterpreterRateTitle|سرعة الصوت
+NgramInterpreterCaptions|نصوص الفيديو: %1$s
+NgramInterpreterCaptionsOff|كما قيلت
+NgramInterpreterModels|لغات التعرف
+NgramInterpreterLanguage|اللغة
+NgramInterpreterClear|مسح
+NgramInterpreterPrivacy|إلى أين تذهب الكلمات
+NgramInterpreterPrivacyIn|يتم التعرف على الكلام على هذا الهاتف.
+NgramInterpreterPrivacyOut|في واحدة على الأقل من هاتين اللغتين تتعرف خدمة الهاتف على الكلام، وقد تستخدم الإنترنت.
+NgramInterpreterPrivacyText|تترجم النص الخدمة المختارة في إعدادات المترجم ويُرسل إليها. لا تُحفظ المحادثة.
+NgramSync|المزامنة
+NgramSyncOld|تحتاج المزامنة إلى Android 8 أو أحدث.
+NgramSyncSignIn|تسجيل الدخول عبر GitHub
+NgramSyncToken|ربط GitHub
+NgramSyncTokenInfo|أنشئ رمزًا بإذن «gist» وحده والصقه هنا. يُحفظ مشفرًا على هذا الهاتف ولا يُرسل إلا إلى GitHub.
+NgramSyncTokenWrong|لم يقبل GitHub الرمز
+NgramSyncInfo|ستكون مواضيعك وأذواقك وسجل المشاهدة وإعدادات Ngram واحدة على كل هواتفك. تُحفظ في Gist سري في حسابك على GitHub وتُشفر قبل مغادرة الهاتف. يحصل Ngram على وصول إلى كل ملفات Gist لديك: لا يوفر GitHub إذنًا أضيق.
+NgramSyncPassword|تعيين كلمة مرور المزامنة
+NgramSyncPasswordInfo|8 أحرف على الأقل، وهي نفسها على كل الهواتف. لا يعرفها أحد غيرك: إن نسيتها فلن تُفتح النسخة على GitHub، لكن إعدادات الهاتف تبقى.
+NgramSyncNow|المزامنة الآن
+NgramSyncItself|المزامنة تلقائيًا
+NgramSyncWhat|مواضيع المقاطع وأذواقها وسجلها، وإعدادات الموجز، وميزات Ngram ومظهره، والكلمات المحظورة، وإعدادات المترجم. لا تُنسخ أبدًا الرسائل والمسودات ومفاتيح الذكاء الاصطناعي وحساب تيليجرام.
+NgramSyncShow|فتح ملفات Gist الخاصة بي
+NgramSyncWipe|حذف النسخة من GitHub
+NgramSyncWipeInfo|ستُحذف النسخة المشفرة من GitHub لديك نهائيًا. تبقى الإعدادات على هذا الهاتف.
+NgramSyncSignOut|تسجيل الخروج (%1$s)
+NgramSyncSignOutInfo|تبقى النسخة على GitHub بعد الخروج. يمكن سحب الوصول نفسه من إعدادات GitHub.
+NgramSyncCode|أدخل هذا الرمز في صفحة GitHub. سيُنسخ عند فتح الصفحة.
+NgramSyncCodeOpen|فتح GitHub
+NgramSyncDone|كل شيء محدّث
+NgramSyncWrong|كلمة مرور خاطئة: لا تفتح النسخة على GitHub
+NgramSyncNoNetwork|لا اتصال بـ GitHub
+NgramSyncAgain|سجّل الدخول إلى GitHub مجددًا
+NgramSyncFailed|تعذرت المزامنة. حاول لاحقًا.
+NgramCaptions|الترجمة النصية والترجمة
+NgramCaptionsTranslate|لغة الترجمة النصية
+NgramCaptionsNone|متوقفة
+NgramCaptionsSilent|لا يوجد كلام بلغة يستطيع الهاتف التعرف عليها
+NgramCaptionsAbout|يتم التعرف على الكلام على الهاتف، ويُنزَّل نموذج اللغة مرة واحدة. وللترجمة تُرسل الكلمات إلى الخدمة المختارة في إعدادات المترجم.
+FtNoticesInfo|أخبار من المطوّر: إصدارات جديدة وإعلانات مهمة
+NgramFeatureBroken|متوقفة مؤقتًا: عُثر على عطل. ستعود من تلقاء نفسها بعد إصلاحه
+NgramNotice|أخبار Ngram
+NgramService|قناة الخدمة
+NgramServiceInfo|قناة خاصة في حسابك يكتب فيها Ngram عن نفسه: إصدارات جديدة وإعلانات وأعطال. لا يراها غيرك. عند إيقافها تبقى القناة ويمكنك حذفها كأي قناة أخرى
+NgramServiceSure|سينشئ Ngram قناة خاصة في حسابك ويكتب فيها دون صوت. تقارير الأعطال تضم أسطر الشيفرة وطراز الهاتف فقط، دون أي رسائل
+NgramServiceName|خدمة Ngram
+NgramServiceAbout|هنا يكتب Ngram عن نفسه: الإصدارات والإعلانات والأعطال
+NgramServiceHello|القناة جاهزة. الإصدار المثبت Ngram %1$s
+NgramServiceOpen|فتح القناة
+NgramServiceVersions|إصدارات جديدة
+NgramServiceNotices|إعلانات Ngram
+NgramServiceCrashes|أعطال التطبيق
+NgramBadge|لدى %1$s شارة Ngram
+NgramBadgeRow|شارة Ngram
+NgramBadgeTeam|فريق Ngram
+NgramBadgeFounder|تأسيس Ngram
+NgramBadgeDeveloper|تطوير
+NgramBadgeTester|اختبار
+NgramBadgeHunter|صيد الأخطاء
+NgramBadgeDesigner|تصميم
+NgramBadgeTranslator|ترجمة
+NgramBadgePlugins|تأليف الإضافات
+NgramBadgeModerator|إشراف
+NgramBadgeHelper|مساعدة
+NgramBadgeSupporter|دعم المشروع
+NgramBadgeFriend|صداقة المشروع
+NgramBadgeVip|VIP
+NgramBadgeLegend|أسطورة
+NgramBadgeBlogger|تدوين
+NgramBadgeVeteran|معنا منذ الإصدارات الأولى
+NgramBadgeActive|عضوية نشطة
+NgramBadgeMusician|موسيقى
+NgramLinks|Ngram على الإنترنت
+NgramUpdateNeeded|في هذا الإصدار خطأ خطير. يُرجى تثبيت الإصدار الجديد
+NgramReportClips|المقاطع التي شوهدت
+NgramReportFree|المساحة المتاحة
+NgramReportMessages|الرسائل المرسلة والمستلمة
+NgramReportMobile|منها عبر شبكة الجوال
+NgramReportOpened|مرات الفتح
+NgramReportStart|مدة بدء التشغيل
+NgramReportTime|الوقت في التطبيق
+NgramReportTopics|المواضيع المفضلة
+NgramReportTraffic|استهلاك البيانات
+NgramServiceAndroid|تم تحديث الهاتف: %1$s
+NgramServiceBackground|لا يسمح Android لـ Ngram بالعمل في الخلفية، لذلك قد تتأخر الرسائل. اسمح بذلك في إعدادات البطارية للتطبيق
+NgramServiceBackup|نسخة أسبوعية من الإعدادات
+NgramServiceBackupFile|نسخة من الإعدادات. اضغط على الملف لاستعادتها. لا تحتوي على مفاتيح خدمات الذكاء الاصطناعي
+NgramServiceBackupInfo|تحتوي النسخة على إعدادات exteraGram وNgram وذوقك وقوائم المقاطع، دون رسائل أو كلمات مرور أو مفاتيح الذكاء الاصطناعي
+NgramServiceBackupNow|حفظ الإعدادات الآن
+NgramServiceBadge|%1$s: تم منح الشارة «%2$s»
+NgramServiceBadgeGone|%1$s: لم تعد هناك شارة
+NgramServiceBadges|شاراتي
+NgramServiceBroken|متوقف بسبب خطأ
+NgramServiceEvery|تقرير كل، أيام
+NgramServiceFeatures|تشغيل الميزات وإيقافها
+NgramServiceHealth|حالة الهاتف
+NgramServiceInstalled|المثبتة
+NgramServiceIsOff|متوقف
+NgramServiceIsOn|يعمل
+NgramServiceKeep|حذف الرسائل الأقدم من، أيام
+NgramServiceKeepInfo|يبقى الملخص المثبت ونسخة الإعدادات دائمًا
+NgramServiceNever|أبدًا
+NgramServiceNoCopy|لا توجد نسخة من الإعدادات في القناة
+NgramServiceNotifications|إشعارات Ngram متوقفة في Android، لن تعرف بالرسائل الجديدة
+NgramServiceOff|تم إيقافها
+NgramServiceOn|تم تشغيلها
+NgramServicePluginFault|بها خطأ
+NgramServicePlugins|الإضافات
+NgramServiceRemoved|المحذوفة
+NgramServiceRenewed|المحدّثة
+NgramServiceRepaired|يعمل من جديد
+NgramServiceReport|تقرير الاستخدام
+NgramServiceReportNow|إرسال التقرير الآن
+NgramServiceRestore|استعادة الإعدادات
+NgramServiceRestoreSure|ستصبح إعدادات Ngram كما في النسخة
+NgramServiceSound|مع صوت
+NgramServiceSoundInfo|يصل الباقي دون صوت
+NgramServiceSpace|لم يبقَ سوى %1$s من المساحة. قد لا يتم تنزيل الفيديوهات والصور
+NgramServiceStatus|الملخص أعلى القناة
+NgramServiceStatusNow|تحديث الملخص الآن
+NgramServiceTimes|عدد المرات
+NgramServiceUpdated|تم تحديث Ngram من %1$s إلى %2$s
+NgramServiceWhat|ما الذي يُكتب عنه
+NgramServiceWhatInfo|لكل نوع وسم خاص في القناة، فيسهل العثور عليه
+NgramStatusBase|بيانات التطبيق
+NgramStatusFiles|الملفات المنزّلة
+NgramStatusMemory|الذاكرة المتاحة
+NgramStatusOn|الميزات المشغّلة
+NgramStatusPhone|الهاتف
+NgramStatusRenewed|آخر تحديث: %1$s
+NgramStatusVersion|الإصدار
+NgramClipsAtEndTwice|تشغيل مرتين ثم الانتقال إلى التالي
+NgramClipsPeople|قنوات يوصي بها الناس
+NgramClipsPeopleInfo|يقارن التطبيق التوصيات بذوقك على هاتفك نفسه
+NgramClipsCollections|المجموعات والمواضيع
+NgramClipsCollectionsChosen|المجموعات
+NgramClipsNew|قنوات جديدة
+NgramClipsRecommend|التوصية بقنوات
+NgramClipsRecommendInfo|عدد القنوات في القائمة: %1$d. تُحسب من جديد كل ساعتين بحسب ما أرسله الناس.
+NgramClipsRecommendHow|حدّد القنوات العامة التي تستحق أن يشاهدها غيرك أيضًا. لا شيء محدد مسبقًا، ولا يُرسل شيء من تلقاء نفسه.
+NgramClipsRecommendNone|أنت لا تتابع أي قناة عامة بعد
+NgramClipsRecommendGo|المتابعة على GitHub
+NgramClipsRecommendHold|اضغط مطولًا على القناة لتغيير موضوعها.
+NgramClipsRecommendMost|بحد أقصى %1$d من القنوات
+NgramClipsRecommendChoose|حدّد قناة واحدة على الأقل
+NgramClipsRecommendSure|ستفتح صفحة على GitHub بالقنوات المختارة: %1$d. أنت من يرسلها. **سيرى الجميع القائمة باسمك على GitHub.** لسحب صوتك أغلق المدخل لاحقًا على GitHub.
+NgramClipsAbout|المقاطع: %1$s
+NgramClipsTopicMore|المزيد: %1$s
+NgramClipsTopicLess|أقل: %1$s
+NgramClipsShowTopic|الموضوع فوق اسم القناة
+NgramClipsShowTopicInfo|اضغط عليه لترى المزيد من هذا أو أقل
+NgramClipsShowWhy|إظهار سبب اختيار المقطع
+NgramClipsLiked|مقاطع أعجبتك
+NgramClipsLater|المشاهدة لاحقًا
+NgramClipsLaterAdd|المشاهدة لاحقًا
+NgramClipsLaterRemove|إزالة من «المشاهدة لاحقًا»
+NgramClipsLaterAdded|أُضيف. تجده في «العثور على المزيد»
+NgramClipsLaterRemoved|أُزيل
+NgramClipsGoBack|استعادة الموجز السابق
+NgramClipsSaveAll|حفظ الكل في المعرض: %1$d
+NgramClipsLinkAt|نسخ الرابط من %1$s
+NgramClipsSnooze|إخفاء القناة 30 يومًا
+NgramClipsSnoozed|ستعود %1$s بعد 30 يومًا
+NgramClipsEnough|هل يكفي هذا اليوم؟
+NgramClipsEnoughText|أردت مشاهدة المقاطع بما لا يزيد عن %1$d دقيقة في اليوم.
+NgramClipsEnoughMore|%1$d دقيقة أخرى
+NgramClipsDayLimit|الحد اليومي
+NgramClipsQualityBest|الأفضل
+NgramClipsQualityLight|خفيفة، بيانات أقل
+NgramClipsAhead|عدد المقاطع المحمّلة مسبقًا
+NgramClipsKeepFeed|فتح الموجز عند المقطع نفسه
+NgramClipsKeepFeedInfo|إذا لم يمضِ أكثر من نصف ساعة
+NgramClipsSwipe|السحب لليسار: مقاطع القناة
+NgramClipsVolume|زر الصوت يشغّل الصوت
+NgramClipsHaptics|الاهتزاز عند الإيماءات
+NgramClipsPack|إخفاء: %1$s
+NgramClipsClearHistory|مسح سجل المشاهدة
+NgramClipsClearHistorySure|ستختفي قائمة المقاطع التي شاهدتها وعمليات البحث. سيبقى ذوقك محفوظًا.
+NgramClipsClearHistoryDone|مُسح السجل
+NgramClipsStatsAverage|المتوسط اليومي هذا الأسبوع
+NgramClipsLearnedAllChannels|القنوات
+NgramClipsForgetMood|نسيان المزاج
+NgramClipsForgetMoodInfo|لن تؤثر المقاطع الأخيرة في ما يأتي بعدها. يبقى كل شيء آخر.
+NgramClipsForgetMoodDone|تم: يبدأ الموجز من جديد
+NgramClipsTasteMore|إظهار أكثر
+NgramClipsTasteLess|إظهار أقل
+NgramClipsTasteForget|نسيان هذا
+NgramServiceClips|مقاطع اليوم
+NgramClipsDigestLook|يستحق المشاهدة
+NgramTokenOpen|فتح GitHub
+NgramTokenStep1|1. اضغط الزر. ستفتح صفحة كل شيء فيها معبأ مسبقًا. سجّل الدخول إلى GitHub إذا طلب ذلك.
+NgramTokenStep2|2. انزل إلى أسفل الصفحة واضغط الزر الأخضر «Generate token». لا تغيّر شيئًا آخر.
+NgramTokenStep3|3. سيعرض GitHub سطرًا طويلًا يبدأ بـ %1$s. اضغط رمز النسخ بجانبه، ثم ارجع إلى هنا واضغط:
+NgramTokenPaste|لصق وربط
+NgramTokenNone|لا يوجد رمز في الحافظة. اضغط رمز النسخ في GitHub ثم ارجع.
+NgramTokenOther|هذا الرمز مخصص لشيء آخر. اضغط هنا «فتح GitHub» وأنشئ رمزًا جديدًا.
+NgramTokenByHand|إدخال يدوي
+NgramTokenSafe|يُحفظ الرمز مشفّرًا على هذا الهاتف ويُرسل إلى GitHub فقط. بعد الربط يُمسح من الحافظة. لا تُظهره لأحد.

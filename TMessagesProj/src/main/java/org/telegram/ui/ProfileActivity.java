@@ -754,6 +754,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int noteRow;
     private int locationRow;
     private int userInfoRow;
+    private int ngramBadgeRow;
     private int channelInfoRow;
     private int usernameRow;
     private int idDcRow;
@@ -8700,16 +8701,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
             o.show();
             return true;
-        } else if (position == channelInfoRow || position == userInfoRow || position == locationRow || position == bioRow) {
+        } else if (position == channelInfoRow || position == userInfoRow || position == locationRow || position == bioRow || position == ngramBadgeRow) {
             if (position == bioRow && (userInfo == null || TextUtils.isEmpty(userInfo.about))) {
                 return false;
             }
-            if (editRow(view, position)) return true;
+            if (position != ngramBadgeRow && editRow(view, position)) return true;
             if (view instanceof AboutLinkCell && ((AboutLinkCell) view).onClick()) {
                 return false;
             }
             String text;
-            if (position == locationRow) {
+            if (position == ngramBadgeRow) {
+                text = org.ngram.admin.Board.about(userId != 0 ? userId : -chatId);
+            } else if (position == locationRow) {
                 text = chatInfo != null && chatInfo.location instanceof TLRPC.TL_channelLocation ? ((TLRPC.TL_channelLocation) chatInfo.location).address : null;
             } else if (position == channelInfoRow) {
                 text = chatInfo != null ? chatInfo.about : null;
@@ -8724,7 +8727,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             fromLanguage[0] = "und";
             final boolean translateButtonEnabled = MessagesController.getInstance(currentAccount).getTranslateController().isContextTranslateEnabled();
             final boolean[] withTranslate = new boolean[1];
-            withTranslate[0] = position == bioRow || position == channelInfoRow || position == userInfoRow;
+            withTranslate[0] = position == bioRow || position == ngramBadgeRow || position == channelInfoRow || position == userInfoRow;
             final String toLang = TranslateAlert2.getToLanguage();
             Runnable showMenu = () -> {
                 if (getParentActivity() == null) {
@@ -12088,6 +12091,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         phoneRow = -1;
         noteRow = -1;
         userInfoRow = -1;
+        ngramBadgeRow = -1;
         locationRow = -1;
         channelInfoRow = -1;
         usernameRow = -1;
@@ -12289,6 +12293,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (userInfo != null && !TextUtils.isEmpty(userInfo.about)) {
                     userInfoRow = rowCount++;
                 }
+                if (org.ngram.admin.Board.about(userId) != null) {
+                    ngramBadgeRow = rowCount++;
+                }
                 if (user != null && username != null) {
                     usernameRow = rowCount++;
                 }
@@ -12433,7 +12440,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 sharedMediaRow = rowCount++;
             }
         } else if (chatId != 0) {
-            if (chatInfo != null && (!TextUtils.isEmpty(chatInfo.about) || chatInfo.location instanceof TLRPC.TL_channelLocation) || ChatObject.isPublic(currentChat) || ExteraConfig.getShowIdAndDc() != 0) {
+            if (chatInfo != null && (!TextUtils.isEmpty(chatInfo.about) || chatInfo.location instanceof TLRPC.TL_channelLocation) || ChatObject.isPublic(currentChat) || ExteraConfig.getShowIdAndDc() != 0 || org.ngram.admin.Board.about(-chatId) != null) {
                 if (emptyRow < 0 && emptyRow2 < 0) {
                     if (hasMusic || hasBalance || peerColor != null || actionsView == null) {
                         emptyRow2 = rowCount++;
@@ -12452,6 +12459,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (chatInfo.location instanceof TLRPC.TL_channelLocation) {
                         locationRow = rowCount++;
                     }
+                }
+                if (org.ngram.admin.Board.about(-chatId) != null) {
+                    ngramBadgeRow = rowCount++;
                 }
                 if (ChatObject.isPublic(currentChat)) {
                     usernameRow = rowCount++;
@@ -15333,7 +15343,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     break;
                 case VIEW_TYPE_ABOUT_LINK:
                     AboutLinkCell aboutLinkCell = (AboutLinkCell) holder.itemView;
-                    if (position == userInfoRow) {
+                    if (position == ngramBadgeRow) {
+                        final long badgeDialog = userId != 0 ? userId : -chatId;
+                        final String badgeAbout = org.ngram.admin.Board.about(badgeDialog);
+                        aboutLinkCell.setTextAndValue(badgeAbout == null ? "" : badgeAbout, org.ngram.admin.Board.aboutTitle(badgeDialog), true, needsDivider);
+                        aboutLinkCell.setMoreButtonDisabled(false);
+                    } else if (position == userInfoRow) {
                         TLRPC.User user = userInfo.user != null ? userInfo.user : getMessagesController().getUser(userInfo.id);
                         aboutLinkCell.setTextAndValue(userInfo.about, LocaleController.getString(R.string.UserBio), true, needsDivider);
                         aboutLinkCell.setMoreButtonDisabled(UserObject.isUserSelf(user));
@@ -16048,7 +16063,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
             } else if (position == noteRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE_2;
-            } else if (position == userInfoRow || position == channelInfoRow || position == bioRow) {
+            } else if (position == userInfoRow || position == channelInfoRow || position == bioRow || position == ngramBadgeRow) {
                 return VIEW_TYPE_ABOUT_LINK;
             } else if (position == settingsTimerRow || position == settingsKeyRow || position == reportRow || position == reportReactionRow || position == deleteReactionRow ||
                     position == subscribersRow || position == subscribersRequestsRow || position == administratorsRow || position == settingsRow || position == blockedUsersRow ||
@@ -17508,6 +17523,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, noteRow, sparseIntArray);
             put(++pointer, locationRow, sparseIntArray);
             put(++pointer, userInfoRow, sparseIntArray);
+            put(++pointer, ngramBadgeRow, sparseIntArray);
             put(++pointer, channelInfoRow, sparseIntArray);
             put(++pointer, usernameRow, sparseIntArray);
             put(++pointer, idDcRow, sparseIntArray);

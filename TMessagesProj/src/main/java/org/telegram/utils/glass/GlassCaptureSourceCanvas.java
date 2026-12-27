@@ -1,5 +1,6 @@
 package org.telegram.utils.glass;
 
+import org.telegram.messenger.AndroidUtilities;
 import static org.telegram.messenger.AndroidUtilities.dpf2;
 
 import android.content.Context;
@@ -21,6 +22,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
 import org.telegram.messenger.utils.RenderNodeEffects;
+import org.ngram.glass.IosStyle;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.blur3.capture.IBlur3Capture;
 import org.telegram.utils.glass.positions.GlassPositionsArray;
@@ -111,7 +113,7 @@ public class GlassCaptureSourceCanvas {
             return;
         }
         this.allowDownsample = allowDownsample;
-        glassDownsample = allowDownsample ? GLASS_DOWNSAMPLE : 1;
+        glassDownsample = allowDownsample ? IosStyle.glassDownsample(GLASS_DOWNSAMPLE, AndroidUtilities.density) : 1;
         frostedGlassDownsample = allowDownsample ? FROSTED_GLASS_DOWNSAMPLE : 1;
         normalizationDownsample = Math.max(glassDownsample, frostedGlassDownsample);
         for (int a = 0; a < positionsCount; a++) {
@@ -430,7 +432,7 @@ public class GlassCaptureSourceCanvas {
         ) {
             if (this.glassDownsample != glassDownsample) {
                 this.glassDownsample = glassDownsample;
-                glassRadius = blurRadiusForDownsample(dpf2(7), glassDownsample);
+                glassRadius = blurRadiusForDownsample(dpf2(IosStyle.frostRadius()), glassDownsample);
                 renderNodeBlurred.setRenderEffect(RenderEffect.createBlurEffect(
                         glassRadius, glassRadius, Shader.TileMode.CLAMP));
             }

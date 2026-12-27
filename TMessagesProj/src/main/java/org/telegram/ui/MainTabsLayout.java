@@ -23,6 +23,9 @@ import androidx.dynamicanimation.animation.SpringForce;
 
 import android.util.Log;
 
+import org.ngram.glass.IosStyle;
+import org.ngram.glass.LiquidPress;
+import org.ngram.glass.TabDrop;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
@@ -370,6 +373,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     private boolean drawCustomSelector;
     private void setSkipDrawSelector(boolean skipDrawSelector) {
+        skipDrawSelector |= usesDrop();
         drawCustomSelector = skipDrawSelector;
         if (drawCustomSelector) {
             selectorPaint.setColor(Theme.multAlpha(Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider), 0.09f));
@@ -393,9 +397,53 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
 
 
+    // Ngram: the drop of iOS in place of the selection, and the bar as a piece of glass under the finger
+    private TabDrop tabDrop;
+    private LiquidPress liquidPress;
+
+    private boolean usesDrop() {
+        return swipeSelectionEnabled && !drawTopDivider && IosStyle.dropMoves();
+    }
+
+    private void drawDrop(Canvas canvas) {
+        float sum = 0, total = 0;
+        for (int a = 0, N = getChildCount(); a < N; a++) {
+            final View child = getChildAt(a);
+            if (child.getVisibility() == View.VISIBLE && child instanceof GlassTabView) {
+                ((GlassTabView) child).setSkipDrawSelector(true);
+                final float part = ((GlassTabView) child).getSelectionPart();
+                sum += part * getCenterX(child);
+                total += part;
+            }
+        }
+        if (total <= 0.001f && !isInLongPress) {
+            super.dispatchDraw(canvas);
+            return;
+        }
+        if (tabDrop == null) {
+            tabDrop = new TabDrop(this, resourcesProvider);
+        }
+        final float target = isInLongPress ? animatedLongSelectedViewCenterX : sum / total;
+        tabDrop.draw(canvas, target, isInLongPress, getPaddingTop(), getHeight() - getPaddingBottom(), tabsBar);
+    }
+
+    private final TabDrop.Bar tabsBar = new TabDrop.Bar() {
+        @Override
+        public float widthAt(float x) {
+            return getInterpolatedWidthByX(x, MainTabsLayout.this);
+        }
+
+        @Override
+        public void drawTabs(@NonNull Canvas canvas) {
+            MainTabsLayout.super.dispatchDraw(canvas);
+        }
+    };
+
     @Override
     protected void dispatchDraw(@NonNull Canvas canvas) {
-        if (drawCustomSelector) {
+        if (usesDrop()) {
+            drawDrop(canvas);
+        } else if (drawCustomSelector) {
             final float x = animatedLongSelectedViewCenterX + animatedLongSelectedViewOffsetX;
             final float sWidth = getInterpolatedWidthByX(x, this);
             final float sHeight = getHeight() - getPaddingTop() - getPaddingBottom();
@@ -406,7 +454,9 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
                     sHeight / 2f, sHeight / 2f, selectorPaint);
         }
 
-        super.dispatchDraw(canvas);
+        if (!usesDrop()) {
+            super.dispatchDraw(canvas);
+        }
 
         if (drawTopDivider) {
             dividerPaint.setColor(Theme.getDividerColor(resourcesProvider));
@@ -546,7 +596,7 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         setSkipDrawSelector(true);
         checkLongMove(x, y, true, false);
         invalidate();
-        animatorIsScaled.setValue(true, true);
+        animatorIsScaled.setValue(liquidPress == null, true);
     }
 
     private void finishTabsLongMove(float x, float y, boolean apply) {
@@ -694,6 +744,12 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            liquidPress = drawTopDivider ? null : LiquidPress.of(this);
+        }
+        if (liquidPress != null) {
+            liquidPress.touch(ev, getWidth(), getHeight());
+        }
         // extera
         if (swipeSelectionEnabled) {
             final int action = ev.getActionMasked();

@@ -45,6 +45,8 @@ class MainPreferencesActivity : BasePreferencesActivity() {
     enum class PreferenceItem {
         HEADER_CELL,
         FEATURES,
+        IOS_STYLE,
+        SYNC,
         GENERAL_CATEGORY,
         APPEARANCE_CATEGORY,
         CHATS_CATEGORY,
@@ -72,6 +74,8 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asCustomShadow(headerSettingsCell, 198).setId(PreferenceItem.HEADER_CELL.id))
 
         items.add(uButton(PreferenceItem.FEATURES, getString(R.string.NgramFeatures), R.drawable.msg_customize, linkAlias = "features"))
+        items.add(uButton(PreferenceItem.IOS_STYLE, getString(R.string.NgramIos), R.drawable.msg_theme, linkAlias = "iosStyle"))
+        items.add(uButton(PreferenceItem.SYNC, getString(R.string.NgramSync), R.drawable.msg_retry, linkAlias = "sync"))
         items.add(UItem.asShadow(getString(R.string.NgramFeaturesInfo)))
 
         items.add(UItem.asHeader(getString(R.string.Categories)))
@@ -99,6 +103,8 @@ class MainPreferencesActivity : BasePreferencesActivity() {
             PreferenceItem.PLUGINS_CATEGORY -> presentFragment(PluginsActivity())
             PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())
             PreferenceItem.FEATURES -> presentFragment(FeaturesActivity())
+            PreferenceItem.IOS_STYLE -> presentFragment(org.ngram.glass.IosStyleActivity())
+            PreferenceItem.SYNC -> presentFragment(org.ngram.sync.SyncActivity())
             PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, NgramUpdater.REPO_URL)
             PreferenceItem.BASED_ON -> Browser.openUrl(parentActivity, NgramUpdater.BASE_URL)
         }

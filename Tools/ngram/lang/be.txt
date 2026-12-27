@@ -1,0 +1,802 @@
+NgramUpdateTitle|Даступны Ngram %1$s
+NgramUpdateOpen|Адкрыць на GitHub
+NgramUpdateNoNotes|Выйшла новая версія.
+NgramUpdateFailed|Не ўдалося праверыць абнаўленні. Паспрабуйце пазней.
+NgramBasedOn|На аснове exteraGram
+NgramFeatures|Функцыі
+NgramFeaturesInfo|Выключыце ўсё, што вам не патрэбна. Паведамленні, званкі і кантакты застаюцца заўсёды.
+NgramPlainMode|Просты мэсэнджар
+NgramPlainModeInfo|Хавае ўсе дадаткі адразу. Ваш выбар ніжэй захоўваецца і вернецца, калі гэта выключыць.
+NgramGroupNgram|Ngram
+NgramGroupTelegram|Убудавана ў Telegram
+NgramGroupExtera|З exteraGram
+NgramGroupAll|Усе функцыі гэтай групы
+NgramFeatureCount|Уключана: %1$d з %2$d
+NgramPlainOn|Выключана, пакуль працуе «Просты мэсэнджар».
+FtStories|Гісторыі
+FtStoriesInfo|Гісторыі ў спісе чатаў, у профілях і публікацыя
+FtPremium|Прапановы Telegram Premium
+FtPremiumInfo|Пункты Premium і Business. Набытая падпіска працуе далей.
+FtStars|Зоркі і GRAM
+FtStarsInfo|Радкі балансу ў наладах
+FtGifts|Падарункі
+FtGiftsInfo|Кнопкі падарункаў і ўкладка падарункаў у профілях
+FtTgAi|ШІ Telegram
+FtTgAiInfo|Рэдактар тэксту з ШІ і кароткі змест
+FtNews|Укладка «Навіны»
+FtNewsInfo|Старонка навін на ніжняй панэлі
+FtMiniApps|Міні-праграмы
+FtMiniAppsInfo|Праграмы ботаў у меню далучэнняў
+FtSimilar|Падобныя каналы
+FtSimilarInfo|Рэкамендацыі ў каналах і профілях
+FtEffects|Эфекты паведамленняў
+FtEffectsInfo|Эфекты на ўвесь экран для паведамленняў і рэакцый
+FtExPlugins|Плагіны
+FtExPluginsInfo|Рухавік плагінаў на Python. Дзейнічае пасля перазапуску.
+FtExAi|ШІ-памочнік
+FtExAiInfo|Вашы ўласныя службы ШІ ў чатах
+FtExPlayer|Пашыраны музычны плэер
+FtExPlayerInfo|Тэксты з сеткі, жывыя вокладкі, эфекты
+FtExInline|Адказы падчас набору
+FtExInlineInfo|Вылічэнні, валюты, адзінкі і гадзінныя паясы
+FtExFeed|Стужка каналаў
+FtExFeedInfo|Допісы ўсіх каналаў у адной укладцы
+FtExMenu|Дадатковыя дзеянні з паведамленнямі
+FtExMenuInfo|Паўтарыць, падрабязнасці, гісторыя, ачысціць і іншае
+FtExDrawer|Бакавое меню
+FtExDrawerInfo|Шуфляда ў старым стылі
+FtExLook|Налады выгляду
+FtExLookInfo|Форма аватара, загаловак, лініі, стылі элементаў
+FtExGestures|Свае жэсты
+FtExGesturesInfo|Дзеянні на падвойны дотык і зрух
+FtExAdblock|Блакіроўка рэкламы ў браўзеры
+FtExAdblockInfo|Для старонак, адкрытых у праграме
+FtExTranslator|Іншыя перакладчыкі
+FtExTranslatorInfo|Без гэтага перакладае сам Telegram
+FtWallet|Кашалёк
+FtWalletInfo|Толькі хавае пункты. Сродкі і ключы застаюцца некранутымі.
+FtVoice|Змена голасу
+FtVoiceInfo|Праслухайце запісанае галасавое вавёркай, робатам ці волатам і адпраўце яго так.
+NgramVoiceEffect|Эфект голасу
+NgramVoiceNone|Мой голас
+NgramVoiceChipmunk|Вавёрка
+NgramVoiceRobot|Робат
+NgramVoiceEcho|Рэха
+NgramVoiceGiant|Волат
+NgramVoiceWalkie|Рацыя
+NgramVoiceCave|Пячора
+FtSwipe|Зрух паведамлення ў тры бакі
+FtSwipeInfo|Зрушце паведамленне ўлева і не адпускайце: уверх перасылае, уніз капіюе ці захоўвае. Замяняе спіс дзеянняў зруху.
+FtHoldReact|Утрымаць для рэакцыі
+FtHoldReactInfo|Дакраніцеся да паведамлення двойчы, утрымайце другі дотык і вядзіце да рэакцыі.
+FtDial|Планаванне цыферблатам
+FtDialInfo|Утрымайце «Адправіць» і вядзіце ўлева: вакол пальца з’явіцца час адпраўкі.
+NgramDialMinutes|%1$d хв
+NgramDialHours|%1$d г
+NgramDialIn|Праз %1$s, %2$s
+NgramDialToday|сёння а %1$s
+NgramDialTomorrow|заўтра а %1$s
+NgramDialMorning|9:00
+NgramDialCustom|Выбраць дату і час
+NgramDialDone|Запланавана: %1$s
+FtPrices|Цэны ў вашай валюце
+FtPricesInfo|Цэны ў паведамленнях вылучаныя: дакраніцеся, каб пералічыць. Валюта выбіраецца ў наладах адказаў падчас набору.
+NgramPriceLoading|Атрымліваю курсы…
+FtUnreadSwipe|Зрух да непрачытаных
+FtUnreadSwipeInfo|Пацягніце чат за апошняе паведамленне: непрачытаныя чаты адкрыюцца над полем уводу.
+NgramUnreadChats|Непрачытаныя чаты
+NgramUnreadNone|Усё прачытана
+FtWordBan|Забарона слоў
+FtWordBanInfo|Вылучыце слова ў чужым паведамленні і забараніце яго: у гэтым чаце яно будзе закрыта ці заменена, толькі для вас.
+FtAnswered|Ужо адказвалі
+FtAnsweredInfo|Калі вы пішаце пытанне ў групе, адказ з ранейшых паведамленняў з’яўляецца над полем уводу. Пошук ідзе на тэлефоне.
+NgramAnswered|Ужо адказвалі
+NgramBanWord|Забараніць слова
+NgramBanTitle|Забараніць слова
+NgramBanStrip|Закрыць
+NgramBanReplace|Замяніць
+NgramBanHint|Ваш тэкст ці эмодзі
+NgramBanSimilar|Падобныя словы
+NgramBanSimilarInfo|Таксама іншыя формы і расцягнутае напісанне
+NgramBanTime|На які час
+NgramBanForever|Назаўсёды
+NgramBanDo|Забараніць «%1$s»
+NgramBanDone|«%1$s» забаронена ў гэтым чаце
+NgramBanShow|Паказаць словы
+NgramBanHide|Схаваць словы
+NgramUnban|Дазволіць «%1$s»
+FtStay|Адказ без пракруткі
+FtStayInfo|Паведамленне, адпраўленае з сярэдзіны чата, пакідае вас там, дзе вы чытаеце.
+FtBlackHole|Чорная дзірка
+FtBlackHoleInfo|Пры ачыстцы гісторыі паведамленні падаюць у чорную дзірку. Уключыце, каб убачыць гэта тут.
+NgramSentBelow|Адпраўлена. Вы там, дзе чыталі.
+NgramSentShow|Паказаць
+FtCooldown|Астыць
+FtCooldownInfo|Замкніце асабісты чат на ноч. Каб усё ж напісаць, злавіце качку 6 разоў з 8.
+NgramCooldownTitle|Доўгая ноч?
+NgramCooldownInfo|Гэтай ноччу паведамленне для %1$s сыдзе толькі пасля гульні на рэакцыю. Замок можна зняць праз 12 гадзін, і %1$s пра гэта не даведаецца.
+NgramCooldownOnInfo|Чат замкнёны з %1$s да %2$s.
+NgramCooldownFrom|З
+NgramCooldownUntil|Да
+NgramCooldownLock|Замкнуць на гэту ноч
+NgramCooldownOn|%1$s: замкнёны з %2$s да %3$s
+NgramCooldownOff|Выключыць
+NgramCooldownOffAt|Можна выключыць а %1$s
+NgramCooldownStop|Цяпер %1$s. Вы ўпэўнены?
+NgramCooldownGame|Гэты чат замкнёны на ноч. Злавіце качку 6 разоў з 8, і паведамленне сыдзе.
+NgramCooldownStart|Праверыць рэакцыю
+NgramCooldownCancel|Не адпраўляць
+NgramCooldownAgain|Паўтарыць праз %1$s
+NgramCooldownWon|Рэакцыя ў парадку
+NgramCooldownWonInfo|Можаце адправіць.
+NgramCooldownSend|Адправіць зараз
+NgramCooldownLost|Гэта не лепшы ваш момант
+NgramCooldownLostInfo|Злоўлена качак: %1$d з %2$d. Паведамленне засталося ў полі, раніца вечара мудрэйшая.
+FtPinch|Памер панэлі двума пальцамі
+FtPinchInfo|Звядзіце ці развядзіце пальцы на эмодзі, налепках і GIF, каб бачыць больш ці буйней. У кожнага свой памер.
+FtNotes|Нататкі да слоў і капсула часу
+FtNotesInfo|Вылучыце тэкст у полі: прымацуйце нататку да слова ці запячатайце тэкст да выбранай гадзіны. Іншыя праграмы пакажуць спасылку.
+FtMultiReply|Адказ на некалькі паведамленняў
+FtMultiReplyInfo|Вылучыце ад 2 да 5 паведамленняў і націсніце «Адказаць»: яны трапяць цытатамі ў адзін адказ.
+FtPostDrafts|Чарнавікі допісаў
+FtPostDraftsInfo|Некалькі чарнавікоў для кожнага вашага канала, у меню канала. Застаюцца на гэтай прыладзе.
+FtSimilarPosts|Паведамляць пра падобныя
+FtSimilarPostsInfo|Канал без гуку ўсё ж паведамляе пра допісы з выбранымі словамі. Утрымайце допіс, каб выбраць іх.
+FtCompare|Да і пасля
+FtCompareInfo|Два фота альбома ляжаць адно на адным з рухомай лініяй: утрымайце альбом і выберыце «Параўнаць».
+NgramNote|Нататка
+NgramNoteTo|Нататка да «%1$s»
+NgramNoteHint|Што гэта значыць
+NgramCapsule|Капсула часу
+NgramCapsuleOpen|Капсула адкрыта
+NgramCapsuleClosed|Адкрыецца %1$s.
+NgramCapsuleSeal|Запячатаць
+NgramCapsuleUntil|Запячатана да %1$s
+NgramCapsuleLong|Капсула змяшчае да %1$d знакаў.
+NgramCompare|Параўнаць
+NgramBefore|Да
+NgramAfter|Пасля
+NgramSimilarInfo|Канал застаецца без гуку, але допіс з любым з гэтых слоў вас паведаміць.
+NgramSimilarHint|Вашы словы, праз коску
+NgramSimilarOn|Вы атрымаеце паведамленні пра такія допісы
+NgramSimilarOff|Канал цалкам без гуку
+NgramDraftSave|Захаваць бягучы тэкст
+NgramDraftsEmpty|Чарнавікоў пакуль няма. Напішыце допіс і захавайце яго тут.
+FtSuggestReply|Прапанаваць адказ
+FtSuggestReplyInfo|Утрымайце паведамленне: ваша служба ШІ прапануе тры кароткія адказы. Нічога не адпраўляецца без вас.
+NgramSuggestConsent|Паведамленне і да 6 папярэдніх будуць адпраўлены ў %1$s, службу, выбраную ў наладах ШІ. Працягнуць?
+NgramSuggestWait|Думаю над адказамі…
+FtFindPhotos|Пошук па фота
+FtFindPhotosInfo|У пошуку па чаце напішыце, што на фота, і выберыце ў фільтрах «Пошук па фота». Фота распазнаюцца на прыладзе.
+NgramPhotosTitle|Фота: %1$s
+NgramPhotosEmpty|Спачатку напішыце, што на фота
+NgramPhotosWord|Не ведаю гэтых слоў. Паспрабуйце прасцейшыя: кот, мора, аўтамабіль, ежа.
+NgramPhotosProgress|Праверана %1$d з %2$d, знойдзена %3$d
+NgramPhotosFound|Знойдзена: %1$d
+NgramPhotosNone|Нічога не знойдзена сярод фота, захаваных у гэтым чаце
+NgramPhotosFailed|Распазнаванне недаступнае: патрэбны службы Google Play
+FtScratch|Скрэтч-слой
+FtScratchInfo|Адпраўце фота пад слоем, які сціраюць пальцам: выберыце фота, потым ⋮. Іншыя праграмы пакажуць звычайны спойлер.
+NgramScratchPlain|Звычайны слой
+NgramScratchHint|Дакраніцеся і сатрыце
+FtPhotoQuote|Адказ на фрагмент
+FtPhotoQuoteInfo|Утрымайце фота і выберыце фрагмент, на які адказваеце. Іншыя праграмы пакажуць звычайны адказ на фота.
+NgramRegionTitle|Выберыце фрагмент
+NgramRegionShown|Фрагмент фота
+NgramRegionGo|Перайсці да фота
+FtClips|Кліпы
+FtClipsInfo|Допісы каналаў па адным на экран: відэа, альбомы, каментарыі і парадак, які вучыцца на вашым тэлефоне. У галоўным меню.
+NgramClipsForYou|Для вас
+NgramClipsAdded|Дададзена
+NgramClipsNoneForYou|У Telegram пакуль няма рэкамендацый для вас
+NgramClipsNoneAdded|У вашых каналах няма кароткіх відэа
+NgramClipsLike|Падабаецца
+NgramClipsFrom|Адкуль бяруцца допісы
+NgramClipsFromInfo|«Для вас» бярэ публічныя допісы з усяго Telegram, па тэмах і з падобных каналаў. Вашы каналы дадаюцца, толькі калі вы выберыце гэта тут, не больш за палову стужкі. Тэмы і вашы словы ідуць у Telegram як звычайны пошук.
+NgramClipsTopics|Тэмы
+NgramClipsTopicsNews|Як у навінах Telegram
+NgramClipsTopicsNewsInfo|Гэты выбар толькі для кліпаў. Цікавасці ўкладкі «Навіны» задаюцца ў яе наладах
+NgramClipsTopicsMore|Іншыя тэмы
+NgramClipsTopicsAll|усе
+NgramClipsEyes|Тэма па карцінцы
+NgramClipsEyesInfo|Калі ў допісе няма тэксту, глядзіцца вокладка. Працуе на тэлефоне
+NgramClipsEars|Тэма па маўленні
+NgramClipsEarsInfo|Калі тэксту і вокладкі мала, знаходзіць маўленне і распазнае яго на тэлефоне. Загружае моўную мадэль, каля 35 МБ, і відэа да 20 МБ праз Wi-Fi
+NgramClipsTunes|Тэма па музыцы
+NgramClipsTunesInfo|Відэа без слоў, дзе ўвесь час грае музыка, трапляюць у тэму «Музыка». Загружае відэа да 20 МБ праз Wi-Fi
+NgramClipsTopicsInfo|Калі тэмы выбраны, «Для вас» паказвае толькі допісы пра іх. Колькі дадаваць іншага, задаецца на папярэднім экране. Без выбару тэмы ідуць па чарзе. Тэма вызначаецца па тэксце, канале і карцінцы.
+NgramClipsAi|ШІ-памочнік
+NgramClipsAiOn|ШІ сартуе допісы
+NgramClipsAiOnInfo|Чытае подпісы публічных допісаў: пра што яны, ці не рэклама і ці падыходзяць вам
+NgramClipsWish|Што мне паказваць
+NgramClipsWishSet|зададзена
+NgramClipsWishHint|Сваімі словамі: каты і рамонт, без палітыкі
+NgramClipsAiTaste|Наладзіць пад мой густ
+NgramClipsAiTasteAsk|Гэта будзе адпраўлена ў %1$s, і ШІ прапануе тэмы і словы:
+NgramClipsAiInfo|Ваш запыт і подпісы публічных допісаў адпраўляюцца ў %1$s, службу, выбраную ў наладах ШІ. Вашы чаты і каналы не адпраўляюцца. Запыты там могуць каштаваць грошай. Засталося сёння: %2$d з %3$d.
+NgramClipsAiInfoPhone|Выбраная мадэль працуе на тэлефоне, нічога не адпраўляецца.
+NgramClipsAiConsent|Ваш запыт і подпісы допісаў публічных каналаў будуць адпраўлены ў **%1$s**. Вашы чаты і каналы не адпраўляюцца. Да 60 запытаў на дзень, служба можа браць за іх грошы. Працягнуць?
+NgramClipsAiSetup|Наладзіць ШІ
+NgramClipsAiSetupInfo|З вашым ключом ШІ можа сартаваць допісы і наладжваць стужку па запыце вашымі словамі.
+NgramClipsAiPlan|ШІ прапануе
+NgramClipsAiPlanInfo|Тэмы заменяць выбраныя, а словы дададуцца. Усё можна змяніць у наладах.
+NgramClipsAiApply|Прымяніць
+NgramClipsAiNoPlan|ШІ нічога не прапанаваў. Паспрабуйце іншымі словамі
+NgramClipsAiEnough|На сёння запытаў да ШІ больш няма
+NgramClipsWhyWish|ШІ лічыць, што гэта адпавядае вашаму запыту
+NgramClipsMode|Рэжым
+NgramClipsModeCustom|свой
+NgramClipsModeBalanced|Збалансаваны
+NgramClipsModeBalancedInfo|усяго патроху
+NgramClipsModeFresh|Найноўшае
+NgramClipsModeFreshInfo|спачатку апошнія допісы
+NgramClipsModePopular|Папулярнае
+NgramClipsModePopularInfo|што людзі глядзяць і перасылаюць
+NgramClipsModeMine|На мой густ
+NgramClipsModeMineInfo|падобнае да таго, што вы глядзіце і любіце
+NgramClipsModeDiscover|Адкрыцці
+NgramClipsModeDiscoverInfo|каналы, якіх вы яшчэ не ведаеце
+NgramClipsPreviewTitle|**Стужка пачнецца з:**
+NgramClipsPreviewEmpty|Адкрыйце «Для вас» адзін раз: потым тут будзе відаць, што мяняюць паўзункі.
+NgramClipsWhy|Чаму я гэта бачу?
+NgramClipsWhyMixed|Усяго патроху: падыходзіць да вашых налад
+NgramClipsWhyChannel|Вам падабаліся допісы гэтага канала
+NgramClipsWhyTopic|Вы глядзіце допісы пра тое самае
+NgramClipsWhyTopicOf|Вам падабаецца тэма «%1$s»
+NgramClipsOffline|Няма злучэння
+NgramClipsWhyFresh|Новы допіс
+NgramClipsWhyPopular|Яго многія глядзяць і перасылаюць
+NgramClipsWhyUnknown|Канал, якога вы яшчэ не ведаеце
+NgramClipsWhyAsked|Ёсць словы, якія вы просіце
+NgramClipsWhyJoined|Вы падпісаны на гэты канал
+NgramTopicNews|Навіны
+NgramTopicHumor|Гумар
+NgramTopicTech|Тэхналогіі
+NgramTopicScience|Навука і прырода
+NgramTopicGames|Гульні
+NgramTopicMovies|Фільмы і серыялы
+NgramTopicMusic|Музыка
+NgramTopicSport|Спорт
+NgramTopicTravel|Падарожжы
+NgramTopicFood|Ежа
+NgramTopicAnimals|Жывёлы
+NgramTopicArt|Мастацтва і дызайн
+NgramTopicCars|Аўтамабілі
+NgramTopicDiy|Парады і рукадзелле
+NgramTopicPolitics|Палітыка
+NgramTopicBusiness|Бізнес і грошы
+NgramTopicCrypto|Крыпта
+NgramTopicHealth|Здароўе
+NgramTopicFashion|Мода і прыгажосць
+NgramTopicEducation|Адукацыя
+NgramTopicBooks|Кнігі
+NgramTopicPsychology|Псіхалогія
+NgramTopicHistory|Гісторыя
+NgramTopicFamily|Сям’я і дзеці
+NgramTopicNature|Прырода
+NgramTopicAnime|Анімэ
+NgramTopicStars|Знакамітасці
+NgramTopicHome|Дом і інтэр’ер
+NgramTopicDance|Танцы
+NgramTopicAi|Штучны інтэлект
+NgramTopicBiotech|Біятэхналогіі
+NgramTopicInspiration|Натхненне
+NgramClipsJoin|Падпісацца
+NgramClipsJoined|Вы падпісаны
+NgramClipsSound|Уключыць гук
+NgramClipsMute|Выключыць гук
+NgramClipsHide|Мне нецікавы гэты канал
+NgramClipsProtected|Гэты канал не дазваляе перасылаць
+FtOnePhoto|Адно фота з альбома
+FtOnePhotoInfo|Утрымайце фота ў альбоме, каб адказаць на яго ці вылучыць толькі яго.
+NgramOnePhotoSelect|Вылучыць толькі гэта
+FtScreenQuality|Якасць паказу экрана
+FtScreenQualityInfo|Пытае, наколькі выразнай і плаўнай будзе выява, перш чым пачаць паказ экрана.
+NgramScreenAuto|Як вырашыць Telegram
+NgramScreenSmooth|Плаўна: да 720p, 60 кадраў
+NgramScreenSharp|Выразна: да 1080p, 30 кадраў
+NgramScreenText|Для тэксту: да 1440p, 15 кадраў
+FtVideoNotes|Нататкі да відэа
+FtVideoNotesInfo|У меню адкрытага відэа: нататкі да яго момантаў, якія сыходзяць адным адказам. Дотык да часу адкрывае відэа ў гэтым месцы.
+NgramVideoNoteHint|Што ў гэты момант
+NgramVideoNoteAt|Нататка на
+NgramVideoNoteMore|Дадаць яшчэ
+NgramVideoNoteClear|Ачысціць усё
+FtGramRequest|Папрасіць GRAM
+FtGramRequestInfo|Кнопка каля «Адправіць» ва ўкладцы GRAM: паведамленне з сумай і спасылкай, якая адкрывае кашалёк.
+NgramGramRequest|Папрасіць
+NgramGramAsk|Калі ласка, адпраўце мне %1$s GRAM
+NgramGramPay|Адкрыць кашалёк
+FtParty|Вечарына
+FtPartyInfo|У меню чата: дыска-шар з праменямі. Дотык мяняе колеры, рух круціць шар, утрыманне заканчвае. Бачыце толькі вы.
+FtGiftStats|Статыстыка падарункаў
+FtGiftStatsInfo|Шкала цэн калекцыі ў акне кошту падарунка.
+NgramGiftFloor|Найніжэйшая
+NgramGiftAverage|Сярэдняя
+NgramGiftLast|Апошні продаж
+NgramGiftThis|Гэты падарунак
+NgramGiftCompare|Адносна найніжэйшай
+NgramGiftOnSale|Цяпер у продажы
+NgramGiftAbove|на %1$d%% вышэй
+NgramGiftBelow|на %1$d%% ніжэй
+FtStoryAi|Змяніць фота гісторыі з ШІ
+FtStoryAiInfo|Абвядзіце месца на фота і напішыце, што там павінна быць. Патрэбна служба ў наладах ШІ, якая рэдагуе выявы.
+NgramStoryAiCircle|Абвядзіце, што змяніць
+NgramStoryAiHint|Што тут павінна быць
+NgramStoryAiModel|Мадэль для выяў
+NgramStoryAiModelInfo|Назва мадэлі, якая рэдагуе выявы. Выкарыстоўвае адрас і ключ службы, выбранай у наладах ШІ.
+NgramStoryAiConsent|Фота і тэкст будуць адпраўлены ў %1$s, службу, выбраную ў наладах ШІ.
+NgramStoryAiNoService|Служба, выбраная ў наладах ШІ, не рэдагуе выявы
+NgramStoryAiFailed|Не ўдалося стварыць выяву
+FtExQuick|Хуткія фота і налепкі
+FtExQuickInfo|Утрымайце сашчэпку ці кнопку налепак, каб выбраць з апошніх.
+FtExExport|Паведамленні выявай
+FtExExportInfo|Робіць акуратную выяву з вылучаных паведамленняў ці са здымка экрана чата.
+NgramIconDefault|Ngram
+NgramIconMonet|Material You
+NgramIconStonks|Stonks
+NgramIconFine|Усё добра
+NgramIconGoose|Гусь з нажом
+NgramIconCapybara|Капібара
+NgramIconShiba|Much wow
+NgramIconCool|Deal with it
+NgramIconBread|Кот у хлебе
+NgramIconBanana|Сучаснае мастацтва
+NgramIconRainbow|Вясёлкавы палёт
+NgramIconLoading|99%
+NgramIconBsod|Сіні экран
+NgramIconMissing|Няма тэкстуры
+NgramIconMatrix|Лічбавы дождж
+NgramIconBlock|Блок пікселяў
+NgramIconBliss|Зялёны ўзгорак
+NgramIconVaporwave|Вейпарвейв
+NgramIconCassette|Касета
+NgramIconMidnight|Поўнач
+NgramIconGold|Золата
+NgramPluginFromFile|Усталяваць з файла
+NgramPluginWrongFile|Гэта не плагін. Плагіны exteraGram — гэта файлы з канчаткам .plugin
+NgramClipsSave|Захаваць у «Захаванае»
+NgramClipsFast|Хуткасць %1$s×
+NgramClipsMore|Больш
+NgramClipsLess|Менш
+NgramClipsWrite|Напісаць каментарый…
+NgramClipsOrder|Парадак каментарыяў
+NgramClipsOpenChat|Адкрыць у чаце
+NgramClipsNoComments|Каментарыі да гэтага допісу выключаны
+NgramClipsFirstComment|Каментарыяў пакуль няма. Напішыце першы!
+NgramClipsJoinChat|Далучыцеся да абмеркавання, каб пісаць
+NgramClipsPopularFirst|Спачатку папулярныя
+NgramClipsNewFirst|Спачатку новыя
+NgramClipsOldFirst|Спачатку старыя
+NgramClipsAnswerTo|Адказ для %1$s
+NgramClipsAuthor|аўтар
+NgramClipsSending|адпраўляецца…
+NgramClipsRetry|Дакраніцеся, каб абнавіць
+NgramClipsNoReactions|У гэтым канале рэакцыі выключаны
+NgramClipsClean|Чысты экран
+NgramClipsCleanHint|Дакраніцеся да экрана, каб вярнуць кнопкі
+NgramClipsPost|Допіс
+NgramClipsCopyText|Капіяваць тэкст
+NgramClipsOpenPost|Адкрыць у канале
+NgramClipsMoreLike|Больш такога
+NgramClipsMoreLikeDone|Такіх допісаў будзе больш
+NgramClipsLessLike|Нецікава
+NgramClipsHidden|%1$s схаваны ў кліпах
+NgramClipsSettings|Налады кліпаў
+NgramClipsWhat|Што паказваць
+NgramClipsPhotos|Допісы з фота
+NgramClipsPhotosInfo|Не толькі відэа. Альбомы з відэа заўсёды паказваюцца цалкам.
+NgramClipsHideSeen|Хаваць прагледжанае
+NgramClipsHideSeenInfo|Толькі ў «Для вас»
+NgramClipsLength|Самае доўгае відэа
+NgramClipsMinutes|%1$d хв
+NgramClipsAnyLength|Любое
+NgramClipsPlayback|Прайграванне
+NgramClipsStartMuted|Без гуку
+NgramClipsPreload|Загружаць наступнае відэа загадзя
+NgramClipsPreloadInfo|Пачынаецца адразу, але расходуе крыху больш трафіку
+NgramClipsDoubleTap|Падвойны дотык ставіць рэакцыю
+NgramClipsHoldSpeed|Утрыманне паскарае ў 2 разы
+NgramClipsLook|Выгляд
+NgramClipsFillAuto|Аўтаматычна
+NgramClipsFillFit|Увесь кадр
+NgramClipsFillFull|На ўвесь экран
+NgramClipsBackdrop|Размыты фон
+NgramClipsCaptions|Тэкст допісу
+NgramClipsCounters|Прагляды і іншыя лічбы
+NgramClipsAlgorithm|Парадак «Для вас»
+NgramClipsSmart|Вучыцца, што мне падабаецца
+NgramClipsSmartInfo|Па тым, што вы даглядаеце, адзначаеце, захоўваеце і прапускаеце
+NgramClipsSmartAdded|Выкарыстоўваць і ў «Маіх каналах»
+NgramClipsSmartAddedInfo|Інакш спачатку ідуць найноўшыя допісы
+NgramClipsTaste|Мой густ
+NgramClipsFresh|Свежыя допісы
+NgramClipsPopular|Папулярныя допісы
+NgramClipsVariety|Разнастайнасць каналаў
+NgramClipsExplore|Нешта новае
+NgramClipsOwn|Мае каналы
+NgramClipsOthers|Па-за тэмамі
+NgramClipsOff|выкл.
+NgramClipsResetOrder|Вярнуць парадак
+NgramClipsAlgorithmInfo|Рэкамендаваныя каналы дае Telegram. Парадак лічыцца на гэтым тэлефоне, і тое, што вы глядзіце, нікому для гэтага не адпраўляецца.
+NgramClipsFilters|Словы і каналы
+NgramClipsLoved|Часцей са словамі
+NgramClipsBlocked|Ніколі са словамі
+NgramClipsHiddenChannels|Схаваныя каналы
+NgramClipsFiltersInfo|Словы шукаюцца ў тэксце допісу.
+NgramClipsWordsHint|Словы праз коску
+NgramClipsNone|няма
+NgramClipsNoHidden|Схаваных каналаў няма
+NgramClipsReturnChannel|Дакраніцеся да канала, каб зноў яго паказваць
+NgramClipsData|Чаму навучылася
+NgramClipsLearned|Паглядзець мой густ
+NgramClipsLearnedChannels|Каналы, якія вам падабаюцца
+NgramClipsLearnedWords|Словы з допісаў, якія вам падабаюцца
+NgramClipsLearnedNot|Што вы прапускаеце
+NgramClipsLearnedNothing|Пакуль нічога. Паглядзіце некалькі кліпаў.
+NgramClipsForget|Забыць усё
+NgramClipsForgetSure|Ваш густ і спіс прагледжаных кліпаў будуць выдалены з гэтага тэлефона. Гэта нельга адмяніць.
+NgramClipsForgotten|Кліпы пачынаюць з нуля
+NgramClipsDataInfo|Усё гэта захоўваецца на тэлефоне. Вонкі ідзе, толькі калі вы самі ўключыце сінхранізацыю ці копію налад.
+NgramPostFilter|Фільтры допісаў
+NgramPostNoReposts|Хаваць перасланыя допісы
+NgramPostNoText|Хаваць допісы без медыя
+NgramPostFilterInfo|Дзейнічаюць на гэтым тэлефоне, у навінах і ў стужцы. Рэклама Telegram застаецца як ёсць.
+NgramExperiments|Эксперыменты
+NgramRustNetwork|Новы сеткавы рухавік
+NgramRustNetworkInfo|Уласны рухавік злучэння Telegram на Rust. Telegram выпрабоўвае яго ў бэта-версіях. Дзейнічае пасля перазапуску. Калі нешта загружаецца горш, выключыце яго. Пасля трох няўдалых запускаў запар ён выключыцца сам.
+NgramIos|Выгляд iOS і шкло
+NgramIosPreview|Пацягніце шкло
+NgramIosOn|Выгляд iOS
+NgramIosOnInfo|Уключае ці выключае ўсё ніжэй адразу
+NgramIosGlass|Шкло
+NgramIosRefract|Праламленне
+NgramIosRefractInfo|Краі шкла выгінаюць тое, што пад імі, як сапраўдная лінза
+NgramIosAllow|Дазволіць шкло пры эканоміі энергіі
+NgramIosAllowInfo|Шкло выключана ў наладах эканоміі энергіі Telegram, таму ў праграме яго пакуль не відаць.
+NgramIosGlassInfo|Шкло патрабуе крыху магутнасці. Калі тэлефон запавольваецца, спачатку выключыце праламленне.
+NgramIosOldAndroid|Для праламлення патрэбны Android 13 ці навейшы. Рух і размяшчэнне працуюць і без яго.
+NgramIosBend|Выгін
+NgramIosRainbow|Вясёлка па краі
+NgramIosFrost|Матавасць
+NgramIosLight|Бляск
+NgramIosMotion|Рух
+NgramIosSprings|Спружыны
+NgramIosSpringsInfo|Шкло пругка набухае пад пальцам, цягнецца за ім і вяртаецца, пагойдваючыся
+NgramIosStrength|Сіла
+NgramIosDrop|Кропля на ўкладках
+NgramIosDropInfo|Выбраная ўкладка — кропля шкла, якую можна цягнуць
+NgramIosLayout|Размяшчэнне
+NgramIosTitles|Загалоўкі па цэнтры
+NgramIosChat|Загаловак чата
+NgramIosChatInfo|Імя па цэнтры, фота справа адкрывае меню
+NgramIosField|Поле паведамлення
+NgramIosFieldInfo|Сашчэпка і мікрафон на сваім круглым шкле, усмешка ў полі
+NgramIosCompose|Новае паведамленне ў загалоўку
+NgramIosComposeInfo|Замест кнопкі ўнізе; утрымайце, каб дадаць гісторыю
+NgramIosSwitches|Пераключальнікі
+NgramIosLayoutInfo|Змены відаць пасля выхаду з гэтага экрана.
+NgramIosReset|Вярнуць паўзункі
+NgramIosCredits|На аснове Glisse
+NgramIosCreditsInfo|Оптыка шкла і лічбы спружын узяты з Glisse Кельвіна Чжана (ліцэнзія MIT).
+NgramClipsFindComment|Пошук па каментарыях
+NgramClipsNothingFound|Нічога не знойдзена
+NgramClipsLoadFailed|Не ўдалося загрузіць каментарыі. Дакраніцеся, каб паўтарыць
+NgramClipsThreads|Адказы пад каментарыямі
+NgramClipsShowAnswers|Паказаць яшчэ адказы: %1$d
+NgramClipsHideAnswers|Схаваць адказы
+NgramClipsNewComments|Новых каментарыяў: %1$d
+NgramClipsEditing|Вы змяняеце свой каментарый
+NgramClipsDeleteComment|Выдаліць гэты каментарый для ўсіх?
+NgramClipsNotSent|Не адпраўлена
+NgramClipsCommentsWide|Адкрыць на ўвесь экран
+NgramClipsQuickEmoji|Хуткія эмодзі над полем
+NgramClipsWhyMood|Падобна да таго, што вы глядзіце цяпер
+NgramClipsWhyNear|Падобна да каналаў, якія вам падабаюцца
+NgramClipsLessLikeDone|Такіх допісаў будзе менш
+NgramClipsGoesOn|Ад %1$s
+NgramClipsTurn|Павярнуць набок
+NgramClipsLoopFrom|Паўтараць адсюль
+NgramClipsLoopTo|Паўтараць дасюль
+NgramClipsLoopOff|Не паўтараць фрагмент
+NgramClipsFrame|Захаваць гэты кадр
+NgramClipsNoFrame|Выявы пакуль няма
+NgramClipsViewing|Прагляд
+NgramClipsSleep|Таймер сну
+NgramClipsSleepEnd|У канцы кліпа
+NgramClipsSleepSet|Відэа спыніцца праз %1$d хв
+NgramClipsAsleep|Спынена таймерам сну
+NgramClipsBreak|Час адпачыць?
+NgramClipsBreakText|Вы глядзіце ўжо %1$d хв запар.
+NgramClipsBreakTake|Скончыць
+NgramClipsBreakAfter|Прапаноўваць перапынак
+NgramClipsFindMore|Знайсці яшчэ
+NgramClipsOfChannel|Кліпы гэтага канала
+NgramClipsSimilar|Падобныя кліпы
+NgramClipsSimilarTo|Як %1$s
+NgramClipsSearch|Пошук кліпаў
+NgramClipsSearchHint|Напрыклад: космас, футбол, рэцэпты
+NgramClipsHistory|Прагледжанае
+NgramClipsAtLeast|ад %1$s
+NgramClipsFollowers|Падпісчыкаў у канале
+NgramClipsViews|Праглядаў у допісу
+NgramClipsAge|Не старэй за
+NgramClipsShape|Форма відэа
+NgramClipsUpright|вертыкальнае
+NgramClipsLying|гарызантальнае
+NgramClipsShortest|Не карацей за
+NgramClipsAtEnd|У канцы відэа
+NgramClipsAtEndRepeat|паўтарыць
+NgramClipsAtEndNext|наступны кліп
+NgramClipsAtEndStop|спыніць
+NgramClipsHoldRate|Хуткасць пры ўтрыманні
+NgramClipsEdgeSeek|Двайны дотык ля краю
+NgramClipsCaptionSize|Памер подпісу
+NgramClipsCaptionLines|Радкоў подпісу
+NgramClipsCommentOrder|Парадак каментарыяў
+NgramClipsNewest|спачатку новыя
+NgramClipsOldest|спачатку старыя
+NgramClipsBest|спачатку папулярныя
+NgramClipsByTags|Шукаць і па хэштэгах
+NgramClipsByTagsInfo|Без гэтага каналы знаходзяцца праз іншыя каналы, перасланыя допісы і назвы
+NgramClipsStartAdded|Адкрываць на «Маіх каналах»
+NgramClipsCatalogue|Адкрыты спіс на GitHub
+NgramClipsCatalogueOn|Выкарыстоўваць спіс каналаў
+NgramClipsCatalogueNow|Абнавіць зараз
+NgramClipsCatalogueInfo|Спіс складаюць людзі ўручную. Праграма толькі загружае яго, не часцей чым раз на гадзіну, і нічога пра вас не адпраўляе.
+NgramClipsMood|Сачыць за настроем
+NgramClipsMoodInfo|Тое, што вы глядзелі толькі што, важыць больш
+NgramClipsLanguages|Мовы допісаў
+NgramClipsLanguagesInfo|Нічога не выбрана: любая мова. Допісы без слоў паказваюцца заўсёды.
+NgramClipsIncognito|Інкогніта
+NgramClipsIncognitoInfo|Тое, што вы глядзіце, не запамінаецца і не мяняе стужку
+NgramClipsStats|Колькі вы глядзіце
+NgramClipsStatsToday|Сёння
+NgramClipsStatsWeek|7 дзён
+NgramClipsStatsMonth|30 дзён
+NgramClipsStatsLine|%1$s, кліпаў: %2$d
+NgramClipsResume|Працягваць з таго ж месца
+NgramClipsResumeInfo|Для відэа даўжэйшых за 40 секунд
+NgramClipsKeepSpeed|Запамінаць хуткасць
+NgramClipsWifiPreload|Загружаць загадзя толькі праз Wi-Fi
+NgramClipsSaver|Берагчы мабільны трафік
+NgramClipsSaverInfo|Без Wi-Fi відэа ідзе ў ніжэйшай якасці, калі яна ёсць у канала
+NgramClipsGestures|Жэсты
+NgramClipsGesturesInfo|Два пальцы павялічваюць выяву, пакуль дакранаюцца яе.
+NgramClipsZoom|Павелічэнне двума пальцамі
+NgramClipsCare|Адпачынак
+NgramClipsNight|Зацямняць ноччу
+NgramClipsNightInfo|З 22:00 да 7:00
+NgramClipsLeftHanded|Кнопкі злева
+NgramClipsSaveButton|Кнопка «Захаваць»
+NgramClipsShareButton|Кнопка «Падзяліцца»
+NgramClipsProgress|Паласа часу
+NgramPrompter|Відэасуфлёр
+FtPrompter|Відэасуфлёр
+FtPrompterInfo|Напішыце тэкст і ўтрымайце кнопку адпраўкі: ён пабяжыць пад камерай, пакуль вы запісваеце круглае відэа.
+FtUnwrap|Разгортванне здымкаў экрана
+FtUnwrapInfo|Кнопка на фота, дзе ёсць допіс, адрас TON, сетка Wi-Fi, нумар тэлефона ці месца. Ператварае фота ў тое, што на ім, толькі для вас. Фота чытаецца на тэлефоне; толькі лацінскія літары.
+NgramUnwrapBadge|ЗДЫМАК · РАЗГАРНУЦЬ
+NgramUnwrapHeader|Здымак экрана
+NgramUnwrapOriginal|Паказаць арыгінал
+NgramUnwrapNothing|Арыгінал не знойдзены
+NgramUnwrapJoin|ДАЛУЧЫЦЦА
+NgramUnwrapWallet|АДПРАВІЦЬ У КАШАЛЬКУ
+NgramUnwrapMap|АДКРЫЦЬ КАРТУ
+NgramUnwrapTon|Кашалёк TON
+NgramUnwrapPassword|Пароль: %1$s
+NgramUnwrapOpenNetwork|Сетка без пароля
+NgramUnwrapCopied|Пароль скапіяваны
+NgramInterpreter|Галасавы перакладчык
+FtInterpreterInfo|Гаварыце на адной мове, а тэлефон пакажа і скажа гэта на іншай. Можа перакладаць і субтытры да відэа.
+NgramInterpreterHint|Дакраніцеся да мікрафона і гаварыце.\nВашы словы з’явяцца тут на іншай мове.
+NgramInterpreterSwap|Памяняць мовы месцамі
+NgramInterpreterSpeak|Гаварыце: %1$s
+NgramInterpreterCopy|Капіяваць пераклад
+NgramInterpreterCopySaid|Капіяваць сказанае
+NgramInterpreterDeaf|Гэты тэлефон не распазнае мову: %1$s
+NgramInterpreterFailed|Не ўдалося распазнаць маўленне
+NgramInterpreterNoTranslation|Няма перакладу. Праверце сувязь.
+NgramInterpreterMute|У гэтага тэлефона няма голасу для мовы: %1$s
+NgramInterpreterAloud|Прамаўляць пераклад
+NgramInterpreterTurns|Самому слухаць адказ
+NgramInterpreterLarge|Буйны тэкст
+NgramInterpreterRate|Хуткасць голасу: %1$s
+NgramInterpreterRateTitle|Хуткасць голасу
+NgramInterpreterCaptions|Субтытры відэа: %1$s
+NgramInterpreterCaptionsOff|Як у відэа
+NgramInterpreterModels|Мовы распазнавання
+NgramInterpreterLanguage|Мова
+NgramInterpreterClear|Ачысціць
+NgramInterpreterPrivacy|Куды ідуць словы
+NgramInterpreterPrivacyIn|Маўленне распазнаецца на гэтым тэлефоне.
+NgramInterpreterPrivacyOut|Прынамсі для адной з гэтых моў маўленне распазнае служба тэлефона, якая можа карыстацца інтэрнэтам.
+NgramInterpreterPrivacyText|Тэкст перакладае служба, выбраная ў наладах перакладчыка, і ён адпраўляецца ёй. Размова не захоўваецца.
+NgramSync|Сінхранізацыя
+NgramSyncOld|Для сінхранізацыі патрэбны Android 8 ці навейшы.
+NgramSyncSignIn|Увайсці праз GitHub
+NgramSyncToken|Падключыць GitHub
+NgramSyncTokenInfo|Стварыце токен з адзіным дазволам «gist» і ўстаўце яго сюды. Ён захоўваецца зашыфраваным на гэтым тэлефоне і адпраўляецца толькі GitHub.
+NgramSyncTokenWrong|GitHub не прыняў токен
+NgramSyncInfo|Тэмы, густ, гісторыя прагляду і налады Ngram будуць аднолькавыя на ўсіх вашых тэлефонах. Яны ляжаць у сакрэтным Gist вашага ўліковага запісу GitHub і шыфруюцца, перш чым пакінуць тэлефон. Ngram атрымлівае доступ да ўсіх вашых Gist: вузейшага дазволу ў GitHub няма.
+NgramSyncPassword|Задаць пароль сінхранізацыі
+NgramSyncPasswordInfo|Не менш за 8 знакаў, аднолькавы на ўсіх тэлефонах. Больш яго ніхто не ведае: калі забудзеце, копію на GitHub не адкрыць, але налады на тэлефоне застануцца.
+NgramSyncNow|Сінхранізаваць зараз
+NgramSyncItself|Сінхранізаваць аўтаматычна
+NgramSyncWhat|Тэмы, густ і гісторыя кліпаў, налады стужкі, функцыі і выгляд Ngram, забароненыя словы, налады перакладчыка. Паведамленні, чарнавікі, ключы ШІ і ўліковы запіс Telegram ніколі не капіююцца.
+NgramSyncShow|Адкрыць мае Gist
+NgramSyncWipe|Выдаліць копію з GitHub
+NgramSyncWipeInfo|Зашыфраваная копія будзе назаўсёды выдалена з вашага GitHub. Налады на гэтым тэлефоне застануцца.
+NgramSyncSignOut|Выйсці (%1$s)
+NgramSyncSignOutInfo|Пасля выхаду копія застаецца на GitHub. Сам доступ можна адклікаць у наладах GitHub.
+NgramSyncCode|Увядзіце гэты код на старонцы GitHub. Ён скапіюецца, калі вы яе адкрыеце.
+NgramSyncCodeOpen|Адкрыць GitHub
+NgramSyncDone|Усё сінхранізавана
+NgramSyncWrong|Няправільны пароль: ён не адкрывае копію на GitHub
+NgramSyncNoNetwork|Няма сувязі з GitHub
+NgramSyncAgain|Увайдзіце ў GitHub яшчэ раз
+NgramSyncFailed|Не ўдалося сінхранізаваць. Паспрабуйце пазней.
+NgramCaptions|Субтытры і пераклад
+NgramCaptionsTranslate|Мова субтытраў
+NgramCaptionsNone|Выключаны
+NgramCaptionsSilent|Няма маўлення на мове, якую тэлефон умее распазнаваць
+NgramCaptionsAbout|Маўленне распазнаецца на тэлефоне, мадэль мовы загружаецца адзін раз. Для перакладу словы адпраўляюцца службе, выбранай у наладах перакладчыка.
+FtNoticesInfo|Навіны ад аўтара: новыя версіі і важныя аб’явы
+NgramFeatureBroken|Часова выключана: знойдзена няспраўнасць. Уключыцца само, калі яе выправяць
+NgramNotice|Навіны Ngram
+NgramService|Службовы канал
+NgramServiceInfo|Закрыты канал у вашым акаўнце, куды Ngram піша пра сябе: новыя версіі, аб’явы, збоі. Яго бачыце толькі вы. Калі выключыць, канал застанецца, выдаліць яго можна як любы іншы
+NgramServiceSure|Ngram створыць у вашым акаўнце закрыты канал і будзе пісаць туды без гуку. У справаздачах пра збоі толькі радкі кода і мадэль тэлефона, паведамленняў у іх няма
+NgramServiceName|Ngram · службовы
+NgramServiceAbout|Тут Ngram піша пра сябе: версіі, аб’явы, збоі
+NgramServiceHello|Канал гатовы. Усталяваны Ngram %1$s
+NgramServiceOpen|Адкрыць канал
+NgramServiceVersions|Новыя версіі
+NgramServiceNotices|Аб’явы Ngram
+NgramServiceCrashes|Збоі праграмы
+NgramBadge|У %1$s ёсць бэйдж Ngram
+NgramBadgeRow|Бэйдж Ngram
+NgramBadgeTeam|Каманда Ngram
+NgramBadgeFounder|Заснавальнік Ngram
+NgramBadgeDeveloper|Распрацоўшчык
+NgramBadgeTester|Тэсціроўшчык
+NgramBadgeHunter|Паляўнічы на багі
+NgramBadgeDesigner|Дызайнер
+NgramBadgeTranslator|Перакладчык
+NgramBadgePlugins|Аўтар плагінаў
+NgramBadgeModerator|Мадэратар
+NgramBadgeHelper|Памочнік
+NgramBadgeSupporter|Падтрымлівае праект
+NgramBadgeFriend|Сябар праекта
+NgramBadgeVip|VIP
+NgramBadgeLegend|Легенда
+NgramBadgeBlogger|Блогер
+NgramBadgeVeteran|З намі з першых версій
+NgramBadgeActive|Актыўны ўдзельнік
+NgramBadgeMusician|Музыка
+NgramLinks|Ngram у сетцы
+NgramUpdateNeeded|У гэтай версіі сур'ёзная памылка. Усталюйце, калі ласка, новую
+NgramReportClips|Прагледжана кліпаў
+NgramReportFree|Вольнага месца
+NgramReportMessages|Паведамленняў адпраўлена і атрымана
+NgramReportMobile|З іх праз мабільную сетку
+NgramReportOpened|Адкрыццяў
+NgramReportStart|Запуск займае
+NgramReportTime|Час у праграме
+NgramReportTopics|Любімыя тэмы
+NgramReportTraffic|Трафік
+NgramServiceAndroid|Тэлефон абнавіўся: %1$s
+NgramServiceBackground|Android не дае Ngram працаваць у фоне, таму паведамленні могуць прыходзіць са спазненнем. Дазвольце гэта ў наладах батарэі для праграмы
+NgramServiceBackup|Копія налад раз на тыдзень
+NgramServiceBackupFile|Копія налад. Каб вярнуць іх, націсніце на файл. Ключоў ад ШІ ў ім няма
+NgramServiceBackupInfo|У копіі налады exteraGram і Ngram, вашы густы і спісы кліпаў. Паведамленняў, пароляў і ключоў ад ШІ ў ёй няма
+NgramServiceBackupNow|Захаваць налады зараз
+NgramServiceBadge|%1$s: выдадзены бэйдж «%2$s»
+NgramServiceBadgeGone|%1$s: бэйджа больш няма
+NgramServiceBadges|Мае бэйджы
+NgramServiceBroken|Адключана праз памылку
+NgramServiceEvery|Справаздача раз на столькі дзён
+NgramServiceFeatures|Уключэнне і адключэнне функцый
+NgramServiceHealth|Стан тэлефона
+NgramServiceInstalled|Усталяваны
+NgramServiceIsOff|Выключаны
+NgramServiceIsOn|Уключаны
+NgramServiceKeep|Выдаляць паведамленні, старэйшыя за, дзён
+NgramServiceKeepInfo|Замацаваная зводка і копія налад застаюцца заўсёды
+NgramServiceNever|Ніколі
+NgramServiceNoCopy|У канале няма копіі налад
+NgramServiceNotifications|Апавяшчэнні Ngram выключаны ў Android, пра новыя паведамленні вы не даведаецеся
+NgramServiceOff|Выключана
+NgramServiceOn|Уключана
+NgramServicePluginFault|З памылкай
+NgramServicePlugins|Плагіны
+NgramServiceRemoved|Выдалены
+NgramServiceRenewed|Абноўлены
+NgramServiceRepaired|Зноў працуе
+NgramServiceReport|Справаздача пра выкарыстанне
+NgramServiceReportNow|Даслаць справаздачу зараз
+NgramServiceRestore|Вярнуць налады з копіі
+NgramServiceRestoreSure|Налады Ngram стануць такімі, як у копіі
+NgramServiceSound|З гукам
+NgramServiceSoundInfo|Астатняе прыходзіць без гуку
+NgramServiceSpace|Засталося толькі %1$s вольнага месца. Відэа і фота могуць не спампавацца
+NgramServiceStatus|Зводка ўверсе канала
+NgramServiceStatusNow|Абнавіць зводку зараз
+NgramServiceTimes|Колькі разоў
+NgramServiceUpdated|Ngram абнавіўся з %1$s да %2$s
+NgramServiceWhat|Пра што пісаць
+NgramServiceWhatInfo|У кожнага віду свая метка ў канале, па ёй лёгка шукаць
+NgramStatusBase|Даныя праграмы
+NgramStatusFiles|Спампаваныя файлы
+NgramStatusMemory|Вольная памяць
+NgramStatusOn|Уключана функцый
+NgramStatusPhone|Тэлефон
+NgramStatusRenewed|Абноўлена %1$s
+NgramStatusVersion|Версія
+NgramClipsAtEndTwice|два разы, потым наступны
+NgramClipsPeople|Каналы, якія раяць людзі
+NgramClipsPeopleInfo|Праграма звярае парады з вашымі густамі проста на тэлефоне
+NgramClipsCollections|Падборкі і тэмы
+NgramClipsCollectionsChosen|Падборкі
+NgramClipsNew|Новыя каналы
+NgramClipsRecommend|Параіць каналы
+NgramClipsRecommendInfo|Каналаў у спісе: %1$d. Раз на дзве гадзіны ён пералічваецца паводле таго, што даслалі людзі.
+NgramClipsRecommendHow|Адзначце адкрытыя каналы, якія варта паглядзець і іншым. Загадзя нічога не адзначана, і само нічога не адпраўляецца.
+NgramClipsRecommendNone|Вы пакуль не падпісаныя на адкрытыя каналы
+NgramClipsRecommendGo|Працягнуць на GitHub
+NgramClipsRecommendHold|Утрымлівайце канал, каб змяніць тэму.
+NgramClipsRecommendMost|Не больш за %1$d каналаў
+NgramClipsRecommendChoose|Адзначце хаця б адзін канал
+NgramClipsRecommendSure|Адкрыецца старонка GitHub з выбранымі каналамі: %1$d. Адправіце яе вы самі. **Спіс убачаць усе, пад вашым імем на GitHub.** Каб забраць голас, потым закрыйце гэты запіс на GitHub.
+NgramClipsAbout|Кліпы: %1$s
+NgramClipsTopicMore|Часцей: %1$s
+NgramClipsTopicLess|Радзей: %1$s
+NgramClipsShowTopic|Тэма над назвай канала
+NgramClipsShowTopicInfo|Націсніце на яе, каб бачыць такое часцей ці радзей
+NgramClipsShowWhy|Пісаць, чаму выбраны кліп
+NgramClipsLiked|Кліпы, якія спадабаліся
+NgramClipsLater|Паглядзець пазней
+NgramClipsLaterAdd|Паглядзець пазней
+NgramClipsLaterRemove|Прыбраць з «Паглядзець пазней»
+NgramClipsLaterAdded|Дададзена. Спіс — у «Знайсці яшчэ»
+NgramClipsLaterRemoved|Прыбрана
+NgramClipsGoBack|Вярнуць папярэднюю стужку
+NgramClipsSaveAll|Захаваць усё ў галерэю: %1$d
+NgramClipsLinkAt|Спасылка з месца %1$s
+NgramClipsSnooze|Схаваць канал на 30 дзён
+NgramClipsSnoozed|%1$s вернецца праз 30 дзён
+NgramClipsEnough|Хопіць на сёння?
+NgramClipsEnoughText|Вы хацелі глядзець кліпы не больш за %1$d хв у дзень.
+NgramClipsEnoughMore|Яшчэ %1$d хв
+NgramClipsDayLimit|Мяжа на дзень
+NgramClipsQualityBest|найлепшая
+NgramClipsQualityLight|лёгкая, менш трафіку
+NgramClipsAhead|Колькі кліпаў загружаць загадзя
+NgramClipsKeepFeed|Адкрываць стужку на тым жа кліпе
+NgramClipsKeepFeedInfo|Калі прайшло не больш за паўгадзіны
+NgramClipsSwipe|Змахванне ўлева: кліпы канала
+NgramClipsVolume|Кнопка гучнасці ўключае гук
+NgramClipsHaptics|Вібрацыя пры жэстах
+NgramClipsPack|Хаваць: %1$s
+NgramClipsClearHistory|Ачысціць гісторыю праглядаў
+NgramClipsClearHistorySure|Спіс прагледжаных кліпаў і пошукаў знікне. Густы застануцца.
+NgramClipsClearHistoryDone|Гісторыя ачышчана
+NgramClipsStatsAverage|У сярэднім за дзень на гэтым тыдні
+NgramClipsLearnedAllChannels|Каналы
+NgramClipsForgetMood|Забыць настрой
+NgramClipsForgetMoodInfo|Апошнія кліпы перастануць уплываць на тое, што будзе далей. Астатняе захаваецца.
+NgramClipsForgetMoodDone|Гатова: стужка пачне з чыстага ліста
+NgramClipsTasteMore|Паказваць часцей
+NgramClipsTasteLess|Паказваць радзей
+NgramClipsTasteForget|Забыць гэта
+NgramServiceClips|Кліпы за дзень
+NgramClipsDigestLook|Варта паглядзець
+NgramTokenOpen|Адкрыць GitHub
+NgramTokenStep1|1. Націсніце кнопку. Адкрыецца старонка, дзе ўсё ўжо запоўнена. Калі GitHub папросіць, увайдзіце ў свой акаўнт.
+NgramTokenStep2|2. Пракруціце старонку ў самы ніз і націсніце зялёную кнопку «Generate token». Больш нічога не мяняйце.
+NgramTokenStep3|3. GitHub пакажа доўгі радок, які пачынаецца з %1$s. Націсніце побач значок капіравання, вярніцеся сюды і націсніце:
+NgramTokenPaste|Уставіць і падключыць
+NgramTokenNone|У буферы абмену няма токена. Націсніце на GitHub значок капіравання і вярніцеся.
+NgramTokenOther|Гэта токен для іншага. Націсніце тут «Адкрыць GitHub» і стварыце новы.
+NgramTokenByHand|Увесці ўручную
+NgramTokenSafe|Токен захоўваецца на гэтым тэлефоне ў зашыфраваным выглядзе і адпраўляецца толькі ў GitHub. Пасля падключэння ён сціраецца з буфера абмену. Нікому яго не паказвайце.

@@ -1,18 +1,25 @@
 //! The order of the "For you" clips. Everything is counted on the phone from what the user watched; nothing is sent anywhere.
 
+use crate::guess;
+
 /// Numbers of one clip, in this order.
-pub const FEATURES: usize = 11;
-const CHANNEL: usize = 0; // how much the user likes the channel, 0 is unknown, negative is dislike
-const WORDS: usize = 1; // the same for the words of the caption
-const AGE: usize = 2; // hours since the post
-const VIEWS: usize = 3;
+pub const FEATURES: usize = 16;
+pub const CHANNEL: usize = 0; // how much the user likes the channel, 0 is unknown, negative is dislike
+pub const WORDS: usize = 1; // the same for the words of the caption
+pub const AGE: usize = 2; // hours since the post
+pub const VIEWS: usize = 3;
 const REACTIONS: usize = 4;
 const COMMENTS: usize = 5;
 const FORWARDS: usize = 6;
 const USUAL: usize = 7; // how many views a post of the channel gets as a rule, 0 when unknown
 const LOVED: usize = 8; // how many of the words the user asked for are in the caption
-const JOINED: usize = 9; // 1 when the user already follows the channel
-const WISH: usize = 10; // how well it fits what the user told the AI: from -1, not at all, to 1; 0 is unknown
+pub const JOINED: usize = 9; // 1 when the user already follows the channel
+pub const WISH: usize = 10; // how well it fits what the user told the AI: from -1, not at all, to 1; 0 is unknown
+pub const MOOD: usize = 11; // how the last few clips about the same were received, from -1 to 1
+pub const LENGTH: usize = 12; // how much the user likes clips of this length, from -1 to 1
+pub const SPEECH: usize = 13; // the same for the language of the caption
+pub const QUALITY: usize = 14; // the place of the channel in the catalogue, from 0 to 1; 0.5 is unknown
+pub const NEAR: usize = 15; // how close the channel is to the ones the user likes, from 0 to 1
 
 /// What the user has set, each from 0 to 1.
 pub struct Weights {
@@ -23,10 +30,10 @@ pub struct Weights {
     pub explore: f32,
 }
 
-/// How many of the previous clips a channel must not repeat in.
+/// How many of the previous clips a channel or a topic must not repeat in.
 const WINDOW: usize = 6;
 
-fn popularity(f: &[f32]) -> f32 {
+pub fn popularity(f: &[f32]) -> f32 {
     let views = f[VIEWS].max(0.);
     let lively = (f[REACTIONS] + 2. * f[COMMENTS] + 3. * f[FORWARDS]).max(0.) / views.max(50.);
     let reach = ((1. + views).log10() / 7.).min(1.);
@@ -61,7 +68,11 @@ fn places(values: &[f32]) -> Vec<f32> {
 
 /// Why a clip stands where it does.
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Reason { Mixed, Channel, Topic, Fresh, Popular, Unknown, Asked, Joined, Wish }
+pub enum Reason { Mixed, Channel, Topic, Fresh, Popular, Unknown, Asked, Joined, Wish, Mood, Near }
+
+fn unknown(f: &[f32]) -> bool {
+    f[CHANNEL] == 0. && f[JOINED] == 0.
+}
 
 /// A slider at its end outweighs the others in the middle: that is what the user moves it for.
 fn strength(w: f32) -> f32 {
@@ -75,26 +86,33 @@ fn score(f: &[f32], w: &Weights, fresh: f32, popular: f32, chance: f32) -> (f32,
     // what the user turned down goes to the end even when they asked for more popular or newer clips
     let refusal = if f[CHANNEL] < 0. { 3. * liking } else { 0. } + if f[WORDS] < 0. { 1.2 * topic } else { 0. }
         + 5. * f[WISH].clamp(-1., 0.);
-    let unknown = f[CHANNEL] == 0. && f[JOINED] == 0.;
+    // everything that tells whether this user will watch it
+    let (expected, why) = guess::guess(f);
+    let taste = strength(w.taste) * 0.9;
+    let named = why[guess::IN_CHANNEL] + why[guess::IN_TOPIC] + why[guess::IN_MOOD] + why[guess::IN_NEAR];
     let parts = [
         (Reason::Asked, 2.5 * f[LOVED].clamp(0., 3.)),
         (Reason::Wish, 3. * f[WISH].clamp(0., 1.)),
-        (Reason::Channel, strength(w.taste) * 0.6 * liking),
-        (Reason::Topic, strength(w.taste) * 0.5 * topic),
+        (Reason::Channel, taste * why[guess::IN_CHANNEL]),
+        (Reason::Topic, taste * why[guess::IN_TOPIC]),
+        (Reason::Mood, taste * why[guess::IN_MOOD]),
+        (Reason::Near, taste * why[guess::IN_NEAR]),
         (Reason::Fresh, strength(w.fresh) * (0.6 * fresh + 0.4 * (-f[AGE].max(0.) / 60.).exp())),
         (Reason::Popular, strength(w.popular) * (0.6 * popular + 0.4 * popularity(f))),
-        (Reason::Unknown, strength(w.explore) * (0.5 * chance + if unknown { 0.5 } else { 0. })),
+        (Reason::Unknown, strength(w.explore) * (0.5 * chance + if unknown(f) { 0.5 } else { 0. })),
     ];
-    let sum = parts.iter().map(|p| p.1).sum::<f32>() + refusal + 0.05 * chance;
+    let sum = parts.iter().map(|p| p.1).sum::<f32>() + taste * (expected - named) + refusal + 0.05 * chance;
     let (reason, _) = parts.into_iter().fold((Reason::Mixed, 0.4), |best, p| if p.1 > best.1 { p } else { best });
     let reason = if reason == Reason::Mixed && f[JOINED] > 0. { Reason::Joined } else { reason };
     (sum, reason)
 }
 
 /// The best order of the clips and, after it, the reason of each. `numbers` holds [FEATURES] values for each of the `channels`.
-pub fn rank(numbers: &[f32], channels: &[i64], weights: &Weights, seed: u64, recent: &[i64]) -> Option<Vec<i32>> {
+///
+/// `topics` holds the topic of every clip, below zero when it has none, and after them the topics of the `recent` ones.
+pub fn rank(numbers: &[f32], channels: &[i64], topics: &[i32], weights: &Weights, seed: u64, recent: &[i64]) -> Option<Vec<i32>> {
     let count = channels.len();
-    if numbers.len() != count.checked_mul(FEATURES)? || numbers.iter().any(|n| !n.is_finite()) {
+    if topics.len() != count + recent.len() || numbers.len() != count.checked_mul(FEATURES)? || numbers.iter().any(|n| !n.is_finite()) {
         return None;
     }
     let clips: Vec<&[f32]> = numbers.chunks_exact(FEATURES).collect();
@@ -103,14 +121,21 @@ pub fn rank(numbers: &[f32], channels: &[i64], weights: &Weights, seed: u64, rec
     let scores: Vec<(f32, Reason)> = clips.iter().enumerate().map(|(i, f)| score(f, weights, fresh[i], popular[i], chance(seed, i))).collect();
     let mut left: Vec<usize> = (0..count).collect();
     let mut last: Vec<i64> = recent.to_vec();
+    let mut about: Vec<i32> = topics[count..].to_vec();
+    // every so often a place is kept for a channel the user has not met: without it the feed closes in on itself
+    let trial = if weights.explore > 0. { (13. - 9. * weights.explore.min(1.)) as usize } else { usize::MAX };
     let mut order = Vec::with_capacity(count * 2);
     while !left.is_empty() {
         let tail = &last[last.len().saturating_sub(WINDOW)..];
+        let topical = &about[about.len().saturating_sub(WINDOW)..];
+        let place_for_new = (order.len() + 1) % trial == 0;
         let value = |i: usize| {
             let repeats: f32 = tail.iter().rev().enumerate().filter(|(_, c)| **c == channels[i]).map(|(back, _)| 0.8f32.powi(back as i32)).sum();
             // the same channel twice in a row only when there is nothing else, unless variety is switched off
             let twice = if weights.variety > 0. && tail.last() == Some(&channels[i]) { 6. } else { 0. };
-            scores[i].0 - strength(weights.variety) * 1.5 * repeats - twice
+            let same: f32 = if topics[i] < 0 { 0. } else { topical.iter().rev().enumerate().filter(|(_, t)| **t == topics[i]).map(|(back, _)| 0.75f32.powi(back as i32)).sum() };
+            let new = if place_for_new && unknown(clips[i]) && scores[i].0 > -0.5 { 4. } else { 0. };
+            scores[i].0 - strength(weights.variety) * (1.5 * repeats + 0.22 * same) - twice + new
         };
         // the first of equals, so that the order does not depend on how they were removed
         let (place, _) = left.iter().enumerate().fold((0, f32::NEG_INFINITY), |best, (place, &i)| {
@@ -119,6 +144,7 @@ pub fn rank(numbers: &[f32], channels: &[i64], weights: &Weights, seed: u64, rec
         });
         let i = left.remove(place);
         last.push(channels[i]);
+        about.push(topics[i]);
         order.push(i as i32);
     }
     for at in 0..count {
@@ -134,11 +160,16 @@ mod tests {
     const EVEN: Weights = Weights { taste: 0.7, fresh: 0.5, popular: 0.4, variety: 0.6, explore: 0. };
 
     fn clip(channel: f32, words: f32, age: f32, views: f32, reactions: f32) -> Vec<f32> {
-        vec![channel, words, age, views, reactions, 0., 0., 1000., 0., 0., 0.]
+        vec![channel, words, age, views, reactions, 0., 0., 1000., 0., 0., 0., 0., 0., 0., 0.5, 0.]
+    }
+
+    /// Without topics.
+    fn rank_plain(numbers: &[f32], channels: &[i64], w: &Weights, seed: u64, recent: &[i64]) -> Option<Vec<i32>> {
+        rank(numbers, channels, &vec![-1; channels.len() + recent.len()], w, seed, recent)
     }
 
     fn order(clips: &[Vec<f32>], channels: &[i64], w: &Weights) -> Vec<i32> {
-        let mut order = rank(&clips.concat(), channels, w, 7, &[]).unwrap();
+        let mut order = rank_plain(&clips.concat(), channels, w, 7, &[]).unwrap();
         order.truncate(channels.len());
         order
     }
@@ -190,7 +221,7 @@ mod tests {
         let channels: Vec<i64> = (0..30).map(|i| if i < 10 { 1 } else { i / 5 }).collect();
         let order = order(&clips, &channels, &Weights { taste: 1., fresh: 0.5, popular: 0.5, variety: 0.1, explore: 0. });
         assert!(order[..19].windows(2).all(|w| channels[w[0] as usize] != channels[w[1] as usize]), "{order:?}");
-        assert_eq!(rank(&clips[0], &[1], &Weights { taste: 0., fresh: 0., popular: 1., variety: 0., explore: 0. }, 1, &[]).unwrap(), [0, Reason::Popular as i32]);
+        assert_eq!(rank_plain(&clips[0], &[1], &Weights { taste: 0., fresh: 0., popular: 1., variety: 0., explore: 0. }, 1, &[]).unwrap(), [0, Reason::Popular as i32]);
     }
 
     #[test]
@@ -198,7 +229,7 @@ mod tests {
         let w = Weights { taste: 0.7, fresh: 0.5, popular: 0.6, variety: 0.7, explore: 0.3 };
         let row = |fit: f32, popular: f32| { let mut c = clip(0., 0., 3., 1000. * popular, 50. * popular); c[WISH] = fit; c };
         // 1 is what the user asked for, 2 is unknown and very popular, 3 is ruled out and the most popular
-        let all = rank(&[row(1., 1.), row(0., 5.), row(-1., 9.)].concat(), &[1, 2, 3], &w, 7, &[]).unwrap();
+        let all = rank_plain(&[row(1., 1.), row(0., 5.), row(-1., 9.)].concat(), &[1, 2, 3], &w, 7, &[]).unwrap();
         assert_eq!(all[..3], [0, 1, 2]);
         assert_eq!(all[3], Reason::Wish as i32);
     }
@@ -208,7 +239,7 @@ mod tests {
         let w = Weights { taste: 0.7, fresh: 0., popular: 0., variety: 0., explore: 0. };
         let mut asked = clip(0., 0., 1., 10., 0.);
         asked[LOVED] = 1.;
-        let all = rank(&[clip(5., 0., 1., 10., 0.), asked].concat(), &[1, 2], &w, 7, &[]).unwrap();
+        let all = rank_plain(&[clip(5., 0., 1., 10., 0.), asked].concat(), &[1, 2], &w, 7, &[]).unwrap();
         assert_eq!(all, [1, 0, Reason::Asked as i32, Reason::Channel as i32]);
     }
 
@@ -222,7 +253,7 @@ mod tests {
         let alike = order(&clips, &channels, &Weights { variety: 0., ..EVEN });
         assert!(alike[..5].iter().all(|&i| channels[i as usize] == 1));
         // the channel that has just been on the screen waits as well
-        let next = rank(&clips.concat(), &channels, &Weights { variety: 1., ..EVEN }, 7, &[1, 1]).unwrap();
+        let next = rank_plain(&clips.concat(), &channels, &Weights { variety: 1., ..EVEN }, 7, &[1, 1]).unwrap();
         assert_ne!(channels[next[0] as usize], 1);
     }
 
@@ -243,14 +274,53 @@ mod tests {
         let mut all = first.clone();
         all.sort();
         assert_eq!(all, (0..120).collect::<Vec<i32>>());
-        assert_ne!(first, rank(&clips.concat(), &channels, &w, 8, &[]).unwrap()[..120]);
+        assert_ne!(first, rank_plain(&clips.concat(), &channels, &w, 8, &[]).unwrap()[..120]);
     }
 
     #[test]
     fn broken_input() {
-        assert!(rank(&[1.; 9], &[1], &EVEN, 0, &[]).is_none());
-        assert!(rank(&[f32::NAN; FEATURES], &[1], &EVEN, 0, &[]).is_none());
-        assert_eq!(rank(&[], &[], &EVEN, 0, &[]).unwrap(), Vec::<i32>::new());
+        assert!(rank_plain(&[1.; 9], &[1], &EVEN, 0, &[]).is_none());
+        assert!(rank_plain(&[f32::NAN; FEATURES], &[1], &EVEN, 0, &[]).is_none());
+        assert_eq!(rank_plain(&[], &[], &EVEN, 0, &[]).unwrap(), Vec::<i32>::new());
         assert_eq!(order(&[clip(0., 0., -5., -9., -9.)], &[1], &EVEN), [0]);
+    }
+
+    #[test]
+    fn topics_take_turns() {
+        let clips: Vec<_> = (0..40).map(|i| clip(0., 0., 5. + i as f32, 1000., 10.)).collect();
+        let channels: Vec<i64> = (0..40).collect();
+        let topics: Vec<i32> = (0..40).map(|i| i % 10 / 5).collect();
+        let most = |variety| {
+            let order = rank(&clips.concat(), &channels, &topics, &Weights { variety, ..EVEN }, 3, &[]).unwrap();
+            let kinds: Vec<i32> = order[..40].iter().map(|&i| topics[i as usize]).collect();
+            kinds.chunk_by(|a, b| a == b).map(|run| run.len()).max().unwrap()
+        };
+        assert!(most(1.) <= 2 && most(0.) > 2, "{} {}", most(1.), most(0.));
+    }
+
+    #[test]
+    fn new_channels_get_their_places() {
+        // thirty clips of channels the user likes and ten of those they have never seen
+        let clips: Vec<_> = (0..40).map(|i| clip(if i < 30 { 3. } else { 0. }, 0., 5., 1000., 10.)).collect();
+        let channels: Vec<i64> = (0..40).collect();
+        let new = |explore| {
+            let w = Weights { taste: 0.9, explore, ..EVEN };
+            rank_plain(&clips.concat(), &channels, &w, 3, &[]).unwrap()[..20].iter().filter(|i| **i >= 30).count()
+        };
+        assert_eq!(new(0.), 0);
+        assert!(new(0.3) >= 1 && new(1.) >= 4, "{} {}", new(0.3), new(1.));
+    }
+
+    #[test]
+    fn the_mood_and_the_neighbours_are_heard() {
+        let with = |at: usize, value: f32| { let mut c = clip(0., 0., 5., 1000., 10.); c[at] = value; c };
+        let clips = [with(MOOD, -0.8), with(MOOD, 0.), with(MOOD, 0.9), with(NEAR, 1.)];
+        let all = rank_plain(&clips.concat(), &[1, 2, 3, 4], &EVEN, 7, &[]).unwrap();
+        assert_eq!((all[0], all[4]), (2, Reason::Mood as i32));
+        assert_eq!((all[1], all[3]), (3, 0));
+        // with nothing newer around, the likeness is what it is shown for
+        let old = |near: f32| { let mut c = with(NEAR, near); c[AGE] = 900.; c };
+        let all = rank_plain(&[old(1.), old(0.)].concat(), &[1, 2], &Weights { taste: 1., fresh: 0., popular: 0., variety: 0., explore: 0. }, 7, &[]).unwrap();
+        assert_eq!((all[0], all[2]), (0, Reason::Near as i32));
     }
 }

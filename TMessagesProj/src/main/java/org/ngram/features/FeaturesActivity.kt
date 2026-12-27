@@ -22,6 +22,7 @@ class FeaturesActivity : BasePreferencesActivity() {
     private companion object {
         const val PLAIN_MODE_ID = 1
         const val RUST_NETWORK_ID = 2
+        const val LINK_ID = 900
         const val GROUP_ID = 10
         const val FEATURE_ID = 100
     }
@@ -56,7 +57,7 @@ class FeaturesActivity : BasePreferencesActivity() {
                     items.add(
                         uCheck(
                             FEATURE_ID + feature.ordinal, getString(feature.title), Features.chosen(feature),
-                            getString(feature.info), searchable = false,
+                            if (org.ngram.admin.Board.isOff(feature)) org.ngram.admin.Board.whyOff(feature) else getString(feature.info), searchable = false,
                         )
                     )
                 }
@@ -64,6 +65,11 @@ class FeaturesActivity : BasePreferencesActivity() {
             items.add(UItem.asShadow(if (group == FeatureGroup.entries.last()) getString(R.string.NgramFeaturesInfo) else null))
         }
         addNetwork(items)
+        val links = org.ngram.admin.Board.links
+        if (links.isEmpty()) return
+        items.add(UItem.asHeader(getString(R.string.NgramLinks)))
+        links.forEachIndexed { i, link -> items.add(UItem.asButton(LINK_ID + i, R.drawable.msg_link2, link.title)) }
+        items.add(UItem.asShadow(null))
     }
 
     private fun addNetwork(items: ArrayList<UItem>) {
@@ -74,6 +80,7 @@ class FeaturesActivity : BasePreferencesActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when {
+            item.id in LINK_ID until LINK_ID + 10 -> org.ngram.admin.Board.links.getOrNull(item.id - LINK_ID)?.let { org.telegram.messenger.browser.Browser.openUrl(context, it.url) }
             item.id == PLAIN_MODE_ID -> toggleBooleanSettingAndRefresh(item) { Features.plainMode = it }
             item.id == RUST_NETWORK_ID -> {
                 toggleBooleanSettingAndRefresh(item) { RustNetwork.choose(it) }

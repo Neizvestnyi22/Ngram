@@ -186,11 +186,91 @@ public class CaptionsView extends TextPaintView {
         return segments;
     }
 
+    // Ngram: the captions of the story being made, in another language. What was said is kept, to go back to it.
+    private final java.util.IdentityHashMap<StoryCaptions.Segment, StoryCaptions.Segment> spoken = new java.util.IdentityHashMap<>();
+    private final java.util.IdentityHashMap<StoryCaptions.Segment, String> translated = new java.util.IdentityHashMap<>();
+    private String translateTo = "";
+    private int translation;
+    private boolean translating;
+    private Runnable onNotTranslated;
+
+    /** The language the captions are translated into; empty: they are as spoken. */
+    public String getTranslation() {
+        return translateTo;
+    }
+
+    /** Into another language, or (empty) back to what was said; {@code failed}: there was no answer. */
+    public void translate(String to, Runnable failed) {
+        translateTo = to;
+        translation++;
+        translating = false;
+        onNotTranslated = failed;
+        if (to.isEmpty()) {
+            for (StoryCaptions.Segment s : segments) {
+                final StoryCaptions.Segment was = spoken.remove(s);
+                if (was == null) continue;
+                s.text = was.text;
+                s.words = was.words;
+                s.edited = was.edited;
+            }
+            translated.clear();
+            update();
+        } else {
+            translateNext();
+        }
+    }
+
+    /** One caption after another: those the video shows next come first. New ones come while the speech is recognized. */
+    private void translateNext() {
+        if (translateTo.isEmpty() || translating || editing) return;
+        final long ms = positionProvider == null ? 0 : positionProvider.get();
+        StoryCaptions.Segment next = null;
+        for (StoryCaptions.Segment s : segments) {
+            if (TextUtils.isEmpty(s.text) || translateTo.equals(translated.get(s))) continue;
+            if (next == null || next.end <= ms && s.end > ms) next = s;
+        }
+        if (next == null) return;
+        final StoryCaptions.Segment segment = next;
+        StoryCaptions.Segment source = spoken.get(segment);
+        if (source == null) {
+            source = new StoryCaptions.Segment();
+            source.start = segment.start;
+            source.end = segment.end;
+            source.text = segment.text;
+            source.words = segment.words;
+            source.edited = segment.edited;
+            spoken.put(segment, source);
+        }
+        final String to = translateTo;
+        final int turn = translation;
+        translating = true;
+        segment.edited = true; // the recognizer leaves it alone from now on
+        org.ngram.voice.Words.translate(source.text.toString(), "auto", to, text -> {
+            if (turn != translation) return kotlin.Unit.INSTANCE;
+            translating = false;
+            if (text == null) {
+                translateTo = "";
+                if (translated.isEmpty()) translate("", null);
+                if (onNotTranslated != null) onNotTranslated.run();
+                return kotlin.Unit.INSTANCE;
+            }
+            translated.put(segment, to);
+            if (!(editing && segment == current)) {
+                segment.words = StoryCaptions.retime(text, segment);
+                segment.text = text;
+            }
+            update();
+            translateNext();
+            return kotlin.Unit.INSTANCE;
+        });
+    }
+
     public void setSegments(ArrayList<StoryCaptions.Segment> list) {
         if (list != segments) {
             segments.clear();
             segments.addAll(list);
         }
+        translateNext();
         if (current != null && !segments.contains(current) && !editing) current = null;
         update();
     }
@@ -296,6 +376,7 @@ public class CaptionsView extends TextPaintView {
             editing = false;
             if (onEditing != null) onEditing.run(false);
             update();
+            translateNext();
         }
     }
 

@@ -848,7 +848,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
     void updateTitleInsets(boolean inPlace) {
         final int side = getSidePadding();
         final boolean hasBack = hasBackButton();
-        final boolean centered = ExteraConfig.getCenterTitle();
+        final boolean centered = org.ngram.glass.IosStyle.centered();
         float menuWidth = 0f;
         float itemCount = 0f;
         if (menu != null && menu.getVisibility() != GONE) {

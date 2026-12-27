@@ -182,6 +182,14 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         this.gestureSelectedOverride = gestureSelectedOverride;
         this.hasGestureSelectedOverride = allow && !useMainTabSelectedIndicator;
         invalidate();
+        if (skipDrawSelector && getParent() instanceof View) {
+            ((View) getParent()).invalidate(); // Ngram: it draws the selection
+        }
+    }
+
+    /** Ngram: how much of the selection is here, for a mark that moves between the tabs. */
+    public float getSelectionPart() {
+        return hasGestureSelectedOverride ? gestureSelectedOverride : isTabSelected() ? 1f : 0f;
     }
 
     public void setSkipDrawSelector(boolean skipDrawSelector) {
@@ -601,6 +609,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         GlassTabView tab = new GlassTabView(context);
         tab.resourcesProvider = resourcesProvider;
         tab.tabAnimation = tabAnimation;
+        tab.captionRes = stringRes;
         tab.textView.setText(LocaleController.getString(stringRes));
         tab.checkPlayAnimation(false);
         tab.imageView.setLayoutParams(LayoutHelper.createFrame(24, 24, Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 4, 0, 0));
@@ -619,6 +628,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
 
     public static GlassTabView createAvatar(Context context, Theme.ResourcesProvider resourcesProvider, int currentAccount, @StringRes int stringRes) {
         GlassTabView tab = new GlassTabView(context);
+        tab.captionRes = stringRes;
         tab.textView.setText(LocaleController.getString(stringRes));
         tab.imageView.setVisibility(GONE);
 
@@ -886,6 +896,16 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         iconAtRest = false;
         imageView.clearAnimationDrawable();
         checkPlayAnimation(false);
+    }
+
+    private int captionRes;
+
+    /** Ngram: the language has changed. */
+    public void updateCaption() {
+        if (captionRes != 0) {
+            textView.setText(LocaleController.getString(captionRes));
+            requestLayout();
+        }
     }
 
     public void setText(CharSequence text) {

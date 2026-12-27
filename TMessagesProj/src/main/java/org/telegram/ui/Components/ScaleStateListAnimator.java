@@ -7,6 +7,9 @@ import android.animation.StateListAnimator;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 
+import org.ngram.glass.IosStyle;
+import org.ngram.glass.SpringBack;
+
 import java.util.function.Consumer;
 
 public class ScaleStateListAnimator {
@@ -47,6 +50,10 @@ public class ScaleStateListAnimator {
 
 
         StateListAnimator scaleStateListAnimator = new StateListAnimator();
+        if (IosStyle.moves()) { // Ngram: a spring swings the view back, softer or harder as the user has set
+            defaultScaleAnimator.setInterpolator(SpringBack.INSTANCE);
+            defaultScaleAnimator.setDuration(SpringBack.DURATION);
+        }
 
         if (pressedValueUpdater != null) {
             ValueAnimator pressedValueAnimator = ValueAnimator.ofFloat(0f, 1f);

@@ -86,7 +86,7 @@ object BadgesController {
         }
     }
 
-    private fun notifyBadgesChanged() {
+    internal fun notifyBadgesChanged() {
         for (account in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
             if (UserConfig.getInstance(account).isClientActivated) {
                 NotificationCenter.getInstance(account).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_EMOJI_STATUS)
@@ -102,6 +102,7 @@ object BadgesController {
                 is TLRPC.Chat -> obj.id to false
                 else -> return null
             }
+            org.ngram.admin.Board.badge(if (isUser) id else -id)?.let { return BadgeDTO(it.emoji, it.text) }
             if (!isUser && isTrusted(id)) {
                 return TRUSTED_BADGE
             }
@@ -232,6 +233,7 @@ object BadgesController {
         enterFrom: SupporterEnterFrom? = null
     ) {
         user ?: return
+        if (showNgramBadge(fragment, user.id, UserObject.getUserName(user), resourcesProvider, null)) return
         val isDev = isDeveloper(user)
         if (!isDev && user.id == UserConfig.getInstance(fragment.currentAccount).clientUserId && isSupporter(user.id)) {
             SupporterBottomSheet.showAlert(fragment, null, resourcesProvider, enterFrom)
@@ -273,6 +275,7 @@ object BadgesController {
         showButton: Boolean? = null
     ) {
         chat ?: return
+        if (showNgramBadge(fragment, -chat.id, chat.title, resourcesProvider, containerLayout)) return
         val isExtera = isExtera(chat)
         val isTrusted = isTrusted(chat.id)
         val fallbackText = if (isExtera) {
@@ -289,6 +292,22 @@ object BadgesController {
         } else {
             null
         })
+    }
+
+    /** A badge given by Ngram has nothing to do with supporting exteraGram, so it tells only its own words. */
+    private fun showNgramBadge(fragment: BaseFragment, dialog: Long, name: String?, resourcesProvider: Theme.ResourcesProvider?, container: FrameLayout?): Boolean {
+        val given = org.ngram.admin.Board.badge(dialog) ?: return false
+        val badge = BadgeDTO(given.emoji, given.text)
+        val ready = org.ngram.admin.ReadyBadge.of(given.emoji)
+        if (ready != null) {
+            val factory = if (container != null) BulletinFactory.of(container, resourcesProvider) else BulletinFactory.of(fragment)
+            val words = formatBadgeText(badge, name, name.orEmpty() + " · " + ready.words)
+            (if (given.about == null) factory.createSimpleBulletin(ready.drawable(), words) else factory.createSimpleBulletin(ready.drawable(), words, given.about)).show()
+            return true
+        }
+        val words = LocaleController.formatString(R.string.NgramBadge, name.orEmpty())
+        showBadgeBulletin(fragment, badge, formatBadgeText(badge, name, words), resourcesProvider, fragment.currentAccount, container, null)
+        return true
     }
 
     private fun showBadgeBulletin(

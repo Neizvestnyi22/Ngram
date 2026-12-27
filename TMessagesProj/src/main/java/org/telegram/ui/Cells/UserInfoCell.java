@@ -214,7 +214,14 @@ public class UserInfoCell extends View implements NotificationCenter.Notificatio
                 if (badge != null) {
                     final SpannableStringBuilder sb = new SpannableStringBuilder("i  ");
                     footer = new Text(sb, 12);
-                    sb.setSpan(new AnimatedEmojiSpan(badge.getDocumentId(), footer.getFontMetricsInt()), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    final org.ngram.admin.ReadyBadge ready = org.ngram.admin.ReadyBadge.of(badge.getDocumentId());
+            if (ready != null) {
+                final android.graphics.drawable.Drawable seal = ready.drawable();
+                seal.setBounds(0, 0, AndroidUtilities.dp(16), AndroidUtilities.dp(16));
+                sb.setSpan(new android.text.style.ImageSpan(seal, android.text.style.ImageSpan.ALIGN_BOTTOM), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            } else {
+                sb.setSpan(new AnimatedEmojiSpan(badge.getDocumentId(), footer.getFontMetricsInt()), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
                     sb.append(AndroidUtilities.replaceTags(badge.getText() != null ? badge.getText() : LocaleController.getString(R.string.DeveloperCompact)));
                     footer = new Text(sb, 12).align(Layout.Alignment.ALIGN_CENTER).multiline(5).setMaxWidth(Math.min(AndroidUtilities.displaySize.x, AndroidUtilities.displaySize.y) * .5f).supportAnimatedEmojis(this);
                     height += dp(12) + footer.getHeight() + dp(15.33f);

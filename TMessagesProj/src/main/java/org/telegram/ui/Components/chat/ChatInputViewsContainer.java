@@ -93,6 +93,13 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         blurredBackgroundDrawable.setRadius(dp(INPUT_BUBBLE_RADIUS));
     }
 
+    private org.ngram.glass.FieldGlass fieldGlass; // Ngram: the round pieces of glass beside the field
+
+    public void setFieldGlass(org.ngram.glass.FieldGlass glass) {
+        fieldGlass = glass;
+        invalidate();
+    }
+
     public void setUnderKeyboardBackgroundDrawable(BlurredBackgroundDrawable drawable) {
         underKeyboardBackgroundDrawable = drawable;
         underKeyboardBackgroundDrawable.enableInAppKeyboardOptimization();
@@ -106,6 +113,9 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
     public void updateColors() {
         if (blurredBackgroundDrawable != null) {
             blurredBackgroundDrawable.updateColors();
+        }
+        if (fieldGlass != null) {
+            fieldGlass.updateColors();
         }
         if (underKeyboardBackgroundDrawable != null) {
             underKeyboardBackgroundDrawable.updateColors();
@@ -291,10 +301,17 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         );
         tmpRect.inset(0, -dp(7));
         tmpRect.offset(0, blurTop + (int) bubbleInputTranlationY);
+        if (fieldGlass != null) {
+            tmpRect.left += Math.round(fieldGlass.leftPart());
+            tmpRect.right -= Math.round(fieldGlass.rightPart());
+        }
 
         blurredBackgroundDrawable.setBounds(tmpRect);
         if (drawInputBackground)
             blurredBackgroundDrawable.draw(canvas);
+        if (fieldGlass != null && drawInputBackground) {
+            fieldGlass.draw(canvas, getMeasuredWidth(), tmpRect.bottom);
+        }
         if (dictationDrawer != null && drawInputBackground) { // [DICTATION] glow above the island's glass, under its content
             dictationDrawer.draw(canvas, blurredBackgroundDrawable.getPaddedBounds());
         }

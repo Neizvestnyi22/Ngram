@@ -29,6 +29,13 @@ object ClipsConfig {
     var length by number("length", 1, true)
     var hideSeen by flag("hideSeen", true, true)
 
+    /** The number of a value in [SHORTEST], [AGES]; [shape] is 0 any, 1 upright, 2 lying. */
+    var shortest by number("shortest", 0, true)
+    var age by number("age", 0, true)
+    var shape by number("shape", 0, true)
+    val SHORTEST = intArrayOf(0, 5, 15, 30)
+    val AGES = intArrayOf(0, 1, 7, 30, 365)
+
     // how it plays
     var muted by flag("muted", false)
     var autoNext by flag("autoNext", false)
@@ -38,10 +45,93 @@ object ClipsConfig {
     var doubleTap by flag("doubleTap", true)
     var holdSpeed by flag("holdSpeed", true)
 
+    /** What happens at the end of a video: 0 it is repeated, 1 the next one comes, 2 it stops, 3 the next one comes after two times. */
+    var atEnd: Int
+        get() = preferences.getInt("atEnd", if (autoNext) 1 else 0)
+        set(value) = preferences.edit().putInt("atEnd", value).apply()
+
+    /** Hundredths; kept for the next time only if the user wants it. */
+    var speed by number("speed", 100)
+    var keepSpeed by flag("keepSpeed", false)
+
+    /** Tenths: how fast it goes while a finger is held on it. */
+    var holdRate by number("holdRate", 20)
+
+    /** Seconds to go back or forward by two taps at the edge; 0 is off. */
+    var edgeSeek by number("edgeSeek", 0)
+    var zoom by flag("zoom", true)
+    var resume by flag("resume", true)
+    var wifiPreload by flag("wifiPreload", false)
+    var saver by flag("saver", false)
+
+    /** 0 is up to the network, 1 the best, 2 the lightest. */
+    var quality by number("quality", 0)
+
+    /** How many of the next videos are loaded in advance. */
+    var ahead by number("ahead", 1)
+
+    /** The feed is found where it was left when the clips are opened again soon. */
+    var keepFeed by flag("keepFeed", true)
+    var swipeChannel by flag("swipeChannel", true)
+    var volumeSound by flag("volumeSound", true)
+    var haptics by flag("haptics", true)
+
+    /** Minutes of a day after which the app asks whether it is enough; 0 is never. */
+    var dayLimit by number("dayLimit", 0)
+
+    /** The minutes that the user has added today. */
+    var dayMore: Int
+        get() = if (preferences.getLong("moreDay", 0) == today) preferences.getInt("dayMore", 0) else 0
+        set(value) = preferences.edit().putLong("moreDay", today).putInt("dayMore", value).apply()
+
+    /** Minutes in a row after which the app offers a break; 0 is never. */
+    var breakAfter by number("breakAfter", 0)
+    var nightDim by flag("nightDim", false)
+    var startAdded by flag("startAdded", false)
+
+    /** Nothing of what is watched is remembered or learned from. */
+    var incognito by flag("incognito", false)
+
     // what is written over it
+    var captionSize by number("captionSize", 15)
+    var captionLines by number("captionLines", 2)
+    var leftHanded by flag("leftHanded", false)
+    var saveButton by flag("saveButton", true)
+    var shareButton by flag("shareButton", true)
+    var progress by flag("progress", true)
     var captions by flag("captions", true)
     var counters by flag("counters", true)
     var clean by flag("clean", false)
+    var showTopic by flag("showTopic", true)
+    var showWhy by flag("showWhy", false)
+
+    /** Channels with fewer followers and posts with fewer views than this are left out of the public ones; nothing is at first. */
+    var leastFollowers by number("leastFollowers", 0, true)
+    var leastViews by number("leastViews", 0, true)
+
+    /** The feed follows what is liked at the moment, not only what is liked in general. */
+    var mood by flag("mood", true)
+
+    /** The open list of tags and channels from GitHub, see [Catalogue]. */
+    var catalogue by flag("catalogue", true, true)
+
+    /** The order of that list follows what people have recommended, see [Picks]. */
+    var people by flag("people", true, true)
+
+    /** The ready filters from the list that are on, by their names there. */
+    var packs by words("packs")
+
+    /** Looks for posts by hashtags too. Without it the channels are found by each other, by reposts and by their names. */
+    var byTags by flag("byTags", false, true)
+
+    /** The languages of the feed as codes; none: the language of the app. */
+    var languages by words("languages")
+
+    // the comments
+    var commentOrder by number("commentOrder", ClipComments.POPULAR)
+    var threads by flag("threads", true)
+    var commentsWide by flag("commentsWide", false)
+    var quickEmoji by flag("quickEmoji", true)
 
     // the order; the sliders go from 0 to 10
     var smart by flag("smart", true, true)
@@ -122,7 +212,32 @@ object ClipsConfig {
             version++
         }
 
-    fun weights() = floatArrayOf(taste / 10f, fresh / 10f, popular / 10f, variety / 10f, explore / 10f)
+    /** Channels that the user has sent away for some days: until when in milliseconds. */
+    private val snoozed: Map<Long, Long>
+        get() = (preferences.getStringSet("snoozed", null) ?: emptySet()).mapNotNull { line -> line.substringBefore('|').toLongOrNull()?.let { it to (line.substringAfter('|').toLongOrNull() ?: 0) } }
+            .filter { it.second > System.currentTimeMillis() }.toMap()
+
+    /** [days] 0 brings it back. */
+    fun snooze(channel: Long, days: Int) {
+        val all = if (days > 0) snoozed + (channel to System.currentTimeMillis() + days * 86_400_000L) else snoozed - channel
+        preferences.edit().putStringSet("snoozed", all.map { "${it.key}|${it.value}" }.toSet()).apply()
+        version++
+    }
+
+    /** All the channels that are not shown now. */
+    val away: Set<Long> get() = hidden.keys + snoozed.keys
+
+    /** What the user has looked for, the last first. */
+    var searches: List<String>
+        get() = preferences.getString("searches", null)?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
+        set(value) = preferences.edit().putString("searches", value.distinct().take(8).joinToString("\n") { it.replace('\n', ' ') }).apply()
+
+    /** The usual position may be corrected by the open list; what the user has set themselves is not touched. */
+    fun weights(): FloatArray {
+        val own = floatArrayOf(taste / 10f, fresh / 10f, popular / 10f, variety / 10f, explore / 10f)
+        val recipe = (if (ClipsMode.current == ClipsMode.BALANCED) Catalogue.recipe else null) ?: return own
+        return FloatArray(own.size) { (own[it] * recipe[it]).coerceIn(0f, 1f) }
+    }
 
     fun resetOrder() {
         preferences.edit().apply { listOf("smart", "smartAdded", "taste", "fresh", "popular", "variety", "explore").forEach(::remove) }.apply()

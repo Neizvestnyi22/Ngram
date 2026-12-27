@@ -424,6 +424,8 @@ public class ApplicationLoader extends Application implements Provider {
             });
         }
 
+        org.ngram.admin.Service.watch();
+
         applicationHandler = new Handler(applicationContext.getMainLooper());
 
         RemoteUtils.initCached();

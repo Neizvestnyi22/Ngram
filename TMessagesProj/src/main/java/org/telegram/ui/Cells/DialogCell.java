@@ -3641,6 +3641,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     }
                 }
                 if ((mask & MessagesController.UPDATE_MASK_EMOJI_STATUS) != 0) {
+                    // a badge that has appeared or gone changes the room for the name
+                    if ((user != null || chat != null) && drawBadge != (!UserObject.isUserSelf(user) && BadgesController.INSTANCE.getBadge(user != null ? user : chat) != null)) {
+                        continueUpdate = true;
+                    }
                     long dialogBotVerificationIcon = 0;
                     boolean dialogBotVerificationIsBadge = false;
                     if (user != null) {

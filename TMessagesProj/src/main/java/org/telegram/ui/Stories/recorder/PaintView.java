@@ -4344,6 +4344,20 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
 //                parent.addView(cropView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 44));
 //            }
 
+            if (entityView instanceof CaptionsView && org.ngram.voice.CaptionPicker.translates()) {
+                final CaptionsView captionsView = (CaptionsView) entityView;
+                TextView languageView = createActionLayoutButton(7, getString(R.string.TranslateMessage));
+                languageView.setOnClickListener(v -> {
+                    if (popupWindow != null && popupWindow.isShowing()) {
+                        popupWindow.dismiss(true);
+                    }
+                    org.ngram.voice.CaptionPicker.dialog(getContext(), resourcesProvider, captionsView.getTranslation(), false, true, true, to ->
+                        captionsView.translate(to, () -> BulletinFactory.of(PaintView.this, resourcesProvider).createSimpleBulletin(R.raw.error, getString(R.string.NgramInterpreterNoTranslation)).show())
+                    ).show();
+                });
+                parent.addView(languageView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 44));
+            }
+
             if (entityView instanceof StickerView || entityView instanceof RoundView || entityView instanceof PhotoView || entityView instanceof ReactionWidgetEntityView) {
                 TextView flipView = createActionLayoutButton(4, getString(R.string.Flip));
                 flipView.setOnClickListener(v -> {

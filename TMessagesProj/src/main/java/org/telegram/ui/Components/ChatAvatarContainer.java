@@ -37,6 +37,8 @@ import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
+import org.ngram.glass.AvatarIcon;
+import org.ngram.glass.IosStyle;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
@@ -54,6 +56,7 @@ import org.telegram.messenger.UserObject;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.ActionBarPopupWindow;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.SimpleTextView;
@@ -242,6 +245,14 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
                     StoriesUtilities.drawAvatarWithStory(dialogId, canvas, imageReceiver, params);
                 } else {
                     super.onDraw(canvas);
+                }
+            }
+
+            @Override
+            public void invalidate() {
+                super.invalidate();
+                if (avatarIcon != null) {
+                    avatarIcon.invalidateSelf();
                 }
             }
 
@@ -1907,8 +1918,69 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         return avatarImageView != null && avatarImageView.getVisibility() == VISIBLE;
     }
 
+    // Ngram: as on iOS the picture is at the right, on the button of the menu, and the name is in the middle
+    private static final int MOVED_MIN_WIDTH = 148;
+    private AvatarIcon avatarIcon;
+    private View avatarPlace;
+
+    public void moveAvatarTo(ActionBarMenuItem item) {
+        if (!IosStyle.chatHeader() || avatarImageIsHidden || item == null) {
+            return;
+        }
+        avatarPlace = item;
+        item.setIcon(avatarIcon = new AvatarIcon(avatarImageView));
+        checkAvatarPlace();
+    }
+
+    private void checkAvatarPlace() {
+        if (avatarPlace == null) {
+            return;
+        }
+        final int visibility = avatarPlace.getVisibility() == VISIBLE ? GONE : VISIBLE;
+        if (avatarImageView.getVisibility() != visibility) {
+            avatarImageView.setVisibility(visibility);
+        }
+        final View subtitle = getSubtitleTextView();
+        final boolean centered = visibility == GONE && subtitle != null && subtitle.getVisibility() == VISIBLE;
+        final float title = getTextWidth(titleTextView);
+        final float under = subtitleTextView != null ? getTextWidth(subtitleTextView) : animatedSubtitleTextView != null ? animatedSubtitleTextView.getDrawable().getCurrentWidth() : 0;
+        titleTextView.setTranslationX(centered ? Math.max(0, under - title) / 2f : 0);
+        if (subtitle != null) {
+            subtitle.setTranslationX(centered ? Math.max(0, title - under) / 2f : 0);
+        }
+    }
+
+    /** What is seen of the text; a view that has not been measured yet does not limit it. */
+    private static float getTextWidth(SimpleTextView view) {
+        final float width = view.getExactWidth();
+        return view.getMeasuredWidth() > 0 ? Math.min(width, view.getMeasuredWidth()) : width;
+    }
+
+    private boolean isAvatarMoved() {
+        return avatarPlace != null && !hasVisibleAvatar();
+    }
+
+    private float getMovedTextWidth() {
+        float width = titleTextView != null ? titleTextView.getExactWidth() : 0;
+        if (subtitleTextView != null && subtitleTextView.getVisibility() == VISIBLE) {
+            width = Math.max(width, subtitleTextView.getExactWidth());
+        } else if (animatedSubtitleTextView != null && animatedSubtitleTextView.getVisibility() == VISIBLE) {
+            width = Math.max(width, animatedSubtitleTextView.getDrawable().getWidth());
+        }
+        return width + dp(34);
+    }
+
+    /** How far the text is moved to stand in the middle of a plate that is wider than the text. */
+    public int getGlassPillCentering(int width) {
+        return isAvatarMoved() ? (int) Math.max(0, (width - getMovedTextWidth()) / 2f) : 0;
+    }
+
     public int getVisualWidth() {
         float width = 0;
+        checkAvatarPlace();
+        if (isAvatarMoved()) {
+            return (int) Math.max(dp(MOVED_MIN_WIDTH), getMovedTextWidth());
+        }
 
         if (titleTextView != null) {
             width = Math.max(width, titleTextView.getExactWidthIncludeDrawables());

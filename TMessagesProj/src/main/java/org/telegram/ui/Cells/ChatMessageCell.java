@@ -4751,6 +4751,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
             widePostsSponsoredActionGesture = isWidePostsSponsoredActionHit(event);
         }
+        if (org.ngram.unwrap.Unwrap.touch(this, event)) return true;
         try {
             return onTouchEventInternal(event);
         } finally {
@@ -7740,6 +7741,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     } else if ("telegram_call".equals(webpageType)) {
                         drawInstantView = true;
                         drawInstantViewType = 27;
+                    } else if (org.ngram.unwrap.Unwrap.buttonText(messageObject) != null) {
+                        drawInstantView = true;
+                        drawInstantViewType = 16;
+                        instantViewButtonText = org.ngram.unwrap.Unwrap.buttonText(messageObject);
                     }
                 } else if (siteName != null) {
                     siteName = siteName.toLowerCase();
@@ -12589,6 +12594,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                  boolean topNear,
                                  boolean firstInChat,
                                  boolean lastInChatList) {
+        if (groupedMessages == null) messageObject = org.ngram.unwrap.Unwrap.shown(messageObject);
         if (attachedToWindow && !frozen) {
             setMessageContent(messageObject, groupedMessages, bottomNear, topNear, firstInChat, lastInChatList);
         } else {
@@ -14753,7 +14759,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (!currentMessageObject.isSponsored() && !currentMessageObject.isUnsupported() && !hasLinkPreview && !hasGamePreview && !hasInvoicePreview) {
             return;
         }
+        final boolean revealing = org.ngram.unwrap.Unwrap.reveal(canvas, this);
         ensureLinkPreview().drawPreview(canvas, alpha);
+        if (revealing) org.ngram.unwrap.Unwrap.drawn(canvas, this);
     }
 
     private ChatMessageLinkPreview ensureLinkPreview() {
@@ -17950,6 +17958,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     }
                 }
                 CharSequence stringFinalName = name;
+                if (org.ngram.unwrap.Unwrap.isCard(messageObject)) {
+                    stringFinalName = getString(R.string.NgramUnwrapHeader);
+                    stringFinalText = getString(R.string.NgramUnwrapOriginal);
+                }
                 try {
                     stringFinalName = Emoji.replaceEmoji(stringFinalName, Theme.chat_replyNamePaint.getFontMetricsInt(), false);
                 } catch (Exception ignore) {}
@@ -25130,6 +25142,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             text.draw(canvas, cx - w / 2f + dp(textPadding), cy, 0xFFFFFFFF, 1f - mediaSpoilerRevealProgress);
             canvas.restore();
         }
+        org.ngram.unwrap.Unwrap.draw(canvas, this);
     }
 
     public int getTodoIndex(int taskId) {

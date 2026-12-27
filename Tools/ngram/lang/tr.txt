@@ -1,0 +1,802 @@
+NgramUpdateTitle|Ngram %1$s hazır
+NgramUpdateOpen|GitHub’da aç
+NgramUpdateNoNotes|Yeni bir sürüm çıktı.
+NgramUpdateFailed|Güncellemeler denetlenemedi. Daha sonra yeniden deneyin.
+NgramBasedOn|exteraGram temelinde
+NgramFeatures|Özellikler
+NgramFeaturesInfo|İhtiyacınız olmayanları kapatın. Mesajlar, aramalar ve kişiler her zaman kalır.
+NgramPlainMode|Sade mesajlaşma
+NgramPlainModeInfo|Tüm ekleri bir kerede gizler. Aşağıdaki seçiminiz saklanır ve bu kapatılınca geri gelir.
+NgramGroupNgram|Ngram
+NgramGroupTelegram|Telegram’da yerleşik
+NgramGroupExtera|exteraGram’dan
+NgramGroupAll|Bu gruptaki tüm özellikler
+NgramFeatureCount|Açık: %1$d / %2$d
+NgramPlainOn|«Sade mesajlaşma» açıkken kapalıdır.
+FtStories|Hikâyeler
+FtStoriesInfo|Sohbet listesinde, profillerde hikâyeler ve paylaşma
+FtPremium|Telegram Premium teklifleri
+FtPremiumInfo|Premium ve Business öğeleri. Sahip olduğunuz abonelik çalışmaya devam eder.
+FtStars|Yıldızlar ve GRAM
+FtStarsInfo|Ayarlar’daki bakiye satırları
+FtGifts|Hediyeler
+FtGiftsInfo|Hediye düğmeleri ve profillerdeki Hediyeler sekmesi
+FtTgAi|Telegram yapay zekâsı
+FtTgAiInfo|Yapay zekâlı metin düzenleyici ve özetler
+FtNews|Haberler sekmesi
+FtNewsInfo|Alt çubuktaki haber sayfası
+FtMiniApps|Mini uygulamalar
+FtMiniAppsInfo|Ekleme menüsündeki bot uygulamaları
+FtSimilar|Benzer kanallar
+FtSimilarInfo|Kanallarda ve profillerde öneriler
+FtEffects|Mesaj efektleri
+FtEffectsInfo|Mesaj ve tepkilerdeki tam ekran efektler
+FtExPlugins|Eklentiler
+FtExPluginsInfo|Python eklenti motoru. Yeniden başlatınca geçerli olur.
+FtExAi|Yapay zekâ asistanı
+FtExAiInfo|Sohbetlerde kendi yapay zekâ hizmetleriniz
+FtExPlayer|Gelişmiş müzik çalar
+FtExPlayerInfo|Çevrimiçi sözler, hareketli kapaklar, efektler
+FtExInline|Yazarken yanıtlar
+FtExInlineInfo|Hesap, para birimi, ölçü ve saat dilimi
+FtExFeed|Kanal akışı
+FtExFeedInfo|Tüm kanalların gönderileri tek sekmede
+FtExMenu|Ek mesaj işlemleri
+FtExMenuInfo|Tekrarla, ayrıntılar, geçmiş, temizle ve fazlası
+FtExDrawer|Yan menü
+FtExDrawerInfo|Eski tarz çekmece
+FtExLook|Görünüm ayarları
+FtExLookInfo|Avatar biçimi, başlık, ayraçlar, öğe stilleri
+FtExGestures|Özel hareketler
+FtExGesturesInfo|Çift dokunma ve kaydırma işlemleri
+FtExAdblock|Tarayıcıda reklam engelleme
+FtExAdblockInfo|Uygulama içinde açılan sayfalar için
+FtExTranslator|Diğer çevirmenler
+FtExTranslatorInfo|Bu olmadan Telegram’ın kendisi çevirir
+FtWallet|Cüzdan
+FtWalletInfo|Yalnızca öğeleri gizler. Paralarınıza ve anahtarlarınıza dokunulmaz.
+FtVoice|Ses değiştirici
+FtVoiceInfo|Kayıtlı sesli mesajı sincap, robot veya dev olarak dinleyip öyle gönderin.
+NgramVoiceEffect|Ses efekti
+NgramVoiceNone|Kendi sesim
+NgramVoiceChipmunk|Sincap
+NgramVoiceRobot|Robot
+NgramVoiceEcho|Yankı
+NgramVoiceGiant|Dev
+NgramVoiceWalkie|Telsiz
+NgramVoiceCave|Mağara
+FtSwipe|Üç yöne mesaj kaydırma
+FtSwipeInfo|Mesajı sola kaydırıp basılı tutun: yukarı iletir, aşağı kopyalar veya kaydeder. Kaydırma işlemleri listesinin yerini alır.
+FtHoldReact|Tepki için basılı tut
+FtHoldReactInfo|Mesaja iki kez dokunun, ikincisinde basılı tutup bir tepkiye kaydırın.
+FtDial|Kadranla zamanlama
+FtDialInfo|Gönder’i basılı tutup sola kaydırın: gönderme saatleri parmağınızın çevresinde belirir.
+NgramDialMinutes|%1$d dk
+NgramDialHours|%1$d sa
+NgramDialIn|%1$s sonra, %2$s
+NgramDialToday|bugün %1$s
+NgramDialTomorrow|yarın %1$s
+NgramDialMorning|9:00
+NgramDialCustom|Tarih ve saat seç
+NgramDialDone|Zamanlandı: %1$s
+FtPrices|Kendi para biriminizle fiyatlar
+FtPricesInfo|Mesajlardaki fiyatlar vurgulanır: çevirmek için dokunun. Para birimi, yazarken yanıtlar ayarlarından seçilir.
+NgramPriceLoading|Kurlar alınıyor…
+FtUnreadSwipe|Okunmamışlara kaydır
+FtUnreadSwipeInfo|Sohbeti son mesajın ötesine çekin: okunmamış sohbetler yazı alanının üstünde açılır.
+NgramUnreadChats|Okunmamış sohbetler
+NgramUnreadNone|Hepsi okundu
+FtWordBan|Kelime yasağı
+FtWordBanInfo|Başkasının mesajında bir kelime seçip yasaklayın: bu sohbette yalnızca sizin için kapatılır veya değiştirilir.
+FtAnswered|Zaten yanıtlandı
+FtAnsweredInfo|Bir gruba soru yazdığınızda önceki mesajlardaki yanıt yazı alanının üstünde belirir. Arama telefonda yapılır.
+NgramAnswered|Zaten yanıtlandı
+NgramBanWord|Kelimeyi yasakla
+NgramBanTitle|Kelimeyi yasakla
+NgramBanStrip|Kapat
+NgramBanReplace|Değiştir
+NgramBanHint|Metniniz veya emojiniz
+NgramBanSimilar|Benzer kelimeler
+NgramBanSimilarInfo|Diğer biçimleri ve uzatılmış yazımları da
+NgramBanTime|Ne kadar süre
+NgramBanForever|Süresiz
+NgramBanDo|«%1$s» yasakla
+NgramBanDone|«%1$s» bu sohbette yasak
+NgramBanShow|Kelimeleri göster
+NgramBanHide|Kelimeleri gizle
+NgramUnban|«%1$s» izin ver
+FtStay|Kaydırmadan yanıtla
+FtStayInfo|Sohbetin ortasından gönderilen mesaj sizi okuduğunuz yerde bırakır.
+FtBlackHole|Kara delik
+FtBlackHoleInfo|Geçmiş temizlenirken mesajlar kara deliğe düşer. Burada görmek için açın.
+NgramSentBelow|Gönderildi. Okuduğunuz yerdesiniz.
+NgramSentShow|Göster
+FtCooldown|Sakinleş
+FtCooldownInfo|Özel sohbeti geceliğine kilitleyin. Yine de yazmak için ördeği 8’de 6 kez yakalayın.
+NgramCooldownTitle|Uzun bir gece mi?
+NgramCooldownInfo|Bu gece %1$s kişisine mesaj ancak bir refleks oyunundan sonra gider. Kilit 12 saat sonra kaldırılabilir, %1$s bundan haberdar olmaz.
+NgramCooldownOnInfo|Sohbet %1$s ile %2$s arasında kilitli.
+NgramCooldownFrom|Başlangıç
+NgramCooldownUntil|Bitiş
+NgramCooldownLock|Bu gece için kilitle
+NgramCooldownOn|%1$s: %2$s–%3$s arası kilitli
+NgramCooldownOff|Kapat
+NgramCooldownOffAt|%1$s saatinde kapatılabilir
+NgramCooldownStop|Saat %1$s. Emin misiniz?
+NgramCooldownGame|Bu sohbet gece için kilitli. Ördeği 8’de 6 kez yakalayın, mesaj gitsin.
+NgramCooldownStart|Reflekslerimi dene
+NgramCooldownCancel|Gönderme
+NgramCooldownAgain|%1$s sonra yeniden dene
+NgramCooldownWon|Refleksler yerinde
+NgramCooldownWonInfo|Gönderebilirsiniz.
+NgramCooldownSend|Şimdi gönder
+NgramCooldownLost|En iyi anınız değil
+NgramCooldownLostInfo|Yakalanan ördek: %1$d / %2$d. Mesaj hâlâ alanda duruyor, bir uyku çekin.
+FtPinch|İki parmakla panel boyutu
+FtPinchInfo|Emoji, çıkartma ve GIF’lerde parmaklarınızı birleştirip açarak daha çok ya da daha büyük görün. Her birinin boyutu ayrıdır.
+FtNotes|Kelime notları ve zaman kapsülü
+FtNotesInfo|Alanda metin seçin: kelimeye not iliştirin ya da metni seçtiğiniz saate dek mühürleyin. Diğer uygulamalar bağlantı gösterir.
+FtMultiReply|Birkaç mesaja yanıt
+FtMultiReplyInfo|2 ile 5 arası mesaj seçip Yanıtla’ya dokunun: tek yanıtta alıntı olurlar.
+FtPostDrafts|Gönderi taslakları
+FtPostDraftsInfo|Kanallarınızın her biri için birkaç taslak, kanal menüsünde. Bu cihazda kalırlar.
+FtSimilarPosts|Benzerlerini bildir
+FtSimilarPostsInfo|Sessize alınmış kanal, seçtiğiniz kelimeleri içeren gönderileri yine bildirir. Seçmek için gönderiyi basılı tutun.
+FtCompare|Önce ve sonra
+FtCompareInfo|Albümdeki iki fotoğraf kayan çizgiyle üst üste durur: albümü basılı tutup Karşılaştır’ı seçin.
+NgramNote|Not
+NgramNoteTo|«%1$s» için not
+NgramNoteHint|Ne anlama geliyor
+NgramCapsule|Zaman kapsülü
+NgramCapsuleOpen|Kapsül açık
+NgramCapsuleClosed|Açılış: %1$s.
+NgramCapsuleSeal|Mühürle
+NgramCapsuleUntil|%1$s tarihine dek mühürlü
+NgramCapsuleLong|Bir kapsüle en çok %1$d karakter sığar.
+NgramCompare|Karşılaştır
+NgramBefore|Önce
+NgramAfter|Sonra
+NgramSimilarInfo|Kanal sessiz kalır, ama bu kelimelerden birini içeren gönderi size bildirilir.
+NgramSimilarHint|Kelimeleriniz, virgülle ayırın
+NgramSimilarOn|Böyle gönderiler size bildirilecek
+NgramSimilarOff|Kanal tamamen sessiz
+NgramDraftSave|Şu anki metni kaydet
+NgramDraftsEmpty|Henüz taslak yok. Bir gönderi yazıp burada kaydedin.
+FtSuggestReply|Yanıt öner
+FtSuggestReplyInfo|Mesajı basılı tutun: kendi yapay zekâ hizmetiniz üç kısa yanıt önerir. Siz olmadan hiçbir şey gönderilmez.
+NgramSuggestConsent|Mesaj ve önceki en çok 6 mesaj, yapay zekâ ayarlarında seçtiğiniz %1$s hizmetine gönderilecek. Devam edilsin mi?
+NgramSuggestWait|Yanıtlar düşünülüyor…
+FtFindPhotos|Fotoğraflarda ara
+FtFindPhotosInfo|Sohbet aramasına fotoğrafta ne olduğunu yazıp filtrelerden «Fotoğraflarda ara»yı seçin. Fotoğraflar cihazda tanınır.
+NgramPhotosTitle|Fotoğraflar: %1$s
+NgramPhotosEmpty|Önce fotoğrafta ne olduğunu yazın
+NgramPhotosWord|Bu kelimeleri bilmiyorum. Daha basitlerini deneyin: kedi, deniz, araba, yemek.
+NgramPhotosProgress|%1$d / %2$d denetlendi, %3$d bulundu
+NgramPhotosFound|Bulunan: %1$d
+NgramPhotosNone|Bu sohbette kayıtlı fotoğraflarda bir şey bulunamadı
+NgramPhotosFailed|Tanıma kullanılamıyor: Google Play hizmetleri gerekli
+FtScratch|Kazı kazan
+FtScratchInfo|Fotoğrafı parmakla kazınan bir kaplamanın altında gönderin: fotoğraf seçin, sonra ⋮. Diğer uygulamalar normal spoiler gösterir.
+NgramScratchPlain|Normal kaplama
+NgramScratchHint|Dokun ve kazı
+FtPhotoQuote|Bir parçaya yanıt
+FtPhotoQuoteInfo|Fotoğrafı basılı tutup yanıtladığınız parçayı seçin. Diğer uygulamalar fotoğrafa normal yanıt gösterir.
+NgramRegionTitle|Parça seç
+NgramRegionShown|Fotoğraf parçası
+NgramRegionGo|Fotoğrafa git
+FtClips|Klipler
+FtClipsInfo|Kanal gönderileri ekranda birer birer: videolar, albümler, yorumlar ve telefonunuzda öğrenen bir sıralama. Ana menüde.
+NgramClipsForYou|Sana özel
+NgramClipsAdded|Eklenenler
+NgramClipsNoneForYou|Telegram’ın henüz sana önerisi yok
+NgramClipsNoneAdded|Kanallarında kısa video yok
+NgramClipsLike|Beğen
+NgramClipsFrom|Gönderiler nereden geliyor
+NgramClipsFromInfo|«Sana özel», tüm Telegram’dan konulara göre ve benzer kanallardan herkese açık gönderiler alır. Kendi kanallarınız yalnızca burada seçerseniz, akışın en çok yarısına kadar eklenir. Konular ve kelimeleriniz Telegram’a normal arama olarak gider.
+NgramClipsTopics|Konular
+NgramClipsTopicsNews|Telegram Haberler’deki gibi
+NgramClipsTopicsNewsInfo|Bu seçim yalnızca Klipler içindir. Haberler sekmesinin ilgi alanları kendi ayarlarındadır
+NgramClipsTopicsMore|Diğer konular
+NgramClipsTopicsAll|tümü
+NgramClipsEyes|Görüntüden konu
+NgramClipsEyesInfo|Gönderide metin yoksa kapağına bakılır. Telefonda çalışır
+NgramClipsEars|Konuşmadan konu
+NgramClipsEarsInfo|Metin ve kapak yetmezse konuşmayı bulup telefonda tanır. Yaklaşık 35 MB dil modeli ve 20 MB’a kadar videoları Wi-Fi ile indirir
+NgramClipsTunes|Müzikten konu
+NgramClipsTunesInfo|Baştan sona müzik çalan sözsüz videolar Müzik konusuna girer. 20 MB’a kadar videoları Wi-Fi ile yükler
+NgramClipsTopicsInfo|Konu seçiliyken «Sana özel» yalnızca onlarla ilgili gönderileri gösterir. Başka konulardan ne kadar ekleneceği önceki ekrandadır. Seçim yoksa konular sırayla gelir. Konu; metin, kanal ve görüntüden anlaşılır.
+NgramClipsAi|Yapay zekâ yardımcısı
+NgramClipsAiOn|Gönderileri yapay zekâ sıralar
+NgramClipsAiOnInfo|Herkese açık gönderilerin açıklamalarını okur: konusu ne, reklam mı, size uyuyor mu
+NgramClipsWish|Bana ne gösterilsin
+NgramClipsWishSet|ayarlı
+NgramClipsWishHint|Kendi sözlerinizle: kediler ve tadilat, siyaset yok
+NgramClipsAiTaste|Zevkime göre ayarla
+NgramClipsAiTasteAsk|Bu, %1$s hizmetine gönderilecek ve yapay zekâ konu ve kelimeler önerecek:
+NgramClipsAiInfo|İsteğiniz ve herkese açık gönderilerin açıklamaları, yapay zekâ ayarlarında seçtiğiniz %1$s hizmetine gider. Sohbetleriniz ve kanallarınız gönderilmez. İstekler orada ücretli olabilir. Bugün kalan: %2$d / %3$d.
+NgramClipsAiInfoPhone|Seçtiğiniz model telefonda çalışır, hiçbir şey gönderilmez.
+NgramClipsAiConsent|İsteğiniz ve herkese açık kanalların gönderi açıklamaları **%1$s** hizmetine gönderilecek. Sohbetleriniz ve kanallarınız gönderilmez. Günde en çok 60 istek, hizmet bunlar için ücret alabilir. Devam edilsin mi?
+NgramClipsAiSetup|Yapay zekâyı kur
+NgramClipsAiSetupInfo|Kendi anahtarınızla yapay zekâ gönderileri sıralayabilir ve akışı kendi sözlerinizle yazdığınız isteğe göre kurabilir.
+NgramClipsAiPlan|Yapay zekânın önerisi
+NgramClipsAiPlanInfo|Konular seçtiklerinizin yerini alır, kelimeler eklenir. Hepsi ayarlardan değiştirilebilir.
+NgramClipsAiApply|Uygula
+NgramClipsAiNoPlan|Yapay zekâ bir şey önermedi. Başka kelimelerle deneyin
+NgramClipsAiEnough|Bugünlük yapay zekâ isteği kalmadı
+NgramClipsWhyWish|Yapay zekâ bunun isteğinize uyduğunu düşünüyor
+NgramClipsMode|Mod
+NgramClipsModeCustom|özel
+NgramClipsModeBalanced|Dengeli
+NgramClipsModeBalancedInfo|her şeyden biraz
+NgramClipsModeFresh|En yeni
+NgramClipsModeFreshInfo|önce son gönderiler
+NgramClipsModePopular|Popüler
+NgramClipsModePopularInfo|insanların izleyip paylaştıkları
+NgramClipsModeMine|Zevkime göre
+NgramClipsModeMineInfo|izleyip beğendiklerinize benzer
+NgramClipsModeDiscover|Keşifler
+NgramClipsModeDiscoverInfo|henüz bilmediğiniz kanallar
+NgramClipsPreviewTitle|**Akış şunlarla başlar:**
+NgramClipsPreviewEmpty|«Sana özel»i bir kez açın: sonra kaydırıcıların neyi değiştirdiği burada görünür.
+NgramClipsWhy|Bunu neden görüyorum?
+NgramClipsWhyMixed|Her şeyden biraz: ayarlarınıza uyuyor
+NgramClipsWhyChannel|Bu kanalın gönderilerini beğendiniz
+NgramClipsWhyTopic|Aynı konudaki gönderileri izliyorsunuz
+NgramClipsWhyTopicOf|«%1$s» konusunu seviyorsunuz
+NgramClipsOffline|Bağlantı yok
+NgramClipsWhyFresh|Yeni bir gönderi
+NgramClipsWhyPopular|Birçok kişi izliyor ve paylaşıyor
+NgramClipsWhyUnknown|Henüz bilmediğiniz bir kanal
+NgramClipsWhyAsked|İstediğiniz kelimeler var
+NgramClipsWhyJoined|Bu kanala abonesiniz
+NgramTopicNews|Haberler
+NgramTopicHumor|Mizah
+NgramTopicTech|Teknoloji
+NgramTopicScience|Bilim ve doğa
+NgramTopicGames|Oyunlar
+NgramTopicMovies|Film ve dizi
+NgramTopicMusic|Müzik
+NgramTopicSport|Spor
+NgramTopicTravel|Seyahat
+NgramTopicFood|Yemek
+NgramTopicAnimals|Hayvanlar
+NgramTopicArt|Sanat ve tasarım
+NgramTopicCars|Otomobil
+NgramTopicDiy|İpuçları ve el işi
+NgramTopicPolitics|Siyaset
+NgramTopicBusiness|İş ve para
+NgramTopicCrypto|Kripto
+NgramTopicHealth|Sağlık
+NgramTopicFashion|Moda ve güzellik
+NgramTopicEducation|Eğitim
+NgramTopicBooks|Kitaplar
+NgramTopicPsychology|Psikoloji
+NgramTopicHistory|Tarih
+NgramTopicFamily|Aile ve çocuk
+NgramTopicNature|Doğa
+NgramTopicAnime|Anime
+NgramTopicStars|Ünlüler
+NgramTopicHome|Ev ve dekorasyon
+NgramTopicDance|Dans
+NgramTopicAi|Yapay zekâ
+NgramTopicBiotech|Biyoteknoloji
+NgramTopicInspiration|İlham
+NgramClipsJoin|Abone ol
+NgramClipsJoined|Abonesiniz
+NgramClipsSound|Sesi aç
+NgramClipsMute|Sesi kapat
+NgramClipsHide|Bu kanalla ilgilenmiyorum
+NgramClipsProtected|Bu kanal paylaşmaya izin vermiyor
+FtOnePhoto|Albümden tek fotoğraf
+FtOnePhotoInfo|Albümdeki bir fotoğrafı basılı tutarak ona yanıt verin ya da yalnızca onu seçin.
+NgramOnePhotoSelect|Yalnızca bunu seç
+FtScreenQuality|Ekran paylaşım kalitesi
+FtScreenQualityInfo|Ekranı paylaşmadan önce görüntünün ne kadar net ve akıcı olacağını sorar.
+NgramScreenAuto|Telegram karar versin
+NgramScreenSmooth|Akıcı: 720p’ye kadar, 60 kare
+NgramScreenSharp|Net: 1080p’ye kadar, 30 kare
+NgramScreenText|Metin için: 1440p’ye kadar, 15 kare
+FtVideoNotes|Video notları
+FtVideoNotesInfo|Açık videonun menüsünde: anlarına yazılan notlar tek yanıtta gider. Bir zamana dokunmak videoyu orada açar.
+NgramVideoNoteHint|Bu anda ne var
+NgramVideoNoteAt|Not zamanı:
+NgramVideoNoteMore|Daha ekle
+NgramVideoNoteClear|Hepsini temizle
+FtGramRequest|GRAM iste
+FtGramRequestInfo|GRAM sekmesinde Gönder’in yanındaki düğme: tutarı ve cüzdan açan bağlantıyı içeren mesaj.
+NgramGramRequest|İste
+NgramGramAsk|Lütfen bana %1$s GRAM gönder
+NgramGramPay|Cüzdanı aç
+FtParty|Parti
+FtPartyInfo|Sohbet menüsünde: ışık huzmeli bir disko topu. Dokunma renkleri değiştirir, kaydırma döndürür, basılı tutma bitirir. Yalnızca siz görürsünüz.
+FtGiftStats|Hediye istatistikleri
+FtGiftStatsInfo|Hediyenin değer penceresinde koleksiyonun fiyat ölçeği.
+NgramGiftFloor|En düşük
+NgramGiftAverage|Ortalama
+NgramGiftLast|Son satış
+NgramGiftThis|Bu hediye
+NgramGiftCompare|En düşüğe göre
+NgramGiftOnSale|Şu an satışta
+NgramGiftAbove|%%%1$d üstünde
+NgramGiftBelow|%%%1$d altında
+FtStoryAi|Hikâye fotoğrafını yapay zekâyla değiştir
+FtStoryAiInfo|Fotoğrafta bir yeri daire içine alıp orada ne olacağını yazın. Yapay zekâ ayarlarında görüntü düzenleyen bir hizmet gerekir.
+NgramStoryAiCircle|Değişecek yeri daire içine al
+NgramStoryAiHint|Burada ne olsun
+NgramStoryAiModel|Görüntü modeli
+NgramStoryAiModelInfo|Görüntüleri düzenleyen modelin adı. Yapay zekâ ayarlarında seçilen hizmetin adresini ve anahtarını kullanır.
+NgramStoryAiConsent|Fotoğraf ve metin, yapay zekâ ayarlarında seçtiğiniz %1$s hizmetine gönderilecek.
+NgramStoryAiNoService|Yapay zekâ ayarlarında seçilen hizmet görüntü düzenlemiyor
+NgramStoryAiFailed|Görüntü oluşturulamadı
+FtExQuick|Hızlı fotoğraf ve çıkartma
+FtExQuickInfo|Son kullanılanlardan seçmek için ataşı ya da çıkartma düğmesini basılı tutun.
+FtExExport|Mesajları görüntü yap
+FtExExportInfo|Seçili mesajlardan ya da sohbet ekran görüntüsünden temiz bir görüntü yapar.
+NgramIconDefault|Ngram
+NgramIconMonet|Material You
+NgramIconStonks|Stonks
+NgramIconFine|Her şey yolunda
+NgramIconGoose|Bıçaklı kaz
+NgramIconCapybara|Kapibara
+NgramIconShiba|Much wow
+NgramIconCool|Deal with it
+NgramIconBread|Ekmekte kedi
+NgramIconBanana|Modern sanat
+NgramIconRainbow|Gökkuşağı uçuşu
+NgramIconLoading|%99
+NgramIconBsod|Mavi ekran
+NgramIconMissing|Doku yok
+NgramIconMatrix|Dijital yağmur
+NgramIconBlock|Piksel blok
+NgramIconBliss|Yeşil tepe
+NgramIconVaporwave|Vaporwave
+NgramIconCassette|Kaset
+NgramIconMidnight|Gece yarısı
+NgramIconGold|Altın
+NgramPluginFromFile|Dosyadan yükle
+NgramPluginWrongFile|Bu bir eklenti değil. exteraGram eklentileri .plugin ile biten dosyalardır
+NgramClipsSave|Kayıtlı Mesajlar’a kaydet
+NgramClipsFast|%1$s× hız
+NgramClipsMore|Daha fazla
+NgramClipsLess|Daha az
+NgramClipsWrite|Yorum yaz…
+NgramClipsOrder|Yorum sırası
+NgramClipsOpenChat|Sohbette aç
+NgramClipsNoComments|Bu gönderide yorumlar kapalı
+NgramClipsFirstComment|Henüz yorum yok. İlk siz yazın!
+NgramClipsJoinChat|Yazmak için tartışmaya katılın
+NgramClipsPopularFirst|Önce popüler
+NgramClipsNewFirst|Önce yeni
+NgramClipsOldFirst|Önce eski
+NgramClipsAnswerTo|%1$s kişisine yanıt
+NgramClipsAuthor|yazar
+NgramClipsSending|gönderiliyor…
+NgramClipsRetry|Yenilemek için dokunun
+NgramClipsNoReactions|Bu kanalda tepkiler kapalı
+NgramClipsClean|Temiz ekran
+NgramClipsCleanHint|Düğmeleri geri getirmek için ekrana dokunun
+NgramClipsPost|Gönderi
+NgramClipsCopyText|Metni kopyala
+NgramClipsOpenPost|Kanalda aç
+NgramClipsMoreLike|Bunun gibisi daha çok
+NgramClipsMoreLikeDone|Böyle gönderiler artacak
+NgramClipsLessLike|İlgilenmiyorum
+NgramClipsHidden|%1$s kliplerde gizlendi
+NgramClipsSettings|Klip ayarları
+NgramClipsWhat|Ne gösterilsin
+NgramClipsPhotos|Fotoğraflı gönderiler
+NgramClipsPhotosInfo|Yalnızca videolar değil. Videolu albümler her zaman tümüyle gösterilir.
+NgramClipsHideSeen|İzlenenleri gizle
+NgramClipsHideSeenInfo|Yalnızca «Sana özel»de
+NgramClipsLength|En uzun video
+NgramClipsMinutes|%1$d dk
+NgramClipsAnyLength|Herhangi
+NgramClipsPlayback|Oynatma
+NgramClipsStartMuted|Sessiz
+NgramClipsPreload|Sonraki videoyu önceden yükle
+NgramClipsPreloadInfo|Hemen başlar, ama biraz daha fazla veri harcar
+NgramClipsDoubleTap|Çift dokunma tepki verir
+NgramClipsHoldSpeed|2× hız için basılı tut
+NgramClipsLook|Görünüm
+NgramClipsFillAuto|Otomatik
+NgramClipsFillFit|Tüm kare
+NgramClipsFillFull|Tam ekran
+NgramClipsBackdrop|Bulanık arka plan
+NgramClipsCaptions|Gönderi metni
+NgramClipsCounters|Görüntüleme ve diğer sayılar
+NgramClipsAlgorithm|«Sana özel» sırası
+NgramClipsSmart|Ne sevdiğimi öğren
+NgramClipsSmartInfo|Sonuna dek izledikleriniz, beğendikleriniz, kaydettikleriniz ve geçtiklerinizden
+NgramClipsSmartAdded|«Kanallarım»da da kullan
+NgramClipsSmartAddedInfo|Yoksa en yeni gönderiler önce gelir
+NgramClipsTaste|Zevkim
+NgramClipsFresh|Taze gönderiler
+NgramClipsPopular|Popüler gönderiler
+NgramClipsVariety|Kanal çeşitliliği
+NgramClipsExplore|Yeni bir şey
+NgramClipsOwn|Kanallarım
+NgramClipsOthers|Konular dışında
+NgramClipsOff|kapalı
+NgramClipsResetOrder|Sırayı geri yükle
+NgramClipsAlgorithmInfo|Önerilen kanallar Telegram’dan gelir. Sıralama bu telefonda hesaplanır, izledikleriniz bunun için kimseye gönderilmez.
+NgramClipsFilters|Kelimeler ve kanallar
+NgramClipsLoved|Şu kelimeleri daha çok göster
+NgramClipsBlocked|Şu kelimeleri hiç gösterme
+NgramClipsHiddenChannels|Gizlenen kanallar
+NgramClipsFiltersInfo|Kelimeler gönderinin metninde aranır.
+NgramClipsWordsHint|Kelimeler, virgülle ayırın
+NgramClipsNone|yok
+NgramClipsNoHidden|Gizlenen kanal yok
+NgramClipsReturnChannel|Yeniden göstermek için kanala dokunun
+NgramClipsData|Ne öğrendi
+NgramClipsLearned|Zevkimi gör
+NgramClipsLearnedChannels|Sevdiğiniz kanallar
+NgramClipsLearnedWords|Sevdiğiniz gönderilerden kelimeler
+NgramClipsLearnedNot|Geçtikleriniz
+NgramClipsLearnedNothing|Henüz bir şey yok. Birkaç klip izleyin.
+NgramClipsForget|Hepsini unut
+NgramClipsForgetSure|Zevkiniz ve izlenen klip listesi bu telefondan silinecek. Bu geri alınamaz.
+NgramClipsForgotten|Klipler baştan başlıyor
+NgramClipsDataInfo|Bunların hepsi telefonda saklanır. Yalnızca eşitlemeyi veya ayar kopyasını kendiniz açarsanız dışarı çıkar.
+NgramPostFilter|Gönderi filtreleri
+NgramPostNoReposts|İletilen gönderileri gizle
+NgramPostNoText|Medyasız gönderileri gizle
+NgramPostFilterInfo|Bu telefonda, haberlerde ve akışta çalışır. Telegram reklamları olduğu gibi kalır.
+NgramExperiments|Deneyler
+NgramRustNetwork|Yeni ağ motoru
+NgramRustNetworkInfo|Telegram’ın Rust ile yazılmış bağlantı motoru. Telegram bunu beta sürümlerinde deniyor. Yeniden başlatınca geçerli olur. Bir şey daha kötü yüklenirse kapatın. Art arda üç başarısız açılıştan sonra kendiliğinden kapanır.
+NgramIos|iOS görünümü ve cam
+NgramIosPreview|Camı sürükle
+NgramIosOn|iOS görünümü
+NgramIosOnInfo|Aşağıdakilerin hepsini birden açar veya kapatır
+NgramIosGlass|Cam
+NgramIosRefract|Kırılma
+NgramIosRefractInfo|Camın kenarları, altındakini gerçek bir mercek gibi büker
+NgramIosAllow|Güç tasarrufuna rağmen cama izin ver
+NgramIosAllowInfo|Cam, Telegram’ın güç tasarrufu ayarlarında kapalı, bu yüzden uygulamada henüz görünmüyor.
+NgramIosGlassInfo|Cam biraz güç harcar. Telefon yavaşlarsa önce kırılmayı kapatın.
+NgramIosOldAndroid|Kırılma için Android 13 veya üstü gerekir. Hareket ve yerleşim onsuz da çalışır.
+NgramIosBend|Bükülme
+NgramIosRainbow|Kenarda gökkuşağı
+NgramIosFrost|Buğu
+NgramIosLight|Parlaklık
+NgramIosMotion|Hareket
+NgramIosSprings|Yaylar
+NgramIosSpringsInfo|Cam parmağın altında kabarır, peşinden uzar ve sallanarak geri döner
+NgramIosStrength|Güç
+NgramIosDrop|Sekmelerde damla
+NgramIosDropInfo|Seçili sekme, sürükleyebileceğiniz bir cam damlasıdır
+NgramIosLayout|Yerleşim
+NgramIosTitles|Başlıklar ortada
+NgramIosChat|Sohbet başlığı
+NgramIosChatInfo|Ad ortada, sağdaki fotoğraf menüyü açar
+NgramIosField|Mesaj alanı
+NgramIosFieldInfo|Ataş ve mikrofon kendi yuvarlak camında, gülen yüz alanın içinde
+NgramIosCompose|Yeni mesaj başlıkta
+NgramIosComposeInfo|Alttaki düğme yerine; hikâye eklemek için basılı tutun
+NgramIosSwitches|Anahtarlar
+NgramIosLayoutInfo|Değişiklikler bu ekrandan çıkınca görünür.
+NgramIosReset|Kaydırıcıları geri yükle
+NgramIosCredits|Glisse temelinde
+NgramIosCreditsInfo|Cam optiği ve yay değerleri Kelvin Zhang’ın Glisse projesinden alınmıştır (MIT lisansı).
+NgramClipsFindComment|Yorumlarda ara
+NgramClipsNothingFound|Bir şey bulunamadı
+NgramClipsLoadFailed|Yorumlar yüklenemedi. Yeniden denemek için dokunun
+NgramClipsThreads|Yorumların altındaki yanıtlar
+NgramClipsShowAnswers|Daha çok yanıt göster: %1$d
+NgramClipsHideAnswers|Yanıtları gizle
+NgramClipsNewComments|Yeni yorum: %1$d
+NgramClipsEditing|Yorumunuzu düzenliyorsunuz
+NgramClipsDeleteComment|Bu yorum herkes için silinsin mi?
+NgramClipsNotSent|Gönderilmedi
+NgramClipsCommentsWide|Tam ekran aç
+NgramClipsQuickEmoji|Alanın üstünde hızlı emoji
+NgramClipsWhyMood|Şu an izlediklerinize benzer
+NgramClipsWhyNear|Sevdiğiniz kanallara benzer
+NgramClipsLessLikeDone|Böyle gönderiler azalacak
+NgramClipsGoesOn|Kaynak: %1$s
+NgramClipsTurn|Yana çevir
+NgramClipsLoopFrom|Buradan tekrarla
+NgramClipsLoopTo|Buraya kadar tekrarla
+NgramClipsLoopOff|Parçayı tekrarlamayı bırak
+NgramClipsFrame|Bu kareyi kaydet
+NgramClipsNoFrame|Henüz görüntü yok
+NgramClipsViewing|İzleme
+NgramClipsSleep|Uyku zamanlayıcısı
+NgramClipsSleepEnd|Klibin sonunda
+NgramClipsSleepSet|Video %1$d dk sonra duracak
+NgramClipsAsleep|Uyku zamanlayıcısı durdurdu
+NgramClipsBreak|Mola zamanı mı?
+NgramClipsBreakText|%1$d dk’dır aralıksız izliyorsunuz.
+NgramClipsBreakTake|Bitir
+NgramClipsBreakAfter|Mola öner
+NgramClipsFindMore|Daha fazla bul
+NgramClipsOfChannel|Bu kanalın klipleri
+NgramClipsSimilar|Benzer klipler
+NgramClipsSimilarTo|%1$s gibi
+NgramClipsSearch|Kliplerde ara
+NgramClipsSearchHint|Örneğin: uzay, futbol, tarifler
+NgramClipsHistory|İzlenenler
+NgramClipsAtLeast|en az %1$s
+NgramClipsFollowers|Kanalın aboneleri
+NgramClipsViews|Gönderinin görüntülemeleri
+NgramClipsAge|En çok şu kadar eski
+NgramClipsShape|Video biçimi
+NgramClipsUpright|dikey
+NgramClipsLying|yatay
+NgramClipsShortest|En az şu uzunlukta
+NgramClipsAtEnd|Video bitince
+NgramClipsAtEndRepeat|tekrarla
+NgramClipsAtEndNext|sonraki klip
+NgramClipsAtEndStop|dur
+NgramClipsHoldRate|Basılı tutma hızı
+NgramClipsEdgeSeek|Kenarda çift dokunma
+NgramClipsCaptionSize|Açıklama boyutu
+NgramClipsCaptionLines|Açıklama satırları
+NgramClipsCommentOrder|Yorum sırası
+NgramClipsNewest|önce yeni
+NgramClipsOldest|önce eski
+NgramClipsBest|önce popüler
+NgramClipsByTags|Hashtag’lerle de ara
+NgramClipsByTagsInfo|Bu olmadan kanallar; başka kanallar, iletilen gönderiler ve adlarla bulunur
+NgramClipsStartAdded|«Kanallarım»da aç
+NgramClipsCatalogue|GitHub’daki açık liste
+NgramClipsCatalogueOn|Kanal listesini kullan
+NgramClipsCatalogueNow|Şimdi güncelle
+NgramClipsCatalogueInfo|Listeyi insanlar elle hazırlar. Uygulama onu yalnızca indirir, en çok saatte bir, ve sizinle ilgili bir şey göndermez.
+NgramClipsMood|Ruh hâlini izle
+NgramClipsMoodInfo|Az önce izledikleriniz daha çok sayılır
+NgramClipsLanguages|Gönderi dilleri
+NgramClipsLanguagesInfo|Seçim yoksa: her dil. Kelimesiz gönderiler her zaman gösterilir.
+NgramClipsIncognito|Gizli mod
+NgramClipsIncognitoInfo|İzledikleriniz hatırlanmaz ve akışı değiştirmez
+NgramClipsStats|Ne kadar izliyorsunuz
+NgramClipsStatsToday|Bugün
+NgramClipsStatsWeek|7 gün
+NgramClipsStatsMonth|30 gün
+NgramClipsStatsLine|%1$s, klip: %2$d
+NgramClipsResume|Kaldığı yerden devam et
+NgramClipsResumeInfo|40 saniyeden uzun videolar için
+NgramClipsKeepSpeed|Hızı hatırla
+NgramClipsWifiPreload|Yalnızca Wi-Fi’da önceden yükle
+NgramClipsSaver|Mobil veriyi koru
+NgramClipsSaverInfo|Wi-Fi yokken, kanalda varsa videolar düşük kalitede oynar
+NgramClipsGestures|Hareketler
+NgramClipsGesturesInfo|İki parmak, dokunduğu sürece görüntüyü büyütür.
+NgramClipsZoom|İki parmakla yakınlaştırma
+NgramClipsCare|Dinlenme
+NgramClipsNight|Gece karart
+NgramClipsNightInfo|22:00–7:00 arası
+NgramClipsLeftHanded|Düğmeler solda
+NgramClipsSaveButton|«Kaydet» düğmesi
+NgramClipsShareButton|«Paylaş» düğmesi
+NgramClipsProgress|Süre çizgisi
+NgramPrompter|Video prompter
+FtPrompter|Video prompter
+FtPrompterInfo|Metin yazıp gönder düğmesini basılı tutun: yuvarlak video çekerken metin kameranın altında akar.
+FtUnwrap|Ekran görüntüsünü aç
+FtUnwrapInfo|Gönderi, TON adresi, Wi-Fi ağı, telefon numarası veya yer gösteren fotoğrafta bir düğme. Fotoğrafı yalnızca sizin için gösterdiği şeye çevirir. Fotoğraf telefonda okunur; yalnızca Latin harfleri.
+NgramUnwrapBadge|EKRAN GÖRÜNTÜSÜ · AÇ
+NgramUnwrapHeader|Ekran görüntüsü
+NgramUnwrapOriginal|Özgün hâlini gör
+NgramUnwrapNothing|Özgün gönderi bulunamadı
+NgramUnwrapJoin|KATIL
+NgramUnwrapWallet|CÜZDANDA GÖNDER
+NgramUnwrapMap|HARİTAYI AÇ
+NgramUnwrapTon|TON cüzdanı
+NgramUnwrapPassword|Parola: %1$s
+NgramUnwrapOpenNetwork|Parolasız ağ
+NgramUnwrapCopied|Parola kopyalandı
+NgramInterpreter|Sesli çevirmen
+FtInterpreterInfo|Bir dilde konuşun, telefon bunu başka dilde gösterip söylesin. Video altyazılarını da çevirebilir.
+NgramInterpreterHint|Mikrofona dokunup konuşun.\nSözleriniz burada diğer dilde belirecek.
+NgramInterpreterSwap|Dilleri değiştir
+NgramInterpreterSpeak|Konuşun: %1$s
+NgramInterpreterCopy|Çeviriyi kopyala
+NgramInterpreterCopySaid|Söyleneni kopyala
+NgramInterpreterDeaf|Bu telefon şu dili tanımıyor: %1$s
+NgramInterpreterFailed|Konuşma tanınamadı
+NgramInterpreterNoTranslation|Çeviri yok. Bağlantıyı denetleyin.
+NgramInterpreterMute|Bu telefonda şu dil için ses yok: %1$s
+NgramInterpreterAloud|Çeviriyi seslendir
+NgramInterpreterTurns|Yanıtı kendiliğinden dinle
+NgramInterpreterLarge|Büyük metin
+NgramInterpreterRate|Ses hızı: %1$s
+NgramInterpreterRateTitle|Ses hızı
+NgramInterpreterCaptions|Video altyazıları: %1$s
+NgramInterpreterCaptionsOff|Konuşulduğu gibi
+NgramInterpreterModels|Tanıma dilleri
+NgramInterpreterLanguage|Dil
+NgramInterpreterClear|Temizle
+NgramInterpreterPrivacy|Sözler nereye gidiyor
+NgramInterpreterPrivacyIn|Konuşma bu telefonda tanınır.
+NgramInterpreterPrivacyOut|Bu dillerden en az birinde konuşmayı telefonun hizmeti tanır, internet kullanabilir.
+NgramInterpreterPrivacyText|Metni çevirmen ayarlarında seçilen hizmet çevirir ve metin ona gönderilir. Konuşma saklanmaz.
+NgramSync|Eşitleme
+NgramSyncOld|Eşitleme için Android 8 veya üstü gerekir.
+NgramSyncSignIn|GitHub ile giriş yap
+NgramSyncToken|GitHub’ı bağla
+NgramSyncTokenInfo|Yalnızca «gist» izinli bir belirteç oluşturup buraya yapıştırın. Bu telefonda şifreli saklanır ve yalnızca GitHub’a gönderilir.
+NgramSyncTokenWrong|GitHub belirteci kabul etmedi
+NgramSyncInfo|Konular, zevk, izleme geçmişi ve Ngram ayarları tüm telefonlarınızda aynı olur. GitHub hesabınızdaki gizli bir Gist’te durur ve telefondan çıkmadan şifrelenir. Ngram tüm Gist’lerinize erişim alır: GitHub’da daha dar bir izin yok.
+NgramSyncPassword|Eşitleme parolası belirle
+NgramSyncPasswordInfo|En az 8 karakter, tüm telefonlarda aynı. Başka kimse bilmez: unutursanız GitHub’daki kopya açılamaz, ama telefondaki ayarlar kalır.
+NgramSyncNow|Şimdi eşitle
+NgramSyncItself|Kendiliğinden eşitle
+NgramSyncWhat|Kliplerin konuları, zevki ve geçmişi, akış ayarları, Ngram özellikleri ve görünümü, yasaklı kelimeler, çevirmen ayarları. Mesajlar, taslaklar, yapay zekâ anahtarları ve Telegram hesabı asla kopyalanmaz.
+NgramSyncShow|Gist’lerimi aç
+NgramSyncWipe|Kopyayı GitHub’dan sil
+NgramSyncWipeInfo|Şifreli kopya GitHub’ınızdan kalıcı olarak silinecek. Bu telefondaki ayarlar kalır.
+NgramSyncSignOut|Çıkış yap (%1$s)
+NgramSyncSignOutInfo|Çıkıştan sonra kopya GitHub’da kalır. Erişimin kendisi GitHub ayarlarından geri alınabilir.
+NgramSyncCode|Bu kodu GitHub sayfasına girin. Sayfayı açtığınızda kopyalanır.
+NgramSyncCodeOpen|GitHub’ı aç
+NgramSyncDone|Her şey eşit
+NgramSyncWrong|Yanlış parola: GitHub’daki kopyayı açmıyor
+NgramSyncNoNetwork|GitHub’a bağlantı yok
+NgramSyncAgain|GitHub’a yeniden giriş yapın
+NgramSyncFailed|Eşitlenemedi. Daha sonra yeniden deneyin.
+NgramCaptions|Altyazı ve çeviri
+NgramCaptionsTranslate|Altyazı dili
+NgramCaptionsNone|Kapalı
+NgramCaptionsSilent|Telefonun tanıyabildiği bir dilde konuşma yok
+NgramCaptionsAbout|Konuşma telefonda tanınır; dil modeli bir kez indirilir. Çeviri için sözler, çevirmen ayarlarında seçilen hizmete gönderilir.
+FtNoticesInfo|Geliştiriciden haberler: yeni sürümler ve önemli duyurular
+NgramFeatureBroken|Geçici olarak kapalı: bir arıza bulundu. Onarılınca kendiliğinden geri gelecek
+NgramNotice|Ngram haberleri
+NgramService|Servis kanalı
+NgramServiceInfo|Hesabınızda, Ngram’ın kendisi hakkında yazdığı özel bir kanal: yeni sürümler, duyurular, arızalar. Onu yalnızca siz görürsünüz. Kapatırsanız kanal kalır, diğerleri gibi silebilirsiniz
+NgramServiceSure|Ngram hesabınızda özel bir kanal oluşturacak ve oraya sessizce yazacak. Arıza raporlarında yalnızca kod satırları ve telefon modeli bulunur, mesaj bulunmaz
+NgramServiceName|Ngram Servis
+NgramServiceAbout|Ngram burada kendisi hakkında yazar: sürümler, duyurular, arızalar
+NgramServiceHello|Kanal hazır. Ngram %1$s yüklü
+NgramServiceOpen|Kanalı aç
+NgramServiceVersions|Yeni sürümler
+NgramServiceNotices|Ngram duyuruları
+NgramServiceCrashes|Uygulama arızaları
+NgramBadge|%1$s bir Ngram rozetine sahip
+NgramBadgeRow|Ngram rozeti
+NgramBadgeTeam|Ngram ekibi
+NgramBadgeFounder|Ngram kurucusu
+NgramBadgeDeveloper|Geliştirici
+NgramBadgeTester|Test kullanıcısı
+NgramBadgeHunter|Hata avcısı
+NgramBadgeDesigner|Tasarımcı
+NgramBadgeTranslator|Çevirmen
+NgramBadgePlugins|Eklenti yazarı
+NgramBadgeModerator|Moderatör
+NgramBadgeHelper|Yardımcı
+NgramBadgeSupporter|Projeyi destekliyor
+NgramBadgeFriend|Projenin dostu
+NgramBadgeVip|VIP
+NgramBadgeLegend|Efsane
+NgramBadgeBlogger|Blog yazarı
+NgramBadgeVeteran|İlk sürümlerden beri bizimle
+NgramBadgeActive|Aktif üye
+NgramBadgeMusician|Müzisyen
+NgramLinks|İnternette Ngram
+NgramUpdateNeeded|Bu sürümde ciddi bir hata var. Lütfen yenisini yükleyin
+NgramReportClips|İzlenen klipler
+NgramReportFree|Boş alan
+NgramReportMessages|Gönderilen ve alınan mesajlar
+NgramReportMobile|Bunun mobil ağdan geçeni
+NgramReportOpened|Açılma sayısı
+NgramReportStart|Başlama süresi
+NgramReportTime|Uygulamada geçen süre
+NgramReportTopics|Sevilen konular
+NgramReportTraffic|Veri kullanımı
+NgramServiceAndroid|Telefon güncellendi: %1$s
+NgramServiceBackground|Android, Ngram’ın arka planda çalışmasına izin vermiyor, bu yüzden mesajlar geç gelebilir. Uygulamanın pil ayarlarından izin verin
+NgramServiceBackup|Ayarların haftalık kopyası
+NgramServiceBackupFile|Ayarların kopyası. Geri yüklemek için dosyaya dokunun. İçinde yapay zekâ servislerinin anahtarları yok
+NgramServiceBackupInfo|Kopyada exteraGram ve Ngram ayarları, zevkleriniz ve klip listeleriniz vardır; mesajlar, parolalar ve yapay zekâ anahtarları yoktur
+NgramServiceBackupNow|Ayarları şimdi kaydet
+NgramServiceBadge|%1$s bir rozet aldı: %2$s
+NgramServiceBadgeGone|%1$s artık rozete sahip değil
+NgramServiceBadges|Rozetlerim
+NgramServiceBroken|Hata nedeniyle kapalı
+NgramServiceEvery|Rapor sıklığı, gün
+NgramServiceFeatures|Açılan ve kapatılan işlevler
+NgramServiceHealth|Telefonun durumu
+NgramServiceInstalled|Yüklenenler
+NgramServiceIsOff|Kapalı
+NgramServiceIsOn|Açık
+NgramServiceKeep|Şundan eski mesajları sil, gün
+NgramServiceKeepInfo|Sabitlenen özet ve ayarların kopyası her zaman kalır
+NgramServiceNever|Asla
+NgramServiceNoCopy|Kanalda ayarların kopyası yok
+NgramServiceNotifications|Ngram bildirimleri Android’de kapalı, yeni mesajları fark etmezsiniz
+NgramServiceOff|Kapatıldı
+NgramServiceOn|Açıldı
+NgramServicePluginFault|Hatalı
+NgramServicePlugins|Eklentiler
+NgramServiceRemoved|Kaldırılanlar
+NgramServiceRenewed|Güncellenenler
+NgramServiceRepaired|Yeniden çalışıyor
+NgramServiceReport|Kullanım raporu
+NgramServiceReportNow|Raporu şimdi gönder
+NgramServiceRestore|Ayarları geri yükle
+NgramServiceRestoreSure|Ngram ayarları kopyadaki gibi olacak
+NgramServiceSound|Sesli
+NgramServiceSoundInfo|Geri kalanlar sessiz gelir
+NgramServiceSpace|Yalnızca %1$s boş alan kaldı. Videolar ve fotoğraflar inmeyebilir
+NgramServiceStatus|Kanalın üstündeki özet
+NgramServiceStatusNow|Özeti şimdi güncelle
+NgramServiceTimes|Kaç kez
+NgramServiceUpdated|Ngram %1$s sürümünden %2$s sürümüne güncellendi
+NgramServiceWhat|Ne hakkında yazılsın
+NgramServiceWhatInfo|Her türün kanalda kendi etiketi var, bulması kolay
+NgramStatusBase|Uygulama verileri
+NgramStatusFiles|İndirilen dosyalar
+NgramStatusMemory|Boş bellek
+NgramStatusOn|Açık işlevler
+NgramStatusPhone|Telefon
+NgramStatusRenewed|Güncellendi: %1$s
+NgramStatusVersion|Sürüm
+NgramClipsAtEndTwice|iki kez oynat, sonra sıradakine geç
+NgramClipsPeople|İnsanların önerdiği kanallar
+NgramClipsPeopleInfo|Uygulama önerileri zevkinizle telefonunuzda karşılaştırır
+NgramClipsCollections|Koleksiyonlar ve konular
+NgramClipsCollectionsChosen|Koleksiyonlar
+NgramClipsNew|Yeni kanallar
+NgramClipsRecommend|Kanal öner
+NgramClipsRecommendInfo|Listedeki kanallar: %1$d. Liste, insanların gönderdiklerine göre iki saatte bir yeniden hesaplanır.
+NgramClipsRecommendHow|Başkalarının da izlemesine değecek herkese açık kanalları işaretleyin. Önceden işaretli bir şey yoktur ve hiçbir şey kendiliğinden gönderilmez.
+NgramClipsRecommendNone|Henüz herkese açık bir kanal takip etmiyorsunuz
+NgramClipsRecommendGo|GitHub’da devam et
+NgramClipsRecommendHold|Konusunu değiştirmek için kanala basılı tutun.
+NgramClipsRecommendMost|En fazla %1$d kanal
+NgramClipsRecommendChoose|En az bir kanal işaretleyin
+NgramClipsRecommendSure|Seçilen kanallarla bir GitHub sayfası açılacak: %1$d. Onu siz gönderirsiniz. **Listeyi herkes GitHub adınızla görür.** Oyunuzu geri almak için sonra GitHub’daki kaydı kapatın.
+NgramClipsAbout|Klipler: %1$s
+NgramClipsTopicMore|Daha çok: %1$s
+NgramClipsTopicLess|Daha az: %1$s
+NgramClipsShowTopic|Kanal adının üstünde konu
+NgramClipsShowTopicInfo|Bunu daha çok veya daha az görmek için dokunun
+NgramClipsShowWhy|Klibin neden seçildiğini göster
+NgramClipsLiked|Beğendiğiniz klipler
+NgramClipsLater|Daha sonra izle
+NgramClipsLaterAdd|Daha sonra izle
+NgramClipsLaterRemove|“Daha sonra izle”den çıkar
+NgramClipsLaterAdded|Eklendi. “Daha fazla bul” içinde
+NgramClipsLaterRemoved|Çıkarıldı
+NgramClipsGoBack|Önceki akışı geri getir
+NgramClipsSaveAll|Tümünü galeriye kaydet: %1$d
+NgramClipsLinkAt|%1$s anından bağlantıyı kopyala
+NgramClipsSnooze|Kanalı 30 gün gizle
+NgramClipsSnoozed|%1$s 30 gün sonra dönecek
+NgramClipsEnough|Bugünlük yeter mi?
+NgramClipsEnoughText|Günde en fazla %1$d dk klip izlemek istemiştiniz.
+NgramClipsEnoughMore|%1$d dk daha
+NgramClipsDayLimit|Günlük sınır
+NgramClipsQualityBest|en iyi
+NgramClipsQualityLight|hafif, daha az veri
+NgramClipsAhead|Önceden yüklenecek klip sayısı
+NgramClipsKeepFeed|Akışı aynı klipte aç
+NgramClipsKeepFeedInfo|En fazla yarım saat geçtiyse
+NgramClipsSwipe|Sola kaydırma: kanalın klipleri
+NgramClipsVolume|Ses düğmesi sesi açar
+NgramClipsHaptics|Hareketlerde titreşim
+NgramClipsPack|Gizle: %1$s
+NgramClipsClearHistory|İzleme geçmişini temizle
+NgramClipsClearHistorySure|İzlenen kliplerin ve aramaların listesi silinir. Zevkleriniz kalır.
+NgramClipsClearHistoryDone|Geçmiş temizlendi
+NgramClipsStatsAverage|Bu hafta günlük ortalama
+NgramClipsLearnedAllChannels|Kanallar
+NgramClipsForgetMood|Ruh halini unut
+NgramClipsForgetMoodInfo|Son klipler bundan sonrasını etkilemez. Geri kalan her şey durur.
+NgramClipsForgetMoodDone|Tamam: akış temiz bir sayfayla başlıyor
+NgramClipsTasteMore|Daha sık göster
+NgramClipsTasteLess|Daha seyrek göster
+NgramClipsTasteForget|Bunu unut
+NgramServiceClips|Günün klipleri
+NgramClipsDigestLook|İzlemeye değer
+NgramTokenOpen|GitHub’ı aç
+NgramTokenStep1|1. Düğmeye bas. Her şeyin dolu olduğu bir sayfa açılır. GitHub isterse oturum aç.
+NgramTokenStep2|2. Sayfayı en alta kaydır ve yeşil “Generate token” düğmesine bas. Başka bir şeyi değiştirme.
+NgramTokenStep3|3. GitHub, %1$s ile başlayan uzun bir satır gösterir. Yanındaki kopyalama simgesine bas, buraya dön ve şuna bas:
+NgramTokenPaste|Yapıştır ve bağla
+NgramTokenNone|Panoda belirteç yok. GitHub’da kopyalama simgesine bas ve geri dön.
+NgramTokenOther|Bu belirteç başka bir şey için. Burada “GitHub’ı aç” düğmesine bas ve yenisini oluştur.
+NgramTokenByHand|Elle gir
+NgramTokenSafe|Belirteç bu telefonda şifreli saklanır ve yalnızca GitHub’a gönderilir. Bağlandıktan sonra panodan silinir. Kimseye gösterme.

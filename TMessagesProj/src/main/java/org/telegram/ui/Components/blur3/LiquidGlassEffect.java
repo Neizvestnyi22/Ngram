@@ -9,6 +9,8 @@ import androidx.annotation.RequiresApi;
 
 import org.intellij.lang.annotations.Language;
 import org.telegram.messenger.AndroidUtilities;
+import org.ngram.glass.IosStyle;
+import org.ngram.glass.LiquidLens;
 import org.telegram.messenger.R;
 
 import java.util.Arrays;
@@ -23,6 +25,8 @@ public class LiquidGlassEffect {
     private final RenderNode node;
     // the arrow costs the shader a lot: a shape without it keeps the plain one
     private final RuntimeShader plainShader;
+    private LiquidLens lens; // Ngram: the glass of iOS
+    private int lensVersion = -1;
     private RuntimeShader arrowShader;
     private RuntimeShader shader;
     private RenderEffect effect;
@@ -121,10 +125,18 @@ public class LiquidGlassEffect {
             Math.abs(this.intensity - intensity) > 0.1f ||
             Math.abs(this.index - index) > 0.1f ||
             this.foregroundColor != foregroundColor ||
+            lensVersion != IosStyle.getVersion() ||
             arrowChanged
         ) {
             arrowChanged = false;
-            if (arrowHeight > 0) {
+            lensVersion = IosStyle.getVersion();
+            final boolean refracts = IosStyle.refracts() && arrowHeight <= 0;
+            if (refracts) {
+                if (lens == null) {
+                    lens = new LiquidLens();
+                }
+                shader = lens.shader;
+            } else if (arrowHeight > 0) {
                 if (arrowShader == null) {
                     if (arrowShaderCode == null) {
                         arrowShaderCode = AndroidUtilities.readRes(R.raw.liquid_glass_arrow_shader);
@@ -154,9 +166,15 @@ public class LiquidGlassEffect {
 
             shader.setFloatUniform("size", width / 2 * scale, height / 2 * scale);
             shader.setFloatUniform("radius", radiusRightBottom * scale, radiusRightTop * scale, radiusLeftBottom * scale, radiusLeftTop * scale);
-            shader.setFloatUniform("thickness", thickness * scale);
-            shader.setFloatUniform("refract_intensity", this.intensity = intensity);
-            shader.setFloatUniform("refract_index", this.index = index);
+            this.intensity = intensity;
+            this.index = index;
+            if (refracts) {
+                lens.optics(width, height, scale, 1f);
+            } else {
+                shader.setFloatUniform("thickness", thickness * scale);
+                shader.setFloatUniform("refract_intensity", intensity);
+                shader.setFloatUniform("refract_index", index);
+            }
             shader.setFloatUniform("foreground_color_premultiplied", r, g, b, a);
             if (shader == arrowShader) {
                 shader.setFloatUniform("arrow", arrowHeight * scale, arrowTipRadius * scale, arrowFilletRadius * scale, arrowStripe * scale);

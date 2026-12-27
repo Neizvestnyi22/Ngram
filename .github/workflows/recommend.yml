@@ -1,0 +1,45 @@
+# Counts the channels that people have recommended for the clips and puts the result into feed.json of the branch "catalogue".
+# A recommendation is an Issue that the app has filled in and a person has sent; nothing is taken from Telegram.
+name: Recommendations
+
+on:
+  schedule:
+    - cron: '41 */2 * * *'
+  issues:
+    types: [opened, edited, closed, reopened, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: recommend
+
+jobs:
+  count:
+    if: github.repository == 'Neizvestnyi22/Ngram' && (github.event_name != 'issues' || startsWith(github.event.issue.title, '[feed]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: catalogue
+      - name: Take the recommendations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" > "$RUNNER_TEMP/issues.json"
+      - name: Count them
+        run: |
+          python -m unittest discover tests
+          python check.py
+          python recommend.py "$RUNNER_TEMP/issues.json" "$GITHUB_REPOSITORY_OWNER"
+      - name: Put the result where the app reads it
+        run: |
+          git add feed.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Count the recommendations'
+          git pull --rebase
+          git push

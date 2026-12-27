@@ -57,6 +57,10 @@ enum class Feature(
     CLIPS(FeatureGroup.NGRAM, R.string.FtClips, R.string.FtClipsInfo),
     ONE_PHOTO(FeatureGroup.NGRAM, R.string.FtOnePhoto, R.string.FtOnePhotoInfo),
     SCREEN_QUALITY(FeatureGroup.NGRAM, R.string.FtScreenQuality, R.string.FtScreenQualityInfo),
+    INTERPRETER(FeatureGroup.NGRAM, R.string.NgramInterpreter, R.string.FtInterpreterInfo),
+    UNWRAP(FeatureGroup.NGRAM, R.string.FtUnwrap, R.string.FtUnwrapInfo),
+    PROMPTER(FeatureGroup.NGRAM, R.string.FtPrompter, R.string.FtPrompterInfo),
+    NOTICES(FeatureGroup.NGRAM, R.string.NgramServiceNotices, R.string.FtNoticesInfo),
     VIDEO_NOTES(FeatureGroup.NGRAM, R.string.FtVideoNotes, R.string.FtVideoNotesInfo),
     GRAM_REQUEST(FeatureGroup.NGRAM, R.string.FtGramRequest, R.string.FtGramRequestInfo),
     PARTY(FeatureGroup.NGRAM, R.string.FtParty, R.string.FtPartyInfo),
@@ -177,11 +181,17 @@ object Features {
         applyToExtera()
     }
 
+    /** After the list of functions that are broken for now has changed. */
+    fun refresh() {
+        rebuild()
+        applyToExtera()
+    }
+
     private fun rebuild(): BooleanArray {
         val plain = plainMode
         val fresh = BooleanArray(Feature.entries.size) {
             val feature = Feature.entries[it]
-            !plain && groupOn(feature.group) && chosen(feature)
+            !plain && groupOn(feature.group) && chosen(feature) && !org.ngram.admin.Board.isOff(feature)
         }
         state = fresh
         return fresh

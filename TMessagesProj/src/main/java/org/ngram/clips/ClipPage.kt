@@ -17,6 +17,7 @@ import android.view.GestureDetector
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
@@ -28,6 +29,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import org.ngram.voice.CaptionPicker
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ChatObject
@@ -39,6 +41,7 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.FeedPostTextView
+import org.telegram.ui.Components.VideoPlayerCaptions
 import org.telegram.ui.Components.AvatarDrawable
 import org.telegram.ui.Components.BackupImageView
 import org.telegram.ui.Components.LayoutHelper
@@ -56,8 +59,18 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
 
     private val parts = RecyclerView(context)
     private val pieces = Parts()
-    private val partsManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+    private val partsManager = object : LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false) {
+        /** A single video has nowhere to turn: the swipe is for the page itself then. */
+        override fun canScrollHorizontally() = itemCount > 1
+    }
     private val controls = FrameLayout(context)
+    private val bottom = LinearLayout(context)
+    private val column = LinearLayout(context)
+    private val saving: FrameLayout
+    private val sharing: FrameLayout
+
+    /** How many times the video has come to its end. */
+    private var rounds = 0
     private val shade = View(context)
     private val line = SeekLine(context) { on -> controls.animate().alpha(if (on) .15f else 1f).setDuration(150).start() }
     private val paused = ImageView(context)
@@ -75,6 +88,9 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
     private val details = TextView(context)
     private val caption: Caption
     private val more = label(14f)
+
+    /** What the clip is about and why it is here. */
+    private val chip = label(12f)
 
     init {
         parts.layoutManager = partsManager
@@ -100,9 +116,17 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         controls.addView(shade, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 300, Gravity.BOTTOM))
 
         val edge = AndroidUtilities.navigationBarHeight / AndroidUtilities.density
-        val bottom = LinearLayout(context)
         bottom.orientation = LinearLayout.VERTICAL
 
+        chip.background = glass(12f)
+        chip.gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL
+        chip.maxLines = 1
+        chip.ellipsize = TextUtils.TruncateAt.END
+        chip.setPadding(dp(10f), dp(4f), dp(10f), dp(5f))
+        chip.visibility = View.GONE
+        chip.setOnClickListener { view -> clip?.let { host.showTopic(it, view) } }
+        ScaleStateListAnimator.apply(chip)
+        bottom.addView(chip, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 0f, 8f))
         val titles = LinearLayout(context)
         titles.orientation = LinearLayout.VERTICAL
         titles.setOnClickListener { clip?.let(host::openChannel) }
@@ -130,7 +154,6 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         controls.addView(bottom, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT.toFloat(), Gravity.BOTTOM, 14f, 0f, 72f, 28f + edge))
 
         // what can be done with it, one under another by the thumb
-        val column = LinearLayout(context)
         column.orientation = LinearLayout.VERTICAL
         column.gravity = Gravity.CENTER_HORIZONTAL
         val author = FrameLayout(context)
@@ -149,8 +172,8 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         reaction = round(column, heart, likes, getString(R.string.NgramClipsLike)) { host.react(this, null, false) }
         reaction.setOnLongClickListener { host.showReactions(this, it) }
         round(column, icon(R.drawable.msg_msgbubble3), comments, getString(R.string.CommentsTitle)) { clip?.let(host::openComments) }
-        round(column, icon(R.drawable.msg_saved), null, getString(R.string.NgramClipsSave)) { clip?.let(host::save) }
-        round(column, icon(R.drawable.msg_share), shares, getString(R.string.ShareFile)) { clip?.let(host::share) }
+        saving = round(column, icon(R.drawable.msg_saved), null, getString(R.string.NgramClipsSave)) { clip?.let(host::save) }
+        sharing = round(column, icon(R.drawable.msg_share), shares, getString(R.string.ShareFile)) { clip?.let(host::share) }
         round(column, icon(R.drawable.ic_ab_other), null, getString(R.string.AccDescrMoreOptions)) { host.showMenu(this, it) }
         controls.addView(column, LayoutHelper.createFrame(56, LayoutHelper.WRAP_CONTENT.toFloat(), Gravity.BOTTOM or Gravity.RIGHT, 0f, 0f, 6f, 18f + edge))
 
@@ -168,7 +191,6 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         addView(paused, LayoutHelper.createFrame(64, 64, Gravity.CENTER))
         fast.background = Theme.createRoundRectDrawable(dp(14f), 0x80000000.toInt())
         fast.setPadding(dp(12f), dp(5f), dp(12f), dp(6f))
-        fast.text = getString(R.string.NgramClipsFast)
         fast.visibility = View.GONE
         addView(fast, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT.toFloat(), Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0f, 64f + AndroidUtilities.statusBarHeight / AndroidUtilities.density, 0f, 0f))
     }
@@ -208,6 +230,7 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
             release()
             clip = new
             giveWay(0f)
+            loop(-1, -1)
             caption.expanded = false
             caption.scrollTo(0, 0)
             caption.show(new)
@@ -232,13 +255,17 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         val clip = clip ?: return
         val chat = host.messagesController.getChat(clip.channel)
         val counters = ClipsConfig.counters
-        controls.visibility = if (ClipsConfig.clean) View.INVISIBLE else View.VISIBLE
+        arrange()
+        controls.visibility = if (ClipsConfig.clean || media?.turned == true) View.INVISIBLE else View.VISIBLE
         line.visibility = if (ClipsConfig.clean) View.INVISIBLE else View.VISIBLE
         showReaction(clip)
         likes.text = short(clip.reactions)
         comments.text = short(clip.replies?.replies ?: 0)
         shares.text = short(clip.forwards)
         for (view in arrayOf(likes, comments, shares)) view.visibility = if (counters && view.text.isNotEmpty()) View.VISIBLE else View.GONE
+        saving.visibility = if (ClipsConfig.saveButton) View.VISIBLE else View.GONE
+        sharing.visibility = if (ClipsConfig.shareButton) View.VISIBLE else View.GONE
+        if (!ClipsConfig.shareButton) shares.visibility = View.GONE
         val drawable = AvatarDrawable()
         if (chat != null) drawable.setInfo(host.currentAccount, chat)
         avatar.setForUserOrChat(chat, drawable)
@@ -254,7 +281,27 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         details.text = parts.joinToString(" · ")
         caption.visibility = if (ClipsConfig.captions && !clip.text.isNullOrEmpty()) View.VISIBLE else View.GONE
         caption.showMore()
+        chip.text = listOfNotNull(
+            clip.topic?.takeIf { ClipsConfig.showTopic }?.let { getString(it.title) },
+            if (ClipsConfig.showWhy && host.explains) ClipsActivity.reason(clip) else null,
+        ).joinToString(" · ")
+        chip.visibility = if (chip.text.isEmpty()) View.GONE else View.VISIBLE
         showPlace()
+    }
+
+    /** The buttons by the right thumb or by the left one. */
+    private fun arrange() {
+        val left = ClipsConfig.leftHanded
+        val buttons = column.layoutParams as LayoutParams
+        val side = Gravity.BOTTOM or if (left) Gravity.LEFT else Gravity.RIGHT
+        if (buttons.gravity == side) return
+        buttons.gravity = side
+        buttons.leftMargin = if (left) dp(6f) else 0
+        buttons.rightMargin = if (left) 0 else dp(6f)
+        val text = bottom.layoutParams as LayoutParams
+        text.leftMargin = dp(if (left) 72f else 14f)
+        text.rightMargin = dp(if (left) 14f else 72f)
+        controls.requestLayout()
     }
 
     private val badge by lazy {
@@ -304,21 +351,57 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
             partsFound()
             manuallyPaused = false
             played = 0
+            rounds = 0
+            goOn = ClipsConfig.resume
             resume()
         } else {
             stopFast()
+            val at = media?.player?.currentPosition ?: 0
             pause()
+            removeCallbacks(loopCheck)
+            media?.turned = false
+            words()
             line.player = null
             clip?.let { clip ->
                 val taste = Taste.of(host.currentAccount)
                 if (played > 1000) taste.markSeen(clip)
                 val length = if (clip.messages.size == 1 && clip.messages[0].isVideo) (clip.messages[0].duration * 1000).toLong() else 0
                 if (played > 300) taste.watched(clip, played, length)
+                if (played > 1000) Watched.of(host.currentAccount).add(clip, host.messagesController.getChat(clip.channel)?.access_hash ?: 0, played, at, length)
             }
         }
     }
 
     private var manuallyPaused = false
+
+    // what is said, as text
+
+    private var words: VideoPlayerCaptions? = null
+
+    /** The captions of what plays now; they are listened for only once they are wanted. */
+    fun words(asked: Boolean = false): VideoPlayerCaptions? {
+        val on = active && media?.turned != true && (asked || VideoPlayerCaptions.isWanted()) && CaptionPicker.offered(host.currentAccount)
+        val source = if (on) media?.sound() else null
+        if (source == null && words == null && !asked) return null
+        val words = words ?: VideoPlayerCaptions(object : VideoPlayerCaptions.Host {
+            override fun getContainer() = this@ClipPage
+            override fun getResourcesProvider() = host.resourceProvider
+            override fun getVideoPosition() = media?.player?.currentPosition ?: 0
+            override fun getCaptionsMargin() = 72
+            override fun getCaptionsViewIndex() = indexOfChild(controls) + 1 // over the shade
+            override fun getCaptionsBottom() = if (controls.visibility == View.VISIBLE) bottom.top.toFloat() else (height - AndroidUtilities.navigationBarHeight - dp(28f)).toFloat()
+            override fun onCaptionsStateChanged() {}
+            override fun canTranslateCaptions() = CaptionPicker.translates() && clip?.let(host::isProtected) == false
+            override fun onNoSpeech() {
+                if (active) tell(getString(R.string.NgramCaptionsSilent), 2500)
+            }
+            override fun onNoTranslation() {
+                if (active) tell(getString(R.string.NgramInterpreterNoTranslation), 2500)
+            }
+        }).also { words = it }
+        words.setVideo(host.currentAccount, source)
+        return words
+    }
 
     private fun resume() {
         if (!active) return
@@ -329,12 +412,83 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
             parts.post { if (active && this.media != null) resume() }
             return
         }
-        media.ended = if (ClipsConfig.autoNext) ({ next() }) else null
+        media.ended = whenEnds()
         media.play(true)
+        if (goOn) {
+            goOn = false
+            clip?.takeIf { it.messages.size == 1 }?.let { Watched.of(host.currentAccount).position(it) }?.takeIf { it > 0 }?.let {
+                media.player?.seekTo(it)
+                tell(LocaleController.formatString(R.string.NgramClipsGoesOn, AndroidUtilities.formatShortDuration((it / 1000).toInt())), 1500)
+            }
+        }
         media.setSpeed(host.speed)
         line.player = media.player
         if (playingSince == 0L) playingSince = SystemClock.elapsedRealtime()
         paused.visibility = View.GONE
+        words()
+    }
+
+    /** Whether the place where the clip was left is still to be found. */
+    private var goOn = false
+
+    private fun whenEnds(): (() -> Unit)? = when {
+        host.sleepAtEnd -> ({ host.fallAsleep() })
+        ClipsConfig.atEnd == 1 -> ({ next() })
+        ClipsConfig.atEnd == 2 -> ({ stop() })
+        ClipsConfig.atEnd == 3 -> ({ if (++rounds < 2 && media?.isVideo == true) media?.play(true) else next() })
+        else -> null
+    }
+
+    /** The end has been given another meaning while the clip plays. */
+    fun endsAnew() {
+        val media = media ?: return
+        media.ended = whenEnds()
+        media.player?.setLooping(media.ended == null)
+    }
+
+    fun stop() {
+        if (media?.isVideo != true) return
+        manuallyPaused = true
+        pause()
+        paused.visibility = View.VISIBLE
+        paused.alpha = 1f
+    }
+
+    // a part again and again
+
+    val loopFrom get() = line.from
+    val loopTo get() = line.to
+    private val loopCheck = object : Runnable {
+        override fun run() {
+            val player = media?.player ?: return
+            if (!active || line.to < 0) return
+            if (player.currentPosition !in line.from - 500..line.to) player.seekTo(line.from)
+            postDelayed(this, 80)
+        }
+    }
+
+    fun loop(from: Long, to: Long) {
+        line.from = from
+        line.to = to
+        line.invalidate()
+        removeCallbacks(loopCheck)
+        if (to >= 0) post(loopCheck)
+    }
+
+    fun turn() {
+        media?.let { it.turned = !it.turned }
+        words()
+        refresh()
+    }
+
+    private val hush = Runnable { if (!fastOn) fast.visibility = View.GONE }
+
+    /** A word at the top that goes by itself. */
+    private fun tell(text: String, time: Long = 700) {
+        fast.text = text
+        fast.visibility = View.VISIBLE
+        removeCallbacks(hush)
+        postDelayed(hush, time)
     }
 
     private fun pause() {
@@ -397,7 +551,9 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         override fun onDown(e: MotionEvent) = true
 
         override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-            if (ClipsConfig.clean) {
+            if (media?.turned == true) {
+                turn()
+            } else if (ClipsConfig.clean) {
                 ClipsConfig.clean = false
                 host.refreshPages()
             } else if (caption.expanded) {
@@ -409,32 +565,84 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         }
 
         override fun onDoubleTap(e: MotionEvent): Boolean {
+            val step = ClipsConfig.edgeSeek
+            val player = media?.player
+            if (step > 0 && player != null && player.duration > 0 && (e.x < width * .3f || e.x > width * .7f)) {
+                val back = e.x < width / 2
+                player.seekTo((player.currentPosition + if (back) -step * 1000L else step * 1000L).coerceIn(0, player.duration))
+                tell((if (back) "−" else "+") + LocaleController.formatPluralString("Seconds", step))
+                line.invalidate()
+                return true
+            }
             if (!ClipsConfig.doubleTap) return false
             burst(e.x, e.y)
             host.react(this@ClipPage, null, true)
             return true
         }
 
+        /** To the left: more of this channel. An album turns its pages instead, and to the right is the way back. */
+        override fun onFling(from: MotionEvent?, to: MotionEvent, x: Float, y: Float): Boolean {
+            val clip = clip ?: return false
+            if (from == null || !ClipsConfig.swipeChannel || fastOn || pinching || clip.messages.size > 1 || media?.turned == true) return false
+            if (from.x - to.x < width * .25f || -x < 2 * kotlin.math.abs(y) || from.x - to.x < 2 * kotlin.math.abs(from.y - to.y)) return false
+            return host.ofChannel(clip)
+        }
+
         override fun onLongPress(e: MotionEvent) {
-            if (!ClipsConfig.holdSpeed || media?.player?.isPlaying != true) return
+            if (pinching || !ClipsConfig.holdSpeed || media?.player?.isPlaying != true) return
             fastOn = true
             parent?.requestDisallowInterceptTouchEvent(true)
             parts.requestDisallowInterceptTouchEvent(true)
-            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            media?.setSpeed(2f)
+            if (ClipsConfig.haptics) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            val rate = ClipsConfig.holdRate / 10f
+            media?.setSpeed(rate)
+            fast.text = LocaleController.formatString(R.string.NgramClipsFast, rate.toString().removeSuffix(".0"))
             fast.visibility = View.VISIBLE
             controls.animate().alpha(.2f).setDuration(150).start()
         }
     })
 
+    private var pinching = false
+    private val pinch = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        private var scale = 1f
+        private var x = 0f
+        private var y = 0f
+
+        override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+            if (!ClipsConfig.zoom || fastOn) return false
+            pinching = true
+            scale = 1f
+            x = detector.focusX
+            y = detector.focusY
+            controls.animate().alpha(0f).setDuration(120).start()
+            return true
+        }
+
+        override fun onScale(detector: ScaleGestureDetector): Boolean {
+            scale = (scale * detector.scaleFactor).coerceIn(1f, 5f)
+            media?.zoom(scale, detector.focusX - x, detector.focusY - y, x, y)
+            return true
+        }
+
+        override fun onScaleEnd(detector: ScaleGestureDetector) {
+            media?.unzoom()
+            controls.animate().alpha(1f).setDuration(200).start()
+        }
+    })
+
     @SuppressLint("ClickableViewAccessibility")
     private fun listen(view: View) = view.setOnTouchListener { _, event ->
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) pinching = false
+        // two fingers are for the picture, not for turning the pages
+        if (event.pointerCount > 1 && ClipsConfig.zoom) view.parent?.requestDisallowInterceptTouchEvent(true)
+        pinch.onTouchEvent(event)
+        if (pinching) return@setOnTouchListener true
         if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) stopFast()
         gestures.onTouchEvent(event)
     }
 
     private fun burst(x: Float, y: Float) {
-        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        if (ClipsConfig.haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         val size = dp(96f)
         val view = ImageView(context)
         view.setImageResource(R.drawable.media_like_active)
@@ -514,6 +722,9 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
 
         init {
             isVerticalScrollBarEnabled = false
+            // a faded edge tells that there is more text
+            isVerticalFadingEdgeEnabled = true
+            setFadingEdgeLength(dp(22f))
             overScrollMode = OVER_SCROLL_NEVER
             val box = FrameLayout(context)
             text.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
@@ -533,6 +744,7 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         }
 
         fun show(clip: Clip) {
+            text.setTextSize(TypedValue.COMPLEX_UNIT_DIP, ClipsConfig.captionSize.toFloat())
             val message = clip.captioned
             if (message == null) {
                 text.setPostText(null, false)
@@ -545,12 +757,13 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
             super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
             val layout = text.layout ?: return
             val all = text.measuredHeight
-            val two = layout.getLineBottom(minOf(LINES, layout.lineCount) - 1) + text.paddingTop
-            if (cut != layout.lineCount > LINES) {
+            val lines = ClipsConfig.captionLines.coerceAtLeast(1)
+            val two = layout.getLineBottom(minOf(lines, layout.lineCount) - 1) + text.paddingTop
+            if (cut != layout.lineCount > lines) {
                 cut = !cut
                 post(::showMore)
             }
-            val most = host.fragmentView.height.takeIf { it > 0 }?.let { it * 45 / 100 } ?: dp(300f)
+            val most = host.fragmentView.height.takeIf { it > 0 }?.let { it * 55 / 100 } ?: dp(300f)
             setMeasuredDimension(measuredWidth, if (expanded) minOf(all, most) else minOf(all, two))
         }
 
@@ -562,6 +775,12 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
 
         @SuppressLint("ClickableViewAccessibility")
         override fun onTouchEvent(event: MotionEvent) = expanded && super.onTouchEvent(event)
+
+        /** The text lets go of a finger that moves; that is for this scroll only, or the feed would take the finger and turn the page. */
+        override fun requestDisallowInterceptTouchEvent(disallow: Boolean) {
+            super.requestDisallowInterceptTouchEvent(disallow)
+            if (!disallow && expanded && (canScrollVertically(1) || canScrollVertically(-1))) parent?.requestDisallowInterceptTouchEvent(true)
+        }
 
         override fun dispatchTouchEvent(event: MotionEvent): Boolean {
             if (expanded && event.actionMasked == MotionEvent.ACTION_DOWN && (canScrollVertically(1) || canScrollVertically(-1))) parent.requestDisallowInterceptTouchEvent(true)
@@ -581,7 +800,5 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
 
         /** The colour that the user has given to the app. */
         fun accent() = Theme.getColor(Theme.key_featuredStickers_addButton)
-
-        private const val LINES = 2
     }
 }

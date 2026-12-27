@@ -3,6 +3,7 @@
 pub mod answers;
 pub mod ban;
 pub mod clips;
+pub mod guess;
 pub mod hearing;
 pub mod image;
 pub mod money;
@@ -201,13 +202,15 @@ pub extern "system" fn Java_org_ngram_core_NgramCore_nativePickTopics<'a>(env: J
     .unwrap_or_default()
 }
 
-/// The best order of clips. `weights`: taste, fresh, popular, variety, explore.
+/// The best order of clips. `weights`: taste, fresh, popular, variety, explore. `topics` are those of the clips and then
+/// those of the recent ones.
 #[no_mangle]
 pub extern "system" fn Java_org_ngram_core_NgramCore_nativeRankClips<'a>(
     env: JNIEnv<'a>,
     _: JClass<'a>,
     numbers: JFloatArray<'a>,
     channels: JLongArray<'a>,
+    topics: JIntArray<'a>,
     weights: JFloatArray<'a>,
     seed: jlong,
     recent: JLongArray<'a>,
@@ -217,12 +220,14 @@ pub extern "system" fn Java_org_ngram_core_NgramCore_nativeRankClips<'a>(
         let mut c = vec![0i64; env.get_array_length(&channels).ok()? as usize];
         let mut r = vec![0i64; env.get_array_length(&recent).ok()? as usize];
         let mut w = [0f32; 5];
+        let mut t = vec![0i32; env.get_array_length(&topics).ok()? as usize];
+        env.get_int_array_region(&topics, 0, &mut t).ok()?;
         env.get_float_array_region(&numbers, 0, &mut n).ok()?;
         env.get_long_array_region(&channels, 0, &mut c).ok()?;
         env.get_long_array_region(&recent, 0, &mut r).ok()?;
         env.get_float_array_region(&weights, 0, &mut w).ok()?;
         let [taste, fresh, popular, variety, explore] = w;
-        let order = clips::rank(&n, &c, &clips::Weights { taste, fresh, popular, variety, explore }, seed as u64, &r)?;
+        let order = clips::rank(&n, &c, &t, &clips::Weights { taste, fresh, popular, variety, explore }, seed as u64, &r)?;
         let out = env.new_int_array(order.len() as i32).ok()?;
         env.set_int_array_region(&out, 0, &order).ok()?;
         Some(out)

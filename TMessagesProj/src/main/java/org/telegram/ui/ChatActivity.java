@@ -4904,6 +4904,7 @@ public class ChatActivity extends BaseFragment implements
             }
             createTopicsPanelItem(menu);
             headerItem = menu.addItem(chat_menu_options, otherIcon, themeDelegate);
+            avatarContainer.moveAvatarTo(headerItem);
             updateTopicsPanelItem();
             headerItem.setSubMenuDelegate(new ActionBarMenuItem.ActionBarSubMenuItemDelegate() {
                 @Override
@@ -5247,6 +5248,10 @@ public class ChatActivity extends BaseFragment implements
         ChatHeaderUiHelper.applyChatHeaderGlassStyle(actionBar);
         //actionBar.setChatAvatarContainer(avatarContainer);
         //avatarContainer.setActionBar(actionBar);
+        if (org.ngram.glass.IosStyle.chatHeader()) { // Ngram: the plate is as wide as the name
+            actionBar.setChatAvatarContainer(avatarContainer);
+            avatarContainer.setActionBar(actionBar);
+        }
         setupHeaderMenuOverlay(parentView);
 
         if (chatMode == MODE_PINNED) {
@@ -8711,6 +8716,12 @@ public class ChatActivity extends BaseFragment implements
         checkSendButtonBlockedByTyping(false);
 
         chatInputBubbleContainer.addView(chatActivityEnterView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 7, 0, 7, 0));
+        if (chatActivityEnterView.isIosField()) {
+            chatInputViewsContainer.setFieldGlass(new org.ngram.glass.FieldGlass(chatInputViewsContainer,
+                glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundColorProvider),
+                glassBackgroundDrawableFactory.create(chatInputViewsContainer, blurredBackgroundColorProvider),
+                chatActivityEnterView.iosGlass));
+        }
 
         int chatListIndex = contentView.indexOfChild(chatListView);
         chatListIndex = chatListIndex < 0 ? contentView.getChildCount() : (chatListIndex + 1);
@@ -16791,7 +16802,22 @@ public class ChatActivity extends BaseFragment implements
         showFieldPanel(show, null, null, messageObjectsToForward, null, true, 0, null, false, 0, true);
     }
 
+    /** Draws one message again after its look has been changed on this phone. */
+    public void updateNgramRow(MessageObject message) {
+        if (chatAdapter != null) chatAdapter.updateRowWithMessageObject(message, false, false);
+    }
+
+    public ChatMessageCell findNgramCell(int id) {
+        if (chatListView == null) return null;
+        for (int a = 0; a < chatListView.getChildCount(); a++) {
+            final View child = chatListView.getChildAt(a);
+            if (child instanceof ChatMessageCell && ((ChatMessageCell) child).getMessageObject() != null && ((ChatMessageCell) child).getMessageObject().getId() == id) return (ChatMessageCell) child;
+        }
+        return null;
+    }
+
     public void showFieldPanelForReply(MessageObject messageObjectToReply) {
+        messageObjectToReply = org.ngram.unwrap.Unwrap.original(messageObjectToReply);
         org.ngram.notes.Marks.forget();
         showFieldPanel(true, messageObjectToReply, null, null, null, true, 0, null, false, 0, true);
     }
@@ -21586,6 +21612,7 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private void addToSelectedMessages(MessageObject messageObject, boolean outside, boolean last) {
+        messageObject = org.ngram.unwrap.Unwrap.original(messageObject);
         int prevCantForwardCount = cantForwardMessagesCount;
         if (messageObject != null) {
             if (threadMessageObjects != null && threadMessageObjects.contains(messageObject) && !isThreadChat()) {
@@ -34579,7 +34606,7 @@ public class ChatActivity extends BaseFragment implements
         MessageObject message;
         MessageObject primaryMessage;
         if (v instanceof ChatMessageCell) {
-            message = ((ChatMessageCell) v).getMessageObject();
+            message = org.ngram.unwrap.Unwrap.original(((ChatMessageCell) v).getMessageObject());
             primaryMessage = ((ChatMessageCell) v).getPrimaryMessageObject();
         } else if (v instanceof ChatActionCell) {
             message = ((ChatActionCell) v).getMessageObject();
@@ -45883,6 +45910,9 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public void didPressReplyMessage(ChatMessageCell cell, int id, float x, float y, boolean longpress) {
+            if (!longpress && !actionBar.isActionModeShowed() && org.ngram.unwrap.Unwrap.fold(ChatActivity.this, cell)) {
+                return;
+            }
             if (!longpress && !actionBar.isActionModeShowed() && org.ngram.photos.RegionSheet.open(ChatActivity.this, cell.getMessageObject())) {
                 return;
             }
@@ -46734,6 +46764,9 @@ public class ChatActivity extends BaseFragment implements
 
         @Override
         public void didPressInstantButton(ChatMessageCell cell, int type) {
+            if (org.ngram.unwrap.Unwrap.press(cell)) {
+                return;
+            }
             MessageObject messageObject = cell.getMessageObject();
             if (type == 19) {
                 if (progressDialogCurrent != null) {

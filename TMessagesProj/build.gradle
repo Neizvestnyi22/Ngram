@@ -110,6 +110,13 @@ android {
         buildConfigField 'String', 'APP_HASH', localProperties.getProperty("APP_HASH")
         buildConfigField 'boolean', 'DEBUG_PRIVATE_VERSION', 'false'
         buildConfigField 'String', 'NGRAM_VERSION', "\"$NGRAM_VERSION\""
+        // the public number of the OAuth app at GitHub for the sync; may be empty, then a token is entered by hand
+        buildConfigField 'String', 'NGRAM_GITHUB_CLIENT_ID', "\"${project.findProperty('NGRAM_GITHUB_CLIENT_ID') ?: ''}\""
+        // the public channel with badges and notices, "name:number"
+        buildConfigField 'String', 'NGRAM_BOARD_CHANNEL', "\"${project.findProperty('NGRAM_BOARD_CHANNEL') ?: ''}\""
+        // the Telegram account that sees the admin panel; kept in API_KEYS, not in the sources
+        buildConfigField 'long', 'NGRAM_ADMIN_CHANNEL', "${localProperties.getProperty('NGRAM_ADMIN_CHANNEL', '0').trim()}L"
+        buildConfigField 'long', 'NGRAM_OWNER', "${localProperties.getProperty('NGRAM_OWNER', '0').trim()}L"
 
         // Google Console: https://console.cloud.google.com/google/maps-apis/credentials
         resValue 'string', 'MAPS_V2_API', localProperties.getProperty("MAPS_V2_API")
@@ -366,6 +373,7 @@ dependencies {
     implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
     // [NGRAM] with the model inside: the other one waits until Google services load it, and silently knows nothing until then
     implementation 'com.google.mlkit:image-labeling:17.0.9'
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
 
     implementation "com.squareup.okhttp3:okhttp:5.5.1"
     implementation 'com.squareup.retrofit2:retrofit:3.0.0'

@@ -50,6 +50,18 @@ public class VideoPlayerCaptions {
         int getCaptionsViewIndex();
         /** {@link #isAvailable} or {@link #isActive} changed: the menu item shows it. */
         void onCaptionsStateChanged();
+        /** Ngram: the captions were asked for ({@link #want}), but there's no speech they can be made of. */
+        default void onNoSpeech() {}
+        /** Ngram: the translator doesn't answer, the captions stay as they are spoken. */
+        default void onNoTranslation() {}
+        /** Ngram: the captions may be sent to the translator. */
+        default boolean canTranslateCaptions() {
+            return true;
+        }
+        /** Ngram: what is left free at both sides of the captions, dp. */
+        default int getCaptionsMargin() {
+            return 16;
+        }
     }
 
     private static final String PREF = "asr_video_captions";
@@ -68,6 +80,7 @@ public class VideoPlayerCaptions {
     private StoryCaptions captions;
     private String video; // its source's key
     private boolean active;
+    private boolean asked, silent; // Ngram, see want()
     private CaptionsDownloadToast toast;
     private EditTextOutline textView;
     private ArrayList<StoryCaptions.Segment> segments;
@@ -103,14 +116,22 @@ public class VideoPlayerCaptions {
             captions = null;
         }
         video = key;
+        silent = false;
         if (source != null) {
             final StoryCaptions[] self = new StoryCaptions[1];
             self[0] = captions = new StoryCaptions(source, 0, 0, () -> {
                 if (captions != self[0]) return;
                 // its language has a model: offered; started by itself only when wanted and with nothing to download
-                if (isWanted() && captions.isModelReady()) start();
+                if (asked || isWanted() && captions.isModelReady()) start();
+                asked = false;
                 host.onCaptionsStateChanged();
             });
+            captions.onSilent = () -> {
+                if (captions != self[0]) return;
+                silent = true;
+                if (asked) host.onNoSpeech();
+                asked = false;
+            };
             if (captions.isAvailable() && isWanted() && captions.isModelReady()) start(); // heard before
         }
         host.onCaptionsStateChanged();
@@ -139,6 +160,25 @@ public class VideoPlayerCaptions {
         host.onCaptionsStateChanged();
     }
 
+    /**
+     * Ngram: captions for this and the next videos, or none. They start as soon as the language is heard; its model is
+     * downloaded if it isn't here.
+     */
+    public void want(boolean on) {
+        setWanted(on);
+        asked = false;
+        if (!on) {
+            stop();
+        } else if (isAvailable()) {
+            start();
+        } else if (silent || captions == null) {
+            host.onNoSpeech();
+        } else {
+            asked = true;
+        }
+        host.onCaptionsStateChanged();
+    }
+
     private void start() {
         if (active || captions == null || !captions.isAvailable()) return;
         active = true;
@@ -147,7 +187,7 @@ public class VideoPlayerCaptions {
         engine.setPosition(host::getVideoPosition);
         engine.setLookahead(LOOKAHEAD_CHUNKS);
         final TextPaint linePaint = new TextPaint(textView.getPaint());
-        final float lineWidth = (host.getContainer().getWidth() > 0 ? host.getContainer().getWidth() : AndroidUtilities.displaySize.x) - dp(32) - textView.getPaddingLeft() - textView.getPaddingRight();
+        final float lineWidth = (host.getContainer().getWidth() > 0 ? host.getContainer().getWidth() : AndroidUtilities.displaySize.x) - 2 * dp(host.getCaptionsMargin()) - textView.getPaddingLeft() - textView.getPaddingRight();
         engine.setLine(text -> linePaint.measureText(text, 0, text.length()), lineWidth * .96f);
         toast = new CaptionsDownloadToast(textView.getContext(), host.getContainer(), host.getResourcesProvider(), engine.languageName(), () -> {
             // not after all: off, as if the item was pressed again
@@ -213,7 +253,7 @@ public class VideoPlayerCaptions {
 
     private void createView() {
         if (textView != null) {
-            if (textView.getParent() == null) host.getContainer().addView(textView, host.getCaptionsViewIndex(), LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 16, 0, 16, 0));
+            if (textView.getParent() == null) host.getContainer().addView(textView, host.getCaptionsViewIndex(), LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, host.getCaptionsMargin(), 0, host.getCaptionsMargin(), 0));
             return;
         }
         // a story's captions' own text view: its frame behind the lines, the word being said highlighted
@@ -240,7 +280,7 @@ public class VideoPlayerCaptions {
         textView.setTallFrame(true);
         textView.setAlpha(0f);
         textView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        host.getContainer().addView(textView, host.getCaptionsViewIndex(), LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 16, 0, 16, 0));
+        host.getContainer().addView(textView, host.getCaptionsViewIndex(), LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL, host.getCaptionsMargin(), 0, host.getCaptionsMargin(), 0));
     }
 
     /** The caption of the video's moment (asking for it to be made, if it isn't yet), in its place. */
@@ -258,12 +298,19 @@ public class VideoPlayerCaptions {
             }
         }
         final boolean show = now != null && !TextUtils.isEmpty(now.text);
+        final boolean translate = host.canTranslateCaptions();
+        if (translate) {
+            org.ngram.voice.CaptionWords.ahead(segments, ms);
+            if (org.ngram.voice.CaptionWords.tells()) host.onNoTranslation();
+        }
         if (show) {
-            if (now != current || !TextUtils.equals(now.text, textView.getText())) {
+            final CharSequence meant = translate ? org.ngram.voice.CaptionWords.of(now) : null;
+            final CharSequence line = meant != null ? meant : now.text;
+            if (now != current || !TextUtils.equals(line, textView.getText())) {
                 current = now;
-                textView.setText(now.text);
+                textView.setText(line);
             }
-            textView.setSpokenWords(now.words);
+            textView.setSpokenWords(meant != null ? null : now.words);
             textView.setSpokenTime(ms);
         }
         if (show != shown) {

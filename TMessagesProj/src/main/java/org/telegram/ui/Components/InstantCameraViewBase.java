@@ -123,6 +123,10 @@ public abstract class InstantCameraViewBase extends FrameLayout {
     /** Applies the bottom inset used by the host layout. */
     public abstract void setInternalPadding(int padding);
 
+    /** What is taken above the round picture: the text that is read out while recording. */
+    public void setTopSpace(int space) {
+    }
+
     public void setFrontface(boolean frontface) {
     }
 

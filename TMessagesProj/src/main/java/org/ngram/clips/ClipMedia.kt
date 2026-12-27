@@ -12,6 +12,7 @@ import android.view.TextureView
 import android.view.View
 import android.widget.FrameLayout
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLoader
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.ImageLocation
@@ -20,6 +21,8 @@ import org.telegram.tgnet.TLRPC
 import org.telegram.ui.Components.BackupImageView
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.VideoPlayer
+import org.telegram.ui.Stories.recorder.StoryCaptions
+import java.io.File
 
 /** One video or photo over its own blurred copy. */
 @SuppressLint("ViewConstructor")
@@ -57,9 +60,61 @@ class ClipMedia(context: Context, private val account: Int) : FrameLayout(contex
 
     val isVideo get() = message?.isVideo == true
 
+    /** Wider than high: worth laying on its side. */
+    val isWide get() = mediaWidth > mediaHeight * 1.2f
+
+    /** The picture lies on its side and takes the whole screen. */
+    var turned = false
+        set(value) {
+            if (field == value) return
+            field = value
+            place(true)
+        }
+    private var zoom = 1f
+    private var zoomX = 0f
+    private var zoomY = 0f
+
+    /** Under two fingers that began at [x], [y] and have moved by [dx], [dy]. */
+    fun zoom(scale: Float, dx: Float, dy: Float, x: Float, y: Float) {
+        zoom = scale
+        zoomX = (x - width / 2f) * (1 - scale) + dx
+        zoomY = (y - height / 2f) * (1 - scale) + dy
+        place(false)
+    }
+
+    fun unzoom() {
+        zoom = 1f
+        zoomX = 0f
+        zoomY = 0f
+        place(true)
+    }
+
+    private fun place(smooth: Boolean) {
+        var scale = zoom
+        if (turned && cover.width > 0 && cover.height > 0) scale *= minOf(height / cover.width.toFloat(), width / cover.height.toFloat())
+        val angle = if (turned) 90f else 0f
+        for (view in arrayOf<View>(cover, video)) {
+            // the cover may be fading out: only its place is animated here
+            if (smooth && isAttachedToWindow) {
+                view.animate().rotation(angle).scaleX(scale).scaleY(scale).translationX(zoomX).translationY(zoomY).setDuration(220).start()
+            } else {
+                view.animate().rotation(angle).scaleX(scale).scaleY(scale).translationX(zoomX).translationY(zoomY).setDuration(0).start()
+            }
+        }
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (turned && changed) place(false)
+    }
+
+    /** What is on the screen now, or null when there is no picture yet. */
+    fun frame(): android.graphics.Bitmap? = if (video.isAvailable && mediaWidth > 0) video.getBitmap(mediaWidth, mediaHeight) else null
+
     fun bind(new: MessageObject) {
         if (message === new) return
         release()
+        turned = false
         message = new
         val sizes: ArrayList<TLRPC.PhotoSize>?
         val full: ImageLocation?
@@ -117,6 +172,8 @@ class ClipMedia(context: Context, private val account: Int) : FrameLayout(contex
         player?.let {
             it.setMute(ClipsConfig.muted)
             it.setLooping(ended == null)
+            // it has stopped at the end
+            if (it.duration > 0 && it.currentPosition >= it.duration - 100) it.seekTo(0)
             it.play()
             return
         }
@@ -151,11 +208,37 @@ class ClipMedia(context: Context, private val account: Int) : FrameLayout(contex
             val reference = FileLoader.getInstance(account).getFileReference(clip)
             val all = VideoPlayer.getQualities(account, document, clip.messageOwner.media?.alt_documents, reference, false)
             qualities = all
-            if (all.size > 1) new.preparePlayer(all, null) else new.preparePlayer(VideoPlayer.VideoUri.getUri(account, document, reference), "other")
+            // the smallest picture that is still clear on a phone
+            val wifi = ApplicationLoader.isConnectedToWiFi()
+            val asked = when {
+                ClipsConfig.saver && !wifi || ClipsConfig.quality == 2 -> all.filter { minOf(it.width, it.height) >= 360 }.minByOrNull { minOf(it.width, it.height) }
+                ClipsConfig.quality == 1 -> all.maxByOrNull { minOf(it.width, it.height) }
+                else -> null
+            }
+            if (all.size > 1) new.preparePlayer(all, asked) else new.preparePlayer(VideoPlayer.VideoUri.getUri(account, document, reference), "other")
             if (speed != 1f) new.setPlaybackSpeed(speed)
             new.setPlayWhenReady(true)
         } catch (e: Exception) {
             FileLog.e(e)
+        }
+    }
+
+    /** Where the speech is heard for the captions: the lightest of the qualities, so that little is downloaded for it. */
+    fun sound(): StoryCaptions.Source? {
+        val clip = message?.takeIf { it.isVideo } ?: return null
+        return try {
+            val light = qualities?.flatMap { it.uris }?.filter { it.uri != null && (it.document?.size ?: 0) > 0 }?.minByOrNull { it.document.size }
+            val size = light?.document?.size ?: clip.document.size
+            val uri = light?.uri ?: VideoPlayer.VideoUri.getUri(account, clip.document, FileLoader.getInstance(account).getFileReference(clip))
+            when (uri.scheme) {
+                "tg" -> StoryCaptions.fromStream(uri)
+                // a file with holes reads as silence
+                "file" -> uri.path?.let(::File)?.takeIf { it.length() >= size }?.let(StoryCaptions::fromFile)
+                else -> null
+            }
+        } catch (e: Exception) {
+            FileLog.e(e)
+            null
         }
     }
 
@@ -182,6 +265,9 @@ class SeekLine(context: Context, private val seeking: (Boolean) -> Unit) : View(
             field = value
             invalidate()
         }
+    /** A part that is played again and again, in milliseconds; below zero is not set. */
+    var from = -1L
+    var to = -1L
     private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
     private val text = android.text.TextPaint(android.text.TextPaint.ANTI_ALIAS_FLAG).apply {
         color = -1
@@ -201,6 +287,7 @@ class SeekLine(context: Context, private val seeking: (Boolean) -> Unit) : View(
             postInvalidateDelayed(200)
             return
         }
+        if (!ClipsConfig.progress && !dragging && grown == 0f && from < 0) return
         val part = if (dragging) at else (video.currentPosition / duration.toFloat()).coerceIn(0f, 1f)
         val target = if (dragging) 1f else 0f
         if (grown != target) grown = if (target > grown) minOf(1f, grown + .15f) else maxOf(0f, grown - .1f)
@@ -213,6 +300,9 @@ class SeekLine(context: Context, private val seeking: (Boolean) -> Unit) : View(
         paint.color = if (dragging) -1 else 0xD9FFFFFF.toInt()
         val x = left + (right - left) * part
         canvas.drawRoundRect(left, y - thick / 2, x, y + thick / 2, thick, thick, paint)
+        paint.color = 0xFFFFD54F.toInt()
+        for (mark in longArrayOf(from, to)) if (mark >= 0) canvas.drawCircle(left + (right - left) * (mark / duration.toFloat()).coerceIn(0f, 1f), y, AndroidUtilities.dp(4f).toFloat(), paint)
+        paint.color = -1
         if (grown > 0) {
             canvas.drawCircle(x, y, AndroidUtilities.dp(8f) * grown, paint)
             text.alpha = (255 * grown).toInt()

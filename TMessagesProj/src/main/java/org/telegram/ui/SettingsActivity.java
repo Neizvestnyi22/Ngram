@@ -856,6 +856,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         items.add(SettingCell.Factory.of(-1, 0xFF7B5CFF, 0xFF2F7BFF, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
         items.add(SettingCell.Factory.of(-2, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_features, getString(R.string.NgramFeatures)));
+        items.add(SettingCell.Factory.of(-3, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.msg_theme, getString(R.string.NgramIos)));
 
         items.add(UItem.asShadow(null));
 
@@ -990,6 +991,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case -2:
                 presentSettingFragment(new FeaturesActivity());
+                break;
+            case -3:
+                presentSettingFragment(new org.ngram.glass.IosStyleActivity());
                 break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());

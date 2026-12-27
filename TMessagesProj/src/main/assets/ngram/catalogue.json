@@ -1,0 +1,22 @@
+{
+  "tags": {
+    "TECH": {"en": ["tech", "gadgets", "robots"], "ru": ["технологии", "гаджеты", "роботы"], "uk": ["технології", "гаджети", "роботи"]}
+  },
+  "channels": [
+    {"name": "telegram", "topics": ["TECH"], "languages": ["en"]},
+    {"name": "durov", "topics": ["TECH"], "languages": ["en"]},
+    {"name": "TelegramTips", "topics": ["TECH"], "languages": ["en"]}
+  ],
+  "collections": [
+    {"id": "telegram", "title": {"en": "Telegram itself", "ru": "Сам Telegram", "uk": "Сам Telegram", "be": "Сам Telegram", "de": "Telegram selbst", "es": "El propio Telegram", "fr": "Telegram lui-même", "it": "Telegram stesso", "pl": "Sam Telegram", "nl": "Telegram zelf", "pt": "O próprio Telegram", "tr": "Telegram’ın kendisi", "ko": "텔레그램 공식", "zh": "Telegram 官方", "ar": "تيليجرام نفسه"}, "channels": ["telegram", "durov", "TelegramTips"]}
+  ],
+  "packs": [
+    {"id": "betting", "title": {"en": "Betting and casinos", "ru": "Ставки и казино", "uk": "Ставки й казино", "be": "Стаўкі і казіно", "de": "Wetten und Casinos", "es": "Apuestas y casinos", "fr": "Paris et casinos", "it": "Scommesse e casinò", "pl": "Zakłady i kasyna", "nl": "Gokken en casino’s", "pt": "Apostas e cassinos", "tr": "Bahis ve kumarhane", "ko": "베팅과 카지노", "zh": "博彩与赌场", "ar": "المراهنات والكازينو"}, "words": ["casino", "betting", "jackpot", "free spins", "promo code bet", "казино", "букмекер", "ставки на спорт", "фриспин", "джекпот", "букмекерск", "ставка на матч", "1xbet", "1win", "вулкан казино"]},
+    {"id": "easymoney", "title": {"en": "“Easy money” offers", "ru": "«Лёгкий заработок»", "uk": "«Легкий заробіток»", "be": "«Лёгкі заробак»", "de": "„Schnelles Geld“", "es": "«Dinero fácil»", "fr": "« Argent facile »", "it": "«Soldi facili»", "pl": "„Łatwe pieniądze”", "nl": "‘Snel geld’", "pt": "“Dinheiro fácil”", "tr": "“Kolay para” teklifleri", "ko": "‘쉬운 돈벌이’ 제안", "zh": "“轻松赚钱”广告", "ar": "عروض «المال السهل»"}, "words": ["passive income", "earn from home", "easy money", "get rich", "work from home $", "пассивный доход", "лёгкий заработок", "легкий заработок", "заработок без вложений", "доход от", "заработок в интернете", "пасивний дохід", "легкий заробіток"]},
+    {"id": "spoilers", "title": {"en": "Film and series spoilers", "ru": "Спойлеры", "uk": "Спойлери до фільмів і серіалів", "be": "Спойлеры да фільмаў і серыялаў", "de": "Film- und Serienspoiler", "es": "Spoilers de películas y series", "fr": "Spoilers de films et séries", "it": "Spoiler di film e serie", "pl": "Spoilery filmów i seriali", "nl": "Spoilers van films en series", "pt": "Spoilers de filmes e séries", "tr": "Film ve dizi spoiler’ları", "ko": "영화·드라마 스포일러", "zh": "影视剧透", "ar": "حرق الأفلام والمسلسلات"}, "words": ["spoiler", "ending explained", "спойлер", "концовка объясн", "чем закончился", "спойлери", "кінцівка"]},
+    {"id": "horoscope", "title": {"en": "Horoscopes and fortune telling", "ru": "Гороскопы и гадания", "uk": "Гороскопи й ворожіння", "be": "Гараскопы і варожбы", "de": "Horoskope und Wahrsagen", "es": "Horóscopos y adivinación", "fr": "Horoscopes et voyance", "it": "Oroscopi e divinazione", "pl": "Horoskopy i wróżby", "nl": "Horoscopen en waarzeggerij", "pt": "Horóscopos e adivinhação", "tr": "Burçlar ve fal", "ko": "운세와 점", "zh": "星座与占卜", "ar": "الأبراج وقراءة الطالع"}, "words": ["horoscope", "tarot", "astrolog", "zodiac", "гороскоп", "расклад таро", "таролог", "астролог", "знаки зодиака", "ворожіння", "знаки зодіаку"]},
+    {"id": "giveaways", "title": {"en": "Giveaways", "ru": "Розыгрыши", "uk": "Розіграші", "be": "Розыгрышы", "de": "Verlosungen", "es": "Sorteos", "fr": "Concours", "it": "Estrazioni a premi", "pl": "Rozdania", "nl": "Winacties", "pt": "Sorteios", "tr": "Çekilişler", "ko": "경품 추첨", "zh": "抽奖活动", "ar": "السحوبات والجوائز"}, "words": ["giveaway", "prize draw", "розыгрыш", "разыгрываем", "розіграш", "розігруємо"]}
+  ],
+  "blocked": [],
+  "recipe": {"taste": 1, "fresh": 1, "popular": 1, "variety": 1, "explore": 1}
+}

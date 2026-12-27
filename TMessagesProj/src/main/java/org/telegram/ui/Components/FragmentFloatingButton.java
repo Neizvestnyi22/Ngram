@@ -19,6 +19,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RawRes;
 
+import org.ngram.glass.LiquidPress;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.utils.ViewOutlineProviderImpl;
 
@@ -73,7 +74,10 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
         addView(progressView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         setAnimatedVisibility(progressView, 0);
 
-        ScaleStateListAnimator.apply(this);
+        liquidPress = LiquidPress.of(this);
+        if (liquidPress == null) {
+            ScaleStateListAnimator.apply(this);
+        }
         if (!isSubButton) {
             setOutlineProvider(
                     ExteraConfig.getSquareFab()
@@ -92,6 +96,16 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
         }
 
         updateColors();
+    }
+
+    private LiquidPress liquidPress; // Ngram: glass under a finger
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (liquidPress != null) {
+            liquidPress.touch(ev, getWidth(), getHeight());
+        }
+        return super.dispatchTouchEvent(ev);
     }
 
     public void setProgressVisible(boolean visible, boolean animated) {

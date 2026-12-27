@@ -216,6 +216,7 @@ public class MessageObject {
     public CharSequence quizExplanation;
     public CharSequence youtubeDescription;
     public MessageObject replyMessageObject;
+    public MessageObject ngramOriginal; // the photo that this card stands for, see org.ngram.unwrap.Unwrap
     public int type = 1000;
     public long reactionsLastCheckTime;
     public long extendedMediaLastCheckTime;

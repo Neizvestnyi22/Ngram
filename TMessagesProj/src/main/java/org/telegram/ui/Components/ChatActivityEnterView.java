@@ -4135,7 +4135,8 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         };
         frameLayout.setClipChildren(false);
-        textFieldContainer.addView(frameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 0, 0, DEFAULT_HEIGHT, 0));
+        iosField = org.ngram.glass.IosStyle.roundField() && fragment != null && isChat;
+        textFieldContainer.addView(frameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, iosField ? IOS_SIDE : 0, 0, iosField ? IOS_SIDE : DEFAULT_HEIGHT, 0));
 
         emojiButton = new ChatActivityEnterViewAnimatedIconView(context, 32, ChatInputIconUiHelper.getStaticIcons()) {
             @Override
@@ -4318,12 +4319,13 @@ public class ChatActivityEnterView extends FrameLayout implements
             attachButton = new ImageView(context) {
                 @Override
                 public boolean dispatchTouchEvent(MotionEvent event) {
-                    if (getAlpha() < 0.5f || dictationButtonsHidden > 0f) return false;
+                    if (iosField || getAlpha() < 0.5f || dictationButtonsHidden > 0f) return false;
                     return super.dispatchTouchEvent(event);
                 }
 
                 @Override
                 public void draw(@NonNull Canvas canvas) {
+                    if (iosField) return; // the clip at the left is another view
                     // [DICTATION] hidden under the dictation controls whatever the composer's own attach animations
                     // (a transition resetting its alpha showed it over the ■ / send button while listening)
                     if (dictationButtonsHidden >= 1f) return;
@@ -4358,6 +4360,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                         && (adjustPanLayoutHelper == null || !adjustPanLayoutHelper.animationInProgress()) && parentFragment.canShowQuickAttach());
             }
             attachButton.setContentDescription(getString(R.string.AccDescrAttachButton));
+            if (iosField) {
+                createIosClip();
+            }
             updateFieldRight(1);
         }
 
@@ -4375,7 +4380,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         aiButton.setScaleType(ImageView.ScaleType.CENTER);
         ThemeBind.colorFilter(aiButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
         ThemeBind.selectorBackground(aiButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_CIRCLE_20DP, dp(16)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        textFieldContainer.addView(aiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | Gravity.LEFT, 0, 1, 0, 0));
+        textFieldContainer.addView(aiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | (iosField ? Gravity.RIGHT : Gravity.LEFT), 0, iosField ? DEFAULT_HEIGHT - 3 : 1, iosField ? IOS_SIDE : 0, 0));
         aiButton.setContentDescription(getString(R.string.AIEditor));
         ScaleStateListAnimator.apply(aiButton);
         aiButton.setOnClickListener(v -> openAiEditor());
@@ -4389,7 +4394,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         richButton.setScaleType(ImageView.ScaleType.CENTER);
         ThemeBind.colorFilter(richButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
         ThemeBind.selectorBackground(richButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_CIRCLE_20DP, dp(16)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        textFieldContainer.addView(richButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | Gravity.RIGHT, 0, 1, 0, 0));
+        textFieldContainer.addView(richButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | Gravity.RIGHT, 0, 1, iosField ? IOS_SIDE : 0, 0));
         richButton.setContentDescription(getString(R.string.ArticleEditor));
         ScaleStateListAnimator.apply(richButton);
         richButton.setOnClickListener(v -> openRichEditor());
@@ -5266,7 +5271,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         scheduledButton.setContentDescription(getString(R.string.ScheduledMessages));
         scheduledButton.setScaleType(ImageView.ScaleType.CENTER);
         ThemeBind.selectorBackground(scheduledButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        messageEditTextContainer.addView(scheduledButton, 2, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT));
+        messageEditTextContainer.addView(scheduledButton, 2, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, iosField ? DEFAULT_HEIGHT : 0, 0));
         scheduledButton.setOnClickListener(v -> {
             if (delegate != null) {
                 delegate.openScheduledMessages();
@@ -5358,7 +5363,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         ThemeBind.selectorBackground(suggestButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
         if (isLiveComment) {
             suggestButton.setTranslationX(dp(42));
-            textFieldContainer.addView(suggestButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 6 + DEFAULT_HEIGHT, 0));
+            textFieldContainer.addView(suggestButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, iosField ? IOS_SIDE + DEFAULT_HEIGHT : 6 + DEFAULT_HEIGHT, 0));
         } else {
             attachLayout.addView(suggestButton, 0, LayoutHelper.createLinear(DEFAULT_HEIGHT, DEFAULT_HEIGHT));
         }
@@ -8215,6 +8220,15 @@ public class ChatActivityEnterView extends FrameLayout implements
                 }
             });
         }
+        if (canStartPrompter()) {
+            options.add(R.drawable.input_video, getString(R.string.NgramPrompter), () -> {
+                if (messageSendPreview != null) {
+                    messageSendPreview.dismiss(false);
+                    messageSendPreview = null;
+                }
+                AndroidUtilities.runOnUIThread(this::startPrompter, 180);
+            });
+        }
         options.setupSelectors();
         if (sendWhenOnlineButton != null) {
             TLRPC.User user = parentFragment == null ? null : parentFragment.getCurrentUser();
@@ -9393,6 +9407,11 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private boolean shownAiButton;
     private void showAiButton(boolean show_) {
+        if (iosField && (messageEditText == null || messageEditText.getLineCount() < 6)) {
+            // Ngram: it stands between the two other buttons of the field, there must be room for the three
+            show_ = false;
+            if (!shownAiButton) return;
+        }
         final boolean show = ExteraConfig.getTelegramAiEditor() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()); // [DICTATION] the styles island replaces it
 
         if (shownAiButton == show) return;
@@ -9428,7 +9447,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 aiHint.setMultilineText(true);
                 aiHint.setText(getString(R.string.AIEditorHint));
                 setHintGlass(aiHint);
-                aiHint.setJointPx(0f, aiButton.getWidth() / 2f + dp(4));
+                aiHint.setJointPx(iosField ? 1f : 0f, iosField ? -dp(IOS_SIDE + DEFAULT_HEIGHT / 2f) : aiButton.getWidth() / 2f + dp(4));
                 addView(aiHint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 200, Gravity.TOP, 0, -200 + 4, 0, 0));
                 aiHint.setOnHiddenListener(() -> removeView(thisHint));
                 aiHint.setDuration(4000L);
@@ -13951,9 +13970,125 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
     }
 
+    // Ngram: the field of iOS. The clip is at the left on its own glass, the smiley is in the field where the clip was
+    private static final int IOS_SIDE = DEFAULT_HEIGHT + 6;
+    private final boolean iosField;
+    private ImageView iosClip;
+
+    public boolean isIosField() {
+        return iosField;
+    }
+
+    private void createIosClip() {
+        iosClip = new ImageView(getContext()) {
+            @Override
+            public boolean dispatchTouchEvent(MotionEvent event) {
+                if (getAlpha() < 0.5f) return false;
+                return super.dispatchTouchEvent(event);
+            }
+        };
+        iosClip.setScaleType(ImageView.ScaleType.CENTER);
+        ThemeBind.colorFilter(iosClip, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
+        iosClip.setImageResource(R.drawable.msg_input_attach2);
+        iosClip.setContentDescription(getString(R.string.AccDescrAttachButton));
+        iosClip.setOnClickListener(v -> attachButton.callOnClick());
+        if (parentFragment != null) {
+            iosClip.setOnLongClickListener(v -> parentFragment.getChatActivityEnterView() == this && attachLayoutPaddingAlpha != 0f
+                    && (adjustPanLayoutHelper == null || !adjustPanLayoutHelper.animationInProgress()) && parentFragment.showQuickAttach(v));
+        }
+        ScaleStateListAnimator.apply(iosClip);
+        textFieldContainer.addView(iosClip, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT));
+    }
+
+    private boolean iosClipApart() {
+        return iosClip != null && !isRecordingAudioVideo() && audioToSend == null && videoToSendMessageObject == null
+            && (recordedAudioPanel == null || recordedAudioPanel.getVisibility() != VISIBLE)
+            && (botWebViewButton == null || botWebViewButton.getVisibility() != VISIBLE)
+            && dictationButtonsHidden == 0f
+            && (editingMessageObject == null || attachButtonAlpha > 0f);
+    }
+
+    private int iosRightWidth() {
+        int width = Math.max(dp(DEFAULT_HEIGHT), sendButton == null ? 0 : sendButton.width(dp(DEFAULT_HEIGHT)));
+        if (doneButton != null && doneButton.getVisibility() == VISIBLE) {
+            width = Math.max(width, doneButton.width(dp(DEFAULT_HEIGHT)));
+        }
+        return width;
+    }
+
+    public final org.ngram.glass.FieldGlass.Field iosGlass = new org.ngram.glass.FieldGlass.Field() {
+        private boolean apart = true;
+        private int right;
+
+        @Override
+        public float shownPart() {
+            return getVisibility() == VISIBLE ? getAlpha() : 0f;
+        }
+
+        @Override
+        public boolean clipApart() {
+            return iosClipApart();
+        }
+
+        @Override
+        public int rightWidth() {
+            return iosRightWidth();
+        }
+
+        @Override
+        public void onApart(float clip) {
+            if (iosClip != null) {
+                iosClip.setAlpha(clip);
+                iosClip.setTranslationX((1f - clip) * dp(24));
+            }
+            final boolean nowApart = iosClipApart();
+            final int nowRight = iosRightWidth();
+            if (apart != nowApart || right != nowRight) {
+                apart = nowApart;
+                right = nowRight;
+                requestLayout();
+            }
+        }
+    };
+
+    private void layoutIosField() {
+        final int left = iosClipApart() ? dp(IOS_SIDE) : 0;
+        final int right = iosRightWidth() + dp(IOS_SIDE - DEFAULT_HEIGHT);
+        for (View view : new View[] {messageEditTextContainer, topView}) {
+            if (view != null && view.getLayoutParams() instanceof MarginLayoutParams) {
+                final MarginLayoutParams params = (MarginLayoutParams) view.getLayoutParams();
+                params.leftMargin = left;
+                params.rightMargin = right;
+            }
+        }
+        final FrameLayout.LayoutParams smiley = (FrameLayout.LayoutParams) emojiButton.getLayoutParams();
+        smiley.gravity = Gravity.BOTTOM | Gravity.RIGHT;
+        smiley.leftMargin = 0;
+        smiley.rightMargin = dp(SIDE_MARGIN);
+        if (deleteRichDraftButton != null) {
+            final FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) deleteRichDraftButton.getLayoutParams();
+            params.gravity = Gravity.BOTTOM | Gravity.RIGHT;
+            params.leftMargin = 0;
+            params.rightMargin = dp(SIDE_MARGIN);
+        }
+        if (messageEditText != null) {
+            ((MarginLayoutParams) messageEditText.getLayoutParams()).leftMargin -= dp(DEFAULT_HEIGHT - 10);
+        }
+        if (richDraftPreview != null) {
+            ((MarginLayoutParams) richDraftPreview.getLayoutParams()).leftMargin -= dp(DEFAULT_HEIGHT - 10);
+        }
+    }
+
+    /** The smiley moves aside for the picture of the sender only when it is next to it. */
+    private void moveSmiley(float x) {
+        if (!iosField) {
+            emojiButton.setTranslationX(x);
+        }
+    }
+
     private int lastAttachVisible;
     private void updateFieldRight(int attachVisible) {
-        int baseMargin = dp(SIDE_MARGIN + 2);
+        int baseMargin = dp(iosField ? DEFAULT_HEIGHT + SIDE_MARGIN + 2 : SIDE_MARGIN + 2);
         int oneButtonMargin = dp(DEFAULT_HEIGHT + SIDE_MARGIN + 2);
         int twoButtonsMargin = dp(DEFAULT_HEIGHT * 2 + SIDE_MARGIN + 2);
         int threeButtonsMargin = dp(DEFAULT_HEIGHT * 3 + SIDE_MARGIN + 2);
@@ -13980,7 +14115,7 @@ public class ChatActivityEnterView extends FrameLayout implements
             }
         } else {
             if (scheduledButton != null && scheduledButton.getTag() != null) {
-                layoutParams.rightMargin = oneButtonMargin;
+                layoutParams.rightMargin = iosField ? twoButtonsMargin : oneButtonMargin;
             } else {
                 layoutParams.rightMargin = baseMargin;
             }
@@ -13988,8 +14123,10 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (dictHold() && recordingAudioVideo) {
             layoutParams.rightMargin = dictCircleMargin(); // [DICT-VOICE] the text stops before the send circle (paused too)
         }
-        layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)));
-        if (doneButton != null && doneButton.getVisibility() == VISIBLE) {
+        if (!iosField) {
+            layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)));
+        }
+        if (!iosField && doneButton != null && doneButton.getVisibility() == VISIBLE) {
             layoutParams.rightMargin = Math.max(layoutParams.rightMargin, Math.max(0, doneButton.width() - dp(DEFAULT_HEIGHT)));
         }
         if (oldRightMargin != layoutParams.rightMargin) {
@@ -13997,7 +14134,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         }
         if (recordedAudioPanel != null) {
             FrameLayout.LayoutParams layoutParams2 = (FrameLayout.LayoutParams) recordedAudioPanel.getLayoutParams();
-            layoutParams2.rightMargin = editingMessageObject == null ? Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)) : 0;
+            layoutParams2.rightMargin = editingMessageObject == null && !iosField ? Math.max(0, sendButton.width() - dp(DEFAULT_HEIGHT)) : 0;
             recordedAudioPanel.setLayoutParams(layoutParams2);
         }
     }
@@ -14019,7 +14156,79 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private int lastRecordState;
 
+    // the text goes up under the camera while a round video is recorded, see org.ngram.prompter.Prompter
+    private org.ngram.prompter.Prompter prompter;
+    private CharSequence prompterText;
+
+    private boolean canStartPrompter() {
+        if (!org.ngram.features.Features.on(org.ngram.features.Feature.PROMPTER) || parentActivity == null || parentFragment == null || isInScheduleMode()) return false;
+        if (recordingAudioVideo || audioToSend != null || videoToSendMessageObject != null || editingMessageObject != null || !hasRecordVideo || !sendRoundEnabled) return false;
+        final CharSequence text = getFieldText();
+        return text != null && !TextUtils.isEmpty(text.toString().trim());
+    }
+
+    private void startPrompter() {
+        if (!canStartPrompter() || delegate == null || destroyed) return;
+        final CharSequence text = getFieldText();
+        final boolean camera = parentActivity.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
+        final boolean microphone = parentActivity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+        if (!camera || !microphone) {
+            // the text stays in the field: the next time everything is ready
+            parentActivity.requestPermissions(camera ? new String[]{Manifest.permission.RECORD_AUDIO} : microphone ? new String[]{Manifest.permission.CAMERA} : new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA}, BasePermissionsActivity.REQUEST_CODE_VIDEO_MESSAGE);
+            return;
+        }
+        prompterText = text;
+        closeKeyboard();
+        setFieldText("", false);
+        setRecordVideoButtonVisible(true, false);
+        AndroidUtilities.runOnUIThread(() -> {
+            if (prompterText == null) return;
+            if (destroyed || recordingAudioVideo) {
+                endPrompter(true);
+                return;
+            }
+            prompter = org.ngram.prompter.Prompter.show(parentActivity, prompterText.toString());
+            if (prompter != null && parentFragment.instantCameraView != null) parentFragment.instantCameraView.setTopSpace(prompter.getSpace());
+            delegate.onPreAudioVideoRecord();
+            calledRecordRunnable = true;
+            recordingAudioVideo = true;
+            delegate.needStartRecordVideo(0, true, 0, 0, 0, 0, 0);
+            if (prompter != null && parentFragment.instantCameraView != null) parentFragment.instantCameraView.setTopSpace(prompter.getSpace());
+            updateRecordInterface(RECORD_STATE_ENTER, true);
+            if (recordTimerView != null) recordTimerView.reset();
+            sendButtonVisible = true;
+            startLockTransition();
+        }, 260);
+    }
+
+    private void prompterOnRecordState(int state) {
+        if (prompterText == null) return;
+        if (state == RECORD_STATE_ENTER) {
+            if (prompter != null) prompter.open();
+        } else if (state == RECORD_STATE_PREPARING) {
+            if (prompter != null) prompter.fold(null);
+        } else {
+            endPrompter(state != RECORD_STATE_SENDING);
+        }
+    }
+
+    /** Not sent: the text comes back, unless something else has been typed. */
+    private void endPrompter(boolean giveBack) {
+        final CharSequence text = prompterText;
+        prompterText = null;
+        if (prompter != null) {
+            prompter.close();
+            prompter = null;
+        }
+        if (parentFragment != null && parentFragment.instantCameraView != null) {
+            final InstantCameraViewBase view = parentFragment.instantCameraView;
+            AndroidUtilities.runOnUIThread(() -> view.setTopSpace(0), 400);
+        }
+        if (giveBack && text != null && !hasText()) setFieldText(text, false);
+    }
+
     protected void updateRecordInterface(int recordState, boolean animated) {
+        prompterOnRecordState(recordState);
         sendAppearSuppressUntil = SystemClock.uptimeMillis() + 1500; // [DICTATION]
         voiceLiveOnRecordState(recordState); // [VOICE-LIVE]
         if (moveToSendStateRunnable != null) {
@@ -16018,7 +16227,8 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (messageEditText != null && hasText()) {
             return messageEditText.getText();
         }
-        return null;
+        // the text that is being read out is still a draft
+        return prompterText;
     }
 
     public CharSequence getFieldText() {
@@ -16633,7 +16843,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     final float v = (float) a.getAnimatedValue();
                     messageTextTranslationX = textDx * v;
                     updateMessageTextParams();
-                    emojiButton.setTranslationX(emojiDx * v);
+                    moveSmiley(emojiDx * v);
                 });
                 glide.addListener(new AnimatorListenerAdapter() {
                     @Override
@@ -16644,7 +16854,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 senderSelectView.setTag(glide); // a later show cancels it, as it does the stock animation
                 messageTextTranslationX = textDx;
                 updateMessageTextParams();
-                emojiButton.setTranslationX(emojiDx);
+                moveSmiley(emojiDx);
                 glide.start();
                 return true;
             }
@@ -16744,7 +16954,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     senderSelectView.setAlpha(startAlpha + (endAlpha - startAlpha) * val);
                     senderSelectView.setTranslationX(tx);
                 }
-                emojiButton.setTranslationX(tx);
+                moveSmiley(tx);
                 messageTextTranslationX = tx;
                 updateMessageTextParams();
             });
@@ -16761,7 +16971,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         senderSelectView.setTranslationX(startX);
                         tx = senderSelectView.getTranslationX();
                     }
-                    emojiButton.setTranslationX(tx);
+                    moveSmiley(tx);
                     messageTextTranslationX = tx;
                     updateMessageTextParams();
 
@@ -16776,7 +16986,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         if (senderSelectView != null) {
                             senderSelectView.setVisibility(GONE);
                         }
-                        emojiButton.setTranslationX(0);
+                        moveSmiley(0);
                         messageTextTranslationX = 0;
                         updateMessageTextParams();
                     }
@@ -16794,7 +17004,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         senderSelectView.setTranslationX(endX);
                         tx = senderSelectView.getTranslationX();
                     }
-                    emojiButton.setTranslationX(tx);
+                    moveSmiley(tx);
                     messageTextTranslationX = tx;
                     updateMessageTextParams();
                     requestLayout();
@@ -16813,7 +17023,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                 senderSelectView.setTranslationX(endX);
             }
             float translationX = isVisible ? endX : 0;
-            emojiButton.setTranslationX(translationX);
+            moveSmiley(translationX);
             messageTextTranslationX = translationX;
             updateMessageTextParams();
             if (senderSelectView != null) {
@@ -20227,6 +20437,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             if (richDraftPreview != null) {
                 ((MarginLayoutParams) richDraftPreview.getLayoutParams()).leftMargin = dp(50);
             }
+        }
+        if (iosField) {
+            layoutIosField();
         }
         updateBotCommandsMenuContainerTopPadding();
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);

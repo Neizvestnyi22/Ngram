@@ -339,9 +339,18 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         zoomSlider.setBlurBackground(factory.create(zoomSlider, colorProvider));
     }
 
+    private int topSpace;
+
+    @Override
+    public void setTopSpace(int space) {
+        if (topSpace == space) return;
+        topSpace = space;
+        setPadding(0, space, 0, getPaddingBottom());
+    }
+
     @Override
     public void setInternalPadding(int padding) {
-        setPadding(0, 0, 0, padding);
+        setPadding(0, topSpace, 0, padding);
     }
 
     @Override
@@ -732,7 +741,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        int newSize = MeasureSpec.getSize(heightMeasureSpec) - getPaddingBottom()
+        int newSize = MeasureSpec.getSize(heightMeasureSpec) - getPaddingBottom() - topSpace
                 > MeasureSpec.getSize(widthMeasureSpec) * 1.3f
                 ? AndroidUtilities.roundPlayingMessageSize
                 : AndroidUtilities.roundMessageSize;

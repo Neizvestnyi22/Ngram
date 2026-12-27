@@ -530,6 +530,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private boolean downloadsItemVisible;
     public ActionBarMenuItem searchItem;
     private ActionBarMenuItem optionsItem;
+    private ActionBarMenuItem composeItem; // Ngram: a new message from the header, as on iOS
     private ActionBarMenuItem speedItem;
     public static boolean switchingTheme;
     private ActionBarMenuItem doneItem;
@@ -1657,7 +1658,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private float getTitleAnimationPivotX() {
-        if (!ExteraConfig.getCenterTitle()) {
+        if (!org.ngram.glass.IosStyle.centered()) {
             return dp(20);
         }
         if (actionBar == null || actionBar.getTitlesContainer() == null) {
@@ -3631,6 +3632,25 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         fragmentSearchFieldWatcher.setDoNotCloseAfterFieldEmpty();
 
         if (initialDialogsType == DIALOGS_TYPE_DEFAULT) {
+            if (composesInHeader()) {
+                composeItem = menu.addItem(5, R.drawable.msg_edit);
+                composeItem.setContentDescription(getString(R.string.NewMessageTitle));
+                composeItem.setOnClickListener(v -> {
+                    if (getMessagesController().isFrozen()) {
+                        AccountFrozenAlert.show(currentAccount);
+                    } else {
+                        openWriteContacts();
+                    }
+                });
+                if (!ExteraConfig.getHideStories()) {
+                    composeItem.setOnLongClickListener(v -> {
+                        openStoriesRecorder();
+                        return true;
+                    });
+                }
+            } else {
+                composeItem = null;
+            }
             optionsItem = menu.addItem(4, R.drawable.ic_ab_other);
             optionsItem.setContentDescription(LocaleController.getString(R.string.AccDescrMoreOptions));
             optionsItem.setOpensMenuOnClick(true);
@@ -9401,8 +9421,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 && initialDialogsType == DIALOGS_TYPE_DEFAULT;
     }
 
+    private boolean composesInHeader() {
+        return initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect && searchString == null && folderId == 0 && communityId == 0 && org.ngram.glass.IosStyle.composeInHeader();
+    }
+
     private void updateFloatingButtonVisibility(boolean animated) {
-        final boolean isVisible = !(shouldHideDialogsFabBySetting() || onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
+        final boolean isVisible = !(composeItem != null || shouldHideDialogsFabBySetting() || onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
 
         if (floatingButton3 != null) {
             floatingButton3.setButtonVisible(isVisible, animated);
@@ -14662,6 +14686,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         final float drawerFactor = ExteraConfig.getNavigationDrawer() ? 0f : 1f;
         final float factor = factor1 * factor2 * factor3 * drawerFactor;
         FragmentFloatingButton.setAnimatedVisibility(optionsItem, factor);
+        if (composeItem != null) {
+            FragmentFloatingButton.setAnimatedVisibility(composeItem, factor1 * factor2 * factor3);
+        }
     }
 
     private void checkUi_itemPasscodeVisibility() {

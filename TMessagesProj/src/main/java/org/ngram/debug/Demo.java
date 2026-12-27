@@ -105,10 +105,13 @@ public final class Demo {
         if (intent != null && intent.hasExtra("glass")) {
             LiteMode.setAllFlags(intent.getBooleanExtra("glass", false) ? LiteMode.PRESET_HIGH : LiteMode.PRESET_LOW);
         }
+        if (intent != null && intent.getBooleanExtra("check", false)) {
+            new Thread(Checks::run).start();
+        }
         if (intent != null && intent.getBooleanExtra("rust", false)) {
             new Thread(RustCheck::run).start();
         }
-        for (int number = 1; number <= 5; number++) {
+        for (int number = 1; number <= 14; number++) {
             picture(number);
         }
         // the folder of the photos is known only later, and it changes once access to them is allowed
@@ -118,6 +121,9 @@ public final class Demo {
             }
             new Thread(DemoClips::prepare).start();
         }, 2500);
+        if (intent != null && intent.getBooleanExtra("story", false)) {
+            org.telegram.messenger.AndroidUtilities.runOnUIThread(DemoClips::story, 6000);
+        }
         if (config.isClientActivated()) {
             return;
         }
@@ -147,6 +153,11 @@ public final class Demo {
 
     /** Answers a request with invented data when it is one of those that fill the screens. */
     public static void answer(TLObject request, Reply reply) {
+        final TLObject stored = DemoVault.answer(request);
+        if (stored != null) {
+            reply.answer(stored);
+            return;
+        }
         if (request instanceof TLRPC.TL_messages_getDialogs) {
             final TLRPC.TL_messages_getDialogs req = (TLRPC.TL_messages_getDialogs) request;
             final boolean first = req.offset_id == 0 && req.offset_date == 0 && (req.flags & 2) == 0;
@@ -357,7 +368,9 @@ public final class Demo {
             canvas.drawPath(hills, paint);
             paint.setColor(0xFFFFFFFF);
             paint.setTextSize(96);
-            if (number >= 20) {
+            if (number >= 11 && number <= 14) {
+                screenshot(canvas, w, h, number);
+            } else if (number >= 20) {
                 // something to recognise: the topic of a post without words is told by its picture
                 paint.setTextSize(w * 0.8f);
                 canvas.drawText(new String[]{"\uD83D\uDC08", "\uD83C\uDF55", "\uD83D\uDE97", "\uD83D\uDC36"}[number % 4], w * 0.06f, h * 0.65f, paint);
@@ -387,6 +400,25 @@ public final class Demo {
         return media;
     }
 
+    /** Pictures with something to unwrap: a network, a wallet, a place and a number. */
+    private static void screenshot(Canvas canvas, int w, int h, int number) {
+        final String[][] texts = {
+                {"Welcome!", "Wi-Fi: Luna Guest", "Password: sunny-day-42", "Ask us for more coffee"},
+                {"Receive TON", "Your address:", "EQAAAAAAAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAAAAAAM9c"},
+                {"CAFE LUNA", "221 Baker Street, London", "Open until 22:00", "4.8 stars, 312 reviews"},
+                {"Delivery", "+44 20 7946 0958", "Today 12:00 - 14:00", "Order 4512"},
+        };
+        canvas.drawColor(0xFFF4F5F7);
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        for (int i = 0; i < 4; i++) {
+            paint.setColor(0xFFFFFFFF);
+            canvas.drawRoundRect(60, h * (0.1f + 0.21f * i), w - 60, h * (0.27f + 0.21f * i), 40, 40, paint);
+            paint.setColor(i == 0 ? 0xFF101418 : 0xFF39424C);
+            paint.setTextSize(i == 0 ? 76 : 54);
+            canvas.drawText(texts[number - 11][i], 110, h * (0.205f + 0.21f * i), paint);
+        }
+    }
+
     private static Line l(long from, String text) {
         return new Line(from, text);
     }
@@ -405,6 +437,9 @@ public final class Demo {
                 photo(ALICE, "", 4, 77),
                 photo(ALICE, "Наши выходные", 5, 77),
                 photo(ALICE, "\u200B🔥", 4, 0),
+                photo(ALICE, "", 11, 0),
+                photo(ALICE, "", 12, 0),
+                photo(ALICE, "", 13, 0),
                 l(0, "Красиво! Где это?"),
                 l(ALICE, "В Карпатах. Поедем в марте?"),
                 l(ALICE, "Поезд в 18:40, билет стоит 450 грн"),

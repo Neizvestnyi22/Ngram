@@ -59,6 +59,8 @@ import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.utils.ui.ActionBarTitleCollapseHelper;
 import com.exteragram.messenger.utils.ui.ChatHeaderUiHelper;
 
+import org.ngram.glass.IosStyle;
+import org.ngram.glass.LiquidPress;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
@@ -689,7 +691,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             canvas.save();
             canvas.clipRect(0, -getTranslationY() + (occupyStatusBar ? getStatusBarInset() : 0), getMeasuredWidth(), getMeasuredHeight());
         }
+        final int liquid = child == backButtonImageView ? LIQUID_BACK : child == menu ? LIQUID_MENU : child == chatAvatarContainer ? LIQUID_TITLE : LIQUID_NONE;
+        final boolean shaped = shapeLiquid(canvas, liquid);
         boolean result = super.drawChild(canvas, child, drawingTime);
+        if (shaped) {
+            canvas.restore();
+        }
         if (supportsHolidayImage && !titleOverlayShown && !LocaleController.isRTL && (child == titleTextView[0] || child == titleTextView[1] || child == titlesContainer && useContainerForTitles)) {
             Drawable drawable = Theme.getCurrentHolidayDrawable();
             if (drawable != null) {
@@ -820,7 +827,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     private boolean isCenterTitle;
 
     private boolean shouldCenterTitle() {
-        return !forceDisableCenterTitle && (isCenterTitle || centerTitleAndGlass || ExteraConfig.getCenterTitle());
+        return !forceDisableCenterTitle && (isCenterTitle || centerTitleAndGlass || org.ngram.glass.IosStyle.centered());
     }
 
     private int getTitleGravity() {
@@ -2494,7 +2501,65 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             }
         }
 
+        touchLiquid(ev);
         return super.dispatchTouchEvent(ev);
+    }
+
+    // Ngram: the pieces of glass of the header swell and stretch under a finger, with what lies on them
+    private static final int LIQUID_NONE = 0, LIQUID_BACK = 1, LIQUID_TITLE = 2, LIQUID_MENU = 3;
+    private LiquidPress liquidPress;
+    private int liquidPart;
+    private final android.graphics.Matrix liquidMatrix = new android.graphics.Matrix();
+    private final RectF liquidBounds = new RectF();
+
+    private void touchLiquid(MotionEvent ev) {
+        if (!glassMode) {
+            return;
+        }
+        if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            final int x = (int) ev.getX(), y = (int) ev.getY();
+            final boolean hasBack = glassDrawableBack != null && backButtonImageView != null && backButtonImageView.getVisibility() == VISIBLE;
+            final Drawable glass;
+            if (hasBack && glassDrawableBack.getBounds().contains(x, y)) {
+                liquidPart = LIQUID_BACK;
+                glass = glassDrawableBack;
+            } else if (glassDrawableMenu != null && glassDrawableMenu.getAlpha() > 0 && glassDrawableMenu.getBounds().contains(x, y)) {
+                liquidPart = LIQUID_MENU;
+                glass = glassDrawableMenu;
+            } else if (chatAvatarContainer != null && glassDrawable != null && glassDrawable.getBounds().contains(x, y)) {
+                liquidPart = LIQUID_TITLE;
+                glass = glassDrawable;
+            } else {
+                return;
+            }
+            if (liquidPress == null) {
+                liquidPress = new LiquidPress(this::invalidate);
+            }
+            liquidBounds.set(glass.getBounds());
+            liquidBounds.inset(glassPadding, glassPadding);
+        }
+        if (liquidPress != null) {
+            liquidPress.touch(ev, liquidBounds.width(), liquidBounds.height());
+        }
+    }
+
+    /** Saves the canvas and gives it the shape of the touched piece; false when there is nothing to do and to restore. */
+    private boolean shapeLiquid(Canvas canvas, int part) {
+        if (part == LIQUID_NONE || part != liquidPart || liquidPress == null || liquidPress.getStill()) {
+            return false;
+        }
+        liquidPress.matrix(liquidMatrix, liquidBounds.centerX(), liquidBounds.centerY());
+        canvas.save();
+        canvas.concat(liquidMatrix);
+        return true;
+    }
+
+    private void drawLiquid(Canvas canvas, Drawable glass, int part) {
+        final boolean shaped = shapeLiquid(canvas, part);
+        glass.draw(canvas);
+        if (shaped) {
+            canvas.restore();
+        }
     }
 
     public static View findChildUnder(ViewGroup parent, float x, float y, View exclude) {
@@ -3083,7 +3148,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             glassDrawable.setBounds(titleLeft, t, titleLeft + titleWidth, b);
             glassDrawable.setAlpha((int) (middlePillAlpha * 255));
             if (!doNotDrawCenterGlass) {
-                glassDrawable.draw(canvas);
+                drawLiquid(canvas, glassDrawable, LIQUID_TITLE);
             }
         } else if (glassDrawable != null && middlePillAlpha > 0f && drawGlassTitle) {
             final int menuWidthWithPadding = menuWidth + ((hasForcedMenuWidth || hasForcedMenuMinWidth) ? (menuWidth > 0 ? g : 0) : (int) (g * animatorHasMenuItems.getFloatValue()));
@@ -3100,6 +3165,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
 
                 final float translationX = left + p
                     + chatAvatarContainer.getGlassPillContentLeft(s)
+                    + chatAvatarContainer.getGlassPillCentering(width - p * 2)
                     - ((MarginLayoutParams)(chatAvatarContainer.getLayoutParams())).leftMargin;
                 chatAvatarContainer.setTranslationX(translationX);
                 chatAvatarContainer.setPivotX((chatAvatarContainer.getMeasuredWidth()) / 2f - translationX );
@@ -3114,7 +3180,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
             glassDrawable.setBounds(left, t, right, b);
             glassDrawable.setAlpha((int) (middlePillAlpha * 255));
             if (!doNotDrawCenterGlass) {
-                glassDrawable.draw(canvas);
+                drawLiquid(canvas, glassDrawable, LIQUID_TITLE);
             }
         } else if (chatAvatarContainer != null) {
             chatAvatarContainer.setTranslationX(0);
@@ -3122,13 +3188,13 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         if (glassDrawableBack != null && hasBackButton) {
             final int o = Math.round(sideButtonsOffset);
             glassDrawableBack.setBounds(o, t, s + p * 2 + o, b);
-            glassDrawableBack.draw(canvas);
+            drawLiquid(canvas, glassDrawableBack, LIQUID_BACK);
         }
         if (glassDrawableMenu != null && menuWidth > 0 && !glassOnlyBack && !doNotDrawGlassMenu && !searchMorph && !isMenuPillInOverlay()) {
             final int o = Math.round(sideButtonsOffset);
             glassDrawableMenu.setBounds(getWidth() - Math.max(s, menuWidth) - p * 2 - o, t, getWidth() - o, b);
             glassDrawableMenu.setAlpha(hasForcedMenuWidth ? 255 : (int) (255 * animatorHasMenuItems.getFloatValue()));
-            glassDrawableMenu.draw(canvas);
+            drawLiquid(canvas, glassDrawableMenu, LIQUID_MENU);
         }
 
         if (blurredBackground && actionBarColor != Color.TRANSPARENT) {

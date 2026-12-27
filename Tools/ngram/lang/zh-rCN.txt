@@ -1,0 +1,802 @@
+NgramUpdateTitle|Ngram %1$s 已发布
+NgramUpdateOpen|在 GitHub 上打开
+NgramUpdateNoNotes|新版本已发布。
+NgramUpdateFailed|无法检查更新，请稍后再试。
+NgramBasedOn|基于 exteraGram
+NgramFeatures|功能
+NgramFeaturesInfo|关闭不需要的内容。消息、通话和联系人始终保留。
+NgramPlainMode|简洁聊天
+NgramPlainModeInfo|一次隐藏所有附加功能。你在下方的选择会保留，关闭此项后恢复。
+NgramGroupNgram|Ngram
+NgramGroupTelegram|Telegram 内置
+NgramGroupExtera|来自 exteraGram
+NgramGroupAll|此组的全部功能
+NgramFeatureCount|已开启：%1$d / %2$d
+NgramPlainOn|“简洁聊天”开启时不可用。
+FtStories|动态
+FtStoriesInfo|聊天列表和个人资料中的动态及发布
+FtPremium|Telegram Premium 推广
+FtPremiumInfo|Premium 和 Business 条目。已有的订阅继续有效。
+FtStars|星星和 GRAM
+FtStarsInfo|设置中的余额行
+FtGifts|礼物
+FtGiftsInfo|礼物按钮和个人资料中的礼物标签
+FtTgAi|Telegram AI
+FtTgAiInfo|AI 文本编辑器和摘要
+FtNews|新闻标签
+FtNewsInfo|底部栏中的新闻页面
+FtMiniApps|小程序
+FtMiniAppsInfo|附件菜单中的机器人应用
+FtSimilar|相似频道
+FtSimilarInfo|频道和个人资料中的推荐
+FtEffects|消息特效
+FtEffectsInfo|消息和回应的全屏特效
+FtExPlugins|插件
+FtExPluginsInfo|Python 插件引擎。重启后生效。
+FtExAi|AI 助手
+FtExAiInfo|在聊天中使用你自己的 AI 服务
+FtExPlayer|增强音乐播放器
+FtExPlayerInfo|在线歌词、动态封面、特效
+FtExInline|输入时给出答案
+FtExInlineInfo|计算、货币、单位和时区
+FtExFeed|频道信息流
+FtExFeedInfo|所有频道的帖子集中在一个标签
+FtExMenu|更多消息操作
+FtExMenuInfo|重复、详情、历史、清除等
+FtExDrawer|侧边菜单
+FtExDrawerInfo|旧式抽屉菜单
+FtExLook|外观调整
+FtExLookInfo|头像形状、标题、分隔线、元素样式
+FtExGestures|自定义手势
+FtExGesturesInfo|双击和滑动操作
+FtExAdblock|浏览器广告拦截
+FtExAdblockInfo|用于在应用内打开的页面
+FtExTranslator|其他翻译服务
+FtExTranslatorInfo|关闭后由 Telegram 自己翻译
+FtWallet|钱包
+FtWalletInfo|仅隐藏条目，资金和密钥不受影响。
+FtVoice|变声器
+FtVoiceInfo|将录好的语音以松鼠、机器人或巨人的声音试听并发送。
+NgramVoiceEffect|声音效果
+NgramVoiceNone|我的声音
+NgramVoiceChipmunk|松鼠
+NgramVoiceRobot|机器人
+NgramVoiceEcho|回声
+NgramVoiceGiant|巨人
+NgramVoiceWalkie|对讲机
+NgramVoiceCave|山洞
+FtSwipe|三向滑动消息
+FtSwipeInfo|向左滑动消息并按住：向上转发，向下复制或保存。取代滑动操作列表。
+FtHoldReact|按住回应
+FtHoldReactInfo|双击消息，第二次按住并滑到一个回应上。
+FtDial|表盘定时
+FtDialInfo|按住发送并向左滑动：发送时间会出现在手指周围。
+NgramDialMinutes|%1$d 分钟
+NgramDialHours|%1$d 小时
+NgramDialIn|%1$s后，%2$s
+NgramDialToday|今天 %1$s
+NgramDialTomorrow|明天 %1$s
+NgramDialMorning|9:00
+NgramDialCustom|选择日期和时间
+NgramDialDone|已定时：%1$s
+FtPrices|以你的货币显示价格
+FtPricesInfo|消息中的价格会突出显示，点按即可换算。货币在“输入时给出答案”的设置中选择。
+NgramPriceLoading|正在获取汇率…
+FtUnreadSwipe|滑动到未读
+FtUnreadSwipeInfo|将聊天拉过最后一条消息：未读聊天会在输入框上方打开。
+NgramUnreadChats|未读聊天
+NgramUnreadNone|全部已读
+FtWordBan|屏蔽词语
+FtWordBanInfo|在他人的消息中选中一个词并屏蔽：它在此聊天中会被遮盖或替换，仅你可见。
+FtAnswered|已有答案
+FtAnsweredInfo|在群组中输入问题时，之前消息中的答案会出现在输入框上方。搜索在手机上进行。
+NgramAnswered|已有答案
+NgramBanWord|屏蔽词语
+NgramBanTitle|屏蔽词语
+NgramBanStrip|遮盖
+NgramBanReplace|替换
+NgramBanHint|你的文字或表情
+NgramBanSimilar|相似词语
+NgramBanSimilarInfo|也包括其他形式和拉长的写法
+NgramBanTime|持续时间
+NgramBanForever|永久
+NgramBanDo|屏蔽“%1$s”
+NgramBanDone|“%1$s”已在此聊天中屏蔽
+NgramBanShow|显示词语
+NgramBanHide|隐藏词语
+NgramUnban|允许“%1$s”
+FtStay|回复不跳转
+FtStayInfo|从聊天中间发送消息后，你仍停留在阅读位置。
+FtBlackHole|黑洞
+FtBlackHoleInfo|清除历史时，消息会落入黑洞。开启即可在此查看。
+NgramSentBelow|已发送。你仍在阅读的位置。
+NgramSentShow|显示
+FtCooldown|冷静一下
+FtCooldownInfo|在夜间锁定私聊。若仍要发消息，需在 8 次中抓到鸭子 6 次。
+NgramCooldownTitle|漫长的夜晚？
+NgramCooldownInfo|今晚发给%1$s的消息要先通过反应小游戏才会发出。12 小时后可解除锁定，%1$s不会知道。
+NgramCooldownOnInfo|聊天在 %1$s 到 %2$s 之间锁定。
+NgramCooldownFrom|从
+NgramCooldownUntil|到
+NgramCooldownLock|锁定今晚
+NgramCooldownOn|%1$s：%2$s 到 %3$s 锁定
+NgramCooldownOff|关闭
+NgramCooldownOffAt|%1$s 可关闭
+NgramCooldownStop|现在是 %1$s。确定吗？
+NgramCooldownGame|此聊天今晚已锁定。8 次中抓到鸭子 6 次，消息就会发出。
+NgramCooldownStart|测试反应
+NgramCooldownCancel|不发送
+NgramCooldownAgain|%1$s后重试
+NgramCooldownWon|反应正常
+NgramCooldownWonInfo|可以发送了。
+NgramCooldownSend|立即发送
+NgramCooldownLost|现在不是你的最佳状态
+NgramCooldownLostInfo|抓到鸭子：%1$d / %2$d。消息仍在输入框中，睡一觉再说吧。
+FtPinch|双指调整面板大小
+FtPinchInfo|在表情、贴纸和 GIF 上捏合或张开，以显示更多或更大。每种单独保存大小。
+FtNotes|词语注释和时间胶囊
+FtNotesInfo|在输入框中选中文字：为词语附上注释，或将文字封存到指定时间。其他应用显示链接。
+FtMultiReply|回复多条消息
+FtMultiReplyInfo|选中 2 到 5 条消息并点按回复：它们会作为引用放入一条回复。
+FtPostDrafts|帖子草稿
+FtPostDraftsInfo|在频道菜单中为你的每个频道保存多份草稿，仅存于此设备。
+FtSimilarPosts|类似内容提醒
+FtSimilarPostsInfo|已静音的频道仍会提醒含有你所选词语的帖子。按住帖子即可选择。
+FtCompare|前后对比
+FtCompareInfo|相册中的两张照片叠放，中间有可移动的分界线：按住相册并选择“对比”。
+NgramNote|注释
+NgramNoteTo|“%1$s”的注释
+NgramNoteHint|含义
+NgramCapsule|时间胶囊
+NgramCapsuleOpen|胶囊已打开
+NgramCapsuleClosed|%1$s 打开。
+NgramCapsuleSeal|封存
+NgramCapsuleUntil|封存至 %1$s
+NgramCapsuleLong|胶囊最多容纳 %1$d 个字符。
+NgramCompare|对比
+NgramBefore|之前
+NgramAfter|之后
+NgramSimilarInfo|频道保持静音，但含有这些词语之一的帖子会提醒你。
+NgramSimilarHint|你的词语，用逗号分隔
+NgramSimilarOn|此类帖子会提醒你
+NgramSimilarOff|频道已完全静音
+NgramDraftSave|保存当前文字
+NgramDraftsEmpty|还没有草稿。写一篇帖子并保存在这里。
+FtSuggestReply|建议回复
+FtSuggestReplyInfo|按住消息：你自己的 AI 服务会给出三条简短回复。未经你同意不会发送任何内容。
+NgramSuggestConsent|此消息及之前最多 6 条消息将发送给 %1$s，即你在 AI 设置中选择的服务。继续吗？
+NgramSuggestWait|正在构思回复…
+FtFindPhotos|搜索照片
+FtFindPhotosInfo|在聊天搜索中输入照片内容，并在筛选中选择“搜索照片”。照片在设备上识别。
+NgramPhotosTitle|照片：%1$s
+NgramPhotosEmpty|请先输入照片中的内容
+NgramPhotosWord|不认识这些词。试试更简单的：猫、海、车、食物。
+NgramPhotosProgress|已检查 %1$d / %2$d，找到 %3$d
+NgramPhotosFound|找到：%1$d
+NgramPhotosNone|此聊天已存的照片中没有找到
+NgramPhotosFailed|无法识别：需要 Google Play 服务
+FtScratch|刮刮卡
+FtScratchInfo|将照片藏在可用手指刮开的涂层下发送：选择照片，然后点 ⋮。其他应用显示普通遮罩。
+NgramScratchPlain|普通涂层
+NgramScratchHint|点按并刮开
+FtPhotoQuote|回复局部
+FtPhotoQuoteInfo|按住照片并选择要回复的部分。其他应用显示对照片的普通回复。
+NgramRegionTitle|选择局部
+NgramRegionShown|照片局部
+NgramRegionGo|前往照片
+FtClips|短片
+FtClipsInfo|频道帖子一屏一个：视频、相册、评论，排序在你的手机上学习。位于主菜单。
+NgramClipsForYou|为你推荐
+NgramClipsAdded|已添加
+NgramClipsNoneForYou|Telegram 暂时没有为你推荐的内容
+NgramClipsNoneAdded|你的频道中没有短视频
+NgramClipsLike|赞
+NgramClipsFrom|帖子来源
+NgramClipsFromInfo|“为你推荐”按主题和相似频道从整个 Telegram 选取公开帖子。只有在此选择后才会加入你自己的频道，最多占一半。主题和你的词语作为普通搜索发送给 Telegram。
+NgramClipsTopics|主题
+NgramClipsTopicsNews|与 Telegram 新闻相同
+NgramClipsTopicsNewsInfo|此选择仅用于短片。新闻标签的兴趣在其自己的设置中
+NgramClipsTopicsMore|其他主题
+NgramClipsTopicsAll|全部
+NgramClipsEyes|根据画面判断主题
+NgramClipsEyesInfo|帖子没有文字时查看封面。在手机上进行
+NgramClipsEars|根据语音判断主题
+NgramClipsEarsInfo|文字和封面不够时，在手机上查找并识别语音。通过 Wi-Fi 下载约 35 MB 的语言模型和最大 20 MB 的视频
+NgramClipsTunes|根据音乐判断主题
+NgramClipsTunesInfo|全程播放音乐且没有说话的视频归入音乐主题。通过 Wi-Fi 加载最大 20 MB 的视频
+NgramClipsTopicsInfo|选择主题后，“为你推荐”只显示相关帖子。加入多少其他内容在上一屏设置。未选择时主题轮流出现。主题由文字、频道和画面判断。
+NgramClipsAi|AI 助手
+NgramClipsAiOn|AI 整理帖子
+NgramClipsAiOnInfo|阅读公开帖子的说明：讲什么、是不是广告、是否适合你
+NgramClipsWish|给我看什么
+NgramClipsWishSet|已设置
+NgramClipsWishHint|用自己的话说：猫和装修，不要政治
+NgramClipsAiTaste|按我的喜好设置
+NgramClipsAiTasteAsk|以下内容将发送给 %1$s，AI 会建议主题和词语：
+NgramClipsAiInfo|你的要求和公开帖子的说明会发送给 %1$s，即你在 AI 设置中选择的服务。你关注的聊天和频道不会发送。请求可能收费。今日剩余：%2$d / %3$d。
+NgramClipsAiInfoPhone|所选模型在手机上运行，不发送任何内容。
+NgramClipsAiConsent|你的要求和公开频道帖子的说明将发送给 **%1$s**。你关注的聊天和频道不会发送。每天最多 60 次请求，该服务可能收费。继续吗？
+NgramClipsAiSetup|设置 AI
+NgramClipsAiSetupInfo|使用你自己的密钥，AI 可以整理帖子，并按你用自己的话提出的要求设置信息流。
+NgramClipsAiPlan|AI 建议
+NgramClipsAiPlanInfo|主题将取代已选主题，词语将被添加。一切都可在设置中更改。
+NgramClipsAiApply|应用
+NgramClipsAiNoPlan|AI 没有给出建议。换些词试试
+NgramClipsAiEnough|今天的 AI 请求已用完
+NgramClipsWhyWish|AI 认为它符合你的要求
+NgramClipsMode|模式
+NgramClipsModeCustom|自定义
+NgramClipsModeBalanced|均衡
+NgramClipsModeBalancedInfo|各类都有一点
+NgramClipsModeFresh|最新
+NgramClipsModeFreshInfo|最近的帖子优先
+NgramClipsModePopular|热门
+NgramClipsModePopularInfo|大家正在看和转发的
+NgramClipsModeMine|合我口味
+NgramClipsModeMineInfo|与你看过和喜欢的相似
+NgramClipsModeDiscover|发现
+NgramClipsModeDiscoverInfo|你还不知道的频道
+NgramClipsPreviewTitle|**信息流将从这里开始：**
+NgramClipsPreviewEmpty|先打开一次“为你推荐”：之后这里会显示滑块带来的变化。
+NgramClipsWhy|为什么会看到这个？
+NgramClipsWhyMixed|各类都有一点：符合你的设置
+NgramClipsWhyChannel|你赞过此频道的帖子
+NgramClipsWhyTopic|你在看相同内容的帖子
+NgramClipsWhyTopicOf|你喜欢“%1$s”主题
+NgramClipsOffline|无网络连接
+NgramClipsWhyFresh|新帖子
+NgramClipsWhyPopular|很多人在看和转发
+NgramClipsWhyUnknown|你还不知道的频道
+NgramClipsWhyAsked|含有你想要的词语
+NgramClipsWhyJoined|你已关注此频道
+NgramTopicNews|新闻
+NgramTopicHumor|幽默
+NgramTopicTech|科技
+NgramTopicScience|科学与自然
+NgramTopicGames|游戏
+NgramTopicMovies|影视
+NgramTopicMusic|音乐
+NgramTopicSport|体育
+NgramTopicTravel|旅行
+NgramTopicFood|美食
+NgramTopicAnimals|动物
+NgramTopicArt|艺术与设计
+NgramTopicCars|汽车
+NgramTopicDiy|技巧与手工
+NgramTopicPolitics|政治
+NgramTopicBusiness|商业与财经
+NgramTopicCrypto|加密货币
+NgramTopicHealth|健康
+NgramTopicFashion|时尚与美妆
+NgramTopicEducation|教育
+NgramTopicBooks|图书
+NgramTopicPsychology|心理学
+NgramTopicHistory|历史
+NgramTopicFamily|家庭与孩子
+NgramTopicNature|大自然
+NgramTopicAnime|动漫
+NgramTopicStars|名人
+NgramTopicHome|家居与装修
+NgramTopicDance|舞蹈
+NgramTopicAi|人工智能
+NgramTopicBiotech|生物技术
+NgramTopicInspiration|灵感
+NgramClipsJoin|关注
+NgramClipsJoined|已关注
+NgramClipsSound|打开声音
+NgramClipsMute|静音
+NgramClipsHide|对此频道不感兴趣
+NgramClipsProtected|此频道不允许转发
+FtOnePhoto|相册中的单张照片
+FtOnePhotoInfo|按住相册中的一张照片，可回复它或只选中它。
+NgramOnePhotoSelect|只选中这张
+FtScreenQuality|屏幕共享质量
+FtScreenQualityInfo|共享屏幕前询问画面的清晰度和流畅度。
+NgramScreenAuto|由 Telegram 决定
+NgramScreenSmooth|流畅：最高 720p，60 帧
+NgramScreenSharp|清晰：最高 1080p，30 帧
+NgramScreenText|看文字：最高 1440p，15 帧
+FtVideoNotes|视频笔记
+FtVideoNotesInfo|在打开的视频菜单中：为各个时刻写笔记，合为一条回复发送。点按时间即可在该处打开视频。
+NgramVideoNoteHint|这一刻有什么
+NgramVideoNoteAt|笔记时间
+NgramVideoNoteMore|继续添加
+NgramVideoNoteClear|全部清除
+FtGramRequest|请求 GRAM
+FtGramRequestInfo|GRAM 标签中发送旁的按钮：附带金额和钱包链接的消息。
+NgramGramRequest|请求
+NgramGramAsk|请发送给我 %1$s GRAM
+NgramGramPay|打开钱包
+FtParty|派对
+FtPartyInfo|在聊天菜单中：带光束的迪斯科球。点按换色，滑动旋转，按住结束。仅你可见。
+FtGiftStats|礼物统计
+FtGiftStatsInfo|礼物价值窗口中的系列价格刻度。
+NgramGiftFloor|最低
+NgramGiftAverage|平均
+NgramGiftLast|最近成交
+NgramGiftThis|此礼物
+NgramGiftCompare|相对最低价
+NgramGiftOnSale|正在出售
+NgramGiftAbove|高 %1$d%%
+NgramGiftBelow|低 %1$d%%
+FtStoryAi|用 AI 修改动态照片
+FtStoryAiInfo|在照片上圈出一处，写下那里应该是什么。需要在 AI 设置中选择能编辑图片的服务。
+NgramStoryAiCircle|圈出要修改的地方
+NgramStoryAiHint|这里应该是什么
+NgramStoryAiModel|图像模型
+NgramStoryAiModelInfo|能编辑图片的模型名称。使用 AI 设置中所选服务的地址和密钥。
+NgramStoryAiConsent|照片和文字将发送给 %1$s，即你在 AI 设置中选择的服务。
+NgramStoryAiNoService|AI 设置中所选的服务不能编辑图片
+NgramStoryAiFailed|无法生成图片
+FtExQuick|快捷照片和贴纸
+FtExQuickInfo|按住回形针或贴纸按钮，从最近的内容中选择。
+FtExExport|消息转图片
+FtExExportInfo|将选中的消息或聊天截图做成整洁的图片。
+NgramIconDefault|Ngram
+NgramIconMonet|Material You
+NgramIconStonks|Stonks
+NgramIconFine|一切正常
+NgramIconGoose|持刀的鹅
+NgramIconCapybara|水豚
+NgramIconShiba|Much wow
+NgramIconCool|Deal with it
+NgramIconBread|面包猫
+NgramIconBanana|现代艺术
+NgramIconRainbow|彩虹飞行
+NgramIconLoading|99%
+NgramIconBsod|蓝屏
+NgramIconMissing|缺失纹理
+NgramIconMatrix|数字雨
+NgramIconBlock|像素方块
+NgramIconBliss|绿色山丘
+NgramIconVaporwave|蒸汽波
+NgramIconCassette|磁带
+NgramIconMidnight|午夜
+NgramIconGold|黄金
+NgramPluginFromFile|从文件安装
+NgramPluginWrongFile|这不是插件。exteraGram 插件是以 .plugin 结尾的文件
+NgramClipsSave|保存到收藏夹
+NgramClipsFast|%1$s× 倍速
+NgramClipsMore|更多
+NgramClipsLess|收起
+NgramClipsWrite|写评论…
+NgramClipsOrder|评论排序
+NgramClipsOpenChat|在聊天中打开
+NgramClipsNoComments|此帖子已关闭评论
+NgramClipsFirstComment|还没有评论，来写第一条吧！
+NgramClipsJoinChat|加入讨论组后才能评论
+NgramClipsPopularFirst|热门优先
+NgramClipsNewFirst|最新优先
+NgramClipsOldFirst|最早优先
+NgramClipsAnswerTo|回复%1$s
+NgramClipsAuthor|作者
+NgramClipsSending|正在发送…
+NgramClipsRetry|点按刷新
+NgramClipsNoReactions|此频道已关闭回应
+NgramClipsClean|纯净屏幕
+NgramClipsCleanHint|点按屏幕即可恢复按钮
+NgramClipsPost|帖子
+NgramClipsCopyText|复制文字
+NgramClipsOpenPost|在频道中打开
+NgramClipsMoreLike|多来点这样的
+NgramClipsMoreLikeDone|此类帖子会增多
+NgramClipsLessLike|不感兴趣
+NgramClipsHidden|已在短片中隐藏%1$s
+NgramClipsSettings|短片设置
+NgramClipsWhat|显示内容
+NgramClipsPhotos|带照片的帖子
+NgramClipsPhotosInfo|不只是视频。含视频的相册始终完整显示。
+NgramClipsHideSeen|隐藏看过的
+NgramClipsHideSeenInfo|仅在“为你推荐”中
+NgramClipsLength|最长视频
+NgramClipsMinutes|%1$d 分钟
+NgramClipsAnyLength|不限
+NgramClipsPlayback|播放
+NgramClipsStartMuted|静音播放
+NgramClipsPreload|预先加载下一个视频
+NgramClipsPreloadInfo|立即开始，但会多用一点流量
+NgramClipsDoubleTap|双击给出回应
+NgramClipsHoldSpeed|按住以 2 倍速播放
+NgramClipsLook|外观
+NgramClipsFillAuto|自动
+NgramClipsFillFit|完整画面
+NgramClipsFillFull|全屏
+NgramClipsBackdrop|模糊背景
+NgramClipsCaptions|帖子文字
+NgramClipsCounters|浏览量和其他数字
+NgramClipsAlgorithm|“为你推荐”的排序
+NgramClipsSmart|学习我的喜好
+NgramClipsSmartInfo|根据你看完、点赞、收藏和跳过的内容
+NgramClipsSmartAdded|也用于“我的频道”
+NgramClipsSmartAddedInfo|否则最新帖子优先
+NgramClipsTaste|我的口味
+NgramClipsFresh|新鲜帖子
+NgramClipsPopular|热门帖子
+NgramClipsVariety|频道多样性
+NgramClipsExplore|新鲜事物
+NgramClipsOwn|我的频道
+NgramClipsOthers|主题以外
+NgramClipsOff|关
+NgramClipsResetOrder|恢复排序
+NgramClipsAlgorithmInfo|推荐频道来自 Telegram。排序在此手机上计算，你看的内容不会为此发送给任何人。
+NgramClipsFilters|词语和频道
+NgramClipsLoved|多显示含有以下词语的
+NgramClipsBlocked|不显示含有以下词语的
+NgramClipsHiddenChannels|隐藏的频道
+NgramClipsFiltersInfo|在帖子文字中查找这些词语。
+NgramClipsWordsHint|词语，用逗号分隔
+NgramClipsNone|无
+NgramClipsNoHidden|没有隐藏的频道
+NgramClipsReturnChannel|点按频道即可重新显示
+NgramClipsData|学到了什么
+NgramClipsLearned|查看我的口味
+NgramClipsLearnedChannels|你喜欢的频道
+NgramClipsLearnedWords|你喜欢的帖子中的词语
+NgramClipsLearnedNot|你跳过的
+NgramClipsLearnedNothing|还没有内容。先看几个短片吧。
+NgramClipsForget|全部忘记
+NgramClipsForgetSure|你的口味和看过的短片列表将从此手机删除，无法撤销。
+NgramClipsForgotten|短片从头开始
+NgramClipsDataInfo|这些都保存在手机上，只有你自己开启同步或设置备份时才会传出。
+NgramPostFilter|帖子筛选
+NgramPostNoReposts|隐藏转发的帖子
+NgramPostNoText|隐藏没有媒体的帖子
+NgramPostFilterInfo|在此手机的新闻和信息流中生效。Telegram 广告保持不变。
+NgramExperiments|实验
+NgramRustNetwork|新网络引擎
+NgramRustNetworkInfo|Telegram 自己用 Rust 编写的连接引擎，正在测试版中试用。重启后生效。如果加载变差，请关闭。连续三次启动失败后会自动关闭。
+NgramIos|iOS 外观和玻璃
+NgramIosPreview|拖动玻璃
+NgramIosOn|iOS 外观
+NgramIosOnInfo|一次开启或关闭下方全部
+NgramIosGlass|玻璃
+NgramIosRefract|折射
+NgramIosRefractInfo|玻璃边缘像真正的透镜一样弯曲下方内容
+NgramIosAllow|省电时仍允许玻璃
+NgramIosAllowInfo|Telegram 的省电设置关闭了玻璃，因此应用中还看不到。
+NgramIosGlassInfo|玻璃会消耗一些性能。手机变慢时，请先关闭折射。
+NgramIosOldAndroid|折射需要 Android 13 或更高版本。动效和布局无需它也能使用。
+NgramIosBend|弯曲
+NgramIosRainbow|边缘彩虹
+NgramIosFrost|磨砂
+NgramIosLight|光泽
+NgramIosMotion|动效
+NgramIosSprings|弹簧
+NgramIosSpringsInfo|玻璃在手指下鼓起，随之拉伸，再晃动着弹回
+NgramIosStrength|强度
+NgramIosDrop|标签水滴
+NgramIosDropInfo|选中的标签是一滴可以拖动的玻璃
+NgramIosLayout|布局
+NgramIosTitles|标题居中
+NgramIosChat|聊天标题
+NgramIosChatInfo|名称居中，点按右侧照片打开菜单
+NgramIosField|消息输入框
+NgramIosFieldInfo|回形针和麦克风各在一块圆形玻璃上，笑脸在输入框内
+NgramIosCompose|标题栏中的新消息
+NgramIosComposeInfo|取代底部按钮；按住可添加动态
+NgramIosSwitches|开关
+NgramIosLayoutInfo|离开此屏幕后即可看到更改。
+NgramIosReset|恢复滑块
+NgramIosCredits|基于 Glisse
+NgramIosCreditsInfo|玻璃光学和弹簧数值来自 Kelvin Zhang 的 Glisse（MIT 许可证）。
+NgramClipsFindComment|搜索评论
+NgramClipsNothingFound|没有找到
+NgramClipsLoadFailed|无法加载评论，点按重试
+NgramClipsThreads|评论下的回复
+NgramClipsShowAnswers|显示更多回复：%1$d
+NgramClipsHideAnswers|隐藏回复
+NgramClipsNewComments|新评论：%1$d
+NgramClipsEditing|正在编辑你的评论
+NgramClipsDeleteComment|为所有人删除此评论？
+NgramClipsNotSent|未发送
+NgramClipsCommentsWide|全屏打开
+NgramClipsQuickEmoji|输入框上方的快捷表情
+NgramClipsWhyMood|与你正在看的相似
+NgramClipsWhyNear|与你喜欢的频道相似
+NgramClipsLessLikeDone|此类帖子会减少
+NgramClipsGoesOn|来自 %1$s
+NgramClipsTurn|转为横向
+NgramClipsLoopFrom|从这里开始重复
+NgramClipsLoopTo|重复到这里
+NgramClipsLoopOff|停止重复片段
+NgramClipsFrame|保存此画面
+NgramClipsNoFrame|还没有画面
+NgramClipsViewing|观看
+NgramClipsSleep|睡眠定时
+NgramClipsSleepEnd|短片结束时
+NgramClipsSleepSet|视频将在 %1$d 分钟后停止
+NgramClipsAsleep|已由睡眠定时停止
+NgramClipsBreak|休息一下？
+NgramClipsBreakText|你已连续观看 %1$d 分钟。
+NgramClipsBreakTake|结束
+NgramClipsBreakAfter|建议休息
+NgramClipsFindMore|查找更多
+NgramClipsOfChannel|此频道的短片
+NgramClipsSimilar|相似短片
+NgramClipsSimilarTo|类似 %1$s
+NgramClipsSearch|搜索短片
+NgramClipsSearchHint|例如：太空、足球、食谱
+NgramClipsHistory|看过的
+NgramClipsAtLeast|从 %1$s
+NgramClipsFollowers|频道的关注人数
+NgramClipsViews|帖子的浏览量
+NgramClipsAge|不早于
+NgramClipsShape|视频形状
+NgramClipsUpright|竖屏
+NgramClipsLying|横屏
+NgramClipsShortest|不短于
+NgramClipsAtEnd|视频结束时
+NgramClipsAtEndRepeat|重复
+NgramClipsAtEndNext|下一个短片
+NgramClipsAtEndStop|停止
+NgramClipsHoldRate|按住时的速度
+NgramClipsEdgeSeek|双击边缘
+NgramClipsCaptionSize|说明文字大小
+NgramClipsCaptionLines|说明文字行数
+NgramClipsCommentOrder|评论排序
+NgramClipsNewest|最新优先
+NgramClipsOldest|最早优先
+NgramClipsBest|热门优先
+NgramClipsByTags|也按话题标签搜索
+NgramClipsByTagsInfo|关闭时通过其他频道、转发的帖子和名称查找频道
+NgramClipsStartAdded|打开时显示“我的频道”
+NgramClipsCatalogue|GitHub 上的开放列表
+NgramClipsCatalogueOn|使用频道列表
+NgramClipsCatalogueNow|立即更新
+NgramClipsCatalogueInfo|列表由人工整理。应用只下载它，最多每小时一次，不发送任何关于你的信息。
+NgramClipsMood|跟随心情
+NgramClipsMoodInfo|你刚看过的内容权重更高
+NgramClipsLanguages|帖子语言
+NgramClipsLanguagesInfo|未选择则为任何语言。没有文字的帖子始终显示。
+NgramClipsIncognito|无痕模式
+NgramClipsIncognitoInfo|你看的内容不会被记住，也不会改变信息流
+NgramClipsStats|你的观看时长
+NgramClipsStatsToday|今天
+NgramClipsStatsWeek|7 天
+NgramClipsStatsMonth|30 天
+NgramClipsStatsLine|%1$s，短片：%2$d
+NgramClipsResume|从上次位置继续
+NgramClipsResumeInfo|适用于超过 40 秒的视频
+NgramClipsKeepSpeed|记住速度
+NgramClipsWifiPreload|仅在 Wi-Fi 下预先加载
+NgramClipsSaver|节省移动数据
+NgramClipsSaverInfo|没有 Wi-Fi 时，若频道提供，则以较低画质播放
+NgramClipsGestures|手势
+NgramClipsGesturesInfo|双指触摸时放大画面。
+NgramClipsZoom|双指缩放
+NgramClipsCare|休息
+NgramClipsNight|夜间变暗
+NgramClipsNightInfo|22:00 至 7:00
+NgramClipsLeftHanded|按钮在左侧
+NgramClipsSaveButton|“收藏”按钮
+NgramClipsShareButton|“分享”按钮
+NgramClipsProgress|时间线
+NgramPrompter|视频提词器
+FtPrompter|视频提词器
+FtPrompterInfo|输入文字并按住发送按钮：录制圆形视频时，文字在镜头下方滚动。
+FtUnwrap|展开截图
+FtUnwrapInfo|当照片中有帖子、TON 地址、Wi-Fi 网络、电话号码或地点时显示按钮，把照片变成其中的内容，仅你可见。照片在手机上读取；仅支持拉丁字母。
+NgramUnwrapBadge|截图 · 展开
+NgramUnwrapHeader|截图
+NgramUnwrapOriginal|查看原图
+NgramUnwrapNothing|找不到原帖
+NgramUnwrapJoin|加入
+NgramUnwrapWallet|在钱包中发送
+NgramUnwrapMap|打开地图
+NgramUnwrapTon|TON 钱包
+NgramUnwrapPassword|密码：%1$s
+NgramUnwrapOpenNetwork|无密码网络
+NgramUnwrapCopied|密码已复制
+NgramInterpreter|语音翻译
+FtInterpreterInfo|用一种语言说话，手机会以另一种语言显示并说出。也可以翻译视频字幕。
+NgramInterpreterHint|点按麦克风并说话。\n你的话会以另一种语言显示在这里。
+NgramInterpreterSwap|交换语言
+NgramInterpreterSpeak|请说：%1$s
+NgramInterpreterCopy|复制译文
+NgramInterpreterCopySaid|复制原话
+NgramInterpreterDeaf|此手机无法识别该语言：%1$s
+NgramInterpreterFailed|无法识别语音
+NgramInterpreterNoTranslation|没有译文。请检查网络连接。
+NgramInterpreterMute|此手机没有该语言的语音：%1$s
+NgramInterpreterAloud|朗读译文
+NgramInterpreterTurns|自动聆听回答
+NgramInterpreterLarge|大字
+NgramInterpreterRate|语速：%1$s
+NgramInterpreterRateTitle|语速
+NgramInterpreterCaptions|视频字幕：%1$s
+NgramInterpreterCaptionsOff|保持原文
+NgramInterpreterModels|识别语言
+NgramInterpreterLanguage|语言
+NgramInterpreterClear|清除
+NgramInterpreterPrivacy|话语发送到哪里
+NgramInterpreterPrivacyIn|语音在此手机上识别。
+NgramInterpreterPrivacyOut|其中至少一种语言由手机的服务识别，可能会使用互联网。
+NgramInterpreterPrivacyText|文字由翻译设置中选择的服务翻译，并会发送给它。对话不会保存。
+NgramSync|同步
+NgramSyncOld|同步需要 Android 8 或更高版本。
+NgramSyncSignIn|使用 GitHub 登录
+NgramSyncToken|连接 GitHub
+NgramSyncTokenInfo|创建仅有“gist”权限的令牌并粘贴到这里。它加密保存在此手机上，只发送给 GitHub。
+NgramSyncTokenWrong|GitHub 未接受该令牌
+NgramSyncInfo|主题、口味、观看历史和 Ngram 设置将在你的所有手机上保持一致。它们保存在你 GitHub 账户的私密 Gist 中，离开手机前即被加密。Ngram 会获得你所有 Gist 的访问权：GitHub 没有更小的权限。
+NgramSyncPassword|设置同步密码
+NgramSyncPasswordInfo|至少 8 个字符，所有手机相同。没有其他人知道：忘记后 GitHub 上的副本无法打开，但手机上的设置会保留。
+NgramSyncNow|立即同步
+NgramSyncItself|自动同步
+NgramSyncWhat|短片的主题、口味和历史，信息流设置，Ngram 功能和外观，屏蔽词语，翻译设置。消息、草稿、AI 密钥和 Telegram 账户绝不会复制。
+NgramSyncShow|打开我的 Gist
+NgramSyncWipe|从 GitHub 删除副本
+NgramSyncWipeInfo|加密副本将从你的 GitHub 永久删除。此手机上的设置会保留。
+NgramSyncSignOut|退出登录（%1$s）
+NgramSyncSignOutInfo|退出后副本仍留在 GitHub。访问权可在 GitHub 设置中撤销。
+NgramSyncCode|在 GitHub 页面输入此代码。打开页面时会自动复制。
+NgramSyncCodeOpen|打开 GitHub
+NgramSyncDone|已全部同步
+NgramSyncWrong|密码错误：无法打开 GitHub 上的副本
+NgramSyncNoNetwork|无法连接 GitHub
+NgramSyncAgain|请重新登录 GitHub
+NgramSyncFailed|无法同步，请稍后再试。
+NgramCaptions|字幕与翻译
+NgramCaptionsTranslate|字幕语言
+NgramCaptionsNone|关闭
+NgramCaptionsSilent|没有手机能识别的语言的语音
+NgramCaptionsAbout|语音在手机上识别，语言模型只需下载一次。翻译时，文字会发送给翻译设置中选择的服务。
+FtNoticesInfo|来自作者的消息：新版本和重要公告
+NgramFeatureBroken|暂时关闭：发现了故障，修复后会自动恢复
+NgramNotice|Ngram 新闻
+NgramService|服务频道
+NgramServiceInfo|您账号中的私密频道，Ngram 在此发布关于自身的消息：新版本、公告、故障。只有您能看到。关闭后频道会保留，您可以像其他频道一样删除它
+NgramServiceSure|Ngram 将在您的账号中创建一个私密频道，并在其中静音发消息。故障报告只包含代码行和手机型号，不含任何聊天消息
+NgramServiceName|Ngram 服务
+NgramServiceAbout|Ngram 在此发布关于自身的消息：版本、公告、故障
+NgramServiceHello|频道已就绪。已安装 Ngram %1$s
+NgramServiceOpen|打开频道
+NgramServiceVersions|新版本
+NgramServiceNotices|Ngram 公告
+NgramServiceCrashes|应用故障
+NgramBadge|%1$s 拥有 Ngram 徽章
+NgramBadgeRow|Ngram 徽章
+NgramBadgeTeam|Ngram 团队
+NgramBadgeFounder|Ngram 创始人
+NgramBadgeDeveloper|开发者
+NgramBadgeTester|测试员
+NgramBadgeHunter|捉虫高手
+NgramBadgeDesigner|设计师
+NgramBadgeTranslator|翻译
+NgramBadgePlugins|插件作者
+NgramBadgeModerator|管理员
+NgramBadgeHelper|热心助手
+NgramBadgeSupporter|支持本项目
+NgramBadgeFriend|项目之友
+NgramBadgeVip|VIP
+NgramBadgeLegend|传奇
+NgramBadgeBlogger|博主
+NgramBadgeVeteran|从最初版本就在
+NgramBadgeActive|活跃成员
+NgramBadgeMusician|音乐人
+NgramLinks|网上的 Ngram
+NgramUpdateNeeded|此版本存在严重错误，请安装新版本
+NgramReportClips|看过的短片
+NgramReportFree|可用空间
+NgramReportMessages|发送和接收的消息
+NgramReportMobile|其中使用移动网络
+NgramReportOpened|打开次数
+NgramReportStart|启动用时
+NgramReportTime|使用时长
+NgramReportTopics|喜欢的话题
+NgramReportTraffic|流量
+NgramServiceAndroid|手机已更新：%1$s
+NgramServiceBackground|Android 不允许 Ngram 在后台运行，消息可能会延迟。请在应用的电池设置中允许
+NgramServiceBackup|每周备份设置
+NgramServiceBackupFile|设置的备份。点按文件即可恢复。其中不含 AI 服务的密钥
+NgramServiceBackupInfo|副本包含 exteraGram 和 Ngram 的设置、你的喜好和短片列表，不含消息、密码和 AI 密钥
+NgramServiceBackupNow|立即保存设置
+NgramServiceBadge|%1$s 获得了徽章：%2$s
+NgramServiceBadgeGone|%1$s 不再拥有徽章
+NgramServiceBadges|我的徽章
+NgramServiceBroken|因错误已关闭
+NgramServiceEvery|报告间隔（天）
+NgramServiceFeatures|功能的开启和关闭
+NgramServiceHealth|手机状态
+NgramServiceInstalled|已安装
+NgramServiceIsOff|关闭
+NgramServiceIsOn|开启
+NgramServiceKeep|删除早于以下天数的消息
+NgramServiceKeepInfo|置顶的摘要和设置备份会一直保留
+NgramServiceNever|从不
+NgramServiceNoCopy|频道中没有设置备份
+NgramServiceNotifications|Android 中关闭了 Ngram 的通知，您将不会知道有新消息
+NgramServiceOff|已关闭
+NgramServiceOn|已开启
+NgramServicePluginFault|出错
+NgramServicePlugins|插件
+NgramServiceRemoved|已删除
+NgramServiceRenewed|已更新
+NgramServiceRepaired|恢复正常
+NgramServiceReport|使用报告
+NgramServiceReportNow|立即发送报告
+NgramServiceRestore|恢复设置
+NgramServiceRestoreSure|Ngram 的设置将与备份一致
+NgramServiceSound|有提示音
+NgramServiceSoundInfo|其余的静默送达
+NgramServiceSpace|仅剩 %1$s 可用空间，视频和照片可能无法下载
+NgramServiceStatus|频道顶部的摘要
+NgramServiceStatusNow|立即更新摘要
+NgramServiceTimes|次数
+NgramServiceUpdated|Ngram 已从 %1$s 更新到 %2$s
+NgramServiceWhat|通知内容
+NgramServiceWhatInfo|每种消息在频道中都有自己的标签，便于查找
+NgramStatusBase|应用数据
+NgramStatusFiles|已下载的文件
+NgramStatusMemory|可用内存
+NgramStatusOn|已开启的功能
+NgramStatusPhone|手机
+NgramStatusRenewed|更新于 %1$s
+NgramStatusVersion|版本
+NgramClipsAtEndTwice|播放两遍后切到下一个
+NgramClipsPeople|大家推荐的频道
+NgramClipsPeopleInfo|应用在手机上将推荐与你的喜好进行匹配
+NgramClipsCollections|合集与主题
+NgramClipsCollectionsChosen|合集
+NgramClipsNew|新频道
+NgramClipsRecommend|推荐频道
+NgramClipsRecommendInfo|列表中的频道：%1$d 个。每两小时根据大家提交的推荐重新计算。
+NgramClipsRecommendHow|勾选值得其他人观看的公开频道。不会预先勾选，也不会自动发送任何内容。
+NgramClipsRecommendNone|你还没有关注公开频道
+NgramClipsRecommendGo|前往 GitHub 继续
+NgramClipsRecommendHold|长按频道可更改主题。
+NgramClipsRecommendMost|最多 %1$d 个频道
+NgramClipsRecommendChoose|请至少勾选一个频道
+NgramClipsRecommendSure|将打开包含所选频道的 GitHub 页面：%1$d 个，由你亲自提交。**所有人都会看到这份以你的 GitHub 名称发布的列表。** 若要撤回，请之后在 GitHub 上关闭该条目。
+NgramClipsAbout|短片：%1$s
+NgramClipsTopicMore|多看：%1$s
+NgramClipsTopicLess|少看：%1$s
+NgramClipsShowTopic|在频道名称上方显示主题
+NgramClipsShowTopicInfo|点按即可多看或少看此类内容
+NgramClipsShowWhy|显示选择该短片的原因
+NgramClipsLiked|喜欢的短片
+NgramClipsLater|稍后观看
+NgramClipsLaterAdd|稍后观看
+NgramClipsLaterRemove|从“稍后观看”中移除
+NgramClipsLaterAdded|已添加，可在“查找更多”中找到
+NgramClipsLaterRemoved|已移除
+NgramClipsGoBack|恢复上一次的推荐流
+NgramClipsSaveAll|全部保存到相册：%1$d
+NgramClipsLinkAt|复制从 %1$s 开始的链接
+NgramClipsSnooze|隐藏该频道 30 天
+NgramClipsSnoozed|%1$s 将在 30 天后恢复显示
+NgramClipsEnough|今天看够了吗？
+NgramClipsEnoughText|你希望每天观看短片不超过 %1$d 分钟。
+NgramClipsEnoughMore|再看 %1$d 分钟
+NgramClipsDayLimit|每日上限
+NgramClipsQualityBest|最佳
+NgramClipsQualityLight|轻量，节省流量
+NgramClipsAhead|预先加载的短片数
+NgramClipsKeepFeed|从同一短片打开推荐流
+NgramClipsKeepFeedInfo|不超过半小时时有效
+NgramClipsSwipe|向左滑动：该频道的短片
+NgramClipsVolume|音量键可打开声音
+NgramClipsHaptics|手势振动
+NgramClipsPack|隐藏：%1$s
+NgramClipsClearHistory|清除观看记录
+NgramClipsClearHistorySure|已看短片和搜索记录将被删除，你的喜好会保留。
+NgramClipsClearHistoryDone|记录已清除
+NgramClipsStatsAverage|本周日均
+NgramClipsLearnedAllChannels|频道
+NgramClipsForgetMood|忘记当前心情
+NgramClipsForgetMoodInfo|最近的短片不再影响接下来的内容，其余保持不变。
+NgramClipsForgetMoodDone|完成：推荐流重新开始
+NgramClipsTasteMore|多显示
+NgramClipsTasteLess|少显示
+NgramClipsTasteForget|忘记这一项
+NgramServiceClips|今日短片
+NgramClipsDigestLook|值得一看
+NgramTokenOpen|打开 GitHub
+NgramTokenStep1|1. 点击按钮，会打开一个已全部填好的页面。如果 GitHub 要求，请先登录。
+NgramTokenStep2|2. 滑到页面最底部，点击绿色的“Generate token”按钮。其他都不要改。
+NgramTokenStep3|3. GitHub 会显示一长串以 %1$s 开头的字符。点击旁边的复制图标，回到这里再点击：
+NgramTokenPaste|粘贴并连接
+NgramTokenNone|剪贴板里没有令牌。请在 GitHub 上点击复制图标后再回来。
+NgramTokenOther|这个令牌是别的用途。请在这里点击“打开 GitHub”，新建一个。
+NgramTokenByHand|手动输入
+NgramTokenSafe|令牌加密保存在这部手机上，只会发送给 GitHub。连接后会从剪贴板中清除。不要给任何人看。

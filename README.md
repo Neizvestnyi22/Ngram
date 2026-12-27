@@ -110,12 +110,18 @@ SIGNING_KEY_STORE_PASSWORD = пароль-хранилища
 | `TMessagesProj/src/main/java/org/ngram` | функции Ngram |
 | `ngram-core` | вычисления на Rust: слова, цены, поиск ответов, голос, размытие и градиенты; тесты — `cargo test` |
 | `Tools/ngram` | генераторы иконок и текстов, сборка `ngram-core` |
+| `Tools/ngram/strings.txt`, `Tools/ngram/lang` | тексты Ngram: английский, русский, украинский и остальные языки |
+| `Tools/ngram/upstream.py` | переносит в Ngram новый код Telegram и exteraGram вместе с новыми функциями |
 
 ## Благодарности и лицензия
 
 [exteraGram](https://github.com/exteraSquad/exteraGram), [Telegram for Android](https://github.com/DrKLO/Telegram),
 [Catogram](https://github.com/Catogram/Catogram), [Nekogram](https://gitlab.com/Nekogram/Nekogram),
-[OwlGram](https://github.com/OwlGramDev/OwlGram) и авторы работ из @designers.
+[OwlGram](https://github.com/OwlGramDev/OwlGram) и авторы работ из @designers. Оптика стекла и пружины взяты из
+[Glisse](https://github.com/0kzh/glisse) (MIT, © Kelvin Zhang), текст лицензии — в заголовке
+`liquid_glass_ios.agsl`. Идеи «Разворачивания скриншотов» и «Видеосуфлёра» принадлежат авторам
+[Telegram-unwrap](https://github.com/patsoooo/Telegram-unwrap) и
+[video-prompter](https://github.com/lazy-ai-ui/video-prompter), код здесь свой.
 
 Код — под [GNU GPL 3.0 или новее](LICENSE) с [дополнительными условиями](ADDITIONAL_TERMS.md) exteraGram.
 Ngram — независимый проект: команды Telegram и exteraGram к нему не причастны и его не поддерживают.

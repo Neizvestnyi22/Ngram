@@ -308,7 +308,7 @@ public class ActionBarMenuItem extends FrameLayout {
         } else if (alpha < previousAlpha) {
             centerTitleVisibleForPartialAlpha = false;
         }
-        if (ExteraConfig.getCenterTitle() && wasVisibleForCenterTitle != isVisibleForCenterTitle()) {
+        if (org.ngram.glass.IosStyle.centered() && wasVisibleForCenterTitle != isVisibleForCenterTitle()) {
             ViewParent parent = getParent();
             if (parent instanceof ActionBarMenu) {
                 ViewParent actionBar = ((ActionBarMenu) parent).getParent();

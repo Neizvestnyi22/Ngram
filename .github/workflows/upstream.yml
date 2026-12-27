@@ -1,0 +1,117 @@
+# Looks for new code of Telegram for Android and of exteraGram and prepares Ngram with it, new features included.
+# Merged and compiled: a pull request. Conflicts or a broken build: an issue that says where.
+name: Upstream
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Whose code
+        type: choice
+        options: [telegram, exteragram]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: upstream
+
+jobs:
+  # one after another: a version of exteraGram also carries the code of Telegram
+  sources:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - id: list
+        env:
+          ONE: ${{ inputs.source }}
+        run: |
+          if [ -n "$ONE" ]; then echo "list=[\"$ONE\"]" >> "$GITHUB_OUTPUT"; else echo 'list=["telegram","exteragram"]' >> "$GITHUB_OUTPUT"; fi
+
+  update:
+    needs: sources
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        source: ${{ fromJSON(needs.sources.outputs.list) }}
+    env:
+      SOURCE: ${{ matrix.source }}
+      NAME: ${{ matrix.source == 'telegram' && 'Telegram' || 'exteraGram' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - name: Merge
+        id: merge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python Tools/ngram/upstream.py "$SOURCE"
+      - name: Keep the result in a branch
+        id: push
+        if: steps.merge.outputs.state == 'clean'
+        env:
+          VERSION: ${{ steps.merge.outputs.version }}
+          COMMIT: ${{ steps.merge.outputs.commit }}
+        run: |
+          branch="$SOURCE-$VERSION"
+          # the same code is not prepared twice, unless somebody asks for it
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && git fetch -q --depth 1 origin "refs/heads/$branch" && git show FETCH_HEAD:Tools/ngram/upstream.txt | grep -qF "$COMMIT"; then exit 0; fi
+          git push -f origin "HEAD:refs/heads/$branch"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+      - name: Tell about conflicts
+        if: steps.merge.outputs.state == 'conflict'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.merge.outputs.version }}
+          CONFLICTS: ${{ steps.merge.outputs.conflicts }}
+          NEWS: ${{ steps.merge.outputs.news }}
+        run: |
+          title="$NAME $VERSION: conflicts"
+          if [ -z "$(gh issue list --state all --search "in:title \"$title\"" --json title --jq '.[].title' | grep -Fx "$title")" ]; then
+            { echo "A new version of $NAME could not be merged by itself. Files to look at:"; echo; echo '```'; echo "$CONFLICTS" | head -200; echo '```'; echo; echo "To do it by hand: \`python Tools/ngram/upstream.py $SOURCE\`"; if [ -n "$NEWS" ]; then echo; echo "New texts in it:"; echo "$NEWS"; fi; } > body.md
+            gh issue create --title "$title" --body-file body.md
+          fi
+      - uses: actions/setup-java@v5
+        if: steps.push.outputs.branch
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        if: steps.push.outputs.branch
+      - name: Compile
+        id: compile
+        if: steps.push.outputs.branch
+        run: |
+          # not real keys: this build is only compiled, nobody signs in with it
+          printf 'APP_ID=0\nAPP_HASH=""\nMAPS_V2_API=none\nSIGNING_KEY_STORE_PASSWORD=none\nSIGNING_KEY_ALIAS=none\nSIGNING_KEY_PASSWORD=none\n' > API_KEYS
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx9g -XX:MaxMetaspaceSize=2g/' gradle.properties
+          bash ./gradlew :TMessagesProj:compileLiteArm64DebugJavaWithJavac --console=plain --no-daemon
+      - name: Offer the update
+        if: always() && (steps.compile.outcome == 'success' || steps.compile.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.merge.outputs.version }}
+          BRANCH: ${{ steps.push.outputs.branch }}
+          NEWS: ${{ steps.merge.outputs.news }}
+          COMPILED: ${{ steps.compile.outcome }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$COMPILED" = success ]; then
+            { echo "$NAME $VERSION is merged without conflicts and compiles: $RUN. Not tried on a phone yet."; if [ -n "$NEWS" ]; then echo; echo "New texts in it:"; echo "$NEWS"; fi; } > body.md
+            gh pr view "$BRANCH" > /dev/null 2>&1 || gh pr create --base main --head "$BRANCH" --title "$NAME $VERSION" --body-file body.md \
+              || gh issue create --title "$NAME $VERSION: ready" --body "The branch \`$BRANCH\` is ready, but this repository does not let Actions open pull requests."
+          else
+            title="$NAME $VERSION: does not compile"
+            if [ -z "$(gh issue list --state all --search "in:title \"$title\"" --json title --jq '.[].title' | grep -Fx "$title")" ]; then
+              gh issue create --title "$title" --body "Merged without conflicts into the branch \`$BRANCH\`, but the code does not compile: $RUN"
+            fi
+          fi

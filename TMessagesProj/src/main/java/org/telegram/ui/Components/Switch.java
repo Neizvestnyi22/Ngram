@@ -462,6 +462,20 @@ public class Switch extends View implements Theme.Colorable {
             return;
         }
 
+        if (org.ngram.glass.IosStyle.iosSwitches()) {
+            final int off = processColor(Theme.getColor(trackColorKey, resourcesProvider));
+            final int on = processColor(Theme.getColor(trackCheckedColorKey, resourcesProvider));
+            if (iconDrawable != null && lastIconColor != (isChecked ? on : off)) {
+                iconDrawable.setColorFilter(new PorterDuffColorFilter(lastIconColor = isChecked ? on : off, PorterDuff.Mode.MULTIPLY));
+            }
+            final int saved = overrideAlpha < 1f ? canvas.saveLayerAlpha(-dp(12), -dp(12), getWidth() + dp(12), getHeight() + dp(12), (int) (255 * overrideAlpha)) : -1;
+            org.ngram.glass.IosSwitch.draw(canvas, getMeasuredWidth(), getMeasuredHeight(), progress, off, on, iconDrawable, animatorIconVisibility.getFloatValue());
+            if (saved != -1) {
+                canvas.restoreToCount(saved);
+            }
+            return;
+        }
+
         if (overrideColorProgress != 0) {
             checkBitmaps();
             if (!bitmapsCreated) {

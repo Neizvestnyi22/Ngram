@@ -40,6 +40,8 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
+import org.telegram.tgnet.TLObject;
+import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_stars;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -74,14 +76,33 @@ public class SupporterBadgeEditSheet extends SupporterSheet {
         return fragment.showDialog(sheet) != null ? sheet : null;
     }
 
+    /** Ngram: keeps a badge for somebody else; the answer tells whether it worked. */
+    public interface Saver {
+        void save(BadgeDTO badge, Utilities.Callback<Boolean> saved);
+    }
+
+    private final Saver saver;
+
+    /** Ngram: the badge that the admin gives to [peer], who may be unknown to this phone. */
+    public static void show(BaseFragment fragment, TLObject peer, String name, BadgeDTO badge, Saver saver) {
+        if (fragment.getParentActivity() != null) {
+            fragment.showDialog(new SupporterBadgeEditSheet(fragment, fragment.getResourceProvider(), null, peer, name, badge, saver));
+        }
+    }
+
     public SupporterBadgeEditSheet(BaseFragment fragment, Theme.ResourcesProvider resourcesProvider, Runnable onSaved) {
+        this(fragment, resourcesProvider, onSaved, null, null, null, null);
+    }
+
+    private SupporterBadgeEditSheet(BaseFragment fragment, Theme.ResourcesProvider resourcesProvider, Runnable onSaved, TLObject peer, String peerName, BadgeDTO peerBadge, Saver saver) {
         super(fragment, true, resourcesProvider);
         this.onSaved = onSaved;
+        this.saver = saver;
 
         final var context = fragment.getParentActivity();
         final TLRPC.User user = UserConfig.getInstance(currentAccount).getCurrentUser();
-        final BadgeDTO defaultBadge = BadgesController.INSTANCE.getDefaultBadge(user);
-        final BadgeDTO badge = BadgesController.INSTANCE.getBadge(user);
+        final BadgeDTO defaultBadge = saver != null ? BadgesController.INSTANCE.getSUPPORTER_BADGE() : BadgesController.INSTANCE.getDefaultBadge(user);
+        final BadgeDTO badge = saver != null ? peerBadge : BadgesController.INSTANCE.getBadge(user);
         defaultId = defaultBadge != null ? defaultBadge.getDocumentId() : 0;
         initialId = badge != null ? badge.getDocumentId() : defaultId;
         initialText = badge != null && badge.getText() != null ? badge.getText() : "";
@@ -92,9 +113,13 @@ public class SupporterBadgeEditSheet extends SupporterSheet {
         iconView.setOnClickListener(v -> openEmojiPicker());
         ScaleStateListAnimator.apply(iconView, .05f, 1.5f);
 
-        setContent(getString(R.string.SupporterBadgeEditTitle), getString(R.string.SupporterBadgeEditInfo));
-        addNumberPill(BadgesController.getNumber(user), true);
-        final String userName = DialogObject.getName(user);
+        if (saver != null) {
+            setContent(peerName, getString(R.string.NgramAdminBadgeEdit));
+        } else {
+            setContent(getString(R.string.SupporterBadgeEditTitle), getString(R.string.SupporterBadgeEditInfo));
+            addNumberPill(BadgesController.getNumber(user), true);
+        }
+        final String userName = saver != null ? peerName : DialogObject.getName(user);
         captionPreview = addCaptionBubble(null);
 
         captionCell = new EditTextCell(context, getString(R.string.Caption), false, false, CAPTION_LIMIT, resourcesProvider);
@@ -121,7 +146,7 @@ public class SupporterBadgeEditSheet extends SupporterSheet {
             setDocumentId(defaultId);
             captionCell.setText("");
         });
-        if (SupporterTransfer.canTransfer(currentAccount)) {
+        if (saver == null && SupporterTransfer.canTransfer(currentAccount)) {
             addSecondaryButton(getString(R.string.Gift2TransferDo), v -> SupporterTransfer.start(fragment, container, v, resourcesProvider, this::dismiss));
         }
         captionCell.editText.addTextChangedListener(new TextWatcher() {
@@ -142,6 +167,8 @@ public class SupporterBadgeEditSheet extends SupporterSheet {
         updateResetButton();
         updateCaptionPreview(userName);
 
+        if (saver != null && peerBadge == null) resetButton.setVisibility(View.GONE); // Ngram: nothing was given yet
+        choosesFirst = saver != null && peerBadge == null;
         behindKeyboardColorKey = Theme.key_dialogBackground;
         commit();
     }
@@ -160,6 +187,18 @@ public class SupporterBadgeEditSheet extends SupporterSheet {
 
     private void updateResetButton() {
         resetButton.setEnabled(documentId != defaultId || captionCell.getText().length() > 0);
+    }
+
+    private boolean choosesFirst;
+
+    /** Ngram: a new badge begins with its emoji. */
+    @Override
+    public void onOpenAnimationEnd() {
+        super.onOpenAnimationEnd();
+        if (choosesFirst && !isDismissed()) {
+            choosesFirst = false;
+            openEmojiPicker();
+        }
     }
 
     private void openEmojiPicker() {
@@ -244,12 +283,21 @@ public class SupporterBadgeEditSheet extends SupporterSheet {
 
     private void save() {
         final String text = captionCell.getText().toString().trim();
-        if (documentId == initialId && text.equals(initialText)) {
+        if (saver == null && documentId == initialId && text.equals(initialText)) {
             dismiss();
             return;
         }
         AndroidUtilities.hideKeyboard(captionCell.editText);
         button.setLoading(true);
+        if (saver != null) {
+            saver.save(new BadgeDTO(documentId, text.isEmpty() ? null : text), saved -> {
+                button.setLoading(false);
+                if (saved) {
+                    dismiss();
+                }
+            });
+            return;
+        }
         BadgesController.INSTANCE.updateBadge(new BadgeDTO(documentId, text.isEmpty() ? null : text), response -> AndroidUtilities.runOnUIThread(() -> {
             button.setLoading(false);
             if ("ok".equals(response)) {

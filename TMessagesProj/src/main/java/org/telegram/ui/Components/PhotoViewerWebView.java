@@ -802,7 +802,7 @@ public class PhotoViewerWebView extends FrameLayout {
     private void setPipVisibility(boolean show) {
         pipItem.setEnabled(show);
         pipItem.setAlpha(show ? 1.0f : 0.5f);
-        if (menuItem != null && ExteraConfig.getCenterTitle()) {
+        if (menuItem != null && org.ngram.glass.IosStyle.centered()) {
             if (show) {
                 menuItem.showSubItem(21);
             } else {

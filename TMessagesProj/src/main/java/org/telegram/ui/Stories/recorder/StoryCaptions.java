@@ -176,6 +176,8 @@ public class StoryCaptions {
     private final Source file;
     private int lookahead = -1;
     private final Runnable onAvailable;
+    /** Ngram: nobody speaks in the video, or in a language without a model (main thread). */
+    public Runnable onSilent;
     private DictationAsr.Route route;
     private int generation;
     private boolean destroyed;
@@ -242,6 +244,7 @@ public class StoryCaptions {
                 if (destroyed) return;
                 route = finalRoute;
                 if (finalRoute != null && this.onAvailable != null) this.onAvailable.run();
+                if (finalRoute == null && onSilent != null) onSilent.run();
             });
         }, "StoryCaptions").start();
     }

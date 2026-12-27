@@ -1,0 +1,71 @@
+// A thick piece of glass with a rounded rim: what is behind it bends towards the rim, falls apart into colours there and
+// catches the light. The optics are those of Glisse (https://github.com/0kzh/glisse), ported from GLSL.
+//
+// MIT License, Copyright (c) 2026 Kelvin Zhang. Permission is hereby granted, free of charge, to any person obtaining a
+// copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction,
+// including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+// of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+// The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+// Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+// TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS
+// OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+// OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+uniform shader img;
+
+uniform float2 center;
+uniform float2 size;    // half of the shape
+uniform float4 radius;  // right bottom, right top, left bottom, left top
+uniform float4 optics;  // how deep the rim is, how far it pulls, how far the colours part, how much it magnifies
+uniform float4 light;   // the width of the bright line, its strength, the width of the glow
+uniform float4 foreground_color_premultiplied;
+
+float4 seen(float2 at) {
+  // the picture ends at the shape: a small one must not look past its far side
+  return float4(img.eval(clamp(at, center - size + 0.5, center + size - 0.5)));
+}
+
+half4 main(in float2 fragCoord) {
+  float2 p = fragCoord - center;
+  float2 side = p.x > 0.0 ? radius.xy : radius.zw;
+  float r = p.y > 0.0 ? side.x : side.y;
+  float2 q = abs(p) - size + r;
+  // past the edge the glass goes on as at the edge: the outline clips it, but a downsampled one is upscaled over it
+  float edge = min(length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r, 0.0);
+
+  // the way out of the glass; corners sharper than the rim is deep are taken rounder, or the rims would meet in a crease
+  float2 k = abs(p) - size + min(max(r, optics.x), min(size.x, size.y));
+  float2 away = k.x > 0.0 && k.y > 0.0 ? k / max(length(k), 0.001) : (k.x > k.y ? float2(1.0, 0.0) : float2(0.0, 1.0));
+  away *= float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+
+  float x = clamp(-edge / max(optics.x, 0.001), 0.0, 1.0);
+  float2 pull = away * optics.y * (1.0 - sqrt((2.0 - x) * x));
+  float2 base = center + p / optics.w - pull;
+  float2 spread = pull * optics.z;
+
+  float4 shown;
+  if (dot(spread, spread) < 0.04) {
+    shown = seen(base);
+  } else {
+    float4 a = seen(base + spread);
+    float4 b = seen(base + spread * 0.6667);
+    float4 c = seen(base + spread * 0.3333);
+    float4 d = seen(base);
+    float4 e = seen(base - spread * 0.3333);
+    float4 f = seen(base - spread * 0.6667);
+    float4 g = seen(base - spread);
+    shown.ra = (a.ra + b.ra * 0.6667 + c.ra * 0.3333) * 0.5;
+    float2 green = (b.ga * 0.3333 + c.ga * 0.6667 + d.ga + e.ga * 0.6667 + f.ga * 0.3333) / 3.0;
+    float2 blue = (e.ba * 0.3333 + f.ba * 0.6667 + g.ba) * 0.5;
+    shown.g = green.x;
+    shown.b = blue.x;
+    shown.a = max(shown.a, max(green.y, blue.y));
+  }
+  shown = foreground_color_premultiplied + shown * (1.0 - foreground_color_premultiplied.a);
+
+  float line = clamp(1.0 + edge / max(light.x, 0.001), 0.0, 1.0);
+  float glow = clamp(1.0 + edge / max(light.z, 0.001), 0.0, 1.0);
+  float key = clamp(dot(away, float2(-0.7071, -0.7071)), 0.0, 1.0);
+  float fill = clamp(dot(away, float2(0.7071, 0.7071)), 0.0, 1.0);
+  float lit = light.y * (0.3 + 0.7 * max(key, 0.6 * fill)) * max(line * line, 0.45 * glow * glow);
+  return half4(shown * (1.0 - lit) + lit);
+}

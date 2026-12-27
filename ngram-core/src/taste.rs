@@ -46,10 +46,32 @@ pub fn pick(scores: &[f32], tries: &[f32], explore: f32, seed: u64) -> Vec<i32> 
     order
 }
 
+/// What is left of a mood after every next clip.
+pub const FADE: f32 = 0.9;
+
+/// How clips about one topic are received lately, after one more `verdict`.
+pub fn mood(before: f32, verdict: f32) -> f32 {
+    if verdict.is_finite() { (before + 0.7 * verdict).clamp(-1., 1.) } else { before }
+}
+
+/// How much the user likes clips of one kind, by the length or by the language: the average of the verdicts, the last ones count more.
+pub fn fit(before: f32, verdict: f32) -> f32 {
+    if verdict.is_finite() { (before + 0.05 * (2. * verdict.clamp(-0.5, 0.5) - before)).clamp(-1., 1.) } else { before }
+}
+
+/// A liking after one more verdict. Tastes change: what goes against the old liking weighs more than what confirms it.
+pub fn liking(before: f32, verdict: f32) -> f32 {
+    let step = if verdict * before < 0. { 2. * verdict } else { verdict };
+    if verdict.is_finite() { (before + step).clamp(-6., 6.) } else { before }
+}
+
+/// What is left of the sum and of the number of the verdicts about a topic before the next one: about the last twenty count.
+pub const KEPT: f32 = 0.95;
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::clips::{chance, rank, Weights, FEATURES};
+    use crate::clips::{chance, rank, Weights};
     use std::collections::HashMap;
 
     #[test]
@@ -83,61 +105,88 @@ mod tests {
         assert_eq!(pick(&[1.], &[], 0., 1), [0]);
     }
 
-    /// A made-up user who likes 3 of 14 topics and cannot stand 3 others scrolls 240 clips of a made-up Telegram.
-    /// Returns the share of liked and of disliked clips among the last 120.
-    fn live(seed: u64, w: &Weights, learns: bool) -> (f32, f32) {
+    /// How a made-up user is served: at random, by what was liked, or with the mood, the length and the turns of topics as well.
+    #[derive(Clone, Copy, PartialEq)]
+    enum Way { Blind, Liked, Guessed }
+
+    /// A made-up user who likes 3 of 14 topics, cannot stand 3 others and leaves long clips scrolls 360 clips of a made-up
+    /// Telegram. After 240 of them the user changes their mind about the topics. Returns the shares of liked and of disliked
+    /// clips among the 120 before that, the same for the 48 that come after the first 24 with the new taste, and the part of
+    /// a clip that is watched on the average.
+    fn live(seed: u64, w: &Weights, way: Way) -> [f32; 5] {
         let mut step = 0;
         let mut next = || { step += 1; chance(seed.wrapping_mul(7919), step) };
-        let liking = |topic: usize| match (topic + seed as usize) % 14 { 0 | 5 | 9 => 1f32, 2 | 7 | 12 => -1., _ => 0. };
         let (mut channels, mut topics) = (HashMap::<i64, f32>::new(), ([0f32; 14], [0f32; 14]));
-        let (mut pool, mut shown): (Vec<(i64, usize, f32, f32)>, Vec<f32>) = (vec![], vec![]);
-        let (mut part, mut recent) = (0.5, vec![]);
-        for page in 0..40u64 {
-            let order = if learns { pick(&topics.0, &topics.1, w.explore, seed + page) } else { pick(&[0.; 14], &[0.; 14], 1., seed + page) };
-            for &topic in &order[..3] {
+        let mut moods = [0f32; 14];
+        let mut lengths = [0f32; 2];
+        let (mut pool, mut shown): (Vec<(i64, usize, f32, f32, f32)>, Vec<f32>) = (vec![], vec![]);
+        let (mut part, mut recent, mut recent_topics, mut seen_part) = (0.5, vec![], vec![], 0.);
+        for page in 0..60u64 {
+            let turn = if page >= 40 { 3 } else { 0 };
+            let liking = |topic: usize| match (topic + seed as usize + turn) % 14 { 0 | 5 | 9 => 1f32, 2 | 7 | 12 => -1., _ => 0. };
+            let order = if way != Way::Blind { pick(&topics.0, &topics.1, w.explore, seed + page) } else { pick(&[0.; 14], &[0.; 14], 1., seed + page) };
+            for &topic in &order[..4] {
                 for _ in 0..8 {
                     // 15 channels of each topic; the age and the views say nothing about the taste
-                    pool.push((topic as i64 * 100 + (next() * 15.) as i64, topic as usize, next() * 200., 200. * 10f32.powf(next() * 3.)));
+                    pool.push((topic as i64 * 100 + (next() * 15.) as i64, topic as usize, next() * 200., 200. * 10f32.powf(next() * 3.), if next() > 0.5 { 12_000. } else { 90_000. }));
                 }
             }
-            let mut numbers = Vec::with_capacity(pool.len() * FEATURES);
-            for (channel, topic, age, views) in &pool {
+            let mut rows: Vec<Vec<f32>> = Vec::with_capacity(pool.len());
+            for (channel, topic, age, views, length) in &pool {
                 let known = channels.get(channel).copied().unwrap_or(0.);
-                let topical = 2. * topics.0[*topic] / (topics.1[*topic] + 3.);
-                numbers.extend([known, topical * 2., *age, *views, views * 0.02, 0., 0., *views, 0., 0., 0.]);
+                let topical = 4. * topics.0[*topic] / (topics.1[*topic] + 3.);
+                let (mood, fit) = if way == Way::Guessed { (moods[*topic], lengths[(*length > 60_000.) as usize]) } else { (0., 0.) };
+                rows.push(vec![known, topical, *age, *views, views * 0.02, 0., 0., *views, 0., 0., 0., mood, fit, 0., 0.5, 0.]);
             }
             let ids: Vec<i64> = pool.iter().map(|p| p.0).collect();
-            let best = rank(&numbers, &ids, w, seed * 31 + page, &recent).unwrap();
+            let kinds: Vec<i32> = pool.iter().map(|p| if way == Way::Guessed { p.1 as i32 } else { -1 }).chain(recent_topics.iter().copied()).collect();
+            let best = rank(&rows.concat(), &ids, &kinds, w, seed * 31 + page, &recent).unwrap();
             let mut take: Vec<usize> = best[..6].iter().map(|&i| i as usize).collect();
             for &i in &take {
-                let (channel, topic, ..) = pool[i];
+                let (channel, topic, .., length) = pool[i];
                 recent.push(channel);
+                recent_topics.push(if way == Way::Guessed { topic as i32 } else { -1 });
                 let liked = liking(topic);
                 shown.push(liked);
                 // even the liked is sometimes left at once, and the disliked watched
-                let length = 8000. + 40_000. * next();
-                let watched = length * (0.45 + 0.4 * liked + 0.5 * (next() - 0.5)).clamp(0.02, 1.);
+                let long = length > 60_000.;
+                let watched = length * (0.5 + 0.35 * liked - if long { 0.25 } else { 0. } + 0.5 * (next() - 0.5)).clamp(0.02, 1.);
+                seen_part += watched / length / 360.;
                 let v = verdict(watched, length, part);
                 part = usual(part, watched, length);
-                if learns {
+                if way != Way::Blind {
                     let c = channels.entry(channel).or_default();
-                    *c = (*c + v).clamp(-6., 6.);
-                    topics.0[topic] += v;
-                    topics.1[topic] += 1.;
+                    if way == Way::Guessed {
+                        *c = super::liking(*c, v);
+                        topics.0[topic] = topics.0[topic] * KEPT + v;
+                        topics.1[topic] = topics.1[topic] * KEPT + 1.;
+                    } else {
+                        *c = (*c + v).clamp(-6., 6.);
+                        topics.0[topic] += v;
+                        topics.1[topic] += 1.;
+                    }
+                    moods.iter_mut().for_each(|m| *m *= FADE);
+                    moods[topic] = mood(moods[topic], v);
+                    lengths[long as usize] = fit(lengths[long as usize], v);
                 }
             }
             take.sort();
             for i in take.into_iter().rev() { pool.remove(i); }
+            pool.reverse();
+            pool.truncate(150);
+            pool.reverse();
         }
-        let last = &shown[120..];
-        let share = |what: f32| last.iter().filter(|l| **l == what).count() as f32 / last.len() as f32;
-        (share(1.), share(-1.))
+        let share = |from: usize, to: usize, what: f32| shown[from..to].iter().filter(|l| **l == what).count() as f32 / (to - from) as f32;
+        [share(120, 240, 1.), share(120, 240, -1.), share(264, 312, 1.), share(264, 312, -1.), seen_part]
     }
 
-    fn lives(w: &Weights, learns: bool) -> (f32, f32) {
-        const LIVES: u64 = 14;
-        let all: Vec<_> = (1..=LIVES).map(|seed| live(seed, w, learns)).collect();
-        (all.iter().map(|l| l.0).sum::<f32>() / LIVES as f32, all.iter().map(|l| l.1).sum::<f32>() / LIVES as f32)
+    fn lives(w: &Weights, way: Way) -> [f32; 5] {
+        const LIVES: u64 = 28;
+        let mut all = [0f32; 5];
+        for seed in 1..=LIVES {
+            for (sum, one) in all.iter_mut().zip(live(seed, w, way)) { *sum += one / LIVES as f32; }
+        }
+        all
     }
 
     #[test]
@@ -145,15 +194,18 @@ mod tests {
         let balanced = Weights { taste: 0.7, fresh: 0.5, popular: 0.6, variety: 0.7, explore: 0.3 };
         let mine = Weights { taste: 1., fresh: 0.4, popular: 0.3, variety: 0.5, explore: 0.1 };
         let discover = Weights { taste: 0.2, fresh: 0.4, popular: 0.5, variety: 0.9, explore: 1. };
-        let (blind, usual, taste, new) = std::thread::scope(|s| {
-            let all = [(&balanced, false), (&balanced, true), (&mine, true), (&discover, true)].map(|(w, learns)| s.spawn(move || lives(w, learns)));
-            let [a, b, c, d] = all.map(|t| t.join().unwrap());
-            (a, b, c, d)
-        });
-        println!("liked / disliked: does not learn {blind:.2?}, balanced {usual:.2?}, to my taste {taste:.2?}, discoveries {new:.2?}");
-        assert!(usual.0 > 2. * blind.0 && usual.1 < 0.5 * blind.1);
-        assert!(taste.0 > usual.0);
-        // discoveries stay discoveries
-        assert!(new.0 < usual.0 && new.0 > blind.0);
+        let ways = [(&balanced, Way::Blind), (&balanced, Way::Liked), (&balanced, Way::Guessed), (&mine, Way::Liked), (&mine, Way::Guessed), (&discover, Way::Guessed)];
+        let all: Vec<[f32; 5]> = std::thread::scope(|s| ways.map(|(w, way)| s.spawn(move || lives(w, way))).into_iter().map(|t| t.join().unwrap()).collect());
+        println!("liked, disliked; the same after a change of mind; the part watched");
+        for (name, one) in ["blind", "balanced", "balanced, guesses", "to my taste", "to my taste, guesses", "discoveries"].iter().zip(&all) {
+            println!("{name:22} {one:.2?}");
+        }
+        let (blind, usual, new, taste, best, wide) = (all[0], all[1], all[2], all[3], all[4], all[5]);
+        assert!(new[0] > 2. * blind[0] && new[1] < 0.5 * blind[1]);
+        // as good as before while the taste stays the same, and much quicker to follow when it changes
+        assert!(new[0] > usual[0] - 0.05 && new[2] > 1.5 * usual[2] && new[4] > usual[4]);
+        assert!(best[0] > taste[0] - 0.03 && best[2] > 1.4 * taste[2] && best[4] > taste[4]);
+        // somebody who asks for discoveries still sees more of what they like than by chance
+        assert!(wide[0] > blind[0] && wide[0] < new[0]);
     }
 }

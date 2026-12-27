@@ -373,6 +373,34 @@ final class DemoClips {
         }
     }
 
+    /** A story in which somebody speaks. */
+    static void story() {
+        final File sound = given(SPEECH[0]);
+        final org.telegram.ui.ActionBar.BaseFragment last = org.telegram.ui.LaunchActivity.getSafeLastFragment();
+        if (last == null || !sound.exists()) {
+            android.util.Log.i("ngram.check", "no speech for the story");
+            return;
+        }
+        final org.telegram.tgnet.tl.TL_stories.TL_storyItem story = new org.telegram.tgnet.tl.TL_stories.TL_storyItem();
+        story.id = 7;
+        story.dialogId = Demo.ALICE;
+        story.date = Demo.now() - 600;
+        story.expire_date = Demo.now() + 80000;
+        story.isPublic = true;
+        story.caption = "What we talked about today, in a few words";
+        story.media = media(1, 9, 9);
+        story.media.document.id += 500;
+        place(story.media.document, sound);
+        // the player of the stories looks in their own directory
+        final File own = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_STORIES), FileLoader.getAttachFileName(story.media.document));
+        try {
+            if (own.length() != sound.length()) AndroidUtilities.copyFile(sound, own);
+        } catch (Exception e) {
+            FileLog.e(e);
+        }
+        last.getOrCreateStoryViewer().open(last.getParentActivity(), story, null);
+    }
+
     private static org.telegram.tgnet.Vector<TLRPC.TL_transcriptionModel> models() {
         final org.telegram.tgnet.Vector<TLRPC.TL_transcriptionModel> list = new org.telegram.tgnet.Vector<>(TLRPC.TL_transcriptionModel::TLdeserialize);
         final String[][] all = {{"en-ru-uk.tzf.gz", "en", "ru", "uk"}, {"tinylid.bin.gz", "tinylid"}, {"silero_vad.onnx.gz", "silero-vad"}};
@@ -419,6 +447,33 @@ final class DemoClips {
             final TLRPC.TL_channels_searchPosts search = (TLRPC.TL_channels_searchPosts) request;
             final int which = tags().indexOf(search.hashtag);
             return list(search.offset_id == 0 && which >= 0 ? posts(PUBLIC + which, 0) : new ArrayList<>(), POSTS);
+        } else if (request instanceof TLRPC.TL_contacts_search && ((TLRPC.TL_contacts_search) request).broadcasts) {
+            final TLRPC.TL_contacts_found found = new TLRPC.TL_contacts_found();
+            final String asked = ((TLRPC.TL_contacts_search) request).q.toLowerCase(java.util.Locale.ROOT);
+            for (TLRPC.Chat chat : channels()) {
+                if (chat.id != CHAT && chat.title.toLowerCase(java.util.Locale.ROOT).contains(asked)) {
+                    final TLRPC.TL_peerChannel peer = new TLRPC.TL_peerChannel();
+                    peer.channel_id = chat.id;
+                    found.results.add(peer);
+                    found.chats.add(chat);
+                }
+            }
+            return found;
+        } else if (request instanceof TLRPC.TL_contacts_resolveUsername) {
+            // the names of the real open list stand for the made-up channels here
+            final String name = ((TLRPC.TL_contacts_resolveUsername) request).username;
+            final java.util.List<String> known = java.util.Arrays.asList("durov", "telegram", "telegramtips");
+            final int which = known.indexOf(name.toLowerCase(java.util.Locale.ROOT));
+            for (TLRPC.Chat chat : channels()) {
+                if (which >= 0 ? chat.id == PUBLIC + which : name.equalsIgnoreCase(chat.username)) {
+                    final TLRPC.TL_contacts_resolvedPeer found = new TLRPC.TL_contacts_resolvedPeer();
+                    found.peer = new TLRPC.TL_peerChannel();
+                    found.peer.channel_id = chat.id;
+                    found.chats.add(chat);
+                    return found;
+                }
+            }
+            return null;
         } else if (request instanceof TLRPC.TL_messages_searchGlobal) {
             final TLRPC.TL_messages_searchGlobal search = (TLRPC.TL_messages_searchGlobal) request;
             if (!search.broadcasts_only) {

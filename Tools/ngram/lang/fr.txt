@@ -1,0 +1,802 @@
+NgramUpdateTitle|Ngram %1$s est disponible
+NgramUpdateOpen|Ouvrir sur GitHub
+NgramUpdateNoNotes|Une nouvelle version est parue.
+NgramUpdateFailed|Impossible de vérifier les mises à jour. Réessayez plus tard.
+NgramBasedOn|Basé sur exteraGram
+NgramFeatures|Fonctions
+NgramFeaturesInfo|Désactivez tout ce dont vous n’avez pas besoin. Les messages, les appels et les contacts restent toujours.
+NgramPlainMode|Messagerie simple
+NgramPlainModeInfo|Masque tous les extras d’un coup. Vos choix ci-dessous sont conservés et reviennent quand vous désactivez ceci.
+NgramGroupNgram|Ngram
+NgramGroupTelegram|Intégré à Telegram
+NgramGroupExtera|D’exteraGram
+NgramGroupAll|Toutes les fonctions du groupe
+NgramFeatureCount|%1$d sur %2$d activées
+NgramPlainOn|Inactif tant que « Messagerie simple » est activé.
+FtStories|Stories
+FtStoriesInfo|Stories dans la liste des chats, dans les profils et à la publication
+FtPremium|Offres Telegram Premium
+FtPremiumInfo|Entrées Premium et Business. Votre abonnement actuel continue de fonctionner.
+FtStars|Étoiles et GRAM
+FtStarsInfo|Lignes de solde dans les Paramètres
+FtGifts|Cadeaux
+FtGiftsInfo|Boutons de cadeau et onglet Cadeaux dans les profils
+FtTgAi|IA de Telegram
+FtTgAiInfo|Éditeur de texte IA et résumés
+FtNews|Onglet Actualités
+FtNewsInfo|La page Actualités dans la barre du bas
+FtMiniApps|Mini-applications
+FtMiniAppsInfo|Applications de bots dans le menu des pièces jointes
+FtSimilar|Canaux similaires
+FtSimilarInfo|Recommandations dans les canaux et les profils
+FtEffects|Effets de message
+FtEffectsInfo|Effets plein écran sur les messages et les réactions
+FtExPlugins|Plugins
+FtExPluginsInfo|Moteur de plugins Python. S’applique après un redémarrage.
+FtExAi|Assistant IA
+FtExAiInfo|Vos propres services d’IA dans les chats
+FtExPlayer|Lecteur de musique étendu
+FtExPlayerInfo|Paroles en ligne, pochettes animées, effets
+FtExInline|Réponses pendant la saisie
+FtExInlineInfo|Calculs, devises, unités et fuseaux horaires
+FtExFeed|Fil des canaux
+FtExFeedInfo|Publications de tous les canaux dans un onglet
+FtExMenu|Actions de message en plus
+FtExMenuInfo|Répéter, détails, historique, effacer et autres
+FtExDrawer|Menu latéral
+FtExDrawerInfo|Le tiroir à l’ancienne
+FtExLook|Réglages d’apparence
+FtExLookInfo|Forme de l’avatar, en-tête, séparateurs, styles
+FtExGestures|Gestes personnalisés
+FtExGesturesInfo|Actions du double appui et du balayage
+FtExAdblock|Bloqueur de publicités du navigateur
+FtExAdblockInfo|Pour les pages web ouvertes dans l’appli
+FtExTranslator|Autres traducteurs
+FtExTranslatorInfo|Sans cela Telegram traduit lui-même
+FtWallet|Portefeuille
+FtWalletInfo|Masque seulement les entrées. Vos fonds et vos clés ne sont pas touchés.
+FtVoice|Changeur de voix
+FtVoiceInfo|Écoutez un message vocal enregistré en tamia, robot ou géant et envoyez-le ainsi.
+NgramVoiceEffect|Effet de voix
+NgramVoiceNone|Ma voix
+NgramVoiceChipmunk|Tamia
+NgramVoiceRobot|Robot
+NgramVoiceEcho|Écho
+NgramVoiceGiant|Géant
+NgramVoiceWalkie|Talkie-walkie
+NgramVoiceCave|Grotte
+FtSwipe|Balayage de message en trois directions
+FtSwipeInfo|Balayez un message vers la gauche sans lever le doigt : le haut le transfère, le bas le copie ou l’enregistre. Remplace la liste des actions de balayage.
+FtHoldReact|Maintenir pour réagir
+FtHoldReactInfo|Appuyez deux fois sur un message, maintenez le second appui et glissez vers une réaction.
+FtDial|Programmer au cadran
+FtDialInfo|Maintenez Envoyer et glissez à gauche : les heures d’envoi s’ouvrent autour du doigt.
+NgramDialMinutes|%1$d min
+NgramDialHours|%1$d h
+NgramDialIn|Dans %1$s, %2$s
+NgramDialToday|aujourd’hui à %1$s
+NgramDialTomorrow|demain à %1$s
+NgramDialMorning|9:00
+NgramDialCustom|Choisir la date et l’heure
+NgramDialDone|Programmé : %1$s
+FtPrices|Prix dans votre devise
+FtPricesInfo|Les prix dans les messages sont surlignés : touchez-en un pour le convertir. La devise se choisit dans les réglages des réponses pendant la saisie.
+NgramPriceLoading|Chargement des taux…
+FtUnreadSwipe|Glisser vers les non lus
+FtUnreadSwipeInfo|Tirez un chat au-delà de son dernier message : les chats non lus s’ouvrent au-dessus du champ.
+NgramUnreadChats|Chats non lus
+NgramUnreadNone|Tout est lu
+FtWordBan|Bannir un mot
+FtWordBanInfo|Sélectionnez un mot dans le message d’un autre et bannissez-le : dans ce chat il est masqué ou remplacé, pour vous seulement.
+FtAnswered|Déjà répondu
+FtAnsweredInfo|Pendant que vous écrivez une question dans un groupe, sa réponse tirée d’anciens messages apparaît au-dessus du champ. La recherche se fait sur le téléphone.
+NgramAnswered|Déjà répondu
+NgramBanWord|Bannir le mot
+NgramBanTitle|Bannir un mot
+NgramBanStrip|Masquer
+NgramBanReplace|Remplacer
+NgramBanHint|Votre texte ou emoji
+NgramBanSimilar|Mots semblables
+NgramBanSimilarInfo|Aussi les autres formes et les lettres étirées
+NgramBanTime|Pour combien de temps
+NgramBanForever|Pour toujours
+NgramBanDo|Bannir « %1$s »
+NgramBanDone|« %1$s » est banni dans ce chat
+NgramBanShow|Afficher les mots
+NgramBanHide|Masquer les mots
+NgramUnban|Rétablir « %1$s »
+FtStay|Répondre sans défiler
+FtStayInfo|Un message envoyé du milieu d’un chat vous laisse là où vous lisiez.
+FtBlackHole|Trou noir
+FtBlackHoleInfo|Quand vous effacez l’historique, les messages tombent dans un trou noir. Activez pour le voir ici.
+NgramSentBelow|Envoyé. Vous êtes là où vous lisiez.
+NgramSentShow|Afficher
+FtCooldown|Refroidissement
+FtCooldownInfo|Verrouillez un chat privé pour la nuit. Pour écrire quand même, attrapez le canard 6 fois sur 8.
+NgramCooldownTitle|Grosse soirée ?
+NgramCooldownInfo|Cette nuit, un message à %1$s ne partira qu’après un jeu de réflexes. Le verrou peut être levé dans 12 heures, et %1$s n’en saura rien.
+NgramCooldownOnInfo|Le chat est verrouillé de %1$s à %2$s.
+NgramCooldownFrom|De
+NgramCooldownUntil|À
+NgramCooldownLock|Verrouiller cette nuit
+NgramCooldownOn|%1$s est verrouillé de %2$s à %3$s
+NgramCooldownOff|Désactiver
+NgramCooldownOffAt|Peut être désactivé à %1$s
+NgramCooldownStop|Il est %1$s. Sûr ?
+NgramCooldownGame|Vous avez verrouillé ce chat pour la nuit. Attrapez le canard 6 fois sur 8 et vous pourrez envoyer le message.
+NgramCooldownStart|Tester les réflexes
+NgramCooldownCancel|Ne pas envoyer
+NgramCooldownAgain|Réessayez dans %1$s
+NgramCooldownWon|Vos réflexes sont bons
+NgramCooldownWonInfo|Vous pouvez l’envoyer.
+NgramCooldownSend|Envoyer maintenant
+NgramCooldownLost|Pas votre meilleur moment
+NgramCooldownLostInfo|Canards attrapés : %1$d sur %2$d. Le message est toujours dans le champ, la nuit porte conseil.
+FtPinch|Taille du panneau à deux doigts
+FtPinchInfo|Pincez ou écartez les emojis, stickers et GIF pour en voir plus ou les agrandir. Chacun garde sa taille.
+FtNotes|Notes sur les mots et capsule temporelle
+FtNotesInfo|Sélectionnez du texte dans le champ : attachez une note à un mot ou scellez le texte jusqu’à l’heure choisie. Les autres applis montreront un lien.
+FtMultiReply|Répondre à plusieurs messages
+FtMultiReplyInfo|Sélectionnez 2 à 5 messages et touchez Répondre : ils deviennent des citations dans une seule réponse.
+FtPostDrafts|Brouillons de publications
+FtPostDraftsInfo|Plusieurs brouillons pour chacun de vos canaux, dans le menu du canal. Ils restent sur cet appareil.
+FtSimilarPosts|Prévenir des publications semblables
+FtSimilarPostsInfo|Un canal en sourdine vous prévient quand même des publications contenant les mots choisis. Maintenez une publication pour les choisir.
+FtCompare|Avant et après
+FtCompareInfo|Deux photos d’un album se superposent avec un séparateur à glisser : maintenez l’album et choisissez Comparer.
+NgramNote|Note
+NgramNoteTo|Note sur « %1$s »
+NgramNoteHint|Ce que cela veut dire
+NgramCapsule|Capsule temporelle
+NgramCapsuleOpen|La capsule est ouverte
+NgramCapsuleClosed|Elle s’ouvre %1$s.
+NgramCapsuleSeal|Sceller
+NgramCapsuleUntil|Scellée jusqu’à %1$s
+NgramCapsuleLong|Une capsule contient jusqu’à %1$d caractères.
+NgramCompare|Comparer
+NgramBefore|Avant
+NgramAfter|Après
+NgramSimilarInfo|Le canal reste en sourdine, mais une publication avec l’un de ces mots vous préviendra.
+NgramSimilarHint|Vos mots, séparés par des virgules
+NgramSimilarOn|Vous serez prévenu de ces publications
+NgramSimilarOff|Le canal est entièrement en sourdine
+NgramDraftSave|Enregistrer le texte actuel
+NgramDraftsEmpty|Pas encore de brouillons. Écrivez une publication et enregistrez-la ici.
+FtSuggestReply|Suggérer une réponse
+FtSuggestReplyInfo|Maintenez un message : votre service d’IA propose trois réponses courtes. Rien n’est envoyé sans vous.
+NgramSuggestConsent|Le message et jusqu’à 6 messages précédents seront envoyés à %1$s, le service choisi dans les réglages IA. Continuer ?
+NgramSuggestWait|Recherche de réponses…
+FtFindPhotos|Chercher dans les photos
+FtFindPhotosInfo|Dans la recherche d’un chat, écrivez ce qui est sur la photo et choisissez « Chercher dans les photos » dans les filtres. Les photos sont reconnues sur l’appareil.
+NgramPhotosTitle|Photos : %1$s
+NgramPhotosEmpty|Écrivez d’abord ce qui est sur la photo
+NgramPhotosWord|Je ne connais pas ces mots. Essayez plus simple : chat, mer, voiture, nourriture.
+NgramPhotosProgress|%1$d vues sur %2$d, %3$d trouvées
+NgramPhotosFound|Trouvées : %1$d
+NgramPhotosNone|Rien trouvé parmi les photos conservées de ce chat
+NgramPhotosFailed|Reconnaissance indisponible : les services Google Play sont nécessaires
+FtScratch|Carte à gratter
+FtScratchInfo|Envoyez une photo sous une couche à gratter du doigt : choisissez une photo, puis ⋮. Les autres applis montrent un spoiler ordinaire.
+NgramScratchPlain|Couche simple
+NgramScratchHint|Touchez et grattez
+FtPhotoQuote|Répondre à une partie
+FtPhotoQuoteInfo|Maintenez une photo et choisissez la partie à laquelle vous répondez. Les autres applis montrent une réponse ordinaire à la photo.
+NgramRegionTitle|Choisir une partie
+NgramRegionShown|Partie de la photo
+NgramRegionGo|Aller à la photo
+FtClips|Clips
+FtClipsInfo|Publications de canaux, une par écran : vidéos, albums, commentaires et un ordre qui apprend sur votre téléphone. Dans le menu principal.
+NgramClipsForYou|Pour vous
+NgramClipsAdded|Ajoutés
+NgramClipsNoneForYou|Telegram n’a pas encore de recommandations pour vous
+NgramClipsNoneAdded|Il n’y a pas de vidéos courtes dans vos canaux
+NgramClipsLike|J’aime
+NgramClipsFrom|D’où viennent les publications
+NgramClipsFromInfo|« Pour vous » prend des publications publiques de tout Telegram, par sujets et dans des canaux similaires. Vos canaux ne sont ajoutés que si vous le choisissez ici, jusqu’à la moitié du fil. Les sujets et vos mots sont envoyés à Telegram comme une recherche ordinaire.
+NgramClipsTopics|Sujets
+NgramClipsTopicsNews|Comme dans les Actualités de Telegram
+NgramClipsTopicsNewsInfo|Ce choix ne vaut que pour les Clips. Les intérêts de l’onglet Actualités se règlent dans ses propres paramètres
+NgramClipsTopicsMore|Autres sujets
+NgramClipsTopicsAll|tous
+NgramClipsEyes|Sujet d’après l’image
+NgramClipsEyesInfo|Quand une publication n’a pas de texte, regarde sa couverture. Fonctionne sur le téléphone
+NgramClipsEars|Sujet d’après la parole
+NgramClipsEarsInfo|Quand le texte et la couverture ne suffisent pas, trouve où l’on parle et le reconnaît sur le téléphone. Télécharge un modèle de langue, environ 35 Mo, et des vidéos jusqu’à 20 Mo en Wi-Fi
+NgramClipsTunes|Sujet d’après la musique
+NgramClipsTunesInfo|Les vidéos sans paroles avec de la musique en continu vont au sujet Musique. Charge des vidéos jusqu’à 20 Mo en Wi-Fi
+NgramClipsTopicsInfo|Avec des sujets choisis, « Pour vous » ne montre que des publications à leur propos. La part des autres se règle à l’écran précédent. Sans choix, tous les sujets passent à tour de rôle. Le sujet est déduit du texte, du canal et de l’image.
+NgramClipsAi|Aide IA
+NgramClipsAiOn|L’IA trie les publications
+NgramClipsAiOnInfo|Lit les textes des publications publiques : de quoi elles parlent, si c’est de la publicité et si elles vous conviennent
+NgramClipsWish|Que me montrer
+NgramClipsWishSet|défini
+NgramClipsWishHint|Avec vos mots : chats et bricolage, pas de politique
+NgramClipsAiTaste|Régler selon mon goût
+NgramClipsAiTasteAsk|Ceci sera envoyé à %1$s, et l’IA proposera des sujets et des mots :
+NgramClipsAiInfo|Votre demande et les textes des publications publiques vont à %1$s, le service choisi dans les réglages IA. Les chats et canaux que vous suivez ne sont pas envoyés. Les demandes peuvent y être payantes. Reste aujourd’hui : %2$d sur %3$d.
+NgramClipsAiInfoPhone|Le modèle choisi fonctionne sur le téléphone, rien n’est envoyé.
+NgramClipsAiConsent|Votre demande et les textes des publications de canaux publics seront envoyés à **%1$s**. Les chats et canaux que vous suivez ne sont pas envoyés. Jusqu’à 60 demandes par jour, le service peut les facturer. Continuer ?
+NgramClipsAiSetup|Configurer l’IA
+NgramClipsAiSetupInfo|Avec votre clé, l’IA peut trier les publications et régler le fil à partir d’une demande avec vos mots.
+NgramClipsAiPlan|L’IA propose
+NgramClipsAiPlanInfo|Les sujets remplaceront ceux choisis, les mots seront ajoutés. Tout peut être changé dans les réglages.
+NgramClipsAiApply|Appliquer
+NgramClipsAiNoPlan|L’IA n’a rien proposé. Essayez avec d’autres mots
+NgramClipsAiEnough|Plus de demandes à l’IA aujourd’hui
+NgramClipsWhyWish|L’IA pense que cela répond à votre demande
+NgramClipsMode|Mode
+NgramClipsModeCustom|personnalisé
+NgramClipsModeBalanced|Équilibré
+NgramClipsModeBalancedInfo|un peu de tout
+NgramClipsModeFresh|Le plus récent
+NgramClipsModeFreshInfo|les dernières publications d’abord
+NgramClipsModePopular|Populaire
+NgramClipsModePopularInfo|ce que les gens regardent et partagent
+NgramClipsModeMine|À mon goût
+NgramClipsModeMineInfo|comme ce que vous avez regardé et aimé
+NgramClipsModeDiscover|Découvertes
+NgramClipsModeDiscoverInfo|des canaux que vous n’avez jamais vus
+NgramClipsPreviewTitle|**Le fil commencera par :**
+NgramClipsPreviewEmpty|Ouvrez « Pour vous » une fois : vous verrez ensuite ici ce que changent les curseurs.
+NgramClipsWhy|Pourquoi je vois ceci ?
+NgramClipsWhyMixed|Un peu de tout : cela correspond à vos réglages
+NgramClipsWhyChannel|Vous avez aimé des publications de ce canal
+NgramClipsWhyTopic|Vous avez regardé des publications semblables
+NgramClipsWhyTopicOf|Vous aimez le sujet « %1$s »
+NgramClipsOffline|Pas de connexion
+NgramClipsWhyFresh|Une nouvelle publication
+NgramClipsWhyPopular|Beaucoup de gens la regardent et la partagent
+NgramClipsWhyUnknown|Un canal que vous ne connaissez pas encore
+NgramClipsWhyAsked|Elle contient les mots demandés
+NgramClipsWhyJoined|Vous suivez ce canal
+NgramTopicNews|Actualités
+NgramTopicHumor|Humour
+NgramTopicTech|Technologie
+NgramTopicScience|Science et nature
+NgramTopicGames|Jeux
+NgramTopicMovies|Films et séries
+NgramTopicMusic|Musique
+NgramTopicSport|Sport
+NgramTopicTravel|Voyages
+NgramTopicFood|Cuisine
+NgramTopicAnimals|Animaux
+NgramTopicArt|Art et design
+NgramTopicCars|Voitures
+NgramTopicDiy|Astuces et bricolage
+NgramTopicPolitics|Politique
+NgramTopicBusiness|Affaires et argent
+NgramTopicCrypto|Crypto
+NgramTopicHealth|Santé
+NgramTopicFashion|Mode et beauté
+NgramTopicEducation|Éducation
+NgramTopicBooks|Livres
+NgramTopicPsychology|Psychologie
+NgramTopicHistory|Histoire
+NgramTopicFamily|Famille et enfants
+NgramTopicNature|Nature
+NgramTopicAnime|Anime
+NgramTopicStars|Célébrités
+NgramTopicHome|Maison et intérieurs
+NgramTopicDance|Danse
+NgramTopicAi|Intelligence artificielle
+NgramTopicBiotech|Biotechnologies
+NgramTopicInspiration|Inspiration
+NgramClipsJoin|S’abonner
+NgramClipsJoined|Abonné
+NgramClipsSound|Activer le son
+NgramClipsMute|Couper le son
+NgramClipsHide|Ce canal ne m’intéresse pas
+NgramClipsProtected|Ce canal n’autorise pas le partage
+FtOnePhoto|Une photo d’un album
+FtOnePhotoInfo|Maintenez une photo d’un album pour y répondre ou la sélectionner seule.
+NgramOnePhotoSelect|Sélectionner seulement celle-ci
+FtScreenQuality|Qualité du partage d’écran
+FtScreenQualityInfo|Demande la netteté et la fluidité voulues avant le partage de l’écran.
+NgramScreenAuto|Au choix de Telegram
+NgramScreenSmooth|Fluide : jusqu’à 720p, 60 images
+NgramScreenSharp|Net : jusqu’à 1080p, 30 images
+NgramScreenText|Pour le texte : jusqu’à 1440p, 15 images
+FtVideoNotes|Notes sur une vidéo
+FtVideoNotesInfo|Dans le menu d’une vidéo ouverte : des notes sur ses moments, envoyées en une seule réponse. Toucher une heure ouvre la vidéo à cet endroit.
+NgramVideoNoteHint|Ce qu’il y a à ce moment
+NgramVideoNoteAt|Note à
+NgramVideoNoteMore|Ajouter
+NgramVideoNoteClear|Tout effacer
+FtGramRequest|Demander des GRAM
+FtGramRequestInfo|Un bouton à côté d’Envoyer dans l’onglet GRAM : un message avec la somme et un lien qui ouvre le portefeuille.
+NgramGramRequest|Demander
+NgramGramAsk|Envoie-moi %1$s GRAM, s’il te plaît
+NgramGramPay|Ouvrir le portefeuille
+FtParty|Fête
+FtPartyInfo|Dans le menu d’un chat : une boule à facettes et des rayons de lumière. Un appui change les couleurs, un balayage la fait tourner, un appui long arrête la fête. Vous seul la voyez.
+FtGiftStats|Statistiques des cadeaux
+FtGiftStatsInfo|Une échelle des prix de la collection dans la fenêtre de valeur d’un cadeau.
+NgramGiftFloor|Le plus bas
+NgramGiftAverage|Moyenne
+NgramGiftLast|Dernière vente
+NgramGiftThis|Ce cadeau
+NgramGiftCompare|Par rapport au plus bas
+NgramGiftOnSale|En vente
+NgramGiftAbove|%1$d%% au-dessus
+NgramGiftBelow|%1$d%% au-dessous
+FtStoryAi|Changer une photo de story avec l’IA
+FtStoryAiInfo|Entourez un endroit de la photo et dites ce qui doit y être. Nécessite un service capable de modifier des images dans les réglages IA.
+NgramStoryAiCircle|Entourez ce qu’il faut changer
+NgramStoryAiHint|Ce qui doit être ici
+NgramStoryAiModel|Modèle d’images
+NgramStoryAiModelInfo|Le nom du modèle qui modifie les images. Il s’utilise avec l’adresse et la clé du service choisi dans les réglages IA.
+NgramStoryAiConsent|La photo et votre texte seront envoyés à %1$s, le service choisi dans les réglages IA.
+NgramStoryAiNoService|Le service choisi dans les réglages IA ne peut pas modifier les images
+NgramStoryAiFailed|L’image n’a pas pu être créée
+FtExQuick|Photos et stickers rapides
+FtExQuickInfo|Maintenez le trombone ou le bouton des stickers pour en choisir un récent.
+FtExExport|Messages en image
+FtExExportInfo|Crée une image nette des messages choisis ou d’une capture du chat.
+NgramIconDefault|Ngram
+NgramIconMonet|Material You
+NgramIconStonks|Stonks
+NgramIconFine|Tout va bien
+NgramIconGoose|Oie au couteau
+NgramIconCapybara|Capybara
+NgramIconShiba|Much wow
+NgramIconCool|Deal with it
+NgramIconBread|Chat dans le pain
+NgramIconBanana|Art moderne
+NgramIconRainbow|Vol arc-en-ciel
+NgramIconLoading|99%
+NgramIconBsod|Écran bleu
+NgramIconMissing|Texture manquante
+NgramIconMatrix|Pluie numérique
+NgramIconBlock|Bloc de pixels
+NgramIconBliss|Colline verte
+NgramIconVaporwave|Vaporwave
+NgramIconCassette|Cassette
+NgramIconMidnight|Minuit
+NgramIconGold|Or
+NgramPluginFromFile|Installer depuis un fichier
+NgramPluginWrongFile|Ce n’est pas un plugin. Les plugins exteraGram sont des fichiers se terminant par .plugin
+NgramClipsSave|Enregistrer dans Messages enregistrés
+NgramClipsFast|Vitesse %1$s×
+NgramClipsMore|Plus
+NgramClipsLess|Moins
+NgramClipsWrite|Écrire un commentaire…
+NgramClipsOrder|Ordre des commentaires
+NgramClipsOpenChat|Ouvrir dans le chat
+NgramClipsNoComments|Les commentaires sont désactivés pour cette publication
+NgramClipsFirstComment|Pas encore de commentaires. Soyez le premier !
+NgramClipsJoinChat|Rejoignez la discussion pour écrire
+NgramClipsPopularFirst|Populaires d’abord
+NgramClipsNewFirst|Récents d’abord
+NgramClipsOldFirst|Anciens d’abord
+NgramClipsAnswerTo|Réponse à %1$s
+NgramClipsAuthor|auteur
+NgramClipsSending|envoi…
+NgramClipsRetry|Touchez pour actualiser
+NgramClipsNoReactions|Ce canal a désactivé les réactions
+NgramClipsClean|Écran épuré
+NgramClipsCleanHint|Touchez l’écran pour retrouver les boutons
+NgramClipsPost|Publication
+NgramClipsCopyText|Copier le texte
+NgramClipsOpenPost|Ouvrir dans le canal
+NgramClipsMoreLike|Plus comme ceci
+NgramClipsMoreLikeDone|Il y aura plus de publications de ce genre
+NgramClipsLessLike|Pas intéressé
+NgramClipsHidden|%1$s est masqué dans les clips
+NgramClipsSettings|Réglages des clips
+NgramClipsWhat|Que montrer
+NgramClipsPhotos|Publications avec photos
+NgramClipsPhotosInfo|Pas seulement des vidéos. Les albums avec une vidéo sont toujours montrés en entier.
+NgramClipsHideSeen|Masquer ce que j’ai vu
+NgramClipsHideSeenInfo|Seulement dans « Pour vous »
+NgramClipsLength|Vidéo la plus longue
+NgramClipsMinutes|%1$d min
+NgramClipsAnyLength|Toutes
+NgramClipsPlayback|Lecture
+NgramClipsStartMuted|Sans son
+NgramClipsPreload|Précharger la vidéo suivante
+NgramClipsPreloadInfo|Elle démarre aussitôt, mais consomme un peu plus de données
+NgramClipsDoubleTap|Double appui pour réagir
+NgramClipsHoldSpeed|Maintenir pour la vitesse 2×
+NgramClipsLook|Aspect
+NgramClipsFillAuto|Auto
+NgramClipsFillFit|Image entière
+NgramClipsFillFull|Plein écran
+NgramClipsBackdrop|Arrière-plan flou
+NgramClipsCaptions|Texte de la publication
+NgramClipsCounters|Vues et autres compteurs
+NgramClipsAlgorithm|Ordre de « Pour vous »
+NgramClipsSmart|Apprendre ce que j’aime
+NgramClipsSmartInfo|D’après ce que vous regardez jusqu’au bout, aimez, enregistrez et passez
+NgramClipsSmartAdded|L’utiliser aussi dans « Mes canaux »
+NgramClipsSmartAddedInfo|Sinon les plus récentes viennent d’abord
+NgramClipsTaste|Mon goût
+NgramClipsFresh|Publications récentes
+NgramClipsPopular|Publications populaires
+NgramClipsVariety|Variété des canaux
+NgramClipsExplore|Du nouveau
+NgramClipsOwn|Mes canaux
+NgramClipsOthers|Hors des sujets
+NgramClipsOff|non
+NgramClipsResetOrder|Réinitialiser l’ordre
+NgramClipsAlgorithmInfo|Les canaux recommandés viennent de Telegram. L’ordre est calculé sur ce téléphone, et ce que vous regardez n’est envoyé à personne pour cela.
+NgramClipsFilters|Mots et canaux
+NgramClipsLoved|Montrer plus avec les mots
+NgramClipsBlocked|Ne jamais montrer avec les mots
+NgramClipsHiddenChannels|Canaux masqués
+NgramClipsFiltersInfo|Les mots sont cherchés dans le texte de la publication.
+NgramClipsWordsHint|Mots séparés par des virgules
+NgramClipsNone|aucun
+NgramClipsNoHidden|Aucun canal masqué
+NgramClipsReturnChannel|Touchez un canal pour l’afficher de nouveau
+NgramClipsData|Ce qui a été appris
+NgramClipsLearned|Voir mon goût
+NgramClipsLearnedChannels|Canaux que vous aimez
+NgramClipsLearnedWords|Mots des publications que vous aimez
+NgramClipsLearnedNot|Ce que vous passez
+NgramClipsLearnedNothing|Rien encore. Regardez quelques clips.
+NgramClipsForget|Tout oublier
+NgramClipsForgetSure|Votre goût et la liste des clips vus seront supprimés de ce téléphone. C’est irréversible.
+NgramClipsForgotten|Les clips repartent de zéro
+NgramClipsDataInfo|Tout cela reste sur le téléphone. Rien n’en sort, sauf si vous activez vous-même la synchronisation ou la copie des réglages.
+NgramPostFilter|Filtres de publications
+NgramPostNoReposts|Masquer les republications
+NgramPostNoText|Masquer les publications sans média
+NgramPostFilterInfo|Ils agissent sur ce téléphone, dans les actualités et dans le fil. Les publicités de Telegram restent telles quelles.
+NgramExperiments|Expériences
+NgramRustNetwork|Nouveau moteur réseau
+NgramRustNetworkInfo|Le moteur de connexion de Telegram écrit en Rust. Telegram l’essaie dans ses versions bêta. Agit après un redémarrage. Si quelque chose charge moins bien, désactivez-le. Après trois démarrages ratés de suite, il se désactive seul.
+NgramIos|Style iOS et verre
+NgramIosPreview|Faites glisser le verre
+NgramIosOn|Style iOS
+NgramIosOnInfo|Active ou désactive d’un coup tout ce qui suit
+NgramIosGlass|Verre
+NgramIosRefract|Réfraction
+NgramIosRefractInfo|Les bords du verre courbent ce qui est dessous, comme une vraie lentille
+NgramIosAllow|Autoriser le verre en économie d’énergie
+NgramIosAllowInfo|Telegram a désactivé le verre dans les réglages d’économie d’énergie, il n’est donc pas encore visible dans l’appli.
+NgramIosGlassInfo|Le verre consomme un peu. Si le téléphone ralentit, désactivez d’abord la réfraction.
+NgramIosOldAndroid|La réfraction demande Android 13 ou plus récent. Le mouvement et la disposition marchent sans elle.
+NgramIosBend|Courbure
+NgramIosRainbow|Arc-en-ciel au bord
+NgramIosFrost|Givre
+NgramIosLight|Éclat
+NgramIosMotion|Mouvement
+NgramIosSprings|Ressorts
+NgramIosSpringsInfo|Le verre gonfle sous le doigt, s’étire à sa suite et revient en oscillant
+NgramIosStrength|Force
+NgramIosDrop|Goutte sur les onglets
+NgramIosDropInfo|L’onglet choisi est une goutte de verre que l’on peut faire glisser
+NgramIosLayout|Disposition
+NgramIosTitles|Titres au milieu
+NgramIosChat|En-tête du chat
+NgramIosChatInfo|Le nom est au milieu, la photo à droite ouvre le menu
+NgramIosField|Champ de message
+NgramIosFieldInfo|Le trombone et le micro sur leur propre verre rond, le smiley dans le champ
+NgramIosCompose|Nouveau message dans l’en-tête
+NgramIosComposeInfo|À la place du bouton du bas ; maintenez-le pour publier une story
+NgramIosSwitches|Interrupteurs
+NgramIosLayoutInfo|Les changements se voient en quittant cet écran.
+NgramIosReset|Réinitialiser les curseurs
+NgramIosCredits|Basé sur Glisse
+NgramIosCreditsInfo|L’optique du verre et les valeurs des ressorts viennent de Glisse, de Kelvin Zhang (licence MIT).
+NgramClipsFindComment|Chercher dans les commentaires
+NgramClipsNothingFound|Rien trouvé
+NgramClipsLoadFailed|Impossible de charger les commentaires. Touchez pour réessayer
+NgramClipsThreads|Réponses sous les commentaires
+NgramClipsShowAnswers|Afficher plus de réponses : %1$d
+NgramClipsHideAnswers|Masquer les réponses
+NgramClipsNewComments|Nouveaux commentaires : %1$d
+NgramClipsEditing|Vous modifiez votre commentaire
+NgramClipsDeleteComment|Supprimer ce commentaire pour tout le monde ?
+NgramClipsNotSent|Non envoyé
+NgramClipsCommentsWide|Ouvrir sur tout l’écran
+NgramClipsQuickEmoji|Emojis rapides au-dessus du champ
+NgramClipsWhyMood|Proche de ce que vous regardez en ce moment
+NgramClipsWhyNear|Semblable aux canaux que vous aimez
+NgramClipsLessLikeDone|Il y aura moins de publications de ce genre
+NgramClipsGoesOn|À partir de %1$s
+NgramClipsTurn|Tourner sur le côté
+NgramClipsLoopFrom|Répéter à partir d’ici
+NgramClipsLoopTo|Répéter jusqu’ici
+NgramClipsLoopOff|Ne plus répéter la partie
+NgramClipsFrame|Enregistrer cette image
+NgramClipsNoFrame|Pas encore d’image
+NgramClipsViewing|Visionnage
+NgramClipsSleep|Minuterie de veille
+NgramClipsSleepEnd|À la fin du clip
+NgramClipsSleepSet|La vidéo s’arrêtera dans %1$d min
+NgramClipsAsleep|Arrêtée par la minuterie
+NgramClipsBreak|Une pause ?
+NgramClipsBreakText|Vous regardez depuis %1$d min d’affilée.
+NgramClipsBreakTake|Terminer
+NgramClipsBreakAfter|Proposer une pause
+NgramClipsFindMore|Trouver plus
+NgramClipsOfChannel|Clips de ce canal
+NgramClipsSimilar|Clips semblables
+NgramClipsSimilarTo|Comme %1$s
+NgramClipsSearch|Chercher des clips
+NgramClipsSearchHint|Par exemple : espace, football, recettes
+NgramClipsHistory|Vus
+NgramClipsAtLeast|dès %1$s
+NgramClipsFollowers|Abonnés du canal
+NgramClipsViews|Vues de la publication
+NgramClipsAge|Pas plus ancien que
+NgramClipsShape|Format de la vidéo
+NgramClipsUpright|vertical
+NgramClipsLying|horizontal
+NgramClipsShortest|Pas plus court que
+NgramClipsAtEnd|À la fin d’une vidéo
+NgramClipsAtEndRepeat|répéter
+NgramClipsAtEndNext|clip suivant
+NgramClipsAtEndStop|arrêter
+NgramClipsHoldRate|Vitesse en maintenant
+NgramClipsEdgeSeek|Double appui au bord
+NgramClipsCaptionSize|Taille de la description
+NgramClipsCaptionLines|Lignes de la description
+NgramClipsCommentOrder|Ordre des commentaires
+NgramClipsNewest|récents d’abord
+NgramClipsOldest|anciens d’abord
+NgramClipsBest|populaires d’abord
+NgramClipsByTags|Chercher aussi par hashtags
+NgramClipsByTagsInfo|Sans cela les canaux se trouvent les uns par les autres, par republications et par leur nom
+NgramClipsStartAdded|Ouvrir sur « Mes canaux »
+NgramClipsCatalogue|Liste ouverte sur GitHub
+NgramClipsCatalogueOn|Utiliser la liste de canaux
+NgramClipsCatalogueNow|Mettre à jour
+NgramClipsCatalogueInfo|La liste est composée à la main par des gens. L’appli la télécharge seulement, au plus une fois par heure, et n’envoie rien sur vous.
+NgramClipsMood|Suivre l’humeur
+NgramClipsMoodInfo|Ce que vous venez de regarder compte davantage
+NgramClipsLanguages|Langues des publications
+NgramClipsLanguagesInfo|Aucune choisie : toutes les langues. Les publications sans paroles sont toujours montrées.
+NgramClipsIncognito|Incognito
+NgramClipsIncognitoInfo|Ce que vous regardez n’est pas retenu et ne change pas le fil
+NgramClipsStats|Combien vous regardez
+NgramClipsStatsToday|Aujourd’hui
+NgramClipsStatsWeek|7 jours
+NgramClipsStatsMonth|30 jours
+NgramClipsStatsLine|%1$s, clips : %2$d
+NgramClipsResume|Reprendre au même endroit
+NgramClipsResumeInfo|Pour les vidéos de plus de 40 secondes
+NgramClipsKeepSpeed|Retenir la vitesse
+NgramClipsWifiPreload|Précharger en Wi-Fi seulement
+NgramClipsSaver|Économiser les données mobiles
+NgramClipsSaverInfo|Sans Wi-Fi, les vidéos sont lues en qualité réduite, si le canal en a une
+NgramClipsGestures|Gestes
+NgramClipsGesturesInfo|Deux doigts agrandissent l’image tant qu’ils sont posés.
+NgramClipsZoom|Agrandir à deux doigts
+NgramClipsCare|Repos
+NgramClipsNight|Assombrir la nuit
+NgramClipsNightInfo|De 22:00 à 7:00
+NgramClipsLeftHanded|Boutons à gauche
+NgramClipsSaveButton|Bouton « Enregistrer »
+NgramClipsShareButton|Bouton « Partager »
+NgramClipsProgress|Ligne de progression
+NgramPrompter|Prompteur vidéo
+FtPrompter|Prompteur vidéo
+FtPrompterInfo|Écrivez un texte et maintenez le bouton d’envoi : il défile sous la caméra pendant que vous enregistrez une vidéo ronde.
+FtUnwrap|Déballer les captures
+FtUnwrapInfo|Un bouton sur une photo qui montre une publication, une adresse TON, un réseau Wi-Fi, un numéro de téléphone ou un lieu. Il change la photo en ce qu’elle montre, pour vous seul. La photo est lue sur le téléphone ; lettres latines seulement.
+NgramUnwrapBadge|CAPTURE · DÉBALLER
+NgramUnwrapHeader|Capture
+NgramUnwrapOriginal|Voir l’original
+NgramUnwrapNothing|Original introuvable
+NgramUnwrapJoin|SE CONNECTER
+NgramUnwrapWallet|ENVOYER VIA WALLET
+NgramUnwrapMap|OUVRIR LA CARTE
+NgramUnwrapTon|Portefeuille TON
+NgramUnwrapPassword|Mot de passe : %1$s
+NgramUnwrapOpenNetwork|Réseau sans mot de passe
+NgramUnwrapCopied|Mot de passe copié
+NgramInterpreter|Traducteur vocal
+FtInterpreterInfo|Parlez dans une langue, et le téléphone l’affiche et le dit dans une autre. Peut aussi traduire les sous-titres des vidéos.
+NgramInterpreterHint|Touchez un micro et parlez.\nVos paroles apparaîtront ici dans l’autre langue.
+NgramInterpreterSwap|Inverser les langues
+NgramInterpreterSpeak|Parlez : %1$s
+NgramInterpreterCopy|Copier la traduction
+NgramInterpreterCopySaid|Copier ce qui a été dit
+NgramInterpreterDeaf|Ce téléphone ne sait pas reconnaître cette langue : %1$s
+NgramInterpreterFailed|La parole n’a pas été reconnue
+NgramInterpreterNoTranslation|Pas de traduction. Vérifiez la connexion.
+NgramInterpreterMute|Ce téléphone n’a pas de voix pour cette langue : %1$s
+NgramInterpreterAloud|Dire la traduction
+NgramInterpreterTurns|Écouter la réponse automatiquement
+NgramInterpreterLarge|Grand texte
+NgramInterpreterRate|Vitesse de la voix : %1$s
+NgramInterpreterRateTitle|Vitesse de la voix
+NgramInterpreterCaptions|Sous-titres vidéo : %1$s
+NgramInterpreterCaptionsOff|Comme prononcé
+NgramInterpreterModels|Langues de reconnaissance
+NgramInterpreterLanguage|Langue
+NgramInterpreterClear|Effacer
+NgramInterpreterPrivacy|Où vont les paroles
+NgramInterpreterPrivacyIn|La parole est reconnue sur ce téléphone.
+NgramInterpreterPrivacyOut|Pour au moins une de ces langues, la parole est reconnue par le service du téléphone, qui peut utiliser Internet.
+NgramInterpreterPrivacyText|Le texte est traduit par le service choisi dans les réglages du traducteur et lui est envoyé. La conversation n’est pas conservée.
+NgramSync|Synchronisation
+NgramSyncOld|La synchronisation demande Android 8 ou plus récent.
+NgramSyncSignIn|Se connecter avec GitHub
+NgramSyncToken|Connecter GitHub
+NgramSyncTokenInfo|Créez un jeton avec la seule autorisation « gist » et collez-le ici. Il est gardé chiffré sur ce téléphone et n’est envoyé qu’à GitHub.
+NgramSyncTokenWrong|GitHub n’a pas accepté le jeton
+NgramSyncInfo|Vos sujets, vos goûts, votre historique et les réglages de Ngram seront les mêmes sur tous vos téléphones. Ils sont gardés dans un gist secret de votre propre compte GitHub et chiffrés avant de quitter le téléphone. Ngram a accès à tous vos gists : GitHub n’a pas d’autorisation plus étroite.
+NgramSyncPassword|Définir le mot de passe de synchronisation
+NgramSyncPasswordInfo|Au moins 8 caractères, le même sur tous les téléphones. Personne d’autre ne le connaît : si vous l’oubliez, la copie sur GitHub ne pourra pas être ouverte, mais les réglages du téléphone restent.
+NgramSyncNow|Synchroniser maintenant
+NgramSyncItself|Synchroniser automatiquement
+NgramSyncWhat|Sujets, goûts et historique des clips, réglages du fil, fonctions et aspect de Ngram, mots bannis, réglages du traducteur. Les messages, brouillons, clés d’IA et le compte Telegram ne sont jamais copiés.
+NgramSyncShow|Ouvrir mes gists
+NgramSyncWipe|Supprimer la copie de GitHub
+NgramSyncWipeInfo|La copie chiffrée sera supprimée définitivement de votre GitHub. Les réglages de ce téléphone restent.
+NgramSyncSignOut|Se déconnecter (%1$s)
+NgramSyncSignOutInfo|Après la déconnexion, la copie reste sur GitHub. L’accès lui-même peut être retiré dans les paramètres de GitHub.
+NgramSyncCode|Saisissez ce code sur la page GitHub. Il sera copié à l’ouverture de la page.
+NgramSyncCodeOpen|Ouvrir GitHub
+NgramSyncDone|Tout est à jour
+NgramSyncWrong|Mot de passe incorrect : il n’ouvre pas la copie sur GitHub
+NgramSyncNoNetwork|Pas de connexion à GitHub
+NgramSyncAgain|Reconnectez-vous à GitHub
+NgramSyncFailed|Échec de la synchronisation. Réessayez plus tard.
+NgramCaptions|Sous-titres et traduction
+NgramCaptionsTranslate|Langue des sous-titres
+NgramCaptionsNone|Désactivés
+NgramCaptionsSilent|Aucune parole dans une langue que le téléphone reconnaît
+NgramCaptionsAbout|La parole est reconnue sur le téléphone ; le modèle de sa langue est téléchargé une fois. Pour traduire, les mots sont envoyés au service choisi dans les paramètres du traducteur.
+FtNoticesInfo|Nouvelles de l’auteur : nouvelles versions et annonces importantes
+NgramFeatureBroken|Désactivé pour l’instant : une panne a été trouvée. Cela reviendra tout seul après la réparation
+NgramNotice|Nouvelles de Ngram
+NgramService|Canal de service
+NgramServiceInfo|Un canal privé dans votre compte où Ngram parle de lui-même : nouvelles versions, annonces, pannes. Vous seul le voyez. Si vous le désactivez, le canal reste, et vous pouvez le supprimer comme un autre
+NgramServiceSure|Ngram créera un canal privé dans votre compte et y écrira sans son. Les rapports de panne ne contiennent que des lignes de code et le modèle du téléphone, aucun message
+NgramServiceName|Service Ngram
+NgramServiceAbout|Ici Ngram parle de lui-même : versions, annonces, pannes
+NgramServiceHello|Le canal est prêt. Ngram %1$s est installé
+NgramServiceOpen|Ouvrir le canal
+NgramServiceVersions|Nouvelles versions
+NgramServiceNotices|Annonces de Ngram
+NgramServiceCrashes|Pannes de l’app
+NgramBadge|%1$s a un badge Ngram
+NgramBadgeRow|Badge Ngram
+NgramBadgeTeam|Équipe Ngram
+NgramBadgeFounder|À l’origine de Ngram
+NgramBadgeDeveloper|Développement
+NgramBadgeTester|Tests
+NgramBadgeHunter|Chasse aux bugs
+NgramBadgeDesigner|Design
+NgramBadgeTranslator|Traduction
+NgramBadgePlugins|Création de plugins
+NgramBadgeModerator|Modération
+NgramBadgeHelper|Aide
+NgramBadgeSupporter|Soutient le projet
+NgramBadgeFriend|Ami du projet
+NgramBadgeVip|VIP
+NgramBadgeLegend|Légende
+NgramBadgeBlogger|Blog
+NgramBadgeVeteran|Avec nous depuis les premières versions
+NgramBadgeActive|Membre actif
+NgramBadgeMusician|Musique
+NgramLinks|Ngram sur le web
+NgramUpdateNeeded|Cette version a un défaut sérieux. Installe la nouvelle, s’il te plaît
+NgramReportClips|Clips regardés
+NgramReportFree|Espace libre
+NgramReportMessages|Messages envoyés et reçus
+NgramReportMobile|Dont par réseau mobile
+NgramReportOpened|Ouvertures
+NgramReportStart|Durée du démarrage
+NgramReportTime|Temps dans l’appli
+NgramReportTopics|Sujets préférés
+NgramReportTraffic|Trafic
+NgramServiceAndroid|Le téléphone a été mis à jour : %1$s
+NgramServiceBackground|Android empêche Ngram de fonctionner en arrière-plan, les messages peuvent donc arriver en retard. Autorise-le dans les réglages de batterie de l’appli
+NgramServiceBackup|Copie hebdomadaire des réglages
+NgramServiceBackupFile|Copie des réglages. Touche le fichier pour les restaurer. Les clés des services d’IA n’y sont pas
+NgramServiceBackupInfo|La copie contient les réglages d’exteraGram et de Ngram, vos goûts et vos listes de clips, sans messages, mots de passe ni clés d’IA
+NgramServiceBackupNow|Enregistrer les réglages maintenant
+NgramServiceBadge|%1$s a reçu un badge : %2$s
+NgramServiceBadgeGone|%1$s n’a plus de badge
+NgramServiceBadges|Mes badges
+NgramServiceBroken|Désactivé à cause d’un défaut
+NgramServiceEvery|Rapport tous les … jours
+NgramServiceFeatures|Fonctions activées et désactivées
+NgramServiceHealth|État du téléphone
+NgramServiceInstalled|Installés
+NgramServiceIsOff|Désactivé
+NgramServiceIsOn|Activé
+NgramServiceKeep|Supprimer les messages de plus de … jours
+NgramServiceKeepInfo|Le résumé épinglé et la copie des réglages restent toujours
+NgramServiceNever|Jamais
+NgramServiceNoCopy|Il n’y a pas de copie des réglages dans le canal
+NgramServiceNotifications|Les notifications de Ngram sont désactivées dans Android, tu ne verras pas les nouveaux messages
+NgramServiceOff|Désactivé
+NgramServiceOn|Activé
+NgramServicePluginFault|En erreur
+NgramServicePlugins|Plugins
+NgramServiceRemoved|Supprimés
+NgramServiceRenewed|Mis à jour
+NgramServiceRepaired|Fonctionne de nouveau
+NgramServiceReport|Rapport d’utilisation
+NgramServiceReportNow|Envoyer le rapport maintenant
+NgramServiceRestore|Restaurer les réglages
+NgramServiceRestoreSure|Les réglages de Ngram redeviendront ceux de la copie
+NgramServiceSound|Avec son
+NgramServiceSoundInfo|Le reste arrive sans bruit
+NgramServiceSpace|Il ne reste que %1$s d’espace libre. Vidéos et photos risquent de ne pas se télécharger
+NgramServiceStatus|Résumé en haut du canal
+NgramServiceStatusNow|Actualiser le résumé maintenant
+NgramServiceTimes|Combien de fois
+NgramServiceUpdated|Ngram est passé de %1$s à %2$s
+NgramServiceWhat|Sujets des messages
+NgramServiceWhatInfo|Chaque type a son propre mot-dièse dans le canal, il est donc facile à trouver
+NgramStatusBase|Données de l’appli
+NgramStatusFiles|Fichiers téléchargés
+NgramStatusMemory|Mémoire libre
+NgramStatusOn|Fonctions actives
+NgramStatusPhone|Téléphone
+NgramStatusRenewed|Actualisé : %1$s
+NgramStatusVersion|Version
+NgramClipsAtEndTwice|lire deux fois, puis passer au suivant
+NgramClipsPeople|Chaînes recommandées par les gens
+NgramClipsPeopleInfo|L’app compare les recommandations à vos goûts, sur votre téléphone
+NgramClipsCollections|Collections et thèmes
+NgramClipsCollectionsChosen|Collections
+NgramClipsNew|Nouvelles chaînes
+NgramClipsRecommend|Recommander des chaînes
+NgramClipsRecommendInfo|Chaînes dans la liste : %1$d. Elle est recalculée toutes les deux heures d’après les envois des utilisateurs.
+NgramClipsRecommendHow|Cochez les chaînes publiques qui méritent d’être vues par d’autres. Rien n’est coché d’avance et rien n’est envoyé tout seul.
+NgramClipsRecommendNone|Vous ne suivez encore aucune chaîne publique
+NgramClipsRecommendGo|Continuer sur GitHub
+NgramClipsRecommendHold|Maintenez une chaîne pour changer son thème.
+NgramClipsRecommendMost|Pas plus de %1$d chaînes
+NgramClipsRecommendChoose|Cochez au moins une chaîne
+NgramClipsRecommendSure|Une page GitHub s’ouvrira avec les chaînes choisies : %1$d. C’est vous qui l’envoyez. **Tout le monde verra la liste sous votre nom GitHub.** Pour retirer votre voix, fermez ensuite cette entrée sur GitHub.
+NgramClipsAbout|Clips : %1$s
+NgramClipsTopicMore|Plus : %1$s
+NgramClipsTopicLess|Moins : %1$s
+NgramClipsShowTopic|Thème au-dessus du nom de la chaîne
+NgramClipsShowTopicInfo|Touchez-le pour en voir plus ou moins
+NgramClipsShowWhy|Indiquer pourquoi un clip a été choisi
+NgramClipsLiked|Clips que vous avez aimés
+NgramClipsLater|À regarder plus tard
+NgramClipsLaterAdd|Regarder plus tard
+NgramClipsLaterRemove|Retirer de « À regarder plus tard »
+NgramClipsLaterAdded|Ajouté. À retrouver dans « Trouver plus »
+NgramClipsLaterRemoved|Retiré
+NgramClipsGoBack|Revenir au fil précédent
+NgramClipsSaveAll|Tout enregistrer dans la galerie : %1$d
+NgramClipsLinkAt|Copier le lien à partir de %1$s
+NgramClipsSnooze|Masquer la chaîne 30 jours
+NgramClipsSnoozed|%1$s reviendra dans 30 jours
+NgramClipsEnough|Assez pour aujourd’hui ?
+NgramClipsEnoughText|Vous vouliez regarder des clips %1$d min par jour au maximum.
+NgramClipsEnoughMore|Encore %1$d min
+NgramClipsDayLimit|Limite par jour
+NgramClipsQualityBest|la meilleure
+NgramClipsQualityLight|légère, moins de données
+NgramClipsAhead|Clips chargés à l’avance
+NgramClipsKeepFeed|Rouvrir le fil sur le même clip
+NgramClipsKeepFeedInfo|S’il s’est écoulé une demi-heure au plus
+NgramClipsSwipe|Glisser à gauche : clips de la chaîne
+NgramClipsVolume|Le bouton de volume active le son
+NgramClipsHaptics|Vibrer lors des gestes
+NgramClipsPack|Masquer : %1$s
+NgramClipsClearHistory|Effacer l’historique
+NgramClipsClearHistorySure|La liste des clips vus et des recherches disparaîtra. Vos goûts seront conservés.
+NgramClipsClearHistoryDone|Historique effacé
+NgramClipsStatsAverage|Moyenne par jour cette semaine
+NgramClipsLearnedAllChannels|Chaînes
+NgramClipsForgetMood|Oublier l’humeur
+NgramClipsForgetMoodInfo|Les derniers clips n’influenceront plus la suite. Le reste est conservé.
+NgramClipsForgetMoodDone|C’est fait : le fil repart de zéro
+NgramClipsTasteMore|Montrer plus souvent
+NgramClipsTasteLess|Montrer moins souvent
+NgramClipsTasteForget|Oublier ceci
+NgramServiceClips|Clips du jour
+NgramClipsDigestLook|À voir
+NgramTokenOpen|Ouvrir GitHub
+NgramTokenStep1|1. Appuyez sur le bouton. Une page s’ouvre, tout y est déjà rempli. Connectez-vous à GitHub s’il le demande.
+NgramTokenStep2|2. Descendez tout en bas de la page et appuyez sur le bouton vert « Generate token ». Ne changez rien d’autre.
+NgramTokenStep3|3. GitHub affiche une longue ligne qui commence par %1$s. Appuyez sur l’icône de copie à côté, revenez ici et appuyez sur :
+NgramTokenPaste|Coller et connecter
+NgramTokenNone|Il n’y a pas de jeton dans le presse-papiers. Appuyez sur l’icône de copie sur GitHub et revenez.
+NgramTokenOther|Ce jeton sert à autre chose. Appuyez ici sur « Ouvrir GitHub » et créez-en un nouveau.
+NgramTokenByHand|Saisir à la main
+NgramTokenSafe|Le jeton est gardé chiffré sur ce téléphone et n’est envoyé qu’à GitHub. Une fois connecté, il est effacé du presse-papiers. Ne le montrez à personne.

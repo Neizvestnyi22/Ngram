@@ -12,6 +12,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.drawable.GradientDrawable
+import android.os.SystemClock
 import android.os.Build
 import android.os.Bundle
 import android.text.SpannableStringBuilder
@@ -30,6 +31,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import org.ngram.voice.CaptionPicker
+import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ChatObject
@@ -44,6 +47,7 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.tgnet.TLRPC
+import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.ChatActivity
@@ -62,8 +66,8 @@ import org.telegram.ui.NewsLinks
 import org.telegram.ui.ReportBottomSheet
 import org.telegram.ui.Stories.DarkThemeResourceProvider
 
-/** Posts of channels, one to a screen. */
-class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDelegate, WindowAnimatedInsetsProvider.Listener {
+/** Posts of channels, one to a screen: two feeds, or one about a single thing, the [focus]. */
+class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus? = null) : BaseFragment(), NotificationCenter.NotificationCenterDelegate, WindowAnimatedInsetsProvider.Listener {
 
     private val feeds = arrayOfNulls<ClipsFeed>(2)
     private var tab = 0
@@ -83,8 +87,21 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
 
     lateinit var links: NewsLinks
         private set
-    var speed = 1f
+    var speed = if (ClipsConfig.keepSpeed) ClipsConfig.speed / 100f else 1f
         private set
+
+    /** The video stops at the end of this clip, or at [sleepAt] by the clock of the phone. */
+    var sleepAtEnd = false
+        private set
+    private var sleepAt = 0L
+    private var watching = 0L
+
+    /** Where the feed was left the last time, until it has been shown. */
+    private var start = -1
+
+    /** The clips here were chosen by the order, so there is something to say about why. */
+    val explains get() = tab == 0 && focus?.plain != true
+    private lateinit var night: View
 
     private val feed get() = feeds[tab]!!
 
@@ -93,7 +110,14 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
     }
 
     override fun onFragmentCreate(): Boolean {
-        for (i in 0..1) feeds[i] = ClipsFeed(currentAccount, i == 1) { reset -> if (i == tab) update(reset) }
+        if (focus == null && ClipsConfig.startAdded) tab = 1
+        for (i in 0..1) feeds[i] = ClipsFeed(currentAccount, if (i == 0 && focus != null) focus.plain else i == 1, focus.takeIf { i == 0 }) { reset -> if (i == tab) update(reset) }
+        kept?.takeIf { focus == null && ClipsConfig.keepFeed && it.account == currentAccount && it.version == ClipsConfig.version && SystemClock.elapsedRealtime() - it.at < KEEP }?.let {
+            tab = it.tab
+            start = it.place
+            feeds[tab]!!.begin(it.clips)
+        }
+        if (focus == null) kept = null
         links = NewsLinks(this, resourceProvider) { _, _ -> false }
         MediaDataController.getInstance(currentAccount).loadReactions(false, null)
         for (id in OBSERVED) notificationCenter.addObserver(this, id)
@@ -101,7 +125,15 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
     }
 
     override fun onFragmentDestroy() {
+        org.ngram.sync.Sync.maybe(true)
         for (id in OBSERVED) notificationCenter.removeObserver(this, id)
+        if (focus == null && fragmentView != null && ClipsConfig.keepFeed) {
+            val at = feed.clips.indexOf(current()?.clip)
+            // what is far behind is not worth the memory
+            val from = (at - 10).coerceAtLeast(0)
+            if (at >= 0) kept = Kept(currentAccount, tab, feed.clips.drop(from).take(60), at - from, ClipsConfig.version, SystemClock.elapsedRealtime())
+        }
+        if (focus == null) feeds[0]?.let { ClipsDigest.maybe(currentAccount, it) }
         LaunchActivity.instance?.rootAnimatedInsetsListener?.unsubscribeFromWindowInsetsAnimation(this)
         AndroidUtilities.removeAdjustResize(parentActivity, classGuid)
         feeds.forEach { it?.close() }
@@ -116,9 +148,10 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
         actionBar.setAddToContainer(false)
         root = object : FrameLayout(context) {
             override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-                comments.layoutParams.height = MeasureSpec.getSize(heightSpec) * 66 / 100
-                // the keyboard must leave room for the list
-                if (keyboard > dp(100f)) comments.layoutParams.height = minOf(MeasureSpec.getSize(heightSpec) - AndroidUtilities.statusBarHeight - dp(90f), MeasureSpec.getSize(heightSpec) * 45 / 100 + keyboard)
+                // as high as the comments can get; they come up to two thirds at first and are pulled further
+                val size = MeasureSpec.getSize(heightSpec)
+                comments.layoutParams.height = size - AndroidUtilities.statusBarHeight
+                comments.setRest((size - AndroidUtilities.statusBarHeight - size * COMMENTS).coerceAtLeast(0f))
                 super.onMeasure(widthSpec, heightSpec)
             }
         }
@@ -138,6 +171,10 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
             }
         })
         root.addView(pages, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
+        night = View(context)
+        night.setBackgroundColor(0x66140A00)
+        night.visibility = View.GONE
+        root.addView(night, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
         progress = RadialProgressView(context)
         progress.setProgressColor(Color.WHITE)
         root.addView(progress, LayoutHelper.createFrame(48, 48, Gravity.CENTER))
@@ -172,6 +209,20 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
             LayoutHelper.createFrame(40, 40f, Gravity.LEFT, 10f, 0f, 0f, 0f))
         top.addView(button(R.drawable.msg_settings, getString(R.string.NgramClipsSettings)) { presentFragment(ClipsSettingsActivity(feeds[0])) }.apply { background = ClipPage.glass(20f) },
             LayoutHelper.createFrame(40, 40f, Gravity.RIGHT, 0f, 0f, 10f, 0f))
+        if (focus != null) {
+            val title = TextView(context)
+            title.text = Emoji.replaceEmoji(focus.title, title.paint.fontMetricsInt, false)
+            title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15f)
+            title.typeface = AndroidUtilities.bold()
+            title.setTextColor(Color.WHITE)
+            title.gravity = Gravity.CENTER
+            title.maxLines = 1
+            title.ellipsize = android.text.TextUtils.TruncateAt.END
+            title.setPadding(dp(16f), 0, dp(16f), 0)
+            title.background = ClipPage.glass(20f)
+            top.addView(title, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 40f, Gravity.CENTER_HORIZONTAL or Gravity.TOP, 60f, 0f, 60f, 0f))
+            return top
+        }
         val row = LinearLayout(context)
         row.background = ClipPage.glass(20f)
         row.setPadding(dp(4f), dp(4f), dp(4f), dp(4f))
@@ -242,7 +293,8 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
         if (reset) {
             forPages { it.activate(false) }
             pages.adapter?.notifyDataSetChanged()
-            pages.scrollToPosition(0)
+            pages.scrollToPosition(start.coerceIn(0, maxOf(0, feed.clips.size - 1)))
+            start = -1
         } else {
             pages.adapter?.notifyDataSetChanged()
         }
@@ -254,7 +306,7 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
         val none = feed.clips.isEmpty()
         progress.visibility = if (none && feed.loading) View.VISIBLE else View.GONE
         empty.visibility = if (none && !feed.loading) View.VISIBLE else View.GONE
-        empty.text = getString(if (feed.failed) R.string.NgramClipsOffline else if (tab == 0) R.string.NgramClipsNoneForYou else R.string.NgramClipsNoneAdded) + "\n\n" + getString(R.string.NgramClipsRetry)
+        empty.text = getString(if (feed.failed) R.string.NgramClipsOffline else if (focus != null) R.string.NgramClipsNothingFound else if (tab == 0) R.string.NgramClipsNoneForYou else R.string.NgramClipsNoneAdded) + "\n\n" + getString(R.string.NgramClipsRetry)
         if (!feed.loading) refreshing.visibility = View.GONE
         dots.forEachIndexed { i, dot -> dot.visibility = if (feeds[i]!!.hasNew) View.VISIBLE else View.GONE }
     }
@@ -290,9 +342,9 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
         for (near in listOf(clip, feed.clips.getOrNull(position + 1))) {
             if (near != null && !near.whole) feed.complete(near) { forPages { if (it.clip === near) it.partsFound() } }
         }
-        if (ClipsConfig.preload) {
-            // the beginning of the next video
-            feed.clips.getOrNull(position + 1)?.messages?.firstOrNull()?.takeIf { it.isVideo }?.let {
+        if (ClipsConfig.preload && (!ClipsConfig.wifiPreload || ApplicationLoader.isConnectedToWiFi())) {
+            // the beginnings of the next videos
+            for (next in 1..ClipsConfig.ahead.coerceIn(1, 3)) feed.clips.getOrNull(position + next)?.messages?.firstOrNull()?.takeIf { it.isVideo }?.let {
                 FileLoader.getInstance(currentAccount).loadFile(it.document, it, FileLoader.PRIORITY_LOW, 10)
             }
         }
@@ -353,6 +405,7 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
         val added = message.selectReaction(reaction, false, doubleTap)
         sendMessagesHelper.sendReaction(message, message.choosenReactions, reaction, false, true, this) { page.refresh() }
         if (added && mine == null) Taste.of(currentAccount).learn(clip, 1f)
+        Shelf.liked(currentAccount).put(clip, message.choosenReactions.any { !it.isStar })
         page.refresh()
         page.pulse()
     }
@@ -427,7 +480,7 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
     fun onComments(part: Float) {
         val page = current()
         // the panel grows with the keyboard, the video keeps its size
-        val free = (root.height - AndroidUtilities.statusBarHeight - root.height * .66f).coerceAtLeast(1f)
+        val free = (root.height - AndroidUtilities.statusBarHeight - root.height * COMMENTS).coerceAtLeast(1f)
         val picture = page?.media?.visibleHeight?.takeIf { it > 0 } ?: root.height
         val scale = 1f - (1f - (free / picture).coerceAtMost(1f)) * part
         pages.pivotX = root.width / 2f
@@ -480,16 +533,16 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
     }
 
     /** Null for a channel without a public name: its links open for its members only. */
-    private fun link(clip: Clip) = ChatObject.getPublicUsername(messagesController.getChat(clip.channel))?.let { "https://${messagesController.linkPrefix}/$it/${clip.id}" }
+    fun link(clip: Clip) = ChatObject.getPublicUsername(messagesController.getChat(clip.channel))?.let { "https://${messagesController.linkPrefix}/$it/${clip.id}" }
 
-    private fun download(clip: Clip) {
+    private fun download(clip: Clip, all: Boolean = false) {
         val activity = parentActivity ?: return
         if (Build.VERSION.SDK_INT in 23..28 && activity.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             activity.requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), 4)
             return
         }
         val message = clip.messages.getOrNull(clip.part) ?: return
-        MediaController.saveFilesFromMessages(activity, accountInstance, arrayListOf(message)) { count ->
+        MediaController.saveFilesFromMessages(activity, accountInstance, if (all) ArrayList(clip.messages) else arrayListOf(message)) { count ->
             if (count > 0) BulletinFactory.of(this).createSimpleBulletin(R.raw.ic_save_to_gallery, getString(if (message.isVideo) R.string.VideoSavedHint else R.string.PhotoSavedHint)).show()
         }
     }
@@ -509,6 +562,7 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
             for (value in floatArrayOf(.5f, .75f, 1f, 1.25f, 1.5f, 2f)) {
                 speeds.addChecked(speed == value, if (value == 1f) getString(R.string.SpeedNormal) else "${value.toString().removeSuffix(".0")}×") {
                     speed = value
+                    if (ClipsConfig.keepSpeed) ClipsConfig.speed = (value * 100).toInt()
                     page.speed(value)
                     options.dismiss()
                 }
@@ -535,6 +589,32 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
                 ClipsConfig.muted = !ClipsConfig.muted
                 forPages { it.mute() }
             }
+            if (CaptionPicker.offered(currentAccount)) options.add(R.drawable.outline_caption_24, getString(R.string.NgramCaptions)) {
+                page.words(true)?.let { showDialog(CaptionPicker.watching(context, resourceProvider, it, free) { page.words(true) }) }
+            }
+        }
+        val media = page.media
+        if (player != null && media != null) {
+            val view = options.makeSwipeback()
+            view.add(R.drawable.ic_ab_back, getString(R.string.Back)) { options.closeSwipeback() }
+            view.addGap()
+            if (media.isWide) view.add(R.drawable.msg_photo_rotate, getString(R.string.NgramClipsTurn)) { page.turn(); options.dismiss() }
+            val now = player.currentPosition
+            when {
+                page.loopTo >= 0 -> view.add(R.drawable.msg_cancel, getString(R.string.NgramClipsLoopOff)) { page.loop(-1, -1); options.dismiss() }
+                page.loopFrom >= 0 && now > page.loopFrom + 500 -> view.add(R.drawable.msg_repeat, getString(R.string.NgramClipsLoopTo)) { page.loop(page.loopFrom, now); options.dismiss() }
+                else -> view.add(R.drawable.msg_repeat, getString(R.string.NgramClipsLoopFrom)) { page.loop(now, -1); options.dismiss() }
+            }
+            view.addIf(free, R.drawable.msg_photos, getString(R.string.NgramClipsFrame)) { saveFrame(media); options.dismiss() }
+            options.add(R.drawable.msg_video, getString(R.string.NgramClipsViewing)) { options.openSwipeback(view) }
+
+            val sleep = options.makeSwipeback()
+            sleep.add(R.drawable.ic_ab_back, getString(R.string.Back)) { options.closeSwipeback() }
+            sleep.addGap()
+            sleep.addChecked(sleepAt == 0L && !sleepAtEnd, getString(R.string.NgramClipsOff)) { sleepIn(0); options.dismiss() }
+            sleep.addChecked(sleepAtEnd, getString(R.string.NgramClipsSleepEnd)) { sleepIn(-1); options.dismiss() }
+            for (minutes in intArrayOf(10, 20, 30, 60)) sleep.add(0, formatString(R.string.NgramClipsMinutes, minutes)) { sleepIn(minutes); options.dismiss() }
+            options.add(R.drawable.msg_autodelete, getString(R.string.NgramClipsSleep)) { options.openSwipeback(sleep) }
         }
         options.add(R.drawable.msg_minvideo, getString(R.string.NgramClipsClean)) {
             ClipsConfig.clean = !ClipsConfig.clean
@@ -543,14 +623,44 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
         }
         options.addGap()
 
+        val find = options.makeSwipeback()
+        find.add(R.drawable.ic_ab_back, getString(R.string.Back)) { options.closeSwipeback() }
+        find.addGap()
+        if (chat != null) {
+            find.add(R.drawable.msg_channel, getString(R.string.NgramClipsOfChannel)) { options.dismiss(); show(ClipsFeed.Focus(chat.title, chat)) }
+            find.add(R.drawable.msg_fave, getString(R.string.NgramClipsSimilar)) { options.dismiss(); show(ClipsFeed.Focus(formatString(R.string.NgramClipsSimilarTo, chat.title), chat, similar = true)) }
+        }
+        clip.topic?.let { topic -> find.add(R.drawable.msg_topics, formatString(R.string.NgramClipsAbout, getString(topic.title))) { options.dismiss(); show(about(topic)) } }
+        find.add(R.drawable.msg_search, getString(R.string.NgramClipsSearch)) { options.dismiss(); search() }
+        for (old in ClipsConfig.searches.take(3)) find.add(R.drawable.msg_recent, old) { options.dismiss(); search(old) }
+        find.addGap()
+        find.add(R.drawable.msg_folders, getString(R.string.NgramClipsCollections)) { options.dismiss(); presentFragment(ClipsCollectionsActivity()) }
+        find.add(R.drawable.msg_reactions, getString(R.string.NgramClipsLiked)) { options.dismiss(); show(ClipsFeed.Focus(getString(R.string.NgramClipsLiked), watched = Shelf.liked(currentAccount).all)) }
+        find.add(R.drawable.msg_saved, getString(R.string.NgramClipsLater)) { options.dismiss(); show(ClipsFeed.Focus(getString(R.string.NgramClipsLater), watched = Shelf.later(currentAccount).all)) }
+        find.add(R.drawable.msg_recent, getString(R.string.NgramClipsHistory)) { options.dismiss(); show(ClipsFeed.Focus(getString(R.string.NgramClipsHistory), watched = Watched.of(currentAccount).all)) }
+        options.add(R.drawable.msg_search, getString(R.string.NgramClipsFindMore)) { options.openSwipeback(find) }
+        val later = Shelf.later(currentAccount)
+        options.add(R.drawable.msg_saved, getString(if (clip in later) R.string.NgramClipsLaterRemove else R.string.NgramClipsLaterAdd)) {
+            later.put(clip, clip !in later)
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(if (clip in later) R.string.NgramClipsLaterAdded else R.string.NgramClipsLaterRemoved)).show()
+        }
+        options.addIf(focus == null && feed.before.isNotEmpty(), R.drawable.msg_reset, getString(R.string.NgramClipsGoBack)) { feed.goBack() }
+
         // what concerns the post
         val post = options.makeSwipeback()
         post.add(R.drawable.ic_ab_back, getString(R.string.Back)) { options.closeSwipeback() }
         post.addGap()
         post.addIf(free, R.drawable.msg_gallery, getString(R.string.SaveToGallery)) { download(clip); options.dismiss() }
+        post.addIf(free && clip.messages.size > 1, R.drawable.msg_gallery, formatString(R.string.NgramClipsSaveAll, clip.messages.size)) { download(clip, true); options.dismiss() }
         link(clip)?.let { url ->
             post.add(R.drawable.msg_link, getString(R.string.CopyLink)) {
                 AndroidUtilities.addToClipboard(url)
+                BulletinFactory.of(this).createCopyLinkBulletin().show()
+                options.dismiss()
+            }
+            val now = (page.media?.player?.currentPosition ?: 0) / 1000
+            if (now > 1 && clip.messages.getOrNull(clip.part)?.isVideo == true) post.add(R.drawable.msg_link2, formatString(R.string.NgramClipsLinkAt, AndroidUtilities.formatShortDuration(now.toInt()))) {
+                AndroidUtilities.addToClipboard("${url.substringBeforeLast('/')}/${clip.messages[clip.part].id}?t=$now")
                 BulletinFactory.of(this).createCopyLinkBulletin().show()
                 options.dismiss()
             }
@@ -567,23 +677,184 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
         options.add(R.drawable.msg_info, getString(R.string.NgramClipsPost)) { options.openSwipeback(post) }
         options.addGap()
 
-        if (tab == 0) options.add(R.drawable.msg_help, getString(R.string.NgramClipsWhy)) {
+        if (tab == 0 && focus?.plain != true) options.add(R.drawable.msg_help, getString(R.string.NgramClipsWhy)) {
             BulletinFactory.of(this).createSimpleBulletin(R.raw.info, reason(clip)).show()
         }
         options.add(R.drawable.msg_fave, getString(R.string.NgramClipsMoreLike)) {
-            taste.learn(clip, 1.8f)
+            taste.learn(clip, 1.8f, true)
             BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.NgramClipsMoreLikeDone)).show()
         }
         options.add(R.drawable.msg_unfave, getString(R.string.NgramClipsLessLike)) {
-            taste.learn(clip, -2.2f)
+            taste.learn(clip, -2.2f, true)
             taste.markSeen(clip)
-            feed.remove(clip)
+            val back = feed.remove(clip)
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.NgramClipsLessLikeDone), getString(R.string.Undo)) {
+                taste.learn(clip, 2.2f, true)
+                back()
+            }.show()
         }
+        options.add(R.drawable.msg_mute_period, getString(R.string.NgramClipsSnooze)) { snooze(clip, chat) }
         options.add(R.drawable.msg_cancel, getString(R.string.NgramClipsHide)) { hide(clip, chat) }
         options.addIf(chat?.creator != true, R.drawable.msg_report, getString(R.string.ReportChat), true) { ReportBottomSheet.openMessage(this, clip.main) }
         options.addGap()
         options.add(R.drawable.msg_settings, getString(R.string.NgramClipsSettings)) { presentFragment(ClipsSettingsActivity(feeds[0])) }
         options.show()
+    }
+
+    private fun show(focus: ClipsFeed.Focus) = presentFragment(ClipsActivity(focus))
+
+    private fun search() = org.ngram.ui.WordsDialog.show(this, getString(R.string.NgramClipsSearch), "", getString(R.string.NgramClipsSearchHint)) { text ->
+        if (text.isNotBlank()) search(text.trim())
+    }
+
+    private fun search(text: String) {
+        if (!ClipsConfig.incognito) ClipsConfig.searches = listOf(text) + ClipsConfig.searches
+        show(ClipsFeed.Focus(text, query = text))
+    }
+
+    private fun about(topic: ClipsTopic) = ClipsFeed.Focus(getString(topic.title), topic = topic)
+
+    /** False when this is what is on the screen already. */
+    fun ofChannel(clip: Clip): Boolean {
+        val chat = messagesController.getChat(clip.channel) ?: return false
+        if (focus?.plain == true && focus.chat?.id == chat.id || comments.isOpen) return false
+        show(ClipsFeed.Focus(chat.title, chat))
+        return true
+    }
+
+    /** What the user can say about the topic of the [clip]. */
+    fun showTopic(clip: Clip, anchor: View) {
+        val topic = clip.topic
+        if (topic == null) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, reason(clip)).show()
+            return
+        }
+        val name = getString(topic.title)
+        val taste = Taste.of(currentAccount)
+        val options = ItemOptions.makeOptions(root, resourceProvider, anchor)
+        options.add(R.drawable.msg_topics, formatString(R.string.NgramClipsAbout, name)) { show(about(topic)) }
+        options.add(R.drawable.msg_fave, formatString(R.string.NgramClipsTopicMore, name)) {
+            taste.prefer(topic, true)
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.NgramClipsMoreLikeDone)).show()
+        }
+        options.add(R.drawable.msg_unfave, formatString(R.string.NgramClipsTopicLess, name)) {
+            taste.prefer(topic, false)
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.NgramClipsLessLikeDone)).show()
+        }
+        if (explains) options.add(R.drawable.msg_help, getString(R.string.NgramClipsWhy)) { BulletinFactory.of(this).createSimpleBulletin(R.raw.info, reason(clip)).show() }
+        options.show()
+    }
+
+    private fun snooze(clip: Clip, chat: TLRPC.Chat?) {
+        ClipsConfig.snooze(clip.channel, 30)
+        feeds.forEach { it?.hideChannel(clip.channel) }
+        BulletinFactory.of(this).createSimpleBulletin(R.raw.ic_ban, formatString(R.string.NgramClipsSnoozed, chat?.title ?: ""), getString(R.string.Undo)) {
+            ClipsConfig.snooze(clip.channel, 0)
+            refresh()
+        }.show()
+    }
+
+    /** Somebody who presses the volume button wants to hear it. */
+    fun onVolume(up: Boolean) {
+        if (!up || !ClipsConfig.volumeSound || !ClipsConfig.muted) return
+        ClipsConfig.muted = false
+        forPages { it.mute() }
+    }
+
+    /** The headphones have been pulled out: the whole bus does not have to hear it. */
+    private val unplugged = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: android.content.Intent?) {
+            if (fragmentView != null) current()?.stop()
+        }
+    }
+    private var listening = false
+
+    private fun saveFrame(media: ClipMedia) {
+        val picture = media.frame()
+        if (picture == null) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.error, getString(R.string.NgramClipsNoFrame)).show()
+            return
+        }
+        val file = java.io.File(ApplicationLoader.applicationContext.cacheDir, "clip_${System.currentTimeMillis()}.jpg")
+        org.telegram.messenger.Utilities.globalQueue.postRunnable {
+            val done = runCatching { file.outputStream().use { picture.compress(android.graphics.Bitmap.CompressFormat.JPEG, 95, it) } }.getOrDefault(false)
+            picture.recycle()
+            AndroidUtilities.runOnUIThread {
+                if (done && !isFinishing) MediaController.saveFile(file.path, parentActivity, 0, null, null) {
+                    if (fragmentView != null) BulletinFactory.of(this).createSimpleBulletin(R.raw.ic_save_to_gallery, getString(R.string.PhotoSavedHint)).show()
+                }
+            }
+        }
+    }
+
+    // time
+
+    /** In so many minutes; -1 is at the end of the clip, 0 is not at all. */
+    private fun sleepIn(minutes: Int) {
+        sleepAtEnd = minutes < 0
+        sleepAt = if (minutes > 0) SystemClock.elapsedRealtime() + minutes * 60_000L else 0
+        current()?.endsAnew()
+        if (minutes != 0) BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, if (minutes < 0) getString(R.string.NgramClipsSleepEnd) else formatString(R.string.NgramClipsSleepSet, minutes)).show()
+    }
+
+    fun fallAsleep() {
+        sleepAtEnd = false
+        sleepAt = 0
+        current()?.stop()
+        // the phone may go dark now
+        parentActivity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        BulletinFactory.of(this).createSimpleBulletin(R.raw.info, getString(R.string.NgramClipsAsleep)).show()
+    }
+
+    private val clock = object : Runnable {
+        override fun run() {
+            if (!shown || fragmentView == null) return
+            val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            night.visibility = if (ClipsConfig.nightDim && (hour >= 22 || hour < 7)) View.VISIBLE else View.GONE
+            if (sleepAt in 1..SystemClock.elapsedRealtime()) fallAsleep()
+            watching += TICK
+            val today = ClipsConfig.dayLimit
+            if (today > 0 && Watched.of(currentAccount).total(1)[0] >= (today + ClipsConfig.dayMore) * 60L) offerEnd(today)
+            val limit = ClipsConfig.breakAfter
+            if (limit > 0 && watching >= limit * 60_000L) {
+                watching = 0
+                offerBreak(limit)
+            }
+            AndroidUtilities.runOnUIThread(this, TICK)
+        }
+    }
+
+    private var asked = false
+
+    private fun offerEnd(minutes: Int) {
+        if (asked) return
+        asked = true
+        current()?.stop()
+        showDialog(
+            AlertDialog.Builder(context, resourceProvider)
+                .setTitle(getString(R.string.NgramClipsEnough))
+                .setMessage(formatString(R.string.NgramClipsEnoughText, minutes))
+                .setPositiveButton(getString(R.string.NgramClipsBreakTake)) { _, _ -> finishFragment() }
+                .setNegativeButton(formatString(R.string.NgramClipsEnoughMore, 15)) { _, _ ->
+                    val watched = (Watched.of(currentAccount).total(1)[0] / 60).toInt()
+                    ClipsConfig.dayMore = watched - minutes + 15
+                    asked = false
+                    current()?.toggle()
+                }
+                .create(),
+        )
+    }
+
+    private fun offerBreak(minutes: Int) {
+        current()?.stop()
+        showDialog(
+            AlertDialog.Builder(context, resourceProvider)
+                .setTitle(getString(R.string.NgramClipsBreak))
+                .setMessage(formatString(R.string.NgramClipsBreakText, minutes))
+                .setPositiveButton(getString(R.string.NgramClipsBreakTake)) { _, _ -> finishFragment() }
+                .setNegativeButton(getString(R.string.Continue)) { _, _ -> current()?.toggle() }
+                .create(),
+        )
     }
 
     private fun hide(clip: Clip, chat: TLRPC.Chat?) {
@@ -610,7 +881,7 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
                 if (args[2] as Boolean) return
                 val dialog = args[0] as Long
                 val chat = if (dialog < 0) messagesController.getChat(-dialog) else null
-                if (!ChatObject.isChannelAndNotMegaGroup(chat) || -dialog in ClipsConfig.hidden) return
+                if (!ChatObject.isChannelAndNotMegaGroup(chat) || -dialog in ClipsConfig.away) return
                 val fits = (args[1] as List<*>).any { it is MessageObject && (it.isVideo && !it.isRoundVideo || ClipsConfig.photos && it.isPhoto) }
                 if (!fits || feeds[1]!!.loadedAt == 0L) return
                 feeds[1]!!.hasNew = true
@@ -647,6 +918,12 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
         AndroidUtilities.requestAdjustResize(parentActivity, classGuid)
         parentActivity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (fragmentView == null) return
+        AndroidUtilities.cancelRunOnUIThread(clock)
+        clock.run()
+        if (!listening) {
+            listening = true
+            androidx.core.content.ContextCompat.registerReceiver(context, unplugged, android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY), androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
+        }
         refreshPages()
         // the settings may ask for another feed
         if (feed.clips.isNotEmpty() && feed.outdated) refresh()
@@ -656,6 +933,11 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
     override fun onPause() {
         super.onPause()
         shown = false
+        AndroidUtilities.cancelRunOnUIThread(clock)
+        if (listening) {
+            listening = false
+            context.unregisterReceiver(unplugged)
+        }
         parentActivity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (fragmentView != null) forPages { it.activate(false) }
     }
@@ -666,7 +948,7 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
             return false
         }
         if (fragmentView != null && comments.isOpen) {
-            if (invoked) comments.close()
+            if (invoked) comments.back()
             return false
         }
         return super.onBackPressed(invoked)
@@ -718,13 +1000,25 @@ class ClipsActivity : BaseFragment(), NotificationCenter.NotificationCenterDeleg
     companion object {
         private const val TOPIC = 2
 
+        /** The part of the screen that the comments take before they are pulled up. */
+        private const val COMMENTS = .66f
+
         /** In the order of Reason in clips.rs. */
+        /** How often the clock is looked at, in milliseconds. */
+        private const val TICK = 5_000L
         private val REASONS = intArrayOf(
             R.string.NgramClipsWhyMixed, R.string.NgramClipsWhyChannel, R.string.NgramClipsWhyTopic, R.string.NgramClipsWhyFresh,
             R.string.NgramClipsWhyPopular, R.string.NgramClipsWhyUnknown, R.string.NgramClipsWhyAsked, R.string.NgramClipsWhyJoined, R.string.NgramClipsWhyWish,
+            R.string.NgramClipsWhyMood, R.string.NgramClipsWhyNear,
         )
 
         fun reason(clip: Clip): String = if (clip.reason == TOPIC && clip.topic != null) LocaleController.formatString(R.string.NgramClipsWhyTopicOf, getString(clip.topic!!.title)) else getString(REASONS[clip.reason.coerceIn(REASONS.indices)])
+
+        /** The last feed, so that a look at a chat does not lose the place in it. */
+        private class Kept(val account: Int, val tab: Int, val clips: List<Clip>, val place: Int, val version: Int, val at: Long)
+
+        private var kept: Kept? = null
+        private const val KEEP = 30 * 60_000L
 
         private val OBSERVED = intArrayOf(
             NotificationCenter.didUpdateReactions, NotificationCenter.chatInfoDidLoad, NotificationCenter.didUpdateMessagesViews, NotificationCenter.didReceiveNewMessages,
