@@ -62,7 +62,8 @@
       "effect": "LETTERS",
       "chat": "LETTERS",
       "row": "FOREST",
-      "card": "STEEL"
+      "card": "STEEL",
+      "level": "9999"
     }
   },
   "marks": {
