@@ -66,5 +66,8 @@
   "seals": [
     "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEVBQn7Bo917ikxgaMZxSFimSNWT8pWo1Dj8spBpP7MJcVQNPrGlHDZysd-0-dTWidwiCTOY5fmyqstRaTCOYFPw"
   ],
-  "news": "ngram_news:5619494766"
+  "news": "ngram_news:5619494766",
+  "free": [
+    "ask"
+  ]
 }
