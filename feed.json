@@ -1,4 +1,4 @@
 {"v":1,"people":0,"channels":[
-{"name":"durov","topics":["TECH"],"languages":["en"],"score":0.75,"since":20813},
-{"name":"telegram","topics":["TECH"],"languages":["en"],"score":0.75,"since":20813},
-{"name":"TelegramTips","topics":["TECH"],"languages":["en"],"score":0.75,"since":20813}]}
+{"name":"durov","topics":["TECH"],"shares":[100],"languages":["en"],"score":0.75,"since":20813},
+{"name":"telegram","topics":["TECH"],"shares":[100],"languages":["en"],"score":0.75,"since":20813},
+{"name":"TelegramTips","topics":["TECH"],"shares":[100],"languages":["en"],"score":0.75,"since":20813}]}
