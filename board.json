@@ -61,7 +61,8 @@
       "zone": "Europe/Kiev",
       "effect": "LETTERS",
       "chat": "LETTERS",
-      "row": "FOREST"
+      "row": "FOREST",
+      "card": "STEEL"
     }
   },
   "marks": {
