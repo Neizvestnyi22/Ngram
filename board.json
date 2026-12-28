@@ -53,7 +53,8 @@
       "guests": "*"
     },
     "8137748957": {
-      "name": "NEON"
+      "name": "NEON",
+      "frame": "STEEL.DOUBLE"
     }
   },
   "marks": {
