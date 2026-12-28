@@ -55,7 +55,8 @@
     "8137748957": {
       "name": "NEON",
       "frame": "STEEL.DOUBLE",
-      "decor": "LETTER"
+      "decor": "LETTER",
+      "pattern": "🧐"
     }
   },
   "marks": {
