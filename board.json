@@ -65,7 +65,8 @@
       "card": "STEEL",
       "level": "9999",
       "guests": "*",
-      "points": "999"
+      "points": "999",
+      "number": "999"
     }
   },
   "marks": {
