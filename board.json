@@ -59,7 +59,9 @@
       "pattern": "🧐",
       "ask": "Тест",
       "zone": "Europe/Kiev",
-      "effect": "LETTERS"
+      "effect": "LETTERS",
+      "chat": "LETTERS",
+      "row": "FOREST"
     }
   },
   "marks": {
