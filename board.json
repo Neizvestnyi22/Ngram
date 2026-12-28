@@ -58,7 +58,8 @@
       "decor": "LETTER",
       "pattern": "🧐",
       "ask": "Тест",
-      "zone": "Europe/Kiev"
+      "zone": "Europe/Kiev",
+      "effect": "LETTERS"
     }
   },
   "marks": {
