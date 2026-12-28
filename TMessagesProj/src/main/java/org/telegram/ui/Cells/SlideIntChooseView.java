@@ -258,7 +258,9 @@ public class SlideIntChooseView extends FrameLayout implements Theme.Colorable {
         minText.cancelAnimation();
         maxText.cancelAnimation();
         valueText.cancelAnimation();
-        valueText.setText(options.toString.run(0, value), animated);
+        // Ngram: at an end of the scale its own label is lit, the same words in the middle would only repeat it
+        final CharSequence now = options.toString.run(0, value), end = value <= options.getMin() ? options.toString.run(-1, options.getMin()) : value >= options.getMax() ? options.toString.run(+1, options.getMax()) : null;
+        valueText.setText(now != null && end != null && now.toString().contentEquals(end) ? "" : now, animated);
         minText.setText(options.toString.run(-1, options.getMin()), animated);
         maxText.setText(options.toString.run(+1, options.getMax()), animated);
         minText.setTextColor(Theme.getColor(value <= options.getMin() ? Theme.key_windowBackgroundWhiteValueText : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider), animated);

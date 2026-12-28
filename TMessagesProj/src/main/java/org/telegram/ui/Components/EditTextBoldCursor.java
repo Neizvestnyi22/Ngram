@@ -753,9 +753,15 @@ public class EditTextBoldCursor extends EditTextEffects {
         }
     }
 
+    /** Set for fields whose letters move. */
+    protected org.ngram.extra.LetterMotion letterMotion;
+
     @Override
     protected void onTextChanged(CharSequence text, int start, int lengthBefore, int lengthAfter) {
         super.onTextChanged(text, start, lengthBefore, lengthAfter);
+        if (letterMotion != null) {
+            letterMotion.changed(start, lengthBefore, lengthAfter);
+        }
         stopFling();
         if (transformHintToHeader && !transformHintToHeaderOnFocus) {
             checkHeaderVisibility(true);

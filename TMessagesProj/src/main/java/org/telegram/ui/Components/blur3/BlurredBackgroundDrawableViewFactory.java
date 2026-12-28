@@ -101,6 +101,12 @@ public class BlurredBackgroundDrawableViewFactory {
 
 
     private boolean isLiquidGlassEffectAllowed;
+    private boolean flat;
+
+    /** Ngram: a colour of its own is under this glass, and there is nothing to bend. */
+    public void setFlat() {
+        flat = true;
+    }
 
     public void setLiquidGlassEffectAllowed(boolean liquidGlassEffectAllowed) {
         isLiquidGlassEffectAllowed = liquidGlassEffectAllowed;
@@ -163,6 +169,7 @@ public class BlurredBackgroundDrawableViewFactory {
 
     public BlurredBackgroundDrawable create(View view, BlurredBackgroundColorProvider provider, boolean multiwindow) {
         final BlurredBackgroundDrawable drawable = createDrawable();
+        if (flat) drawable.setFlat();
         if (isLiquidGlassEffectAllowed) {
             // drawn while the glass settings have it on
             drawable.setLiquidGlassEffectAllowed();

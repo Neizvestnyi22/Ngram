@@ -16,7 +16,7 @@ internal object BoardChecks {
             "off":["NOTICES",{"name":"SYNC_NOT_THERE"}],"update":{"version":"9.9"},"links":[{"title":"x","url":"javascript:1"},{"url":"https://a.b"}],"helpers":["7","x"]}"""
         )
         same("badges", board.badges.keys.sorted(), listOf(-20L, 10L))
-        same("badge of a kind", board.badges[-20]?.let { "${it.emoji} ${it.text} ${it.about}" }, "5 Mine Of the author")
+        same("badge of a kind", board.badges[-20]?.first()?.let { "${it.emoji} ${it.text} ${it.about}" }, "5 Mine Of the author")
         same("notices", board.notices.map { "${it.id} ${it.url} ${it.loud}" }, listOf("a null false"))
         same("switched off", board.off.keys, setOf("NOTICES"))
         same("update", board.update?.version, "9.9")
@@ -28,6 +28,13 @@ internal object BoardChecks {
             same("pieces together", parts.joinToString("") == text, true)
             same("pieces fit", parts.all { it.length in 1..3700 }, true)
         }
+        val days = mapOf(100L to 10, 103L to 40, 110L to 60)
+        same("grown in a day", Stats.growth(days, 1, 110), 20)
+        same("grown in a week", Stats.growth(days, 7, 110), 20)
+        same("grown in ten days", Stats.growth(days, 10, 110), 50)
+        same("nothing to compare with", Stats.growth(days, 30, 110), null)
+        same("days", Stats.daily(days, 11, 110), listOf(0, 10, 10, 10, 3, 3, 3, 3, 3, 3, 3))
+        same("written days", Stats.parse("1:2 x 3: 4:5"), mapOf(1L to 2, 4L to 5))
         same("private place", Vault.place(":123").toString(), ":123")
         same("open place", Vault.place("ngram_board:123")?.open, true)
         same("wrong place", Vault.place("a b:123"), null)

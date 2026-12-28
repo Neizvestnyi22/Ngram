@@ -14,6 +14,7 @@
 
 package com.exteragram.messenger.badges
 
+import com.exteragram.messenger.api.ApiController
 import androidx.core.content.edit
 import com.exteragram.messenger.api.network.ApiClient
 import com.exteragram.messenger.components.SupporterWelcomeSheet
@@ -47,7 +48,8 @@ object SupporterWelcomeController : NotificationCenter.NotificationCenterDelegat
 
     @JvmStatic
     fun check() {
-        if (!ApiClient.requestsEnabled) return
+        // Ngram: the bot is not asked by itself, only after a donation made from here
+        if (!ApiController.isWatchingDonation()) return
         start()
         val shown = readSet(SHOWN_KEY)
         val cloudPending = readSet(CLOUD_PENDING_KEY)

@@ -505,6 +505,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         public String coverPath;
         public String imagePath;
         public String filterPath;
+        public String ngramMadePath; // the photo as AI changed it, which the filters start from
         public String paintPath;
         public String croppedPaintPath;
         public String fullPaintPath;
@@ -563,6 +564,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             coverPhotoParentObject = null;
             thumbPath = null;
             filterPath = null;
+            ngramMadePath = null;
             imagePath = null;
             paintPath = null;
             fullPaintPath = null;
@@ -583,6 +585,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         public void resetEdit() {
             thumbPath = null;
             filterPath = null;
+            ngramMadePath = null;
             imagePath = null;
             paintPath = null;
             croppedPaintPath = null;
@@ -603,6 +606,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             thumbPath = state.thumbPath;
             imagePath = state.imagePath;
             filterPath = state.filterPath;
+            ngramMadePath = state.ngramMadePath;
             paintPath = state.paintPath;
             croppedPaintPath = state.croppedPaintPath;
             fullPaintPath = state.fullPaintPath;
@@ -920,6 +924,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                 if (filterPath != null) {
                     new File(filterPath).delete();
                     filterPath = null;
+            ngramMadePath = null;
                 }
             }
             hasSpoiler = false;
@@ -3497,6 +3502,20 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
         }
     }
 
+    /** Pauses are skipped only in speech: voice and video messages. */
+    public void applySkipSilence() {
+        final MessageObject message = playingMessageObject;
+        if (message == null || !message.isVoice() && !message.isRoundVideo()) {
+            return;
+        }
+        final boolean skip = org.ngram.voice.Silence.on();
+        if (audioPlayer != null) {
+            audioPlayer.setSkipSilence(skip);
+        } else if (videoPlayer != null) {
+            videoPlayer.setSkipSilence(skip);
+        }
+    }
+
     public void setPlaybackSpeed(boolean music, float speed) {
         if (music) {
             if (currentMusicPlaybackSpeed >= 6 && speed == 1f && playingMessageObject != null) {
@@ -4035,6 +4054,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
             }
             if (messageObject.isRoundVideo()) {
                 videoPlayer.setStreamType(useFrontSpeaker ? AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
+                if (org.ngram.voice.Silence.on()) {
+                    videoPlayer.setSkipSilence(true);
+                }
                 if (Math.abs(currentPlaybackSpeed - 1.0f) > 0.001f) {
                     videoPlayer.setPlaybackSpeed(Math.round(currentPlaybackSpeed * 10f) / 10f);
                 }
@@ -4128,6 +4150,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                     isStreamingCurrentAudio = true;
                 }
                 if (messageObject.isVoice()) {
+                    if (org.ngram.voice.Silence.on()) {
+                        audioPlayer.setSkipSilence(true);
+                    }
                     String name = messageObject.getFileName();
                     if (name != null && messageObject.getDuration() >= 5 * 60) {
                         SharedPreferences preferences = ApplicationLoader.applicationContext.getSharedPreferences("media_saved_pos", Activity.MODE_PRIVATE);

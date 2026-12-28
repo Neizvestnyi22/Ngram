@@ -9,6 +9,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.ngram.features.Feature
 import org.ngram.features.Features
+import org.ngram.guard.Guard
+import org.ngram.look.Look
+import org.ngram.look.Looks
+import org.ngram.look.Perk
+import org.ngram.look.Several
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
@@ -17,6 +22,8 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.formatString
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
+import org.telegram.messenger.DialogObject
+import org.telegram.messenger.MessagesController
 import org.telegram.messenger.BuildConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.browser.Browser
@@ -44,6 +51,9 @@ object Board {
         override fun hashCode() = emoji.hashCode() * 31 + text.hashCode()
 
         /** What the badge does not say itself is said by its kind. */
+        /** One of a sort: giving the same again changes it. */
+        val sort get() = kind ?: emoji.toString()
+
         fun with(kind: Badge?) = if (kind == null) this else Badge(kind.emoji, text ?: kind.text, about ?: kind.about, link ?: kind.link, until, this.kind)
     }
 
@@ -59,26 +69,36 @@ object Board {
     }
 
     /** A function that is broken, [why], and the version in which it is repaired. */
-    class Off(val feature: String, val why: String?, val until: String?)
+    class Off(val feature: String, val why: String?, val until: String?, val till: Long = 0)
 
     class Update(val version: String, val text: String?)
 
-    class Link(val title: String, val url: String)
+    class Link(val title: String, val url: String, val about: String? = null)
+
+    /** What the author has given to one person: how they look, and functions of the app with the moment when each ends (0 is never). */
+    class Person(val look: Look, val open: Map<String, Long>)
 
     class Content(
-        val badges: Map<Long, Badge>, val notices: List<Notice>, val off: Map<String, Off>, val channel: String? = null,
+        val badges: Map<Long, List<Badge>>, val notices: List<Notice>, val off: Map<String, Off>, val channel: String? = null,
         val kinds: Map<String, Badge> = emptyMap(), val update: Update? = null, val links: List<Link> = emptyList(), val helpers: Set<Long> = emptySet(),
+        val people: Map<Long, Person> = emptyMap(), val only: Set<String> = emptySet(), val free: Set<String> = emptySet(), val club: String? = null, val news: String? = null,
+        val marks: Map<Long, Guard.Mark> = emptyMap(), val seals: List<String> = emptyList(),
     ) {
         operator fun plus(other: Content?) = if (other == null) this else Content(
             badges + other.badges, (notices + other.notices).distinctBy { it.id }.sortedByDescending { it.at }, off + other.off, channel,
             kinds + other.kinds, other.update ?: update, (links + other.links).distinctBy { it.url }, helpers + other.helpers,
+            people + other.people, only + other.only, free + other.free, other.club ?: club, other.news ?: news,
+            marks + other.marks, (other.seals + seals).distinct(),
         )
     }
 
     const val MOST_NOTICES = 30
+    const val MOST_LINKS = 20
+    const val MOST_BADGES = 12
+    internal const val MOST_SEALS = 3
     const val FILE = "board.json"
     private const val ADDRESS = "https://raw.githubusercontent.com/${Admin.REPO}/${Admin.BRANCH}/$FILE"
-    private const val EVERY = 3_600_000L
+    private const val EVERY = 900_000L
     private const val MOST_BYTES = 900_000
 
     private val store by lazy { ApplicationLoader.applicationContext.getSharedPreferences("ngram_board", Context.MODE_PRIVATE) }
@@ -105,7 +125,7 @@ object Board {
     @Volatile private var content: Content? = null
 
     /** The badges whose time has not run out. */
-    @Volatile private var shown: Map<Long, Badge> = emptyMap()
+    @Volatile private var shown: Map<Long, List<Badge>> = emptyMap()
     private var asking = false
     private var started = false
 
@@ -115,22 +135,52 @@ object Board {
 
     /** Read on every line of the list of chats, so it is only a look into a table. People have positive numbers, chats negative. */
     @JvmStatic
-    fun badge(dialog: Long): Badge? = shown[dialog]
+    fun badge(dialog: Long): Badge? = shown[dialog]?.first()
+
+    @JvmStatic
+    fun badges(dialog: Long): List<Badge> = shown[dialog].orEmpty()
+
+    /** What stands next to the name: the number of an emoji, or of several that take turns. */
+    @JvmStatic
+    fun sign(dialog: Long): Long = shown[dialog]?.let { Several.sign(it.map(Badge::emoji)) } ?: 0
+
+    /** What was given to somebody, as it is written: with what has ended. */
+    fun person(dialog: Long): Person? = content?.people?.get(dialog)
+
+    /** Whoever has been given something. */
+    internal fun everybody(): Set<Long> = content?.people?.keys.orEmpty()
+
+    fun isFree(perk: Perk) = perk.free || content?.free?.contains(perk.key) == true
+
+    /** Open halves of the keys with which reports to the author are locked. */
+    internal val seals get() = content?.seals.orEmpty()
+
+    internal val club get() = Vault.place(content?.club)
+    internal val newsPlace get() = Vault.place(content?.news)
 
     /** What the profile tells about the badge, or null when there is nothing to tell. */
     @JvmStatic
     fun about(dialog: Long): String? {
-        val badge = badge(dialog) ?: return null
-        val words = badge.about ?: badge.name
-        return listOfNotNull(words, badge.link).joinToString("\n").ifEmpty { null }
+        val all = badges(dialog)
+        if (all.size <= 1) return all.firstOrNull()?.let { listOfNotNull(told(it, dialog), it.link).joinToString("\n") }
+        return all.joinToString("\n\n") { listOfNotNull(it.name ?: getString(R.string.NgramBadgeRow), told(it, dialog), it.link).joinToString("\n") }
+    }
+
+    /** The badge's own description, or else its words about this very person, or else what is said about all of its kind. */
+    fun told(badge: Badge, dialog: Long): String {
+        badge.about?.let { return it }
+        val said = badge.text?.takeIf { "{name}" in it }
+        val known = if (said == null) null else MessagesController.getInstance(UserConfig.selectedAccount).getUserOrChat(dialog)
+        if (known != null) return said!!.replace("{name}", DialogObject.getName(known).orEmpty())
+        return ReadyBadge.of(badge.emoji)?.story ?: getString(R.string.NgramStoryOwn)
     }
 
     /** The small line under it. */
     @JvmStatic
     fun aboutTitle(dialog: Long): String {
         val title = getString(R.string.NgramBadgeRow)
-        val badge = badge(dialog)
-        return if (badge?.about == null || badge.name == null) title else title + " · " + badge.name
+        val all = badges(dialog)
+        return if (all.size > 1) title + ": " + all.size else listOfNotNull(title, all.firstOrNull()?.name).joinToString(" · ")
     }
 
     /** Names of the functions that do not work until they are repaired. Kept apart: it is needed before anything is drawn. */
@@ -143,7 +193,7 @@ object Board {
     }
 
     /** The words under the name of a function that does not work for now. */
-    fun whyOff(feature: Feature): String = listOfNotNull(getString(R.string.NgramFeatureBroken), content?.off?.get(feature.name)?.why).joinToString(". ")
+    fun whyOff(feature: Feature): String = if (feature.name in content?.only.orEmpty()) getString(R.string.NgramOnlyGiven) else listOfNotNull(getString(R.string.NgramFeatureBroken), content?.off?.get(feature.name)?.why).joinToString(". ")
 
     /** From the start of the app and each time it is opened again. */
     @JvmStatic
@@ -163,6 +213,9 @@ object Board {
             return
         }
         if (content != null) take()
+        org.ngram.look.Club.maybe()
+        Orders.maybe()
+        News.maybe()
         ask()
     }
 
@@ -242,25 +295,38 @@ object Board {
         AndroidUtilities.runOnUIThread { take() }
     }
 
+    private val again = Runnable { take() }
+
     private fun take() {
         val file = fromFile ?: Content(emptyMap(), emptyList(), emptyMap())
         // the private channel of the admin holds everything, and the file is only a copy of it
         val new = fromChannel?.takeIf { place?.open == false } ?: (file + fromChannel)
         content = new
         val now = System.currentTimeMillis() / 1000
-        val badges = new.badges.filterValues { it.until == 0L || it.until > now }
+        val badges = new.badges.mapValues { (_, all) -> all.filter { it.until == 0L || it.until > now } }.filterValues { it.isNotEmpty() }
         if (badges != shown) {
             shown = badges
             BadgesController.notifyBadgesChanged()
         }
-        val off = new.off.values.filter { it.until == null || NgramUpdater.compareVersions(BuildConfig.NGRAM_VERSION, it.until) < 0 }.mapTo(HashSet()) { it.feature }
+        Guard.take(new.marks, now)
+        val mine = (0 until UserConfig.MAX_ACCOUNT_COUNT).map { UserConfig.getInstance(it).clientUserId }.mapNotNull { new.people[it] }
+        val open = mine.flatMap { one -> one.open.filterValues { it == 0L || it > now }.keys } + if (mine.any { it.look.alive(now)[Perk.EARLY] != null }) new.off.keys else emptySet()
+        val off = new.off.values.filter { (it.till == 0L || it.till > now) && (it.until == null || NgramUpdater.compareVersions(BuildConfig.NGRAM_VERSION, it.until) < 0) }.mapTo(HashSet()) { it.feature }
+        off.addAll(new.only)
+        off.removeAll(open.toSet())
         if ((offNames ?: store.getStringSet("off", null).orEmpty()) != off) {
             offNames = off
             store.edit().putStringSet("off", off).apply()
             Features.refresh()
         }
+        Looks.renew()
+        org.ngram.look.Gifts.look()
         tell(new, now)
         ask(new.update)
+        // what ends or begins while the app is open does so to the second
+        AndroidUtilities.cancelRunOnUIThread(again)
+        val next = (new.badges.values.flatten().map { it.until } + new.people.values.flatMap { it.look.ends + it.open.values } + new.off.values.map { it.till } + new.notices.map { it.time } + new.marks.values.map { it.until }).filter { it > now }.minOrNull() ?: return
+        if (next - now < 86_400) AndroidUtilities.runOnUIThread(again, (next - now) * 1000 + 200)
     }
 
     // notices
@@ -321,13 +387,16 @@ object Board {
         val all = JSONObject(text)
         val kinds = HashMap<String, Badge>()
         all.optJSONObject("kinds")?.let { list -> for (key in list.keys()) list.optJSONObject(key)?.let(::badge)?.let { kinds[key] = it } }
-        val badges = HashMap<Long, Badge>()
+        val badges = HashMap<Long, List<Badge>>()
         all.optJSONObject("badges")?.let { list ->
             for (key in list.keys()) {
                 val id = key.toLongOrNull() ?: continue
                 val one = list.optJSONObject(key) ?: continue
-                val kind = one.optString("kind").ifEmpty { null }
-                badges[id] = badge(one, kinds[kind]?.emoji)?.with(kinds[kind]) ?: continue
+                val list = (listOf(one) + one.optJSONArray("more").objects()).mapNotNull { each ->
+                    val kind = kinds[each.optString("kind")]
+                    badge(each, kind?.emoji)?.with(kind)
+                }.distinctBy { it.sort }.take(MOST_BADGES)
+                if (list.isNotEmpty()) badges[id] = list
             }
         }
         val notices = all.optJSONArray("notices").objects().take(MOST_NOTICES).map { one ->
@@ -338,13 +407,26 @@ object Board {
         }.filter { it.id.isNotEmpty() && it.at > 0 && (it.title + it.text).isNotEmpty() }
         // a name alone, or a name with the reason
         val off = all.optJSONArray("off").strings().map { Off(it, null, null) } +
-            all.optJSONArray("off").objects().map { Off(it.optString("name"), it.words("why", 300), it.words("until", 20)) }
+            all.optJSONArray("off").objects().map { Off(it.optString("name"), it.words("why", 300), it.words("until", 20), it.optLong("till")) }
         val update = all.optJSONObject("update")?.let { one -> one.words("version", 20)?.let { Update(it, one.words("text", 500)) } }
-        val links = all.optJSONArray("links").objects().take(10).mapNotNull { one -> one.link("url")?.let { Link(one.words("title", 60) ?: it, it) } }
+        val links = all.optJSONArray("links").objects().take(MOST_LINKS).mapNotNull { one -> one.link("url")?.let { Link(one.words("title", 60) ?: it, it, one.words("about", 120)) } }
         val helpers = all.optJSONArray("helpers").strings().mapNotNull { it.toLongOrNull() }.toSet()
+        val people = HashMap<Long, Person>()
+        all.optJSONObject("people")?.let { list ->
+            for (key in list.keys()) {
+                val id = key.toLongOrNull() ?: continue
+                val one = list.optJSONObject(key) ?: continue
+                val open = one.optJSONObject("open")?.let { given -> given.keys().asSequence().associateWith { given.optLong(it) } }.orEmpty()
+                people[id] = Person(Look.parse(one), open)
+            }
+        }
+        fun features(name: String) = all.optJSONArray(name).strings().filterTo(HashSet()) { name2 -> Feature.entries.any { it.name == name2 } }
         return Content(
             badges, notices, off.filter { one -> Feature.entries.any { it.name == one.feature } }.associateBy { it.feature },
             all.optString("channel").ifEmpty { null }, kinds, update, links, helpers,
+            people, features("only"), all.optJSONArray("free").strings().toSet(), all.optString("club").ifEmpty { null }, all.optString("news").ifEmpty { null },
+            all.optJSONObject("marks")?.let { list -> list.keys().asSequence().mapNotNull { key -> key.toLongOrNull()?.let { id -> list.optJSONObject(key)?.let { id to Guard.Mark.parse(it) } } }.toMap() }.orEmpty(),
+            all.optJSONArray("seals").strings().filter { it.length in 80..200 }.take(MOST_SEALS),
         )
     }
 

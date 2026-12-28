@@ -1631,6 +1631,12 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
         }
     }
 
+    public void setSkipSilence(boolean skip) {
+        if (player != null) {
+            player.setSkipSilenceEnabled(skip);
+        }
+    }
+
     public void setPlaybackSpeed(float speed) {
         setPlaybackSpeed(speed, false);
     }
@@ -2010,10 +2016,15 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
             return rhythmTap.wrap(new DefaultAudioSink.Builder(context)
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-                    .setAudioProcessors(new AudioProcessor[]{
-                            new TeeAudioProcessor(new VisualizerBufferSink()),
-                            rhythmTap.createProcessor()
-                    })
+                    .setAudioProcessorChain(new DefaultAudioSink.DefaultAudioProcessorChain(
+                            new AudioProcessor[]{
+                                    org.ngram.extra.Sound.even(),
+                                    new TeeAudioProcessor(new VisualizerBufferSink()),
+                                    rhythmTap.createProcessor()
+                            },
+                            new androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor(
+                                    org.ngram.voice.Silence.SHORTEST_US, org.ngram.voice.Silence.LEFT_US, org.ngram.voice.Silence.LEVEL),
+                            new androidx.media3.common.audio.SonicAudioProcessor()))
                     .build());
         }
     }

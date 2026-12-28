@@ -1583,6 +1583,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public void cancelSendingMessage(ArrayList<MessageObject> objects) {
+        org.ngram.chat.UndoSend.forget(currentAccount, objects);
         ArrayList<String> keysToRemove = new ArrayList<>();
         ArrayList<DelayedMessage> checkReadyToSendGroups = new ArrayList<>();
         ArrayList<Integer> messageIds = new ArrayList<>();
@@ -2232,6 +2233,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
     }
 
     public int sendMessage(ArrayList<MessageObject> messages, final long peer, boolean forwardFromMyName, boolean hideCaption, boolean notify, int scheduleDate, MessageObject replyToTopMsg, int video_timestamp, long payStars) {
+        org.ngram.chat.UndoSend.release(currentAccount, peer);
         return sendMessage(messages, peer, forwardFromMyName, hideCaption, notify, scheduleDate, 0, replyToTopMsg, video_timestamp, payStars, 0, null);
     }
 
@@ -4460,6 +4462,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         } else {
             return;
         }
+        org.ngram.chat.UndoSend.release(currentAccount, sendMessageParams.peer);
 
         LocaleUtils.replaceCustomEmojis(currentAccount, sendMessageParams.peer, sendMessageParams.entities);
         org.ngram.notes.Marks.onSend(currentAccount, sendMessageParams);
@@ -5482,7 +5485,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         if (retryMessageObject == null) {
                             StarsController.getInstance(currentAccount).beforeSendingMessage(newMsgObj);
                         }
-                        performSendMessageRequest(reqSend, newMsgObj, null, null, parentObject, params, scheduleDate != 0);
+                        performTypedRequest(reqSend, newMsgObj, parentObject, params, scheduleDate != 0, retryMessageObject != null, payStars);
                         if (retryMessageObject == null) {
                             getMediaDataController().cleanDraft(peer, replyToTopMsg != null ? replyToTopMsg.getId() : 0, false);
                         }
@@ -5545,7 +5548,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                         if (retryMessageObject == null) {
                             StarsController.getInstance(currentAccount).beforeSendingMessage(newMsgObj);
                         }
-                        performSendMessageRequest(reqSend, newMsgObj, null, null, parentObject, params, scheduleDate != 0);
+                        performTypedRequest(reqSend, newMsgObj, parentObject, params, scheduleDate != 0, retryMessageObject != null, payStars);
                         if (retryMessageObject == null) {
                             getMediaDataController().cleanDraft(peer, replyToTopMsg != null ? replyToTopMsg.getId() : 0, false);
                         }
@@ -8072,6 +8075,14 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         }, null, ConnectionsManager.RequestFlagCanCompress | ConnectionsManager.RequestFlagInvokeAfter);
     }
 
+    /** The text that the user has just typed may wait a few seconds, see UndoSend. */
+    private void performTypedRequest(TLObject req, MessageObject message, Object parentObject, HashMap<String, String> params, boolean scheduled, boolean again, long stars) {
+        final Runnable send = () -> performSendMessageRequest(req, message, null, null, parentObject, params, scheduled);
+        if (again || scheduled || !org.ngram.chat.UndoSend.hold(currentAccount, message, stars, send)) {
+            send.run();
+        }
+    }
+
     private void performSendMessageRequest(final TLObject req, final MessageObject msgObj, final String originalPath, DelayedMessage delayedMessage, Object parentObject, HashMap<String, String> params, boolean scheduled) {
         performSendMessageRequest(req, msgObj, originalPath, null, false, delayedMessage, parentObject, params, scheduled);
     }
@@ -9452,7 +9463,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (highQuality) {
             size = ImageLoader.scaleAndSaveImage(null, bitmap, Bitmap.CompressFormat.JPEG, true, AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), 99, false, 101, 101, false);
         } else {
-            size = ImageLoader.scaleAndSaveImage(bitmap, AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), true, 80, false, 101, 101);
+            size = ImageLoader.scaleAndSaveImage(bitmap, AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), true, org.ngram.extra.MessageFacts.quality(80), false, 101, 101);
         }
         if (size != null) {
             sizes.add(size);
@@ -12072,7 +12083,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         return bitmap;
     }
 
-    private static VideoEditedInfo createCompressionSettings(String videoPath, long videoOffset) {
+    public static VideoEditedInfo createCompressionSettings(String videoPath, long videoOffset) {
         int[] params = new int[AnimatedFileInfo.PARAM_NUM_COUNT];
         AnimatedFileNative.getVideoInfo(videoPath, params, videoOffset);
 

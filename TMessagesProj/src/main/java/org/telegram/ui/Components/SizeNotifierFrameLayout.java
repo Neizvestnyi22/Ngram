@@ -62,6 +62,8 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
     private boolean animationInProgress;
     private boolean skipBackgroundDrawing;
     SnowflakesEffect snowflakesEffect;
+    private org.ngram.extra.Sky.Painter skyPainter;
+    private boolean sky;
     public View backgroundView;
     private GiftContainer giftContainer;
     private GiftView giftView;
@@ -527,7 +529,8 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
             && ((MotionBackgroundDrawable) backgroundDrawable).isStatic()
             && parallaxEffect == null
             && oldBackgroundDrawable == null
-            && snowflakesEffect == null;
+            && snowflakesEffect == null
+            && !sky;
         final int type = cache ? LAYER_TYPE_HARDWARE : LAYER_TYPE_NONE;
         if (backgroundView.getLayerType() != type) {
             backgroundView.setLayerType(type, null);
@@ -670,6 +673,17 @@ public class SizeNotifierFrameLayout extends FrameLayout implements Theme.Colora
                 snowflakesEffect.setForcedColor(0xFFFFFFFF);
             }
             snowflakesEffect.onDraw(backgroundView, canvas);
+        }
+        final boolean wanted = backgroundView != null && org.ngram.features.Features.on(org.ngram.features.Feature.SKY);
+        if (sky != wanted) {
+            sky = wanted;
+            post(this::checkLayerType);
+        }
+        if (wanted) {
+            if (skyPainter == null) {
+                skyPainter = new org.ngram.extra.Sky.Painter();
+            }
+            skyPainter.draw(backgroundView, canvas);
         }
     }
 

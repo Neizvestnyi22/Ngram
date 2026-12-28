@@ -60,7 +60,10 @@ public final class TelegramAiReplacement {
             Utilities.Callback<TLRPC.TL_composedMessageWithAI> onResult,
             Utilities.Callback2<Integer, String> onError
     ) {
-        return run(buildComposeTask(req, selectedTone, fromLang), req.text.text, text -> {
+        // only the user's own wish or style may need the internet, not a translation or a proofreading
+        final String wish = req.tone instanceof TL_aicompose.inputAiComposeToneSingleUse single ? single.custom_prompt
+                : req.tone instanceof TL_aicompose.inputAiComposeToneID && selectedTone instanceof TL_aicompose.TL_aiComposeTone custom ? custom.prompt : null;
+        return run(buildComposeTask(req, selectedTone, fromLang), req.text.text, org.ngram.extra.AiWeb.INSTANCE.getOn() ? wish : null, text -> {
             TLRPC.TL_composedMessageWithAI res = new TLRPC.TL_composedMessageWithAI();
             res.result_text = text;
             onResult.run(res);
@@ -77,7 +80,7 @@ public final class TelegramAiReplacement {
                 + "Keep the important facts, decisions, requests, names, numbers, dates and next steps, and leave out filler. "
                 + "Use at most 3 short sentences and under 60 words. "
                 + replyLanguage(language);
-        return run(task, text, onResult, onError);
+        return run(task, text, null, onResult, onError);
     }
 
     public static Runnable translate(
@@ -89,15 +92,15 @@ public final class TelegramAiReplacement {
         String task = "Translate the text into " + languageName(language) + ". "
                 + "Preserve its meaning, line breaks and emojis, and keep links and @mentions exactly as written. "
                 + replyLanguage(language);
-        return run(task, text, onResult, onError);
+        return run(task, text, null, onResult, onError);
     }
 
-    private static Runnable run(String task, String text, Utilities.Callback<TLRPC.TL_textWithEntities> onResult, Utilities.Callback2<Integer, String> onError) {
+    private static Runnable run(String task, String text, @Nullable String webWish, Utilities.Callback<TLRPC.TL_textWithEntities> onResult, Utilities.Callback2<Integer, String> onError) {
         Client client = ClientHolder.INSTANCE;
         String tag = "text-" + Integer.toHexString(Utilities.random.nextInt());
         String prompt = task + "\n" + String.format(Locale.US, RESULT_RULES, tag)
                 + "\n\n<" + tag + ">\n" + (text == null ? "" : text) + "\n</" + tag + ">";
-        String requestId = client.getResponse(prompt, new GenerationCallback() {
+        final GenerationCallback answer = new GenerationCallback() {
             @Override
             public void onChunk(String string) {
             }
@@ -113,8 +116,17 @@ public final class TelegramAiReplacement {
             public void onError(int errorCode, String errorMessage) {
                 onError.run(errorCode, errorMessage);
             }
-        });
+        };
+        if (webWish != null) {
+            return org.ngram.extra.AiWeb.INSTANCE.ask(client, prompt, webWish + " " + text, answer);
+        }
+        String requestId = client.getResponse(prompt, answer);
         return () -> client.stopRequest(requestId);
+    }
+
+    /** What a request to Telegram's editor asks for, in words for another AI. */
+    public static String task(TLRPC.TL_messages_composeMessageWithAI req, @Nullable TL_aicompose.AiComposeTone selectedTone, @Nullable String fromLang) {
+        return buildComposeTask(req, selectedTone, fromLang);
     }
 
     private static String buildComposeTask(TLRPC.TL_messages_composeMessageWithAI req, @Nullable TL_aicompose.AiComposeTone selectedTone, @Nullable String fromLang) {

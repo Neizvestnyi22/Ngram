@@ -1225,6 +1225,7 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
 
         @Override
         public boolean dispatchTouchEvent(MotionEvent ev) {
+            org.ngram.glass.LiquidTouch.touch(this, ev);
             flingDetected = false;
             if (collageListView != null && collageListView.isVisible()) {
                 final float y = containerView.getY() + actionBarContainer.getY() + collageListView.getY();
@@ -1972,13 +1973,13 @@ public class StoryRecorder implements NotificationCenter.NotificationCenterDeleg
         if (visible && ngramAiButton == null) {
             ngramAiButton = new ImageView(getContext());
             ngramAiButton.setScaleType(ImageView.ScaleType.CENTER);
-            ngramAiButton.setImageResource(R.drawable.input_ai_star);
+            ngramAiButton.setImageResource(R.drawable.ngram_ai_photo);
             ngramAiButton.setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
             ngramAiButton.setBackground(Theme.createSelectorDrawable(0x20ffffff));
             ngramAiButton.setContentDescription(getString(R.string.FtStoryAi));
             ngramAiButton.setOnClickListener(v -> {
                 final StoryEntry entry = outputEntry;
-                if (entry == null || currentPage != PAGE_PREVIEW) {
+                if (entry == null || currentPage != PAGE_PREVIEW || !org.ngram.photos.StoryAi.ready(getContext(), resourcesProvider, null)) {
                     return;
                 }
                 org.ngram.photos.StoryAi.open(containerView, currentAccount, entry, resourcesProvider, file -> {

@@ -32,6 +32,7 @@ import com.exteragram.messenger.preferences.utils.SettingsRegistry
 import com.exteragram.messenger.utils.text.LocaleUtils
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
+import org.ngram.extra.AiWebMenu
 import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -51,7 +52,8 @@ class AiPreferencesActivity : BasePreferencesActivity() {
         SHOW_RESPONSE_ONLY,
         INSERT_AS_QUOTE,
         REPLACE_TELEGRAM_EDITOR,
-        REPLACE_TELEGRAM_SUMMARIES;
+        REPLACE_TELEGRAM_SUMMARIES,
+        INTERNET;
 
         val id: Int = ordinal + 1
     }
@@ -73,6 +75,7 @@ class AiPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asHeader(getString(R.string.AIReplaceTelegram)))
         items.add(uCheck(PreferenceItem.REPLACE_TELEGRAM_EDITOR, getString(R.string.AIFeaturesEditor), getReplaceTelegramEditor(), getString(R.string.AIReplaceTelegramEditorInfo), linkAlias = "replaceTelegramEditor"))
         items.add(uCheck(PreferenceItem.REPLACE_TELEGRAM_SUMMARIES, getString(R.string.AIFeaturesSummaries), getReplaceTelegramSummaries(), getString(R.string.AIReplaceTelegramSummariesInfo), linkAlias = "replaceTelegramSummaries").showDivider(false))
+        items.add(uButton(PreferenceItem.INTERNET, getString(R.string.NgramAiWeb), R.drawable.msg_language, AiWebMenu.name()))
         items.add(UItem.asShadow(getString(R.string.AIReplaceTelegramInfo)))
 
         items.add(UItem.asHeader(getString(R.string.AIGeneration)))
@@ -101,6 +104,7 @@ class AiPreferencesActivity : BasePreferencesActivity() {
         when (clickedItem) {
             PreferenceItem.ENDPOINT -> presentFragment(ServicesActivity())
             PreferenceItem.ROLE -> presentFragment(RolesActivity())
+            PreferenceItem.INTERNET -> AiWebMenu.choose(context ?: return, resourceProvider) { listView?.adapter?.update(true) }
             PreferenceItem.HISTORY -> presentFragment(AiHistoryActivity())
             PreferenceItem.RESPONSE_STREAMING -> toggleBooleanSettingAndRefresh(item) { responseStreaming = it }
             PreferenceItem.SHOW_RESPONSE_ONLY -> toggleBooleanSettingAndRefresh(item) { showResponseOnly = it }

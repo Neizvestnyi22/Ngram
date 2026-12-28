@@ -198,12 +198,6 @@ NgramClipsTopicsNews|텔레그램 뉴스와 동일
 NgramClipsTopicsNewsInfo|이 선택은 클립에만 적용됩니다. 뉴스 탭의 관심사는 그 설정에서 정합니다
 NgramClipsTopicsMore|다른 주제
 NgramClipsTopicsAll|모두
-NgramClipsEyes|그림으로 주제 파악
-NgramClipsEyesInfo|게시물에 글이 없으면 표지를 봅니다. 휴대폰에서 작동합니다
-NgramClipsEars|말로 주제 파악
-NgramClipsEarsInfo|글과 표지로 부족하면 말하는 부분을 찾아 휴대폰에서 인식합니다. 약 35MB의 언어 모델과 최대 20MB의 동영상을 Wi-Fi로 내려받습니다
-NgramClipsTunes|음악으로 주제 파악
-NgramClipsTunesInfo|말없이 음악만 계속 나오는 동영상은 음악 주제로 분류됩니다. 최대 20MB의 동영상을 Wi-Fi로 불러옵니다
 NgramClipsTopicsInfo|주제를 고르면 ‘추천’에는 그 주제의 게시물만 나옵니다. 다른 게시물의 비율은 이전 화면에서 정합니다. 고르지 않으면 모든 주제가 번갈아 나옵니다. 주제는 글, 채널, 그림으로 판단합니다.
 NgramClipsAi|AI 도우미
 NgramClipsAiOn|AI가 게시물 분류
@@ -225,7 +219,6 @@ NgramClipsAiNoPlan|AI가 제안하지 않았습니다. 다른 말로 해 보세�
 NgramClipsAiEnough|오늘은 AI 요청을 다 썼습니다
 NgramClipsWhyWish|AI가 요청에 맞는다고 판단했습니다
 NgramClipsMode|모드
-NgramClipsModeCustom|사용자 지정
 NgramClipsModeBalanced|균형
 NgramClipsModeBalancedInfo|골고루 조금씩
 NgramClipsModeFresh|최신
@@ -319,14 +312,16 @@ NgramGiftCompare|최저가 대비
 NgramGiftOnSale|현재 판매 중
 NgramGiftAbove|%1$d%% 높음
 NgramGiftBelow|%1$d%% 낮음
-FtStoryAi|AI로 스토리 사진 바꾸기
+FtAccountSwipe|밀어서 계정 전환
+FtAccountSwipeInfo|하단 막대의 내 사진을 위나 아래로 끌면 다른 계정으로 이동합니다
+FtStoryAi|AI로 사진 바꾸기
 FtStoryAiInfo|사진에서 한 곳을 동그라미 치고 무엇이 있어야 하는지 쓰세요. AI 설정에 이미지 편집이 가능한 서비스가 필요합니다.
 NgramStoryAiCircle|바꿀 곳에 동그라미를 치세요
 NgramStoryAiHint|여기에 있어야 할 것
 NgramStoryAiModel|이미지 모델
 NgramStoryAiModelInfo|이미지를 편집하는 모델의 이름. AI 설정에서 선택한 서비스의 주소와 키로 사용됩니다.
 NgramStoryAiConsent|사진과 글이 AI 설정에서 선택한 서비스 %1$s(으)로 전송됩니다.
-NgramStoryAiNoService|AI 설정에서 선택한 서비스는 이미지를 편집할 수 없습니다
+NgramStoryAiNoService|AI 설정에서 고른 서비스는 이미지를 편집할 수 없습니다. Gemini, OpenAI, OpenRouter는 가능합니다
 NgramStoryAiFailed|이미지를 만들지 못했습니다
 FtExQuick|빠른 사진과 스티커
 FtExQuickInfo|클립이나 스티커 버튼을 길게 눌러 최근 항목을 고르세요.
@@ -383,7 +378,6 @@ NgramClipsMoreLikeDone|이런 게시물이 더 많이 나옵니다
 NgramClipsLessLike|관심 없음
 NgramClipsHidden|%1$s 채널을 클립에서 숨겼습니다
 NgramClipsSettings|클립 설정
-NgramClipsWhat|표시할 내용
 NgramClipsPhotos|사진 게시물
 NgramClipsPhotosInfo|동영상뿐 아니라 사진도 봅니다. 동영상이 있는 앨범은 항상 전체가 보입니다.
 NgramClipsHideSeen|본 것 숨기기
@@ -405,20 +399,10 @@ NgramClipsBackdrop|흐린 배경
 NgramClipsCaptions|게시물 글
 NgramClipsCounters|조회수와 기타 수치
 NgramClipsAlgorithm|‘추천’ 순서
-NgramClipsSmart|취향 학습
-NgramClipsSmartInfo|끝까지 보고, 좋아하고, 저장하고, 넘긴 것으로 학습합니다
-NgramClipsSmartAdded|‘내 채널’에도 사용
-NgramClipsSmartAddedInfo|끄면 최신 게시물부터 나옵니다
-NgramClipsTaste|내 취향
-NgramClipsFresh|최신 게시물
-NgramClipsPopular|인기 게시물
-NgramClipsVariety|채널 다양성
-NgramClipsExplore|새로운 것
 NgramClipsOwn|내 채널
 NgramClipsOthers|주제 외 게시물
 NgramClipsOff|끔
-NgramClipsResetOrder|순서 초기화
-NgramClipsAlgorithmInfo|추천 채널은 텔레그램에서 옵니다. 순서는 이 휴대폰에서 계산되며, 무엇을 보는지는 이를 위해 누구에게도 전송되지 않습니다.
+NgramClipsAlgorithmInfo|피드는 내가 본 것에서 배웁니다. 함께 만드는 추천에 참여하지 않는 한 휴대전화에만 남습니다.
 NgramClipsFilters|단어와 채널
 NgramClipsLoved|이 단어가 있으면 더 보기
 NgramClipsBlocked|이 단어가 있으면 숨기기
@@ -538,14 +522,10 @@ NgramClipsNewest|최신순
 NgramClipsOldest|오래된순
 NgramClipsBest|인기순
 NgramClipsByTags|해시태그로도 찾기
-NgramClipsByTagsInfo|끄면 채널을 서로의 연관, 재게시, 이름으로 찾습니다
 NgramClipsStartAdded|‘내 채널’로 열기
 NgramClipsCatalogue|GitHub의 공개 목록
 NgramClipsCatalogueOn|채널 목록 사용
-NgramClipsCatalogueNow|지금 업데이트
 NgramClipsCatalogueInfo|목록은 사람들이 직접 작성합니다. 앱은 최대 한 시간에 한 번 내려받기만 하고 나에 대한 정보는 보내지 않습니다.
-NgramClipsMood|기분 따라가기
-NgramClipsMoodInfo|방금 본 것이 더 크게 반영됩니다
 NgramClipsLanguages|게시물 언어
 NgramClipsLanguagesInfo|고르지 않으면 모든 언어. 글이 없는 게시물은 항상 표시됩니다.
 NgramClipsIncognito|시크릿
@@ -587,33 +567,15 @@ NgramUnwrapTon|TON 지갑
 NgramUnwrapPassword|비밀번호: %1$s
 NgramUnwrapOpenNetwork|비밀번호 없는 네트워크
 NgramUnwrapCopied|비밀번호를 복사했습니다
-NgramInterpreter|음성 번역기
-FtInterpreterInfo|한 언어로 말하면 휴대폰이 다른 언어로 보여 주고 말합니다. 동영상 자막도 번역할 수 있습니다.
-NgramInterpreterHint|마이크를 탭하고 말하세요.\n말한 내용이 여기에 다른 언어로 나타납니다.
-NgramInterpreterSwap|언어 바꾸기
-NgramInterpreterSpeak|말하세요: %1$s
-NgramInterpreterCopy|번역 복사
-NgramInterpreterCopySaid|말한 내용 복사
-NgramInterpreterDeaf|이 휴대폰은 이 언어를 인식하지 못합니다: %1$s
-NgramInterpreterFailed|말을 인식하지 못했습니다
+NgramInterpreter|동영상, 클립, 통화 번역
+FtInterpreterInfo|동영상, 스토리, 클립에 내 언어 자막을, 통화에서는 상대방의 말을 휴대전화에서 번역해 보여 줍니다.
+NgramCallsAbout|통화에서 하는 말이 선택한 언어의 텍스트로 나타납니다. 이 휴대전화에서 인식하고 번역하며, 아무것도 전송하거나 저장하지 않습니다. 언어 모델은 한 번만 내려받으며 언어당 약 30MB입니다.
+NgramCallsLoading|언어를 불러오는 중…
+NgramCallsReady|듣고 있어요…
+NgramCallsNoModel|언어를 불러오지 못했습니다. 연결을 확인하세요.
 NgramInterpreterNoTranslation|번역이 없습니다. 연결을 확인하세요.
-NgramInterpreterMute|이 휴대폰에는 이 언어의 음성이 없습니다: %1$s
-NgramInterpreterAloud|번역 말하기
-NgramInterpreterTurns|대답을 자동으로 듣기
-NgramInterpreterLarge|큰 글씨
-NgramInterpreterRate|말하기 속도: %1$s
-NgramInterpreterRateTitle|말하기 속도
-NgramInterpreterCaptions|동영상 자막: %1$s
 NgramInterpreterCaptionsOff|말한 그대로
-NgramInterpreterModels|인식 언어
-NgramInterpreterLanguage|언어
-NgramInterpreterClear|지우기
-NgramInterpreterPrivacy|말이 전송되는 곳
-NgramInterpreterPrivacyIn|말은 이 휴대폰에서 인식됩니다.
-NgramInterpreterPrivacyOut|이 언어 중 하나 이상은 휴대폰의 서비스가 말을 인식하며, 인터넷을 사용할 수 있습니다.
-NgramInterpreterPrivacyText|글은 번역기 설정에서 선택한 서비스로 전송되어 번역됩니다. 대화는 저장되지 않습니다.
 NgramSync|동기화
-NgramSyncOld|동기화에는 Android 8 이상이 필요합니다.
 NgramSyncSignIn|GitHub로 로그인
 NgramSyncToken|GitHub 연결
 NgramSyncTokenInfo|«gist» 권한만 있는 토큰을 만들어 여기에 붙여 넣으세요. 이 휴대폰에 암호화되어 보관되며 GitHub로만 전송됩니다.
@@ -621,7 +583,7 @@ NgramSyncTokenWrong|GitHub가 토큰을 받아들이지 않았습니다
 NgramSyncInfo|주제, 취향, 시청 기록, Ngram 설정이 모든 휴대폰에서 같아집니다. 내 GitHub 계정의 비밀 Gist에 보관되며 휴대폰을 떠나기 전에 암호화됩니다. Ngram은 모든 Gist에 접근하게 됩니다. GitHub에는 더 좁은 권한이 없습니다.
 NgramSyncPassword|동기화 비밀번호 설정
 NgramSyncPasswordInfo|8자 이상이며 모든 휴대폰에서 같아야 합니다. 다른 누구도 알 수 없습니다. 잊으면 GitHub의 사본은 열 수 없지만 휴대폰의 설정은 남습니다.
-NgramSyncNow|지금 동기화
+NgramSyncNow|동기화
 NgramSyncItself|자동 동기화
 NgramSyncWhat|클립의 주제, 취향, 기록, 피드 설정, Ngram 기능과 모양, 금지 단어, 번역기 설정. 메시지, 초안, AI 키, 텔레그램 계정은 절대 복사되지 않습니다.
 NgramSyncShow|내 Gist 열기
@@ -639,7 +601,6 @@ NgramSyncFailed|동기화하지 못했습니다. 나중에 다시 시도하세�
 NgramCaptions|자막 및 번역
 NgramCaptionsTranslate|자막 언어
 NgramCaptionsNone|끔
-NgramCaptionsSilent|휴대폰이 인식할 수 있는 언어의 말소리가 없습니다
 NgramCaptionsAbout|음성은 휴대폰에서 인식되며 언어 모델은 한 번만 다운로드됩니다. 번역할 때는 번역기 설정에서 선택한 서비스로 단어가 전송됩니다.
 FtNoticesInfo|제작자 소식: 새 버전과 중요한 공지
 NgramFeatureBroken|일시적으로 꺼짐: 오류가 발견되었습니다. 고쳐지면 저절로 다시 켜집니다
@@ -734,18 +695,12 @@ NgramStatusPhone|휴대폰
 NgramStatusRenewed|업데이트: %1$s
 NgramStatusVersion|버전
 NgramClipsAtEndTwice|두 번 재생한 뒤 다음으로
-NgramClipsPeople|사람들이 추천하는 채널
-NgramClipsPeopleInfo|앱이 휴대폰 안에서 추천과 내 취향을 비교합니다
 NgramClipsCollections|모음과 주제
 NgramClipsCollectionsChosen|모음
 NgramClipsNew|새 채널
 NgramClipsRecommend|채널 추천하기
 NgramClipsRecommendInfo|목록의 채널: %1$d개. 사람들이 보낸 추천으로 두 시간마다 다시 계산됩니다.
-NgramClipsRecommendHow|다른 사람에게도 볼 만한 공개 채널을 선택하세요. 미리 선택된 것은 없으며 저절로 전송되지 않습니다.
-NgramClipsRecommendNone|아직 구독 중인 공개 채널이 없습니다
 NgramClipsRecommendGo|GitHub에서 계속
-NgramClipsRecommendHold|채널을 길게 누르면 주제를 바꿀 수 있습니다.
-NgramClipsRecommendMost|최대 %1$d개 채널
 NgramClipsRecommendChoose|채널을 하나 이상 선택하세요
 NgramClipsRecommendSure|선택한 채널 %1$d개가 담긴 GitHub 페이지가 열립니다. 전송은 직접 합니다. **목록은 내 GitHub 이름으로 모두에게 공개됩니다.** 추천을 취소하려면 나중에 GitHub에서 해당 글을 닫으세요.
 NgramClipsAbout|클립: %1$s
@@ -800,3 +755,1401 @@ NgramTokenNone|클립보드에 토큰이 없습니다. GitHub에서 복사 아�
 NgramTokenOther|다른 용도의 토큰입니다. 여기서 “GitHub 열기”를 눌러 새로 만드세요.
 NgramTokenByHand|직접 입력
 NgramTokenSafe|토큰은 이 휴대폰에 암호화되어 저장되고 GitHub에만 전송됩니다. 연결되면 클립보드에서 지워집니다. 누구에게도 보여 주지 마세요.
+NgramBadgeOfficial|공식
+NgramBadgePartner|파트너
+NgramBadgeSponsor|후원자
+NgramBadgeAmbassador|홍보대사
+NgramBadgeManager|매니저
+NgramBadgeEditor|편집자
+NgramBadgeWriter|작가
+NgramBadgeArtist|화가
+NgramBadgePhotographer|사진가
+NgramBadgeVideo|영상 제작자
+NgramBadgeStreamer|스트리머
+NgramBadgePodcaster|팟캐스터
+NgramBadgeGamer|게이머
+NgramBadgeStudent|학생
+NgramBadgeTeacher|선생님
+NgramBadgeAlchemist|연금술사
+NgramBadgeEngineer|엔지니어
+NgramBadgeSecurity|보안 전문가
+NgramBadgeAnalyst|분석가
+NgramBadgeFoodie|미식가
+NgramBadgeTraveller|여행자
+NgramBadgeAthlete|운동선수
+NgramBadgeDriver|운전자
+NgramBadgeStickers|스티커 작가
+NgramBadgeThemes|테마 제작자
+NgramBadgeBots|봇 제작자
+NgramBadgeChannel|채널 운영자
+NgramBadgeAdministrator|관리자
+NgramBadgeFirst|초기 멤버
+NgramBadgeMorning|아침형 인간
+NgramBadgeNight|올빼미
+NgramBadgeFast|번개처럼 빠름
+NgramBadgeWinner|승리자
+NgramBadgeStar|스타
+NgramBadgeHero|영웅
+NgramBadgeIdea|아이디어 제공자
+NgramBadgeGenerous|너그러움
+NgramBadgeBirthday|생일
+NgramBadgeCommentator|댓글러
+NgramBadgeInviter|친구를 부르는 사람
+NgramBadgeCollector|수집가
+NgramBadgeExplorer|탐험가
+NgramBadgeCat|고양이
+NgramBadgeGhost|유령
+NgramBadgeActor|배우
+NgramBadgeAgent|비밀 요원
+NgramBadgeGuitarist|기타리스트
+NgramBadgeWizard|마법사
+NgramBadgeHoliday|휴가 중
+NgramBadgeSleepy|잠꾸러기
+NgramBadgeBomb|폭탄
+NgramBadgeTuner|설정의 달인
+NgramBadgeCleaner|깔끔이
+NgramBadgeVoice|목소리
+NgramBadgeListener|음악 애호가
+NgramBadgeReader|독서가
+NgramBadgeEye|매의 눈
+NgramBadgeFavourite|사랑받는 사람
+NgramBadgeWelcomer|환영 담당
+NgramBadgeApproved|추천
+NgramBadgeTrusted|믿을 만함
+NgramBadgeSeller|상인
+NgramBadgeBusiness|사업가
+NgramBadgeKeeper|열쇠지기
+NgramBadgeTelegrammer|텔레그래머
+NgramBadgeAndroid|안드로이드 팬
+NgramBadgeParty|분위기 메이커
+NgramBadgeUnique|유일무이
+NgramBadgeForever|영원히 함께
+NgramBadgeSharp|명사수
+NgramBadgeClimber|정상 정복자
+NgramBadgeSupport|고객지원
+NgramBadgeActivist|활동가
+NgramBadgeSilent|과묵한 사람
+NgramBadgeLocal|우리 사람
+NgramBadgePoet|시인
+NgramBadgeTrend|유행 선도자
+NgramBadgeMeme|밈 장인
+NgramBadgeSound|음향 엔지니어
+NgramBadgeVoter|투표자
+NgramBadgeCorrespondent|특파원
+NgramBadgeOrganizer|주최자
+NgramBadgeCourier|언제나 배달
+NgramBadgePuzzle|흐름을 타는 사람
+NgramBadgeMemory|모두 기억함
+FtConvert|단위와 통화
+FtConvertInfo|메시지의 가격, 거리, 온도 또는 시간을 길게 누르면 익숙한 단위로 볼 수 있습니다
+FtSkipSilence|무음 건너뛰기
+FtSkipSilenceInfo|음성 메시지의 긴 침묵을 건너뜁니다
+FtUndoSend|보내기 취소
+FtUndoSendInfo|메시지가 몇 초 기다렸다가 전송되며 되돌릴 수 있습니다
+FtReplyChain|답장 연결
+FtReplyChainInfo|서로 답장한 모든 메시지를 한 화면에
+FtTextPinch|두 손가락으로 글자 크기
+FtTextPinchInfo|대화방에서 두 손가락을 벌리거나 오므려 글자 크기를 바꿉니다
+FtPinnedCommands|고정된 명령어
+FtPinnedCommandsInfo|사용하는 봇 명령어가 입력창 위에 남습니다
+FtReading|읽기 진행률
+FtReadingInfo|채널에 남은 글 수와 읽는 데 걸리는 시간
+FtFonts|글꼴
+FtFontsInfo|앱 전체에 쓸 수 있는 무료 글꼴과 파일에서 가져온 내 글꼴
+FtLooks|프로필 꾸미기
+FtLooksInfo|Ngram 사용자가 서로의 프로필에서 보는 배경, 테두리, 칭호 등
+FtWordEffects|단어 효과
+FtWordEffectsInfo|축하와 따뜻한 말이 대화방에서 애니메이션을 시작합니다
+FtTextStyles|다른 모양의 글자
+FtTextStylesInfo|입력 중 텍스트를 선택해 모두에게 보이는 굵은 글자, 필기체, 원문자 등으로 바꿉니다
+FtRaffle|추첨
+FtRaffleInfo|댓글이나 메시지를 쓴 사람 중에서 무작위로 당첨자를 뽑습니다
+NgramAboutMinutes|약 %1$d분
+NgramAllRead|모두 읽음
+NgramChainTitle|답장: %1$d
+NgramCommandFirst|맨 앞으로
+NgramCommandInsert|입력창에 넣기
+NgramCommandMany|명령어는 최대 %1$d개까지 고정할 수 있습니다
+NgramCommandPin|명령어 고정
+NgramCommandUnpin|명령어 고정 해제
+NgramDayBefore|전날
+NgramNextDay|다음 날
+NgramLessMinute|1분 미만
+NgramReadMinutes|읽는 데 %1$d분
+NgramTextUsual|기본 크기
+NgramUndoSendTitle|취소 가능 시간
+NgramUndoSendWait|보내는 중…
+NgramUnreadPosts|남은 글: %1$d
+NgramYourTime|내 시간 %1$s
+NgramFontsAll|전체
+NgramFontsAnswer|좋아, 너는? 7:30에 봐!
+NgramFontsAnyLetters|모든 문자
+NgramFontsBroken|이 파일은 사용할 수 있는 글꼴이 아닙니다
+NgramFontsByName|이름순
+NgramFontsChosen|글꼴: %1$s
+NgramFontsCyrillic|키릴 문자 포함
+NgramFontsDisplay|제목용
+NgramFontsFile|파일에서
+NgramFontsFrom|글꼴은 공개 라이선스의 무료 모음인 Google Fonts에서 가져옵니다. Google은 글꼴 요청은 보지만 Telegram에서 누구인지는 알 수 없습니다.
+NgramFontsHand|손글씨
+NgramFontsLike|즐겨찾기에 추가
+NgramFontsLiked|즐겨찾기에 추가됨
+NgramFontsMine|즐겨찾기
+NgramFontsMono|고정폭
+NgramFontsNoCyrillic|키릴 문자 없음
+NgramFontsNoCyrillicInfo|이 글꼴에는 키릴 문자가 없어 평소대로 보입니다.
+NgramFontsNone|결과 없음
+NgramFontsOffline|글꼴을 다운로드하지 못했습니다. 연결을 확인하세요.
+NgramFontsOwn|내 글꼴
+NgramFontsOwnInfo|파일은 이 휴대폰에만 있으며 어디로도 전송되지 않습니다.
+NgramFontsRandom|무작위
+NgramFontsReset|기본 글꼴
+NgramFontsSample|안녕하세요! 잘 지내세요?
+NgramFontsSans|산세리프
+NgramFontsSerif|세리프
+NgramFontsUnlike|즐겨찾기에서 제거
+NgramFontsUnliked|즐겨찾기에서 제거됨
+NgramFontsUse|이 글꼴 사용
+NgramFontsUsual|기본 글꼴로 돌아왔습니다
+NgramToneGold|금색
+NgramToneSunset|노을
+NgramToneEmerald|에메랄드
+NgramToneSky|하늘
+NgramToneOcean|바다
+NgramToneTeal|청록
+NgramToneRuby|루비
+NgramTonePurple|보라
+NgramTonePink|분홍
+NgramToneNight|밤
+NgramToneSteel|강철
+NgramToneIce|얼음
+NgramToneSilver|은색
+NgramToneBronze|청동
+NgramTonePlatinum|백금
+NgramToneRainbow|무지개
+NgramToneFire|불
+NgramToneNeon|네온
+NgramToneForest|숲
+NgramToneCandy|사탕
+NgramLookPhoto|배경 사진
+NgramLookBackdrop|배경 색상
+NgramLookPattern|이모지 무늬
+NgramLookFrame|사진 테두리
+NgramLookDecor|사진 장식
+NgramLookName|이름 색상
+NgramLookSign|이름 옆 표시
+NgramLookTitle|칭호
+NgramLookStatus|상태
+NgramLookQuote|인용문
+NgramLookLinks|내 링크
+NgramLookTags|관심사
+NgramLookAsk|방문자에게 질문
+NgramLookDay|날짜 카운터
+NgramLookZone|내 현지 시간
+NgramLookGreeting|인사말
+NgramLookEffect|프로필 애니메이션
+NgramLookChat|대화방 애니메이션
+NgramLookRow|대화 목록 색상
+NgramLookCard|프로필 카드 색상
+NgramLookTurning|회전하는 사진
+NgramLookGuests|방명록
+NgramLookLevel|레벨
+NgramLookPoints|포인트
+NgramLookThanks|감사
+NgramLookNumber|회원 번호
+NgramLookChecked|Ngram 인증
+NgramLookLetter|제작자의 편지
+NgramLookEarly|미리 체험
+NgramFrameRing|고리
+NgramFrameDouble|이중 고리
+NgramFrameDots|점
+NgramFrameDashes|점선
+NgramFrameGlow|빛
+NgramDecorCrown|왕관
+NgramDecorSanta|산타 모자
+NgramDecorHorns|뿔
+NgramDecorEars|고양이 귀
+NgramDecorHalo|후광
+NgramDecorFlower|꽃
+NgramDecorStar|별
+NgramDecorBow|리본
+NgramDecorHeart|하트
+NgramDecorBolt|번개
+NgramDecorLeaf|나뭇잎
+NgramDecorLetter|글자 N
+NgramEffectConfetti|색종이
+NgramEffectSnow|눈
+NgramEffectHearts|하트
+NgramEffectStars|별
+NgramEffectPetals|꽃잎
+NgramEffectLeaves|나뭇잎
+NgramEffectBubbles|거품
+NgramEffectSparks|불꽃
+NgramEffectLetters|글자 N
+NgramEffectRain|비
+NgramOnlyGiven|Ngram 제작자가 이 기능을 한 명씩 열어 줍니다
+NgramCaptionsListening|동영상을 듣는 중…
+NgramCaptionsNotHere|이 동영상의 자막을 만들 수 없습니다
+NgramCaptionsFile|자막 파일에서
+NgramLook|Ngram에서 내 모습
+NgramLookOn|켜짐
+NgramLookDaysLeft|%1$s: %2$d일 남음
+NgramLookDayToday|%1$s: 오늘!
+NgramLookDaysPast|%1$s: %2$d일째
+NgramLookNone|없음
+NgramLookDayAsk|날의 이름을 정한 다음 날짜를 선택하세요. 그 전에는 남은 날을, 그 후에는 지난 날을 셉니다.
+NgramLookDayName|휴가, 생일, 결혼식…
+NgramLookLinksAsk|링크 최대 4개, 한 줄에 하나씩
+NgramLookAskAsk|첫 줄에 질문, 다음 줄부터 답변
+NgramLookCheckedBy|Ngram 제작자가 인증함
+NgramLookLevelIs|레벨 %1$s
+NgramLookPointsIs|포인트: %1$s
+NgramLookThanksIs|감사: %1$s
+NgramLookZoneIs|여기는 지금 %1$s
+NgramLookSee|내 프로필 보기
+NgramLookShow|모두에게 보이기
+NgramLookHide|그만 보이기
+NgramLookHideSure|꾸미기가 Ngram 그룹에서 삭제되며 나 외에는 아무도 볼 수 없습니다.
+NgramLookInfo|‘모두에게 보이기’를 누르기 전에는 나만 변경 사항을 볼 수 있습니다. 누르면 내 메시지로 공개 Ngram 그룹에 전송되어 누구나 볼 수 있습니다.
+NgramLookNoClub|아직 Ngram 그룹이 없어 꾸미기는 나만 볼 수 있습니다.
+NgramLookLocked|자물쇠가 있는 항목은 Ngram 제작자가 줍니다.
+NgramLookPhotoOther|사진 선택
+NgramLookPhotoWrong|이 사진을 사용할 수 없습니다
+NgramLookBackground|배경
+NgramLookWords|문구
+NgramLookMoves|애니메이션과 색상
+NgramClubThank|감사 표시
+NgramClubGuestWrite|방명록에 쓰기
+NgramClubGuestHide|이 글 숨기기
+NgramClubPublic|내 이름으로 공개 Ngram 그룹에 작성되며 누구나 읽을 수 있습니다.
+NgramClubWords|내용
+NgramClubSure|공개 Ngram 그룹에 참여하게 되며 활동이 내 이름으로 기록됩니다. 누구나 볼 수 있습니다. 내 메시지는 언제든 삭제할 수 있습니다.
+NgramClubDone|완료
+NgramClubAlready|이미 했습니다
+NgramClubRefused|Telegram이 이 메시지를 허용하지 않았습니다. 나중에 다시 시도하세요.
+NgramClubInfo|Ngram 사용자가 꾸미기를 보여 주고 서로 감사하며 아이디어를 제안하는 공개 그룹입니다.
+NgramClubPeople|사람들
+NgramClubPeopleInfo|모두에게 꾸미기를 공개한 사람들입니다.
+NgramClubIdeas|아이디어
+NgramClubIdeasInfo|사람들이 Ngram에서 보고 싶어 하는 것입니다. 마음에 드는 것에 투표하세요.
+NgramClubBest|가장 많이 감사받은 사람
+NgramClubBestInfo|감사를 가장 자주 받은 사람들입니다.
+NgramClubReport|문제 신고
+NgramClubReportInfo|무슨 일이 있었고 그 전에 무엇을 했는지 써 주세요. 앱 버전과 휴대폰 모델이 추가됩니다. 내 이름으로 공개 그룹에 작성됩니다.
+NgramClubOpen|그룹 열기
+NgramClubIdeaAdd|아이디어 제안
+NgramClubEmpty|아직 아무것도 없습니다
+NgramClubIdeaBy|%1$s · 투표: %2$d
+NgramClubVote|투표하기
+NgramClubUnvote|투표 취소
+NgramRaffleInfo|휴대폰이 무작위로 당첨자를 뽑습니다. 얼마나 썼든 한 사람은 한 번만 계산됩니다.
+NgramRaffleCount|당첨자 수
+NgramRaffleWord|이 단어를 쓴 사람만
+NgramRaffleNobody|뽑을 사람이 없습니다
+NgramRaffleAmong|%1$d명 중 당첨자
+NgramRafflePut|입력창에 넣기
+NgramGiftTitle|새로운 것을 받았습니다
+NgramGiftText|Ngram 제작자가 드렸습니다:
+NgramGiftThanks|좋아요!
+NgramLinkChannel|소식 채널
+NgramLinkChat|토론
+NgramLinkBot|봇
+NgramLinkCode|소스 코드
+NgramLinkVersions|모든 버전
+NgramLinkIdeas|아이디어와 문제
+NgramLinkSite|웹사이트
+NgramLinkAsk|우리 링크가 맞나요?
+NgramLinkAskInfo|Ngram 이름으로 받은 링크를 붙여 넣으세요.
+NgramLinkOurs|네, 공식 링크입니다
+NgramLinkNotOurs|아니요, 이 링크는 공식 목록에 없습니다. 코드나 비밀번호를 입력하지 마세요.
+NgramLinksInfo|링크를 길게 눌러 복사하거나 공유하세요. Ngram은 메시지로 로그인 코드나 비밀번호를 절대 요구하지 않습니다.
+NgramRecommendChannel|클립에 추천
+NgramRecommendPrivate|공개 채널만 추천할 수 있습니다
+NgramRecommendSend|보내기
+NgramRecommendAdd|내 목록에 추가
+NgramRecommendAdded|목록에 추가됨
+NgramRecommendList|열기
+NgramRecommendPick|주제를 최대 %1$d개 선택하세요. 첫 번째가 주요 주제입니다.
+NgramRecommendLooking|최근 글을 읽는 중…
+NgramRecommendUnsure|글만으로는 주제를 알 수 없으니 직접 선택하세요
+NgramRecommendSure|글 기준: %1$s
+NgramRecommendByName|링크로 채널 추가
+NgramRecommendNameHint|@이름 또는 t.me/이름
+NgramRecommendNotFound|그런 공개 채널이 없습니다
+NgramRecommendInfo|채널을 추천하기 위해 구독할 필요는 없습니다. 버튼은 피드의 글, 클립, 채널 프로필 메뉴에도 있습니다.
+NgramRecommendMine|내 추천
+NgramRecommendSent|보냄
+NgramRecommendBad|추천하지 않음
+NgramRecommendMet|클립에서 좋아한 채널
+NgramRecommendFollowed|구독 중인 채널
+NgramRecommendTopics|주제 변경
+NgramRecommendMarkBad|추천하지 않기
+NgramRecommendMarkGood|추천하기
+NgramRecommendRemove|목록에서 제거
+NgramFilters|필터와 순서
+NgramFiltersOrder|순서
+NgramFiltersOrderPublic|추천
+NgramFiltersOrderOwn|내 채널
+NgramFiltersOrderInfo|‘시간순’은 엄격히 최신 글부터 오래된 글 순입니다. ‘차례로’는 빠지는 채널이 없도록 각 채널에서 글을 하나씩 가져옵니다.
+NgramFiltersByInterest|관심사순
+NgramFiltersByTime|시간순
+NgramFiltersByViews|조회수순
+NgramFiltersInTurn|차례로
+NgramFiltersPosts|글
+NgramFiltersTags|해시태그 포함
+NgramFiltersTagsShow|표시
+NgramFiltersTagsFew|적게
+NgramFiltersTagsLast|마지막에
+NgramFiltersTagsHide|표시 안 함
+NgramFiltersTagsInfo|구독 중인 채널은 해시태그가 있어도 표시됩니다.
+NgramFiltersReposts|전달된 글 제외
+NgramFiltersRepostsInfo|채널이 직접 올린 글만
+NgramFiltersCalls|홍보 글 제외
+NgramFiltersCallsInfo|구독, 참여 또는 링크 클릭을 요구하는 글 숨기기
+NgramFiltersChannels|채널
+NgramFiltersMost|최대 규모
+NgramFiltersAtMost|최대 %1$s
+NgramFiltersReset|필터 초기화
+NgramTopicCode|프로그래밍
+NgramTopicSpace|우주
+NgramTopicFootball|축구
+NgramTopicFitness|피트니스
+NgramTopicPhoto|사진
+NgramTopicArchitecture|건축과 인테리어
+NgramTopicBeauty|뷰티
+NgramTopicGarden|정원
+NgramTopicMoto|오토바이
+NgramTopicTransport|기차, 비행기, 배
+NgramTopicWeather|날씨
+NgramTopicLaw|법률
+NgramTopicJobs|취업과 직장
+NgramTopicShopping|쇼핑
+NgramTopicLanguages|외국어
+NgramTopicTheatre|연극과 무대
+NgramTopicCartoons|만화 영화
+NgramTopicCalm|차분하고 편안한
+NgramTopicFishing|낚시와 사냥
+NgramTopicExtreme|익스트림
+NgramTopicMarketing|마케팅
+NgramTopicMystery|미스터리
+NgramTopicCrafts|수공예
+NgramTopicTalks|팟캐스트와 인터뷰
+NgramTopicOther|기타
+NgramClipsByTagsInfo|꺼짐: 해시태그가 있는 글은 다른 글이 없을 때만 표시됩니다. 필터에서 바꿀 수 있습니다.
+NgramClipsRecommendHow|모든 Ngram 사용자에게 공개 채널을 추천하고 주제를 알려 주세요. 자동으로 전송되는 것은 없습니다.
+FtGuard|경고 및 신고
+FtGuardInfo|Ngram 제작자의 경고를 보여 주고, 이 휴대전화에서 사람, 봇, 채널, 그룹을 신고하고 숨길 수 있습니다
+NgramGuardMenu|Ngram에서 차단
+NgramGuardWarning|Ngram의 경고
+NgramGuardBlocked|Ngram에서 차단됨
+NgramGuardFrom|이것은 Telegram이 아니라 Ngram 제작자의 의견입니다. 결정은 직접 하세요.
+NgramGuardLeave|돌아가기
+NgramGuardOpen|그래도 열기
+NgramGuardClear|알겠습니다
+NgramGuardMistake|잘못된 경고입니다
+NgramGuardWhy|경고 내용
+NgramGuardReport|Ngram 제작자에게 신고
+NgramGuardTelegram|Telegram에 신고
+NgramGuardTelegramShort|신고
+NgramGuardAway|이 휴대전화에서 차단
+NgramGuardAwaySure|소리가 나지 않고 피드에 게시물이 나오지 않으며 그룹의 메시지가 가려집니다. 이 휴대전화의 Ngram에서만 적용되고 Telegram에는 알려지지 않으므로 상대방은 계속 메시지를 보낼 수 있습니다.
+NgramGuardAwayDone|이 휴대전화에서 차단됨
+NgramGuardBack|이 휴대전화에서 차단 해제
+NgramGuardBackDone|차단 해제됨
+NgramGuardHidden|숨김: 차단한 발신자입니다
+NgramGuardReportInfo|신고는 Ngram 제작자만 읽을 수 있습니다. 신고는 Ngram의 공개 그룹을 거치므로 다른 사람은 신고를 보냈다는 사실만 볼 수 있고, 누구에 대한 것인지와 내용은 볼 수 없습니다.
+NgramGuardReportWords|무슨 일이 있었나요
+NgramGuardSent|신고를 보냈습니다
+NgramGuardSentMore|Telegram에도 알릴 수 있습니다
+NgramGuardAlready|오늘 이미 신고했습니다
+NgramGuardTooMany|하루 신고 횟수를 넘었습니다. 내일 다시 시도하세요.
+NgramGuardScam|사기
+NgramGuardSpam|스팸
+NgramGuardFake|다른 사람을 사칭함
+NgramGuardVirus|바이러스 및 위험한 파일
+NgramGuardAbuse|모욕 및 협박
+NgramGuardAdult|성인용 콘텐츠
+NgramGuardFraud|돈만 받고 아무것도 주지 않음
+NgramGuardPrivacy|개인정보를 공개함
+NgramGuardLies|거짓 뉴스
+NgramGuardStolen|다른 사람의 작품을 베낌
+NgramGuardOther|기타
+NgramGuardBadgeScam|사기
+NgramGuardBadgeSpam|스팸
+NgramGuardBadgeFake|사칭
+NgramGuardBadgeVirus|바이러스
+NgramGuardBadgeAbuse|협박
+NgramGuardBadgeAdult|18+
+NgramGuardBadgeFraud|먹튀
+NgramGuardBadgePrivacy|정보 유출
+NgramGuardBadgeLies|거짓
+NgramGuardBadgeStolen|도용
+NgramGuardBadgeOther|주의
+NgramBadgeDefender|커뮤니티 수호자
+NgramBadgeScamHunter|사기꾼 사냥꾼
+NgramBadgeWatchful|빈틈없는 눈
+NgramBadgeHonest|정직의 편
+NgramStoryTeam|Ngram을 만드는 일을 합니다.
+NgramStoryTests|오류를 찾고 아이디어를 제안하며 Ngram을 더 좋게 만드는 데 도움을 줍니다.
+NgramStoryHelps|프로젝트와 그 안의 사람들을 돕습니다.
+NgramStoryGuards|사기꾼을 알아채고 다른 사람을 지키는 데 도움을 줍니다.
+NgramStoryTrust|Ngram 제작자가 알고 신뢰하는 계정입니다.
+NgramStoryEarly|처음부터 Ngram과 함께했습니다.
+NgramStoryMakes|자신만의 것을 만들고 나눕니다.
+NgramStorySkill|이 분야를 잘 알고 좋아합니다.
+NgramStoryWins|Ngram 커뮤니티에서 돋보입니다.
+NgramStoryMood|성격과 좋은 분위기로 받은 배지입니다.
+NgramStoryOwn|Ngram 제작자가 준 배지입니다.
+NgramCaptionsSpoken|어떤 언어로 말하나요?
+NgramCaptionsSpokenAbout|음악이 있거나 말이 적어 소리로 언어를 알아내지 못했습니다. 언어를 고르면 자막이 나타납니다.
+NgramCaptionsSpokenPick|말하는 언어…
+NgramCaptionsLater|아직 소리를 불러오지 못했습니다. 몇 초 뒤에 다시 시도하세요.
+NgramSyncTelegram|Telegram으로 켜기
+NgramSyncTelegramInfo|한 번만 누르면 되고 로그인할 필요가 없습니다. 사본은 내 계정의 비공개 채널에 있으며 나만 볼 수 있습니다. 같은 계정을 쓰는 다른 휴대전화에서도 똑같이 켜면 서로를 찾습니다.
+NgramSyncGithub|다른 방법: GitHub
+NgramSyncLock|사본을 비밀번호로 잠그기
+NgramSyncLockInfo|비밀번호가 없어도 됩니다. 이때 사본은 다른 비공개 채널처럼 보호됩니다. 비밀번호가 있으면 내 휴대전화에서만 열 수 있고, 잊어버리면 사본을 열 수 없습니다.
+NgramSyncShowChannel|사본이 있는 채널 열기
+NgramSyncWipeChannel|사본 삭제
+NgramSyncWipeChannelInfo|사본이 있는 비공개 채널과 그 안의 모든 내용이 완전히 삭제됩니다. 이 휴대전화의 설정은 그대로 남습니다.
+NgramSyncOff|이 휴대전화에서 끄기
+NgramSyncOffInfo|사본은 채널에 남고 다른 휴대전화는 계속 사용합니다.
+NgramSyncLocked|8자 이상이며 모든 휴대전화에서 같아야 합니다. 사본이 이미 잠겨 있으면 다른 휴대전화에서 정한 비밀번호를 입력하세요.
+NgramSyncTelegramAgain|사본을 보관하는 계정이 이 휴대전화에 더 이상 없습니다. 동기화를 다시 켜세요.
+NgramSyncOther|이 채널은 이 휴대전화의 다른 계정에 속해 있습니다. 먼저 그 계정으로 전환하세요.
+NgramSyncChannelAbout|Ngram 설정의 비공개 사본입니다. 나만 볼 수 있습니다. 여기에 글을 쓰거나 메시지를 삭제하지 마세요.
+NgramClipsAdviceSure|보낼 채널: %1$d. Ngram 제작자만 편지를 열 수 있습니다. 그룹에서는 무언가 전송되었다는 것만 보이고 내용은 보이지 않습니다.
+NgramClipsAdviceDone|보냈습니다. 승인된 채널은 모두의 피드에 나타납니다.
+NgramClipsAdviceFailed|보내지 못했습니다. 나중에 다시 시도하세요.
+NgramClipsDepth|게시물 주제
+NgramClipsDepthWords|텍스트로
+NgramClipsDepthPictures|텍스트와 이미지로
+NgramClipsDepthSound|텍스트, 이미지, 소리로 (최대 35MB 다운로드)
+NgramClipsTogether|함께 만드는 추천
+NgramClipsTogetherInfo|하루에 한 번, 본 공개 채널과 건너뛴 공개 채널을 암호화해 보냅니다
+NgramClipsTogetherSure|많은 사람이 보는 것으로 계산하면 피드가 더 좋아집니다. Ngram이 **하루에 한 번** 내가 보거나 건너뛴 **공개** 채널과 끝까지 본 게시물을 자동으로 보냅니다. 대화, 비공개 채널, 시크릿 모드에서 본 것은 보내지 않습니다.\n\nNgram 제작자만 열 수 있으며, **세 명 이상**에게 공통된 것만 이름 없이 공개됩니다. 이를 위해 Ngram 공개 그룹에 참여하게 됩니다. 구성원은 내가 그룹에 있다는 것과 암호화된 무언가가 전송되었다는 것을 볼 수 있습니다.\n\n클립 설정에서 끌 수 있습니다.
+NgramClipsTogetherYes|참여하기
+NgramClipsTogetherNo|괜찮아요
+NgramTopicWrong|주제가 틀려요
+NgramTopicSet|주제 지정
+NgramTopicPick|이 동영상은 무엇에 관한 것인가요?
+NgramTopicVideo|이 동영상만 변경
+NgramTopicChannel|채널 전체 변경
+NgramTopicDone|주제를 변경했습니다
+NgramTopicSent|내 피드에서 주제를 변경했습니다. 확인되면 모두에게 적용됩니다.
+NgramAdminBadges|배지
+NgramAdminForever|영구
+NgramAdminOpen|프로필 열기
+NgramAdminUntil|%1$s까지
+NgramGiveMedals|메달
+NgramGiveFeatures|앱 기능
+NgramOfferChannel|새 채널
+NgramOfferTopics|채널 주제
+NgramOfferVideo|동영상 주제
+NgramOfferBad|채널 제외
+NgramExtras|추가 기능
+NgramExtrasOpen|추가 기능 설정
+NgramExtrasNone|추가 기능이 모두 꺼져 있습니다. 기능 목록에서 켜세요.
+FtRecentEmoji|최근 이모지 먼저
+FtRecentEmojiInfo|최근 이모지가 사용한 순서대로, 더 많이 표시됩니다.
+FtStickerThumbs|채팅 목록의 스티커
+FtStickerThumbsInfo|마지막 메시지 옆에 스티커의 작은 그림이 표시됩니다.
+FtGiftDates|선물이 풀리는 때
+FtGiftDatesInfo|선물을 팔거나 넘길 수 있는 정확한 날짜와 시간, 그리고 저장한 메시지의 알림.
+FtBotLinks|링크 검사
+FtBotLinksInfo|의심스러운 링크의 실제 주소를 보여 주고, 추적 표시를 지우며, 봇 링크의 숨은 코드를 알려 줍니다.
+FtLoadSpeed|다운로드 속도
+FtLoadSpeedInfo|불러오는 파일 아래에 퍼센트, 속도, 남은 시간이 표시됩니다.
+FtAnimationSpeed|애니메이션 속도
+FtAnimationSpeedInfo|앱 전체의 애니메이션을 빠르게, 느리게 하거나 없앱니다.
+FtPhoneCountry|번호의 국가
+FtPhoneCountryInfo|프로필의 전화번호로 국기와 국가를 표시합니다.
+FtNoticeReaction|알림에서 반응
+FtNoticeReactionInfo|알림 아래 버튼으로 채팅을 열지 않고 반응을 남깁니다.
+FtFlashColors|원형 동영상용 색조명
+FtFlashColorsInfo|전면 조명이 여러 색으로 빛나며 천천히 돌 수 있습니다.
+FtLongRound|긴 원형 동영상
+FtLongRoundInfo|1분 넘게 녹화하면 Ngram이 여러 개의 원형 동영상으로 이어서 보냅니다.
+FtTraces|내 흔적 지우기
+FtTracesInfo|채팅 메뉴에서 내 반응, 종류와 기간별 내 메시지, 서비스 메시지를 삭제합니다.
+FtStarsBook|별과 등급
+FtStarsBookInfo|점수가 등급에 반영되는 때와 별을 쓴 곳.
+FtBlocked|검색 가능한 차단 목록
+FtBlockedInfo|검색, 종류, 여러 명 한 번에 차단 해제.
+FtSearchHistory|채팅 내 검색 기록
+FtSearchHistoryInfo|채팅 검색의 시계 버튼으로 이전 검색어를 봅니다.
+FtLivingStatus|살아 있는 상태
+FtLivingStatusInfo|이름 옆 Premium 상태가 배터리, 시각 또는 요일을 보여 줍니다.
+NgramPerSecond|%1$s/초
+NgramLeftSeconds|%1$d초 남음
+NgramLeftMinutes|%1$d분 %2$d초 남음
+NgramLeftHours|%1$d시간 %2$d분 남음
+NgramBotLink|봇 링크
+NgramBotLinkText|링크가 숨은 코드와 함께 %1$s을(를) 엽니다:\n\n%2$s\n\n링크를 만든 사람이 이 링크로 왔음을 알 수 있습니다.
+NgramBotLinkClean|코드 없이
+NgramBotLinkFull|그대로
+NgramBotLinkTrust|%1$s은(는) 더 묻지 않기
+NgramBotLinksAsk|매번 묻기
+NgramBotLinksClean|항상 코드 없이 열기
+NgramBotLinksForget|신뢰 목록 지우기
+NgramBotLinksInfo|일부 봇은 파일 제공 등에 코드가 필요합니다.
+NgramReactWith|%1$s 반응
+NgramReaction|반응
+NgramReactionQuick|빠른 반응
+NgramReactionRead|채팅을 읽음으로 표시
+NgramGiftOne|선물
+NgramGiftRemind|알림 받기
+NgramGiftCanSell|이제 %1$s을(를) 팔 수 있습니다
+NgramGiftCanPass|이제 %1$s을(를) 넘길 수 있습니다
+NgramGiftReminded|알림이 저장한 메시지로 옵니다
+NgramServerWait|Telegram이 %1$d초 기다리라고 합니다
+NgramServerTooLong|Telegram이 %1$d분 쉬라고 합니다. 나중에 계속하세요.
+NgramTracesReactions|내 반응
+NgramTracesAll|내 모든 메시지
+NgramTracesMedia|내 사진과 동영상
+NgramTracesFiles|내 파일
+NgramTracesVoice|내 음성 및 원형 메시지
+NgramTracesService|서비스 메시지
+NgramServicePeople|입장과 퇴장
+NgramServicePins|고정된 메시지
+NgramServicePolls|투표와 목록
+NgramServiceCalls|통화
+NgramTracesDepth|찾아볼 범위
+NgramTracesWhole|전체 기록
+NgramTracesLast|최근 메시지 %1$d개
+NgramTracesOlder|다음보다 오래된 것
+NgramTracesAnyAge|기간 무관
+NgramTracesDays|%1$d일
+NgramTracesSearching|확인함: %1$d\n찾음: %2$d
+NgramTracesNothing|찾은 것이 없습니다
+NgramTracesFoundReactions|찾은 반응: %1$d. 모두 지울까요? 유료 반응은 남습니다.
+NgramTracesFoundMessages|찾은 메시지: %1$d. 모두에게서 삭제할까요? 되돌릴 수 없습니다.
+NgramTracesRemoving|%2$d개 중 %1$d개 완료
+NgramTracesDone|삭제함: %1$d
+NgramTracesDonePart|삭제함: %1$d. Telegram이 거부: %2$d
+NgramStarsRead|읽은 결제: %1$d
+NgramRatingComing|들어올 점수
+NgramRatingOpen|어느 날 몇 점이 들어오고 별을 어디에 썼는지 보여 줍니다.
+NgramRatingNothing|들어올 점수가 없습니다
+NgramRatingInfo|Telegram은 결제를 21일 뒤 등급에 반영합니다. 점수는 추정치입니다: 선물은 별 하나당 1점, 나머지는 5분의 1점입니다.
+NgramStarsWhole|모든 지출 계산
+NgramStarsWholeInfo|Telegram에서 전체 결제 기록을 읽습니다. 숫자는 휴대폰에만 남습니다.
+NgramStarsTotal|총 지출
+NgramStarsMoneyInfo|금액은 Telegram 환율로 추정한 값입니다.
+NgramStarsKinds|용도
+NgramStarsPeople|받는 사람
+NgramStarsResale|다른 사람의 선물
+NgramStarsReactions|유료 반응
+NgramStarsMessages|유료 메시지
+NgramStarsSubscriptions|구독
+NgramStarsMedia|유료 게시물
+NgramStarsBots|봇과 미니 앱
+NgramBlockedBots|봇
+NgramBlockedChats|채널과 그룹
+NgramBlockedDeleted|삭제된 계정
+NgramBlockedInfo|눌러서 선택, 길게 눌러 프로필 열기.
+NgramBlockedEvery|표시된 항목 모두 선택
+NgramBlockedNone|선택 해제
+NgramBlockedUnblock|차단 해제: %1$d
+NgramBlockedSure|차단 해제: %1$d? 다시 메시지를 보낼 수 있게 됩니다.
+NgramBlockedRead|읽음: %1$d
+NgramBlockedDone|차단 해제됨: %2$d 중 %1$d
+NgramSearchesHere|이 채팅에서
+NgramSearchesOther|다른 채팅에서
+NgramSearchesEmpty|채팅에서 찾은 검색어가 여기 표시됩니다.
+NgramSearchesInfo|이 휴대폰에만 저장됩니다. 줄을 길게 눌러 삭제하세요.
+NgramSearchesClear|기록 지우기
+NgramSearchesSure|이 계정의 검색 기록을 모두 삭제할까요?
+NgramSearchesOne|이 검색을 삭제할까요?
+NgramStatusBattery|휴대폰 배터리
+NgramStatusHour|시각
+NgramStatusDay|날짜
+NgramStatusInfo|Telegram Premium이 필요하며 모두에게 보입니다. Ngram 실행 중에만 작동하고, 끄면 이전 상태로 돌아갑니다.
+NgramStatusPremium|Telegram Premium이 필요합니다
+NgramAnimationsNone|애니메이션 없음
+NgramAnimationsInfo|100%가 보통 속도입니다. 느린 휴대폰에서는 150–200%가 더 빠르게 느껴집니다.
+NgramSecondsShort|%1$d초
+NgramRoundInfo|녹화할 수 있는 분 수. 최대 1분씩 나뉘며, 첫 1분이 지나면 녹화를 끝낼 때 보냅니다.
+NgramFlashTurn|한 바퀴 도는 시간
+NgramFlashStill|멈춤
+NgramStoryAiNoKey|그림은 사용자의 AI 서비스가 그리므로 먼저 연결해야 합니다. AI 설정을 열어 이미지 편집이 가능한 서비스와 키를 추가하세요.
+NgramLinkCopy|복사
+NgramLinkWhere|어디로 연결되는지 확인
+NgramLinkLooks|%1$s처럼 보이지만 다른 사이트입니다: %2$s. 거기에 코드나 비밀번호를 입력하지 마세요.
+NgramLinkName|@ 앞의 이름은 속이기 위한 것입니다. 링크는 %1$s(으)로 연결됩니다.
+NgramLinkMixed|주소에 서로 다른 문자가 섞여 있습니다. 유명 사이트를 위조하는 방법입니다.
+NgramLinkNumbers|사이트 이름 대신 숫자.
+NgramLinkProgram|링크가 프로그램을 내려받습니다. 믿을 수 있는 것만 설치하세요.
+NgramLinkShort|짧은 링크는 목적지를 숨깁니다.
+NgramLinkPlain|연결이 보호되지 않습니다.
+NgramLinkUnknown|사이트가 링크의 목적지를 알려 주지 않았습니다.
+NgramLinkWarn|언제 물어볼지
+NgramLinkSuspicious|의심스러운 링크
+NgramLinkShortToo|짧은 링크도
+NgramLinkEvery|모든 링크
+NgramLinkMarks|추적 표시 제거
+NgramLinkMarksInfo|어디서 왔는지 사이트에 알리는 utm_source, fbclid 같은 부분
+NgramLinkInfo|주소는 휴대폰에서 검사합니다. ‘어디로 연결되는지 확인’만 인터넷을 사용합니다.
+FtMentionAvatars|멘션 옆 사진
+FtMentionAvatarsInfo|메시지의 멘션 앞에 사람이나 채널의 작은 사진.
+FtPhotoBubbles|사진 색 말풍선
+FtPhotoBubblesInfo|사진이나 동영상 아래 말풍선이 그 색을 따르고 글은 잘 보입니다.
+FtBlurViewer|사진 흐린 배경
+FtBlurViewerInfo|열린 사진이나 동영상 주변에 검은색 대신 흐린 같은 그림.
+FtReactionsTotal|모든 반응을 한 숫자로
+FtReactionsTotalInfo|여러 반응이 달린 메시지의 시간 옆에 전체 개수를 표시합니다.
+FtPlainButtons|색 없는 봇 버튼
+FtPlainButtonsInfo|봇의 초록, 빨강, 파랑 버튼이 일반 버튼처럼 보입니다.
+NgramChatTools|채팅 도구
+FtNumbers|채팅 통계
+FtNumbersInfo|채팅 도구에서: 누가 언제 무엇을 쓰는지, 반응·조회·전달이 많은 게시물, 숫자가 담긴 그림.
+FtAutoRead|자동 읽음
+FtAutoReadInfo|채팅 도구에서: 선택한 채팅의 새 메시지를 바로 읽음으로 표시합니다.
+FtLeaveLater|타이머로 나가기
+FtLeaveLaterInfo|채널이나 그룹 도구에서: 정한 시간에 Ngram이 나갑니다.
+FtDeleteLater|타이머로 메시지 삭제
+FtDeleteLaterInfo|내 메시지 메뉴에서: 정한 시간에 모두에게서 삭제됩니다.
+FtSendWhenRead|읽으면 보내기
+FtSendWhenReadInfo|보내기 버튼을 길게 누르세요. 상대가 마지막 메시지를 읽으면 글이 전송됩니다.
+FtTidy|채팅 정리
+FtTidyInfo|오래 조용한 채팅을 찾아 한꺼번에 보관, 음소거, 나가기 하며, 자동으로 보관할 수도 있습니다.
+NgramLater|미뤄 둔 일
+NgramLaterDelete|타이머로 삭제
+NgramLaterNever|타이머 없음
+NgramLaterLeaves|Ngram이 나갈 시간: %1$s
+NgramLaterDeletes|삭제될 시간: %1$s
+NgramLaterReads|마지막 메시지를 읽으면 전송됩니다
+NgramLaterEmpty|미뤄 둔 일이 여기 표시됩니다: 채팅 나가기, 메시지 삭제, 읽으면 보내기.
+NgramLaterInfo|Ngram이 실행 중일 때 처리됩니다. 닫힌 동안 때가 된 일은 다음 실행 시 처리합니다.
+NgramLaterNow|지금 하기
+NgramLaterChat|채팅 열기
+NgramLaterCancel|취소하기
+NgramAutoReadStart|자동으로 읽기
+NgramAutoReadStop|자동 읽기 중지
+NgramAutoReadOn|여기 새 메시지는 자동으로 읽습니다
+NgramAutoReadOff|이 채팅은 더 이상 자동으로 읽지 않습니다
+NgramTidyGroups|그룹
+NgramTidyQuiet|조용한 기간
+NgramTidyAuto|자동 보관
+NgramTidyAutoInfo|이만큼 조용한 채팅은 보관함으로 갑니다. 고정된 채팅과 안 읽은 채팅은 남습니다.
+NgramTidyNothing|그런 채팅이 없습니다
+NgramTidyChosen|선택함: %1$d
+NgramTidyUnread|안 읽음: %1$d
+NgramTidyInfo|채팅을 길게 눌러 열거나 영구 제외하세요. 고정된 채팅과 관리 중인 채팅은 표시되지 않습니다.
+NgramTidyDo|선택한 채팅 처리
+NgramTidySpare|다시 제안하지 않기
+NgramTidyLeave|나가고 삭제
+NgramTidyLeaveSure|채널과 그룹에서 나가고 목록에서 사람과의 채팅을 삭제할까요: %1$d? 상대방의 메시지는 남습니다.
+NgramNumbersHow|계산할 양
+NgramNumbersInfo|Ngram이 Telegram에서 메시지를 읽어 휴대폰에서 셉니다. 글은 저장하거나 보내지 않습니다.
+NgramNumbersAll|메시지
+NgramNumbersSince|집계 시작
+NgramNumbersPerDay|하루 평균
+NgramNumbersTalk|음성 및 원형 메시지
+NgramNumbersCard|숫자 그림 공유
+NgramNumbersHours|시간별
+NgramNumbersDays|요일별
+NgramNumbersKinds|보내는 내용
+NgramNumbersPeople|가장 많이 쓰는 사람
+NgramNumbersBest|최고의 게시물
+NgramNumbersMore|더 보기
+NgramNumbersPremium|프리미엄 이모지
+NgramNumbersByReactions|반응순
+NgramNumbersByForwards|전달순
+NgramNumbersByReplies|답장순
+NgramNumbersTexts|글
+NgramNumbersPhotos|사진
+NgramNumbersVideos|동영상
+NgramNumbersVoices|음성 메시지
+NgramNumbersRounds|원형 동영상
+NgramNumbersStickers|스티커
+NgramNumbersGifs|GIF
+NgramNumbersFiles|파일
+FtReshape|다른 형식으로 바꾸기
+FtReshapeInfo|메시지와 보내기 버튼 메뉴에서: 동영상을 원형으로, 그림을 사진·스티커·PNG·JPEG·WebP로.
+FtSound|소리 편집
+FtSoundInfo|음악, 음성, 동영상: 일부 자르기, 속도·음높이·공간감 변경, 제목과 표지 설정 후 음성 메시지나 트랙으로 보내기.
+FtEvenSound|고른 음량
+FtEvenSoundInfo|플레이어가 조용한 트랙과 음성은 키우고 큰 소리는 줄입니다.
+NgramReshapeRound|원형 동영상으로 보내기
+NgramReshapeSound|소리 추출
+NgramReshapePhoto|사진으로 보내기
+NgramReshapeSticker|스티커로 보내기
+NgramReshapePng|PNG 파일
+NgramReshapeJpg|JPEG 파일
+NgramReshapeWebp|WebP 파일
+NgramReshapeLoad|먼저 파일을 받으세요
+NgramReshapeWrong|이 파일을 바꿀 수 없습니다
+NgramSoundLoading|녹음을 듣는 중…
+NgramSoundWrong|휴대폰이 읽을 수 있는 소리가 없습니다
+NgramSoundPart|어느 부분
+NgramSoundTrim|양 끝 무음 자르기
+NgramSoundListen|듣기
+NgramSoundStop|정지
+NgramSoundMood|준비된 소리
+NgramSoundOwn|직접 설정
+NgramSoundSlowed|느리게 + 울림
+NgramSoundNightcore|나이트코어
+NgramSoundBass|저음 강화
+NgramSoundHall|콘서트홀
+NgramSoundAround|머리 주위로
+NgramSoundClear|또렷한 목소리
+NgramSoundSpeed|속도
+NgramSoundPitch|음높이
+NgramSoundLow|저음
+NgramSoundHigh|고음
+NgramSoundTurn|소리가 머리 주위를 돕니다
+NgramSoundEven|음량 고르게
+NgramSoundNames|트랙 정보
+NgramSoundPerformer|아티스트
+NgramSoundWords|가사
+NgramSoundThere|선택함
+NgramSoundNamesInfo|파일에 기록되므로 다른 플레이어에도 표시됩니다.
+NgramSoundVoice|음성 메시지로 보내기
+NgramSoundTrack|트랙으로 보내기
+NgramSoundSave|휴대폰에 저장
+NgramSoundWork|완료: %1$d%%
+FtAvatarShapes|아바타 모양
+FtAvatarShapesInfo|클로버, 쿠키, 하트, 별, 픽셀 등 어디서나 쓰이는 아바타 윤곽.
+FtPhotoQuality|사진 화질
+FtPhotoQualityInfo|보내기 전 사진을 압축하는 정도.
+FtProfilePhotos|내 프로필 사진
+FtProfilePhotosInfo|프로필 사진을 격자로 보고, 고른 것만 또는 모두 삭제하세요.
+FtMessageFacts|메시지 추가 정보
+FtMessageFactsInfo|메시지 세부 정보에서: 조회, 전달, 투표, 코덱, 소리, 원형 동영상 앱 등.
+FtChatCard|채팅 카드
+FtChatCardInfo|채팅 도구에서: 만든 날짜, 규칙, 종류별 파일, 첫 메시지, 누가 언제 들어왔는지.
+FtFloatingRound|다른 앱 위에 원형 동영상
+FtFloatingRoundInfo|재생 중인 원형 동영상이 Ngram을 나가도 화면에 남습니다. 휴대폰이 권한을 요청합니다.
+NgramShapeUsual|기본
+NgramShapeSquircle|둥근 사각형
+NgramShapeCookie|쿠키
+NgramShapeClover|클로버
+NgramShapeSun|해
+NgramShapePentagon|오각형
+NgramShapeHexagon|육각형
+NgramShapeDiamond|다이아몬드
+NgramShapeDrop|물방울
+NgramShapeArch|아치
+NgramShapePixels|픽셀
+NgramShapeInfo|나에게만 보입니다. 첫 모양은 외관 설정의 모서리를 따릅니다.
+NgramQualityUsual|Telegram처럼
+NgramQualityInfo|높을수록 선명하고 커집니다. 파일로 보낸 사진에는 적용되지 않습니다.
+NgramAllow|허용
+NgramOverlayInfo|다른 앱 위에 표시 권한이 없으면 원형 동영상은 Ngram 안에만 표시됩니다.
+NgramYes|예
+NgramNo|아니요
+NgramProfileNoPhotos|프로필에 사진이 없습니다
+NgramPhotosDelete|선택 삭제: %1$d
+NgramPhotosInfo|사진을 눌러 선택하세요.
+NgramPhotosSure|프로필에서 사진을 영구 삭제할까요: %1$d?
+NgramFactViews|조회
+NgramFactForwards|전달
+NgramFactReactions|반응
+NgramFactReplies|답장
+NgramFactAuthor|작성자
+NgramFactBot|봇을 통해
+NgramFactReply|답장한 메시지
+NgramFactGroup|앨범 번호
+NgramFactGoes|삭제 예정
+NgramFactLetters|글자 / 단어
+NgramFactVoters|투표자
+NgramFactPoll|투표
+NgramFactPublic|공개
+NgramFactSecret|익명
+NgramFactQuiz|퀴즈
+NgramFactSeveral|복수 응답
+NgramFactClosed|종료됨
+NgramFactCloses|마감
+NgramFactEmoji|스티커 이모지
+NgramFactStream|받으면서 재생
+NgramFactPacked|압축 방식
+NgramCardCopy|줄을 눌러 복사하세요.
+NgramCardFiles|채팅 내용
+NgramCardFirst|첫 메시지
+NgramCardJoined|누가 언제 들어왔는지
+NgramCardJoinedInfo|Telegram이 보여 주는 최대 천 명의 멤버.
+NgramCardNoMembers|Telegram이 여기 멤버를 보여 주지 않습니다
+NgramCardId|ID
+NgramCardLanguage|언어
+NgramCardPhoto|사진 등록일
+NgramCardAccount|계정 생성
+NgramCardCountry|번호의 국가
+NgramCardCommon|공통 채팅
+NgramCardCalls|통화 가능
+NgramCardVoices|음성 메시지 허용
+NgramCardTimer|메시지 삭제 시점
+NgramCardKind|종류
+NgramCardCreated|만든 날짜
+NgramCardEntered|내가 들어온 날
+NgramCardCopying|복사 허용
+NgramCardByRequest|요청으로 가입
+NgramCardMembers|멤버
+NgramCardOnline|온라인
+NgramCardAdmins|관리자
+NgramCardLimited|제한됨
+NgramCardOld|새 멤버가 이전 메시지를 봄
+NgramCardHidden|멤버 공개
+NgramCardLinked|연결된 채팅
+NgramCardUrls|링크
+FtProfileTabs|프로필 탭
+FtProfileTabsInfo|모든 프로필에서 미디어, 파일, 음악, 선물 등 탭 순서를 정하고 필요 없는 탭은 숨깁니다.
+FtBottomBar|하단 바
+FtBottomBarInfo|하단 탭 순서를 정하고 필요 없는 탭은 숨깁니다.
+FtAutoLoad|여기 자동 다운로드
+FtAutoLoadInfo|채팅 도구에서: 이 채팅에서만 사진, 동영상, 파일, 음성을 자동으로 받거나 받지 않습니다.
+FtFind|넓은 검색
+FtFindInfo|여러 단어, 사람, 종류, 기간을 한 채팅이나 전체에서 검색합니다. ID, 전화번호, @이름으로 사람도 찾습니다.
+FtTeams|여러 사람 함께 부르기
+FtTeamsInfo|직접 만든 사람 묶음: 한 번 누르면 모든 이름이 그룹 입력란에 들어갑니다.
+FtSponsors|봇이 요구하는 채널
+FtSponsorsInfo|봇이 요구하는 채널에 한꺼번에 가입하고, 보관함에 조용히 두었다가, 버튼 하나로 모두 나갑니다.
+FtPhotoFx|사진 효과
+FtPhotoFxInfo|글리치, 네온, 연필, 만화, 카세트 등 24가지를 휴대폰에서 처리합니다. 사진 메뉴의 ‘바꾸기’.
+FtTrash|사진을 휴지통으로
+FtTrashInfo|첨부 창에서 고른 사진을 휴대폰 휴지통으로 보내며 30일간 보관됩니다. Android 11 이상.
+FtTypingPill|입력란 위에 입력 중 표시
+FtTypingPillInfo|입력란 바로 위에 얼굴, 이름, 움직이는 점.
+FtLetters|움직이는 글자
+FtLettersInfo|글자가 움직이며 나타나고, 지운 글자는 불꽃으로 흩어집니다.
+FtOwed|답장을 기다리는 사람
+FtOwedInfo|읽었지만 답하지 않은 사람의 사진에 고리가 생기고 하루 동안 초록에서 빨강으로 변합니다.
+FtRepeats|반복 접기
+FtRepeatsInfo|그룹에서 한 사람이 10분 안에 보낸 같은 말은 한 번만 표시되고, 나머지는 메시지 메뉴에서 펼칩니다.
+NgramTabsOrder|길게 눌러 끌기, 눌러서 숨기기
+NgramTabsHidden|숨김
+NgramTabsAlways|이 탭은 항상 있습니다
+NgramTabsProfileInfo|내용이 있는 탭만 프로필에 표시됩니다.
+NgramTabsBottomInfo|뉴스, 피드, 연락처, 통화는 Telegram이나 외관 설정에서 켜져 있을 때만 표시됩니다.
+NgramLoadUsual|전체 설정과 같게
+NgramLoadAlways|항상
+NgramLoadNever|안 함
+NgramLoadInfo|고르지 않은 항목은 Telegram 공통 설정을 따릅니다.
+NgramLoadLimit|최대 파일 크기
+NgramLoadLimitInfo|이보다 큰 파일은 ‘항상’이어도 공통 설정을 따릅니다. 한도는 모든 채팅에 같습니다.
+NgramMegabytes|%1$d MB
+NgramFindEverywhere|모든 채팅에서
+NgramFindWordsInfo|여러 검색은 세로줄로 구분합니다. +번호, ID, @이름은 사람도 찾습니다.
+NgramFindPerson|보낸 사람
+NgramFindAny|전체
+NgramFindSince|시작일
+NgramFindInfo|고른 날을 다시 누르면 해제됩니다.
+NgramFindGo|찾기
+NgramFindPeople|사람과 채팅
+NgramFindFound|찾은 메시지: %1$d
+NgramFindMedia|단어 없이
+NgramTeam|%1$s, %2$d명
+NgramTeamNew|새 팀
+NgramTeamInfo|최대 20명. 이름이 입력란에 들어가고 메시지는 직접 보냅니다.
+NgramTeamName|팀 이름
+NgramTeamSaved|팀 ‘%1$s’ 저장됨, %2$d명
+NgramTeamCall|이름을 입력란에 넣기
+NgramTeamPeople|사람 변경
+NgramSponsorsHere|봇이 요구하는 채널입니다
+NgramSponsorsPrivate|비공개 채널
+NgramSponsorsQuiet|무음으로 보관함에
+NgramSponsorsJoin|선택 채널 가입: %1$d
+NgramSponsorsInfo|먼저 목록을 확인하세요. 누구나 봇 버튼에 아무 채널이나 넣을 수 있습니다. Telegram 제한을 피하려 간격을 둡니다.
+NgramSponsorsJoined|이렇게 가입한 채널
+NgramSponsorsLeave|모두 나가기
+NgramSponsorsSure|봇 때문에 가입한 채널에서 모두 나갈까요? 일부 봇은 작동을 멈춥니다.
+NgramSponsorsLeft|채널에서 나갔습니다
+NgramSponsorsDone|%2$d개 중 %1$d개 가입
+NgramSponsorsNone|봇이 채널 가입을 요구하면 그 메시지를 길게 눌러 ‘봇이 요구하는 채널’을 고르세요.
+NgramFxAgain|다른 변형
+NgramFxSend|사진 보내기
+NgramFxInfo|사진은 휴대폰에서 바뀌며 보내기 전에는 어디로도 가지 않습니다.
+NgramFxNone|원본
+NgramFxGlitch|글리치
+NgramFxMelt|녹아내림
+NgramFxComics|만화
+NgramFxPrint|신문
+NgramFxConsole|콘솔 게임
+NgramFxHexagons|벌집
+NgramFxCassette|카세트
+NgramFxTube|옛날 TV
+NgramFxPrism|프리즘
+NgramFxHeat|열화상
+NgramFxNight|야간 투시
+NgramFxPencil|연필
+NgramFxCartoon|카툰
+NgramFxMetal|금속
+NgramFxOld|옛날 사진
+NgramFxFilm|필름
+NgramFxLights|불빛
+NgramFxWater|물
+NgramFxLens|렌즈
+NgramFxMirror|거울
+NgramTrash|휴대폰 휴지통으로
+NgramTypingMany|%1$d명이 입력 중
+NgramTypingText|입력 중
+NgramTypingVoice|음성 메시지 녹음 중
+NgramTypingRound|원형 동영상 녹화 중
+NgramTypingPhoto|사진 보내는 중
+NgramTypingVideo|동영상 보내는 중
+NgramTypingFile|파일 보내는 중
+NgramTypingSticker|스티커 고르는 중
+NgramTypingGame|게임 중
+NgramLettersWay|글자가 나타나는 방식
+NgramLettersFade|서서히
+NgramLettersRise|아래에서 위로
+NgramLettersFall|위에서 아래로
+NgramLettersWave|물결
+NgramLettersSparks|지운 글자의 불꽃
+NgramLettersWeak|느린 휴대폰에서도
+NgramOwedAfter|고리 표시 시점
+NgramOwedInfo|개인 채팅만. 채팅 도구에서 답장이 필요 없다고 표시할 수 있습니다.
+NgramOwedForgive|답장 필요 없음
+NgramRepeat|같은 말 반복
+NgramRepeatShow|반복 표시
+NgramGuardQuiet|무음으로만
+NgramGuardLoud|소리 다시 켜기
+NgramGuardQuietDone|이 사람은 어떤 채팅에서도 알림을 울리지 않습니다
+NgramGuardLoudDone|소리가 다시 켜졌습니다
+FtDocuments|앱에서 문서 보기
+FtDocumentsInfo|Word, Excel, PowerPoint, LibreOffice, EPUB, FB2, RTF, HTML, 저장된 이메일, CSV, 압축 파일 목록이 다른 앱 없이 글처럼 열립니다.
+FtMosaic|스토리 모자이크 사진
+FtMosaicInfo|사진 한 장을 여러 스토리로 잘라 프로필에서 다시 전체 그림이 됩니다. 사진 메뉴의 ‘바꾸기’.
+FtMiniAppFacts|이 미니 앱 정보
+FtMiniAppFactsInfo|미니 앱 메뉴에서: 어느 사이트에서 실행되는지와 휴대폰에 저장한 데이터를 지우는 버튼.
+FtSimilarGifts|판매 중인 같은 선물
+FtSimilarGiftsInfo|수집용 선물 메뉴에서 다른 사람이 Telegram에서 파는 같은 선물 목록으로.
+FtGiftNote|선물 알림
+FtGiftNoteInfo|개인 채팅 도구에서: 고른 날 Telegram이 저장한 메시지로 메모를 보냅니다. 자동으로 사지는 않습니다.
+FtSky|채팅 위 날씨
+FtSkyInfo|배경 위로 눈, 비, 별, 낙엽 — 직접 고르거나 지금 도시 날씨대로.
+NgramDocumentCut|문서가 너무 길어 나머지는 표시하지 않습니다.
+NgramDocumentRows|표시: %2$d행 중 %1$d행
+NgramDocumentFiles|파일: %1$d개, 압축 해제 %2$s
+NgramDocumentName|이름
+NgramDocumentSize|크기
+NgramMosaicRows|행
+NgramMosaicInfo|스토리는 모두에게 공개되고 24시간 유지되며 프로필에 남습니다. 그림이 맞으려면 더 새로운 스토리가 없어야 합니다.
+NgramMosaicSend|스토리 게시
+NgramMosaicSure|게시할 스토리: %1$d. 모두가 보게 됩니다.
+NgramMosaicStarted|스토리를 보내는 중
+NgramMosaicLimit|지금은 Telegram이 더 이상의 스토리 게시를 허용하지 않습니다
+NgramMiniAppText|사이트 **%1$s**에서 실행, %2$s.\n\n여기서 하는 일은 Telegram이 아니라 사이트 소유자에게 전달됩니다.
+NgramMiniAppSecure|연결 보호됨
+NgramMiniAppOpen|연결이 보호되지 않음
+NgramMiniAppForget|데이터 지우기
+NgramGiftsAlike|판매 중인 같은 것
+NgramGiftNoteText|%1$s에게 선물할 때입니다
+NgramGiftNoteDone|메모가 저장한 메시지로 옵니다
+NgramSkyKind|표시할 것
+NgramSkyCity|내 도시 날씨
+NgramSkySnow|눈
+NgramSkyRain|비
+NgramSkyStars|별
+NgramSkyLeaves|낙엽
+NgramSkyCityName|도시
+NgramSkyCityInfo|도시 이름만 무료 서비스 Open-Meteo에 전송됩니다. 휴대폰 위치는 쓰지 않습니다.
+NgramSkyCityWrong|도시를 찾지 못했습니다
+FtSmall|소소한 설정
+FtSmallInfo|작은 스위치 모음: 안 쓰는 버튼과 줄 숨기기, 가려진 사진 바로 열기, 보내기 전 듣기
+NgramSmallChat|채팅에서
+NgramSmallMenu|채팅 메뉴
+NgramSmallProfile|프로필에서
+NgramSmallApp|앱 전체
+NgramSmallAgain|지금 열린 화면은 다시 열면 바뀝니다.
+NgramSmallHidden|가려진 글 바로 보기
+NgramSmallCovered|가려진 사진과 동영상 바로 보기
+NgramSmallPreviews|미리보기 없이 링크 보내기
+NgramSmallHear|음성 메시지를 보내기 전 듣기
+NgramSmallGift|입력란의 선물 버튼 숨기기
+NgramSmallBotMenu|그룹에서 봇 명령 버튼 숨기기
+NgramSmallHint|빈 입력란에 나만의 문구
+NgramSmallBoost|‘부스트’ 숨기기
+NgramSmallReport|‘신고’ 숨기기
+NgramSmallClear|‘기록 지우기’ 숨기기
+NgramSmallWallpaper|‘배경화면’ 숨기기
+NgramSmallColours|색과 무늬 없는 단순한 상단
+NgramSmallPinned|사진 주변 선물 숨기기
+NgramSmallRating|등급 숨기기
+NgramSmallMusic|음악 숨기기
+NgramSmallBusiness|영업시간과 주소 숨기기
+NgramSmallBirthday|생일 숨기기
+NgramSmallChannel|개인 채널 숨기기
+NgramSmallMark|다른 회사의 표시 숨기기
+NgramSmallLowercase|인터페이스를 모두 소문자로
+FtMusicInfo|모든 채팅의 노래로 만드는 목록, 전체 음악 검색, 전 세계 라디오
+NgramTunesAdd|음악 목록에 추가
+NgramTunesNew|새 목록
+NgramTunesName|목록 이름
+NgramTunesAdded|‘%1$s’에 추가됨
+NgramTunesEverywhere|모든 채팅에서 음악 찾기
+NgramTunesLists|내 목록
+NgramTunesRemove|이 목록 삭제
+NgramTunesInfo|노래를 추가하려면 채팅에서 길게 누르세요. 여기서 길게 누르면 목록에서 빠집니다.
+NgramTunesGone|이 노래들은 더 이상 채팅에 없습니다
+NgramRadio|라디오
+NgramRadioPlays|정지: %1$s
+NgramRadioWaits|연결 중: %1$s
+NgramRadioFind|방송국 찾기
+NgramRadioFindInfo|비워 두면 내 나라의 인기 방송국이 나옵니다.
+NgramRadioInfo|방송국은 공개 목록 Radio Browser에서 가져옵니다. 길게 누르면 저장하거나 뺍니다.
+NgramRadioWrong|이 방송국이 응답하지 않습니다
+FtSpeak|텍스트를 음성 메시지로
+FtSpeakInfo|쓴 글이 휴대폰 음성으로 음성 메시지가 됩니다. 인터넷 불필요
+NgramSpeakText|글
+NgramSpeakInfo|휴대폰에 설치된 음성입니다. 휴대폰의 음성 설정에서 더 추가할 수 있습니다.
+NgramSpeakNone|이 휴대폰에는 음성 엔진이 없습니다. 앱 스토어에서 설치한 뒤 다시 시도하세요.
+NgramSpeakWrong|휴대폰이 이 글을 말하지 못했습니다
+FtDonors|선물하는 사람
+FtDonorsInfo|모두가 볼 수 있는 선물을 기준으로 프로필이나 채널에 가장 후한 사람들
+NgramDonorsAll|선물: %1$d개, %2$d명
+NgramDonorsLine|선물: %1$d개, 별: %2$d개
+NgramDonorsHidden|이름을 숨긴 사람
+NgramDonorsInfo|프로필에 공개된 선물만 상점 가격으로 계산합니다.
+NgramDonorsKinds|가장 많은 선물
+FtDuel|프로필 비교
+FtDuelInfo|둘 다 모두에게 공개한 정보로 하는 가벼운 프로필 비교
+NgramDuelMe|나와 비교
+NgramDuelEven|무승부!
+NgramDuelWon|%1$s 승리
+NgramDuelLevel|등급 수준
+NgramDuelAbout|소개 글자 수
+NgramDuelPremium|Premium
+NgramDuelName|사용자명
+NgramDuelBirthday|생일 공개
+NgramDuelChannel|자기 채널
+NgramDuelOlder|더 오래된 계정
+FtPackCopy|스티커 팩 복사본
+FtPackCopyInfo|다른 팩으로 내 팩을 만들어 이름과 순서를 바꾸고 스티커를 추가합니다
+NgramPackCopy|내 복사본 만들기
+NgramPackName|팩 이름
+NgramPackInfo|새 팩은 내 것이 됩니다. 스티커: %1$d개 (최대 120개, 이모지는 200개).
+NgramPackWrong|Telegram이 팩을 받지 않았습니다. 다른 이름을 써 보세요.
+FtPinHere|채팅에서 고정
+FtPinHereInfo|열린 채팅을 나가지 않고 전체 목록이나 폴더에 고정합니다
+NgramPinMain|모든 채팅
+NgramPinTake|모든 채팅: 고정 해제
+NgramPinDone|채팅을 고정했습니다
+NgramPinOff|채팅 고정을 해제했습니다
+NgramPinFull|고정된 채팅이 너무 많습니다
+FtSecondWindow|옆에 두 번째 채팅
+FtSecondWindowInfo|채팅을 두 번째 창에서 열어 두 채팅을 동시에 봅니다
+FtStrangers|모르는 사람의 단어
+FtStrangersInfo|연락처에 없는 사람의 채팅에 지정한 단어가 있으면 소리 없이 보관함으로 갑니다
+NgramStrangersWords|쉼표로 구분한 단어나 문구
+NgramStrangersInfo|모르는 사람이 이 단어를 쓰면 채팅이 소리 없이 보관함으로 갑니다. 차단하거나 삭제하지 않습니다.
+FtDiscord|소개에 Discord
+FtDiscordInfo|Ngram이 실행되는 동안 Discord에서 하는 게임이나 듣는 음악을 소개에 표시합니다
+NgramDiscordId|내 Discord ID
+NgramDiscordWords|쓸 내용
+NgramDiscordWordsInfo|{activity}는 지금 하는 일, {bio}는 내 글입니다.
+NgramDiscordInfo|상태는 공개 서비스 Lanyard에서 읽습니다. 그 Discord 서버에 한 번 가입해야 보입니다. 게임을 끝내면 소개가 돌아옵니다.
+FtCardLook|잔액 카드 모양
+FtCardLookInfo|지갑과 프로필의 잔액 카드 색 8가지
+NgramCardLookInfo|이 색은 나만 봅니다. 수집용 선물 카드는 고유 색을 유지합니다.
+NgramCardUsual|Telegram과 같게
+NgramCardGraphite|흑연색
+NgramCardViolet|보라색
+FtHold|길게 누르기 시간
+FtHoldInfo|메시지나 채팅을 누를 때 메뉴가 열리는 속도
+NgramHoldMs|%1$dms
+NgramHoldInfo|목록과 채팅을 다시 열면 적용됩니다.
+NgramProfileTools|Ngram: 프로필 정보
+NgramMiniAppJournal|기록
+NgramMiniAppSaid|페이지 메시지
+NgramMiniAppLoaded|불러온 파일
+FtNewsPlus|뉴스: 더 많은 제어
+FtNewsPlusInfo|Telegram 뉴스의 필터, 순서, 모양, 소리 내어 읽기, 나중에 볼 글, 오늘의 주요 소식
+NgramNewsTune|Ngram 뉴스 설정
+NgramNewsTuneInfo|뉴스용 필터, 순서, 모양과 도구
+NgramNewsToday|오늘: 글 %1$d개, %2$d분
+NgramNewsAny|제한 없음
+NgramNewsRest|휴식 알림
+NgramNewsRestInfo|하루에 이만큼 뉴스를 보면 짧은 알림이 나옵니다. 시간은 이 휴대폰에서만 계산합니다.
+NgramNewsRestNow|오늘 뉴스를 %1$d분 보셨습니다. 잠시 쉴까요?
+NgramNewsAll|전체
+NgramNewsTexts|글만
+NgramNewsLong|긴 글
+NgramNewsPopular|반응 좋은 글 먼저
+NgramNewsLoved|즐겨찾는 채널 먼저
+NgramNewsImportantFirst|중요한 단어 먼저
+NgramNewsOnly|이 단어가 있는 글만
+NgramNewsImportant|중요한 단어
+NgramNewsWordsInfo|중요한 단어는 글에서 강조됩니다. 순서는 ‘추가됨’에서만 적용되고 추천은 Telegram 순서를 따릅니다.
+NgramNewsHide|숨길 것
+NgramNewsNoAds|채널의 광고 글
+NgramNewsNoPolls|투표와 퀴즈
+NgramNewsNoGiveaways|추첨과 유료 글
+NgramNewsNoBare|글 없는 사진과 동영상
+NgramNewsNoTwins|다른 채널의 같은 소식
+NgramNewsNoSeen|이미 본 글
+NgramNewsShorter|이보다 짧은 글
+NgramNewsLetters|%1$d자
+NgramNewsDaily|한 채널의 하루 글 수
+NgramNewsPosts|최대 %1$d개
+NgramNewsViews|조회가 이보다 적은 글
+NgramNewsViewsShort|%1$d
+NgramNewsLovedList|즐겨찾는 채널
+NgramNewsAwayList|뉴스에서 숨긴 채널
+NgramNewsTapToTake|채널을 누르면 목록에서 빠집니다
+NgramNewsForever|항상
+NgramNewsTextSize|글자 크기: %1$s
+NgramNewsLines|‘더 보기’ 전 줄 수
+NgramNewsWhole|글 전체
+NgramNewsClock|글의 정확한 시간
+NgramNewsReading|글 읽는 시간
+NgramNewsMinutes|읽는 데 %1$d분
+NgramNewsCounts|조회 옆에 반응과 댓글
+NgramNewsStill|동영상 자동 재생 안 함
+NgramNewsSaving|Wi-Fi에서만 사진 미리 받기
+NgramNewsCalm|당길 때만 새로고침
+NgramNewsLater|나중에 읽기
+NgramNewsLaterDone|글을 따로 두었습니다
+NgramNewsLaterNone|아직 비어 있습니다. 뉴스의 글을 길게 눌러 ‘더 보기’, ‘나중에 읽기’를 고르세요.
+NgramNewsLaterInfo|길게 누르면 글이 목록에서 빠집니다. 목록은 이 휴대폰에만 있습니다.
+NgramNewsDigest|오늘의 주요 소식
+NgramNewsDigestNone|아직 고를 글이 없습니다. 뉴스를 조금 넘겨 보세요.
+NgramNewsDigestInfo|불러온 글 중 조회, 반응, 댓글을 기준으로 휴대폰에서 고릅니다. 같은 소식은 한 번만 나옵니다.
+NgramNewsListen|소리 내어 읽기
+NgramNewsListenHere|여기부터 소리 내어 읽기
+NgramNewsListening|읽는 중입니다. 멈추려면 ‘더 보기’를 다시 여세요.
+NgramNewsStop|읽기 멈추기
+NgramNewsSimilar|이에 대해 더 찾기
+NgramNewsLove|즐겨찾는 채널
+NgramNewsUnlove|즐겨찾기 해제
+NgramNewsLoveDone|채널을 즐겨찾기에 넣었습니다
+NgramNewsUnloveDone|채널을 즐겨찾기에서 뺐습니다
+NgramNewsAwayDay|채널을 하루 숨기기
+NgramNewsAwayWeek|채널을 일주일 숨기기
+NgramNewsAwayAlways|여기서 채널 항상 숨기기
+NgramNewsAwayDone|채널이 뉴스에서 숨겨졌습니다. 구독은 유지됩니다.
+NgramNewsReadAll|모두 읽음으로 표시
+FtMarks|이름 옆 내 표시
+FtMarksInfo|사람이나 채팅 옆에 동료, 친구, 판매자 같은 표시를 답니다. 이 휴대폰에서 나만 봅니다. 프로필 메뉴의 ‘Ngram: 프로필 정보’에 있습니다.
+NgramMarkChoose|표시 고르기
+NgramMarkOther|다른 것
+NgramMarkInfo|내가 단 표시입니다. 다른 사람은 볼 수 없습니다.
+FtPostFile|글을 파일로 저장
+FtPostFileInfo|메시지나 글을 굵은 글씨, 링크, 인용, 코드가 유지되는 .md 파일로 다운로드에 저장합니다. 메시지 세부 정보와 뉴스 메뉴에 있습니다.
+NgramSmallGreeting|빈 채팅에서 인사 스티커 숨기기
+NgramSmallStar|유료 반응 숨기기
+NgramSmallTodo|첨부에서 체크리스트 숨기기
+NgramSmallStatus|이모지 상태와 Premium 별 숨기기
+NgramAdminDone|완료
+NgramAdminBadgeTerm|기간
+NgramGiveLook|프로필 꾸미기
+NgramGiveTerm|기간
+NgramGiftFrom|%1$s부터
+NgramTracesLinks|내 링크
+NgramServiceAll|전체
+NgramServiceRest|기타
+NgramTracesFoundSoFar|찾음: %1$d
+NgramStarsGifts|선물
+NgramStarsOther|기타
+NgramBlockedShow|보기
+NgramBlockedAll|전체
+NgramBlockedPeople|사람들
+NgramStatusOff|끔
+NgramMinutes|%1$d분
+NgramLinkOpen|열기
+NgramLaterLeave|타이머로 나가기
+NgramLaterRead|읽으면 보내기
+NgramLaterOpen|보기
+NgramTidyChannels|채널
+NgramTidyFound|찾음: %1$d
+NgramNumbersRead|읽음: %1$d
+NgramNumbersOrder|순서
+NgramNumbersByViews|조회수순
+NgramNumbersMusic|음악
+NgramSoundPlain|그대로
+NgramSoundRoom|메아리
+NgramSoundTitle|칭호
+NgramSoundCover|가리기
+NgramSoundNone|없음
+NgramShapeLeaf|나뭇잎
+NgramShapeHeart|하트
+NgramShapeStar|스타
+NgramFactSilent|소리 없이
+NgramCardGifts|선물
+NgramCardRemoved|제거했습니다
+NgramFindWords|문구
+NgramFindUntil|종료
+NgramFindNothing|찾은 것이 없습니다
+NgramFxStrength|세기
+NgramFxPixels|픽셀
+NgramFxSunset|노을
+NgramFxOcean|바다
+NgramFxNeon|네온
+FtMusic|음악
+NgramSpeakVoice|목소리
+NgramSpeakSend|음성 메시지로 보내기
+NgramDuelGifts|선물
+NgramDuelPhotos|사진
+NgramCardGold|골드
+NgramCardEmerald|에메랄드
+NgramCardRuby|루비
+NgramCardSunset|노을
+NgramCardIce|얼음
+NgramNewsMore|더 보기
+NgramNewsWhat|표시할 것
+NgramNewsOrder|순서
+NgramNewsUsual|Telegram과 같게
+NgramNewsOlder|다음보다 오래된 것
+NgramNewsHoursShort|%1$d시간
+NgramNewsLooks|모양
+NgramNewsLaterAdd|나중에 읽기
+FtMany|메시지 100개 넘게 선택
+FtManyInfo|한 번에 전달, 삭제, 복사할 수 있습니다. Telegram은 요청당 100개를 받으므로 Ngram이 나누어 보냅니다. 매우 많으면 잠시 기다리라고 할 수 있습니다.
+FtNet|네트워크와 휴대폰
+FtNetInfo|추가 기능: Telegram 응답, 인터넷 속도, 내 주소, 사이트와 봇 확인, 링크 정리, 휴대폰 정보, 공유용 그림.
+FtChatCopy|채팅 저장
+FtChatCopyInfo|채팅 도구와 추가 기능: 모든 브라우저용 페이지 또는 일반 텍스트로, 사진과 파일을 포함해 채팅 하나 또는 전체를 저장.
+NgramCopyAll|모든 채팅 저장
+NgramCopyFormat|형식
+NgramCopyPage|검색이 있는 페이지, 모든 브라우저에서 열림
+NgramCopyText|일반 텍스트, 용량이 가장 작음
+NgramCopyDepth|개수
+NgramCopyWhere|저장 위치
+NgramCopyDownloads|다운로드
+NgramCopyChats|어떤 채팅
+NgramCopyWhat|함께 저장할 항목
+NgramCopyFaces|프로필 사진
+NgramCopyInfo|이보다 큰 파일과 사진은 이름만 남습니다. 비밀 채팅, 저장이 금지된 채팅, 저절로 사라지는 항목은 저장되지 않습니다. 파일은 내 휴대폰에만 남으며 Ngram은 어디에도 보내지 않습니다.
+NgramCopyDone|저장한 메시지: %1$d
+NgramCopyChat|채팅 %1$d / %2$d
+NgramCopySpace|휴대폰에 여유 공간이 부족합니다
+NgramCopyWrong|저장하지 못했습니다: Telegram이 응답하지 않습니다
+NgramNetState|상태
+NgramNetOnline|연결됨
+NgramNetOffline|연결 없음
+NgramNetDelay|응답
+NgramNetServer|데이터 센터
+NgramNetWay|네트워크
+NgramNetProxy|프록시
+NgramNetLocal|내부 주소
+NgramNetSpeed|인터넷 속도
+NgramNetMeasure|측정
+NgramNetMbit|%1$s Mbps
+NgramNetDown|다운로드
+NgramNetUp|업로드
+NgramNetSpeedInfo|Cloudflare 서버로 측정합니다. 데이터가 최대 80MB 사용됩니다.
+NgramNetAddress|인터넷 주소
+NgramNetFind|알아보기
+NgramNetOther|다른 주소 찾기
+NgramNetAddressInfo|무료 서비스 ipwho.is가 국가, 도시, 통신사를 대략 알려 줍니다. 주소는 보이지만 Telegram 계정은 보이지 않습니다.
+NgramNetCountry|국가
+NgramNetCity|도시
+NgramNetProvider|통신사
+NgramNetZone|시간대
+NgramNetNotFound|찾지 못했습니다. 입력한 내용을 확인하세요
+NgramNetChecks|확인
+NgramNetSite|사이트 확인
+NgramNetSiteWorks|사이트가 응답합니다: 코드 %1$d, %2$d ms
+NgramNetSiteNot|사이트가 응답하지 않습니다
+NgramNetSiteTo|%1$s(으)로 연결됩니다
+NgramNetSiteCert|인증서 유효 기간: %1$s
+NgramNetBot|봇 확인
+NgramNetBotThere|이런 봇이 있습니다. 응답 여부는 봇과의 채팅에서만 알 수 있습니다.
+NgramNetBotPeople|월간 사용자: %1$s
+NgramNetBotNot|이런 봇이 없습니다
+NgramNetBotPerson|봇이 아니라 사람입니다
+NgramNetLink|링크 정리
+NgramNetLinkDone|추적 표시를 뺀 링크를 복사했습니다
+NgramNetPhone|휴대폰
+NgramNetModel|모델
+NgramNetSystem|시스템
+NgramNetChip|프로세서
+NgramNetMemory|메모리
+NgramNetStorage|저장 공간
+NgramNetFree|%2$s 중 %1$s 남음
+NgramNetScreen|화면
+NgramNetBattery|배터리
+NgramNetVersion|앱
+NgramNetCopyInfo|줄을 누르면 복사됩니다.
+NgramNetAsPicture|그림으로
+NgramNetAsText|텍스트로
+FtChatCount|채팅 수
+FtChatCountInfo|추가 기능: 계정의 모든 채팅을 종류별로 셉니다 — 사람, 봇, 그룹, 채널, 삭제된 계정, 내가 만든 채팅, 보관함.
+NgramChatsCount|세기
+NgramChatsAgain|다시 세기
+NgramChatsRead|찾은 채팅: %1$d
+NgramChatsAll|전체
+NgramChatsDeleted|삭제된 계정
+NgramChatsSecret|이 휴대폰의 비밀 채팅
+NgramChatsOwn|내가 만듦
+NgramChatsAdmin|내가 관리자
+NgramChatsUnread|읽지 않은 메시지 있음
+NgramChatsInfo|‘저장한 메시지’는 전체에만 포함됩니다. 종류를 누르면 해당 채팅이 열립니다.
+FtGiftId|선물 ID
+FtGiftIdInfo|선물 정보에 복사 버튼과 함께 표시됩니다.
+NgramGiftId|ID
+NgramGiftKindId|종류 ID
+FtArticleAi|글쓰기 AI
+FtArticleAiInfo|글 편집기에서 누가 쓸지 고릅니다: Telegram 또는 내 키를 쓰는 내 AI. AI 버튼으로 열리는 창에서 선택합니다.
+NgramArticleAiAdd|내 AI 연결 또는 설정…
+NgramArticleAiConsent|글과 요청 내용이 내 키로 %1$s(으)로 전송됩니다. 사진과 동영상은 전송되지 않습니다.
+NgramAlwaysHere|이 채팅에서 항상 사용
+NgramAlwaysHereInfo|이 채팅에서 보내는 모든 메시지가 이 설정으로 다시 작성됩니다.
+NgramNothingHeard|인식된 내용 없음 — 여기에 입력
+NgramOwnBackground|채널에 사용할 배경을 직접 올리세요.
+NgramTabsMoved|탭 순서가 변경되었습니다.
+NgramPostsWith|%1$s 게시물 보기
+NgramClipsKeepFiles|클립 파일 삭제 시점
+NgramClipsKeepFilesInfo|클립이 불러온 동영상과 사진은 자동으로 삭제되며 최대 300MB만 보관됩니다. 원래 휴대폰에 있던 파일은 그대로 둡니다.
+NgramClipsFreeNow|지금 클립 파일 삭제
+NgramClipsFreed|확보된 공간: %1$s
+NgramJoinWhere|채널을 추가할 곳
+NgramJoinAsk|묻기
+NgramJoinChats|구독
+NgramJoinChatsInfo|채널이 대화 목록에 표시되며 이후 뉴스로 옮길 수 있습니다
+NgramJoinNews|뉴스에 추가
+NgramJoinNewsInfo|게시물은 뉴스에 표시되고 채널은 대화에 없습니다. 이후 구독할 수 있습니다
+NgramJoinRemember|더 묻지 않으려면 Ngram 설정 → %1$s에서 선택하세요.
+NgramMoveToNews|뉴스로 이동
+FtSessions|세션 도용 감지
+FtSessionsInfo|추가 기능: 새 로그인, 다른 나라로 옮겨진 세션, 스크립트 프로그램을 알려주고 바로 종료할 수 있습니다.
+NgramSessionNew|새 로그인
+NgramSessionUnconfirmed|텔레그램이 이 로그인의 확인을 요청합니다
+NgramSessionWaits|누군가 로그인 코드는 알지만 비밀번호는 모릅니다
+NgramSessionScript|메신저가 아닌 스크립트 프로그램
+NgramSessionMoved|세션이 이제 다른 나라에 있습니다
+NgramSessionTwin|이 휴대폰의 세션이 다른 곳에서도 사용되는 것 같습니다. VPN을 켜지 않았다면 로그아웃한 뒤 다시 로그인하세요.
+NgramSessionEnded|Ngram이 이 로그인을 종료했습니다
+NgramSessionMine|본인입니다
+NgramSessionFresh|텔레그램은 로그인 후 하루가 지나야 다른 세션을 종료할 수 있게 합니다. 먼저 로그인한 기기에서 하세요.
+NgramSessionAfter|세션이 종료되었습니다. 코드만으로 로그인할 수 없도록 2단계 인증 비밀번호를 켜거나 변경하세요.
+NgramSessionCheck|지금 확인
+NgramSessionClear|의심스러운 항목 없음
+NgramSessionLook|확인 필요: %1$d
+NgramSessionLimits|Ngram은 열릴 때와 실행 중 15분마다 로그인을 확인합니다. 텔레그램에만 요청하며 기억한 내용은 이 휴대폰에만 남습니다. 나라 변경은 VPN이나 여행 때문일 수도 있습니다.
+NgramSessionProtect|보호
+NgramSessionNotices|의심스러운 로그인 알림
+NgramSessionLock|새 로그인을 즉시 종료
+NgramSessionLockInfo|켜져 있는 동안 Ngram은 본인을 포함한 모든 새 로그인을 묻지 않고 종료합니다. 다른 기기에서 로그인하기 전에 끄세요.
+NgramSessionLog|감지된 내용
+NgramExteraServer|exteraGram 서버
+NgramExteraBadges|exteraGram 배지 표시
+NgramExteraInfo|배지를 위해 Ngram은 전체 공개 목록을 하루 두 번까지만 받으며 개별 사람에 대해 묻지 않습니다. 끄면 목록이 휴대폰에서 삭제됩니다.
+NgramExteraAsk|서버는 Ngram이 아닌 exteraGram 제작자의 것입니다. 다른 사이트처럼 IP 주소와 Ngram의 요청임을 보게 됩니다. 계정, 연락처, 대화는 전송되지 않습니다.
+NgramExteraDone|받은 배지: %1$d
+NgramExteraFailed|서버가 응답하지 않았습니다. 나중에 다시 요청합니다.
+NgramExteraMusic|프로필의 음악
+NgramExteraMusicInfo|Last.fm 및 Stats.fm. 서버가 어떤 프로필을 여는지 알게 됩니다.
+NgramExteraDates|정확한 가입 날짜
+NgramExteraDatesInfo|exteraGram 봇에서 제공하며 배지가 있는 계정만 가능합니다. 봇이 내 계정과 조회 대상을 알게 됩니다.
+NgramAiWeb|AI용 인터넷
+NgramAiWebFree|무료 출처
+NgramAiWebKey|내 키로 전체 웹 검색
+NgramAiWebKeyHint|서비스 키
+NgramAiWebInfo|내 AI가 요청이나 스타일을 따를 때 사실, 뉴스, 날씨, 환율을 찾고 글 속 링크를 읽을 수 있습니다. 출처에는 전화번호, 이메일, 사용자 이름을 뺀 검색어만 전송됩니다. 보내기 전에 글을 확인하세요.
+NgramAiWebOwn|내 AI만 인터넷을 사용할 수 있습니다. 텔레그램 AI는 텔레그램 서버에서 작동합니다. 설정에서 편집기에 내 AI를 선택하세요.
+NgramAiWebUsed|인터넷 출처: %1$s
+NgramExteraDonate|exteraGram 제작자 후원
+NgramExteraDonateAsk|돈은 Ngram이 아닌 exteraGram 제작자에게 가며 배지도 그들이 줍니다. 텔레그램의 그들 봇에서 결제하며 봇이 계정을 보게 됩니다. Ngram은 결제에 관여하지 않으며 환불할 수 없습니다.
+NgramIosPressInfo|유리와 버튼이 손가락 아래에서 부풀고 따라 늘어났다가 되돌아옵니다
+FtReadAloud|메시지 소리 내어 읽기
+FtReadAloudInfo|메시지 메뉴의 «소리 내어 읽기»와 채팅 전체 이어 읽기. 휴대폰의 음성을 사용하므로 아무것도 전송되지 않습니다
+NgramReadAloud|소리 내어 읽기
+NgramReadChat|채팅 소리 내어 읽기
+NgramReadOn|계속 읽기
+NgramReadNow|읽는 중
+NgramReadPaused|일시 정지됨
+NgramReadDone|다 읽었습니다
+NgramReadWaits|새 메시지 기다리는 중
+NgramReadNothing|화면에 읽을 내용이 없습니다
+NgramReadOf|%2$d개 중 %1$d개 읽음

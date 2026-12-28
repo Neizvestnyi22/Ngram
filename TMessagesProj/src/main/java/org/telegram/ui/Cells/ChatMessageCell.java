@@ -888,6 +888,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             return canPerformActions();
         }
 
+        default int getReplyDepth(MessageObject message) {
+            return 0;
+        }
+
         default boolean onAccessibilityAction(int action, Bundle arguments) {
             return false;
         }
@@ -1685,6 +1689,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     public int quoteArrowColor;
     public boolean hasReplyQuote;
     public boolean isReplyQuote;
+    /** How many messages are above in the chain of answers, drawn beside the name in the quote. */
+    private int replyDepth;
     public boolean isReplyTaskOrPollOption;
     public CheckBoxBase replyTaskCheckbox;
     public StaticLayout replyNameLayout;
@@ -6205,6 +6211,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return false;
     }
 
+    private org.ngram.extra.PhotoBubble photoBubble;
+
     public ImageReceiver getPhotoImage() {
         return photoImage;
     }
@@ -6284,6 +6292,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     @Override
     protected void onDetachedFromWindow() {
+        org.ngram.extra.MentionAvatars.show(this, null);
         super.onDetachedFromWindow();
 
         if (observersGroup != null) {
@@ -6398,6 +6407,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     @Override
     protected void onAttachedToWindow() {
+        showMentionAvatars();
         super.onAttachedToWindow();
 
         if (observersGroup != null) {
@@ -6438,6 +6448,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (messageObjectToSet != null) {
             messageObjectToSet.animateComments = false;
             setMessageContent(messageObjectToSet, groupedMessagesToSet, bottomNearToSet, topNearToSet, firstInChatToSet, lastInChatListToSet);
+            showMentionAvatars();
             messageObjectToSet = null;
             groupedMessagesToSet = null;
         }
@@ -12597,6 +12608,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         if (groupedMessages == null) messageObject = org.ngram.unwrap.Unwrap.shown(messageObject);
         if (attachedToWindow && !frozen) {
             setMessageContent(messageObject, groupedMessages, bottomNear, topNear, firstInChat, lastInChatList);
+            showMentionAvatars();
         } else {
             messageObjectToSet = messageObject;
             groupedMessagesToSet = groupedMessages;
@@ -12607,12 +12619,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         }
     }
 
+    private void showMentionAvatars() {
+        org.ngram.extra.MentionAvatars.show(this, currentCaption != null ? currentCaption : currentMessageObject != null ? currentMessageObject.messageText : null);
+    }
+
     private boolean frozen;
     public void freezeCell(boolean freeze) {
         this.frozen = freeze;
         if (!frozen && messageObjectToSet != null && attachedToWindow) {
             messageObjectToSet.animateComments = false;
             setMessageContent(messageObjectToSet, groupedMessagesToSet, bottomNearToSet, topNearToSet, firstInChatToSet, lastInChatListToSet);
+            showMentionAvatars();
             messageObjectToSet = null;
             groupedMessagesToSet = null;
         }
@@ -16595,6 +16612,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 str = String.format("%s / %s", AndroidUtilities.formatFileSize(loadedSize), totalStr);
             }
         }
+        if (documentAttachType == DOCUMENT_ATTACH_TYPE_DOCUMENT) { // Ngram: how fast and how long
+            for (String line : org.ngram.extra.LoadSpeed.lines(FileLoader.getAttachFileName(documentAttach) + currentMessageObject.getId(), loadedSize, totalSize)) {
+                final float width = Theme.chat_infoPaint.measureText(line);
+                if (width <= Math.max(infoWidth, docTitleWidth)) {
+                    str = line;
+                    break;
+                }
+            }
+        }
         w = (int) Math.ceil(Theme.chat_infoPaint.measureText(str));
         if (fullWidth && w > backgroundWidth - dp(48)) {
             int percent = (int) (Math.min(1f, loadedSize / (float) totalSize) * 100);
@@ -16773,6 +16799,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         timeString = timeString(currentMessageObject, messageObject, edited, currentMessagesGroup != null ? currentMessagesGroup.getMaxEditDate() : messageObject.messageOwner.edit_date);
         if (currentMessageObject.messageOwner.video_processing_pending) {
             timeString = formatString(R.string.ScheduledTimeApprox, timeString);
+        }
+        if (messageObject.messageOwner != null && messageObject.messageOwner.post && !messageObject.scheduled) {
+            final String readTime = org.ngram.chat.ReadingProgress.mark(messageObject);
+            if (readTime != null) {
+                timeString = TextUtils.concat(readTime, " · ", timeString);
+            }
+        }
+
+        final String reactionsTotal = org.ngram.extra.ReactionsTotal.mark(messageObject);
+        if (reactionsTotal != null) {
+            timeString = TextUtils.concat(reactionsTotal, " · ", timeString);
         }
 
         int additionalDrawableWidth = 0;
@@ -17391,7 +17428,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 } else if (currentNameStatus instanceof Drawable) {
                     currentNameStatusDrawable.set((Drawable) currentNameStatus, false);
                 }
-                currentNameStatusDrawable.setParticles(currentNameStatus instanceof BadgeDTO, false, 5);
+                currentNameStatusDrawable.setParticles(false, false, 5);
             }
             if (currentNameEmojiStatusDrawable == null && currentNameBotVerificationId != 0) {
                 currentNameEmojiStatusDrawable = new AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable(this, true, dp(18));
@@ -17405,7 +17442,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 } else {
                     currentNameEmojiStatusDrawable.set(currentNameBotVerificationId, false);
                 }
-                currentNameEmojiStatusDrawable.setParticles(currentNameBotVerificationIsBadge, false, 5);
+                currentNameEmojiStatusDrawable.setParticles(false, false, 5);
             }
             if (currentNameString.length() == 0) {
                 currentNameString = null;
@@ -17985,8 +18022,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     }
 
                     replyNameWidth = dp(4) + (needReplyImage ? dp(16) + (int) (textPaint.getTextSize() + Theme.chat_replyNamePaint.getTextSize()) : 0);
+                    replyDepth = delegate == null ? 0 : delegate.getReplyDepth(messageObject);
+                    final int replyDepthWidth = replyDepth < 2 ? 0 : dp(replyDepth > 9 ? 27 : 21);
+                    replyNameWidth += replyDepthWidth;
                     if (stringFinalName != null) {
-                        replyNameLayout = StaticLayoutEx.createStaticLayout(stringFinalName, Theme.chat_replyNamePaint, maxWidth + dp(6), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false, TextUtils.TruncateAt.END, maxWidth, 1);
+                        replyNameLayout = StaticLayoutEx.createStaticLayout(stringFinalName, Theme.chat_replyNamePaint, Math.max(dp(10), maxWidth + dp(6) - replyDepthWidth), Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false, TextUtils.TruncateAt.END, maxWidth, 1);
                         if (replyNameLayout.getLineCount() > 0) {
                             replyNameWidth += (int) Math.ceil(replyNameLayout.getLineWidth(0)) + dp(4);
                             replyNameOffset = (int) replyNameLayout.getLineLeft(0);
@@ -19818,6 +19858,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                         currentSelectedBackgroundAlpha = 0;
                         currentBackgroundDrawable.setAlpha((int) (255 * alphaInternal));
                         currentBackgroundDrawable.drawCached(canvas, backgroundCacheParams, widePosts);
+                    }
+                }
+                if (drawPhotoImage && currentPosition == null) {
+                    if (photoBubble == null) {
+                        photoBubble = new org.ngram.extra.PhotoBubble();
+                    }
+                    final Paint over = photoBubble.over(currentMessageObject, photoImage, currentBackgroundDrawable.getBounds(), alphaInternal);
+                    if (over != null) {
+                        currentBackgroundDrawable.drawCached(canvas, backgroundCacheParams, over, widePosts);
                     }
                 }
                 if (currentBackgroundShadowDrawable != null && currentPosition == null) {
@@ -22166,6 +22215,21 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     } else {
                         replyNameLayout.draw(canvas);
                     }
+                    if (replyDepth >= 2 && replyNameLayout.getLineCount() > 0) {
+                        final Paint namePaint = replyNameLayout.getPaint();
+                        final int nameColor = namePaint.getColor();
+                        final float chipLeft = replyNameLayout.getLineRight(0) + dp(5), chipHeight = dp(14);
+                        final float chipTop = (replyNameLayout.getLineBottom(0) - chipHeight) / 2f;
+                        AndroidUtilities.rectTmp.set(chipLeft, chipTop, chipLeft + dp(replyDepth > 9 ? 22 : 16), chipTop + chipHeight);
+                        final float nameSize = namePaint.getTextSize();
+                        namePaint.setColor(Theme.multAlpha(nameColor, .16f));
+                        canvas.drawRoundRect(AndroidUtilities.rectTmp, chipHeight / 2, chipHeight / 2, namePaint);
+                        namePaint.setColor(nameColor);
+                        namePaint.setTextSize(dp(10));
+                        final String depthText = String.valueOf(replyDepth);
+                        canvas.drawText(depthText, AndroidUtilities.rectTmp.centerX() - namePaint.measureText(depthText) / 2f, AndroidUtilities.rectTmp.centerY() + dpf2(3.6f), namePaint);
+                        namePaint.setTextSize(nameSize);
+                    }
                     canvas.restore();
                 }
                 int spoilersColor;
@@ -24460,7 +24524,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 canvas.save();
                 canvas.scale(scale, scale, drawable.getBounds().centerX(), drawable.getBounds().centerY());
             }
-            drawable.draw(canvas);
+            if (!org.ngram.chat.UndoSend.draw(canvas, drawable.getBounds(), color, alpha, currentMessageObject, this)) {
+                drawable.draw(canvas);
+            }
             drawable.setAlpha(255);
             if (useScale) {
                 canvas.restore();

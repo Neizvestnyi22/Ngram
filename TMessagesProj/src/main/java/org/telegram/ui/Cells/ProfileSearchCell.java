@@ -829,7 +829,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
             statusDrawable.setColor(null);
         } else if (badge != null && !savedMessages) {
             statusDrawable.set(badge.getDocumentId(), animated);
-            statusDrawable.setParticles(true, false);
+            statusDrawable.setParticles(false, false);
             statusDrawable.setColor(Theme.getColor(Theme.key_chats_verifiedBackground, resourcesProvider));
         } else if (allowEmojiStatus && user != null && !savedMessages && MessagesController.getInstance(currentAccount).isPremiumUser(user)) {
             statusDrawable.set(PremiumGradient.getInstance().premiumStarDrawableMini, animated);

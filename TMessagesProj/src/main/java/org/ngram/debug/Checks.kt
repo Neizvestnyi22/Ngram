@@ -53,6 +53,10 @@ object Checks {
         Checked.run()
         org.ngram.admin.BoardChecks.run()
         org.ngram.clips.ClipsChecks.run()
+        org.ngram.clips.OffersChecks.run()
+        org.ngram.guard.GuardChecks.run()
+        org.ngram.extra.ExtraChecks.run()
+        PictureChecks.run()
         Log.i(TAG, if (bad == 0) "all good" else "$bad failed")
     }
 }

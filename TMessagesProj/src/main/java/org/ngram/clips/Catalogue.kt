@@ -26,10 +26,14 @@ import java.net.URL
 object Catalogue {
     /**
      * [score] from 0 to 1 is how people have received it, [near] are the names in small letters of the channels that the same
-     * people recommend, [since] is the day it came to the list, counted from 1970.
+     * people recommend, [since] is the day it came to the list, counted from 1970, [shares] is how much of it is about each of
+     * the [topics], [hot] from 0 to 1 is how many people have recommended it in the last days.
      */
-    class Channel(val name: String, val topics: List<ClipsTopic>, val languages: Set<String>, val score: Float = LISTED, val near: Map<String, Float> = emptyMap(), val since: Int = 0) {
+    class Channel(val name: String, val topics: List<ClipsTopic>, val languages: Set<String>, val score: Float = LISTED, val near: Map<String, Float> = emptyMap(), val since: Int = 0, val shares: List<Float> = emptyList(), val hot: Float = 0f) {
         val key = name.lowercase()
+
+        /** From 0 to 1: how much of the channel is about the [topic]. */
+        fun share(topic: ClipsTopic): Float = topics.indexOf(topic).let { at -> if (at < 0) 0f else shares.getOrNull(at) ?: (1f / topics.size) }
     }
 
     /** Channels under one [title], chosen by hand. */
@@ -40,7 +44,7 @@ object Catalogue {
 
     private class Content(
         val tags: Map<ClipsTopic, Map<String, List<String>>>, val channels: List<Channel>,
-        val collections: List<Collection> = emptyList(), val packs: List<Pack> = emptyList(), val blocked: Set<String> = emptySet(), val recipe: FloatArray? = null,
+        val collections: List<Collection> = emptyList(), val packs: List<Pack> = emptyList(), val blocked: Set<String> = emptySet(),
     )
 
     private const val ADDRESS = "https://raw.githubusercontent.com/Neizvestnyi22/Ngram/catalogue/"
@@ -88,10 +92,52 @@ object Catalogue {
     /** The channels that people have recommended, and those of the list that nobody has said anything about. */
     fun all(): List<Channel> {
         val list = content()
-        val people = if (!ClipsConfig.catalogue || !ClipsConfig.people) emptyList()
+        val people = if (!ClipsConfig.catalogue) emptyList()
             else voted ?: (if (feedFile.exists()) attempt { parseFeed(feedFile.readText()) } else null).orEmpty().also { voted = it }
         val names = people.mapTo(HashSet()) { it.key }
-        return (people + list.channels.filter { it.key !in names }).filter { it.key !in list.blocked }
+        val all = decisions.over((people + list.channels.filter { it.key !in names }).filter { it.key !in list.blocked })
+        val ratings = ratings.channels
+        return if (ratings.isEmpty()) all else all.map { one ->
+            val rated = ratings[one.key] ?: return@map one
+            Channel(one.name, one.topics, one.languages, rated.over(one.score), one.near + rated.near.mapValues { (name, near) -> maxOf(near, one.near[name] ?: 0f) }, one.since, one.shares, one.hot)
+        }
+    }
+
+    @Volatile private var decided: Decisions? = null
+    @Volatile private var rated: Ratings? = null
+    private val decisionsFile by lazy { File(ApplicationLoader.applicationContext.filesDir, "ngram_decisions.json") }
+    private val ratingsFile by lazy { File(ApplicationLoader.applicationContext.filesDir, "ngram_ratings.json") }
+
+    /** What the author has decided about the offers of people. */
+    internal val decisions: Decisions
+        get() = decided ?: ((if (ClipsConfig.catalogue && decisionsFile.exists()) attempt { Decisions.parse(decisionsFile.readText()) } else null) ?: Decisions()).also { decided = it }
+
+    /** What people like together, see [Together]. */
+    internal val ratings: Ratings
+        get() = rated ?: ((if (ClipsConfig.catalogue && ratingsFile.exists()) attempt { Ratings.parse(ratingsFile.readText()) } else null) ?: Ratings()).also { rated = it }
+
+    internal fun rated(name: String?): Ratings.One? = if (name == null) null else ratings.channels[name.lowercase()]
+
+    /** The posts that several people have watched to the end, for each channel a few. */
+    fun best(): List<Pair<String, List<Int>>> {
+        val blocked = content().blocked + decisions.blocked
+        return ratings.posts.filter { it.first !in blocked }.groupBy({ it.first }, { it.second }).map { (name, posts) -> name to posts.take(5) }
+    }
+
+    /** On the phone of the author the decision counts at once. */
+    internal fun decide(text: String) {
+        val new = Decisions.parse(text)
+        attempt { decisionsFile.writeText(text) }
+        preferences.edit().remove("decisionMark").apply()
+        decided = new
+    }
+
+    /** What has been recommended on GitHub and waits for the author. */
+    internal fun waiting(): List<Offer> = (if (feedFile.exists()) attempt { JSONObject(feedFile.readText()).optJSONArray("waiting").objects() } else null).orEmpty().take(500).mapNotNull { one ->
+        val name = one.optString("name")
+        val people = one.optInt("people", 1).coerceAtLeast(1)
+        val topics = one.optJSONArray("topics").strings().mapNotNull(ClipsTopic::named)
+        if (!NAME.matches(name) || topics.isEmpty()) null else Offer(Offer.Kind.CHANNEL, name, 0, people, topics.map { it to people }, one.optJSONArray("languages").strings().filter(LANGUAGE::matches), 0)
     }
 
     /** What the user can open at once: the chosen ones, then the newest and the best of all the topics. */
@@ -101,9 +147,6 @@ object Catalogue {
 
     /** The words of the filters that are on. */
     fun filtered(): List<String> = ClipsConfig.packs.toSet().let { on -> if (on.isEmpty()) emptyList() else packs.filter { it.id in on }.flatMap { it.words } }
-
-    /** A correction of the usual order that does not need a new version of the app; each number is from 0.5 to 1.5. */
-    val recipe: FloatArray? get() = if (ClipsConfig.catalogue) content().recipe else null
 
     fun channels(topics: Set<ClipsTopic>): List<Channel> {
         val languages = languages()
@@ -125,6 +168,8 @@ object Catalogue {
                     parse(text).takeIf { it.tags.isNotEmpty() }?.let { new -> { content = new } }
                 }
             } ?: false
+            attempt { download("decisions.json", decisionsFile, "decisionMark") { text -> Decisions.parse(text).let { new -> { decided = new } } } }
+            attempt { download("ratings.json", ratingsFile, "ratingMark") { text -> Ratings.parse(text).let { new -> { rated = new } } } }
             attempt { download("feed.json", feedFile, "feedMark") { text -> parseFeed(text).takeIf { it.isNotEmpty() }?.let { new -> { voted = new } } } }
             org.telegram.messenger.AndroidUtilities.runOnUIThread {
                 asking = false
@@ -189,8 +234,7 @@ object Catalogue {
             val words = one.optJSONArray("words").strings().map { it.trim().lowercase() }.filter { it.length in 3..40 }.distinct().take(200)
             if (words.isEmpty() || one.optString("id").isEmpty()) null else title(one)?.let { Pack(one.optString("id"), it, words) }
         }
-        val recipe = all.optJSONObject("recipe")?.let { one -> FloatArray(RECIPE.size) { one.optDouble(RECIPE[it], 1.0).toFloat().let { x -> if (x.isFinite()) x.coerceIn(.5f, 1.5f) else 1f } } }
-        return Content(tags, readChannels(all), collections, packs, all.optJSONArray("blocked").strings().mapTo(HashSet()) { it.lowercase() }, recipe)
+        return Content(tags, readChannels(all), collections, packs, all.optJSONArray("blocked").strings().mapTo(HashSet()) { it.lowercase() })
     }
 
     internal fun parseFeed(text: String) = readChannels(JSONObject(text))
@@ -201,10 +245,13 @@ object Catalogue {
         val met = HashSet<String>()
         for (one in all.optJSONArray("channels").objects().take(20_000)) {
             val name = one.optString("name")
-            val about = one.optJSONArray("topics").strings().mapNotNull { names[it] }
+            val told = one.optJSONArray("topics").strings()
+            val about = told.mapNotNull { names[it] }.distinct().take(8)
+            // in percent, in the order of the topics; without them all of the topics are worth the same
+            val parts = one.optJSONArray("shares")?.takeIf { it.length() == told.size && about.size == told.size }?.let { all -> List(told.size) { (all.optInt(it) / 100f).coerceIn(0f, 1f) } }.orEmpty()
             if (!NAME.matches(name) || about.isEmpty() || !met.add(name.lowercase())) continue
             val near = one.optJSONObject("near")?.let { list -> list.keys().asSequence().take(20).associate { it.lowercase() to number(list, it, 0f) }.filterValues { it > 0 } }.orEmpty()
-            channels.add(Channel(name, about, one.optJSONArray("languages").strings().filter(LANGUAGE::matches).toSet(), number(one, "score", LISTED), near, one.optInt("since")))
+            channels.add(Channel(name, about, one.optJSONArray("languages").strings().filter(LANGUAGE::matches).toSet(), number(one, "score", LISTED), near, one.optInt("since"), parts, number(one, "hot", 0f)))
         }
         return channels
     }
@@ -231,19 +278,25 @@ object Catalogue {
     fun forget() {
         content = null
         voted = null
+        decided = null
+        rated = null
     }
 
     /** Every name costs a question that Telegram allows only so many of, so there is a limit for a day. */
     fun mayAsk(): Boolean {
         val day = System.currentTimeMillis() / 86_400_000L
         val count = if (preferences.getLong("day", 0) == day) preferences.getInt("names", 0) else 0
-        if (count >= 40) return false
+        if (count >= 80) return false
         preferences.edit().putLong("day", day).putInt("names", count + 1).apply()
         return true
     }
 
-    /** In the order of [ClipsConfig.weights]. */
-    private val RECIPE = arrayOf("taste", "fresh", "popular", "variety", "explore")
+    /** The channels of the list that this user has already been shown: none comes a second time before the others have had their turn. */
+    fun visited(): Set<String> = preferences.getStringSet("visited", null).orEmpty()
+
+    fun visit(key: String) = preferences.edit().putStringSet("visited", visited() + key).apply()
+
+    fun newRound() = preferences.edit().remove("visited").apply()
 
     private val ALIASES = mapOf("in" to "id", "iw" to "he", "nb" to "no", "nn" to "no")
 }

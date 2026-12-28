@@ -4369,7 +4369,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         aiButton = new ImageView(context) {
             @Override
             public boolean dispatchTouchEvent(MotionEvent event) {
-                if (event.getActionMasked() == MotionEvent.ACTION_DOWN && getTranslationY() != 0) {
+                if (!iosField && event.getActionMasked() == MotionEvent.ACTION_DOWN && getTranslationY() != 0) {
                     // какого хуя вообще оно перехватывает нажатие на emojibutton???? пидорасы
                     return false;
                 }
@@ -4380,14 +4380,14 @@ public class ChatActivityEnterView extends FrameLayout implements
         aiButton.setScaleType(ImageView.ScaleType.CENTER);
         ThemeBind.colorFilter(aiButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
         ThemeBind.selectorBackground(aiButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), Theme.RIPPLE_MASK_CIRCLE_20DP, dp(16)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
-        textFieldContainer.addView(aiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | (iosField ? Gravity.RIGHT : Gravity.LEFT), 0, iosField ? DEFAULT_HEIGHT - 3 : 1, iosField ? IOS_SIDE : 0, 0));
+        if (!iosField) textFieldContainer.addView(aiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.TOP | Gravity.LEFT, 0, 1, 0, 0));
         aiButton.setContentDescription(getString(R.string.AIEditor));
         ScaleStateListAnimator.apply(aiButton);
         aiButton.setOnClickListener(v -> openAiEditor());
         aiButton.setVisibility(View.GONE);
         aiButton.setAlpha(0.0f);
-        aiButton.setScaleX(0.6f);
-        aiButton.setScaleY(0.6f);
+        aiButton.setScaleX(iosField ? 1f : 0.6f);
+        aiButton.setScaleY(iosField ? 1f : 0.6f);
 
         richButton = new ImageView(context);
         richButton.setImageResource(R.drawable.iv_fullscreen);
@@ -4699,7 +4699,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                             } else if (!sendVoiceEnabled) {
                                 delegate.needShowMediaBanHint();
                             } else {
-                                if (org.ngram.cooldown.Cooldown.isActive(currentAccount, dialog_id) || AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id)) {
+                                final boolean ngramAsks = org.ngram.cooldown.Cooldown.isActive(currentAccount, dialog_id) || AlertsCreator.needsPaidMessageAlert(currentAccount, dialog_id);
+                                if (ngramAsks || org.ngram.extra.Small.on(org.ngram.extra.Small.HEAR_FIRST)) {
                                     if (sendButtonVisible) {
                                         calledRecordRunnable = true;
                                     }
@@ -4707,6 +4708,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                                     delegate.needStartRecordAudio(0);
                                     if (slideText != null) {
                                         slideText.setEnabled(false);
+                                    }
+                                    if (!ngramAsks) {
+                                        return true;
                                     }
                                     AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, payStars -> {
                                         sendMessageInternal(true, 0, 0, payStars, false);
@@ -8174,6 +8178,17 @@ public class ChatActivityEnterView extends FrameLayout implements
                 });
                 sendWhenOnlineButton = options.getLast();
             }
+            if (!self && !containsSendMessage && parentFragment != null && editingMessageObject == null && replyingMessageObject == null && !TextUtils.isEmpty(getFieldText()) && org.ngram.extra.Later.maySend(currentAccount, dialog_id)) {
+                options.add(R.drawable.msg_markread, getString(R.string.NgramLaterRead), () -> {
+                    if (messageSendPreview != null) {
+                        messageSendPreview.dismiss(false);
+                        messageSendPreview = null;
+                    }
+                    if (org.ngram.extra.Later.send(parentFragment, dialog_id, getFieldText())) {
+                        setFieldText("");
+                    }
+                });
+            }
         }
 
         if (parentFragment != null && delegate != null && ChatObject.isMonoForum(parentFragment.getCurrentChat())) {
@@ -8254,6 +8269,41 @@ public class ChatActivityEnterView extends FrameLayout implements
         return false;
     }
 
+    /** From the menu of commands, or from the row of pinned ones, which leaves the typed text alone. */
+    public void sendBotCommand(View view, String command, boolean fromMenu) {
+        if (isInScheduleMode()) {
+            AlertsCreator.createScheduleDatePickerDialog(parentActivity, dialog_id, (notify, scheduleDate, scheduleRepeatPeriod) -> {
+                final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(command, dialog_id, replyingMessageObject, getThreadMessage(), null, false, null, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
+                params.sendMessageChatArguments = parentFragment != null ? parentFragment.getMessageChatSendParams() : null;
+                params.effect_id = effectId;
+                SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
+                if (fromMenu) {
+                    setFieldText("");
+                    botCommandsMenuContainer.dismiss();
+                }
+                sendButton.setEffect(effectId = 0);
+            }, resourcesProvider);
+        } else {
+            if (parentFragment != null && parentFragment.checkSlowMode(view)) {
+                return;
+            }
+            AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, stars -> {
+                final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(command, dialog_id, replyingMessageObject, getThreadMessage(), null, false, null, null, null, true, 0, 0, null, false);
+                params.sendMessageChatArguments = parentFragment != null ? parentFragment.getMessageChatSendParams() : null;
+                params.effect_id = effectId;
+                params.payStars = stars;
+                params.monoForumPeer = getSendMonoForumPeerId();
+                params.suggestionParams = getSendMessageSuggestionParams();
+                SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
+                if (fromMenu) {
+                    setFieldText("");
+                    botCommandsMenuContainer.dismiss();
+                }
+                sendButton.setEffect(effectId = 0);
+            });
+        }
+    }
+
     private void createBotCommandsMenuContainer() {
         if (botCommandsMenuContainer != null) {
             return;
@@ -8288,33 +8338,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                     if (TextUtils.isEmpty(command)) {
                         return;
                     }
-                    if (isInScheduleMode()) {
-                        AlertsCreator.createScheduleDatePickerDialog(parentActivity, dialog_id, (notify, scheduleDate, scheduleRepeatPeriod) -> {
-                            final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(command, dialog_id, replyingMessageObject, getThreadMessage(), null, false, null, null, null, notify, scheduleDate, scheduleRepeatPeriod, null, false);
-                            params.sendMessageChatArguments = parentFragment != null ? parentFragment.getMessageChatSendParams() : null;
-                            params.effect_id = effectId;
-                            SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
-                            setFieldText("");
-                            botCommandsMenuContainer.dismiss();
-                            sendButton.setEffect(effectId = 0);
-                        }, resourcesProvider);
-                    } else {
-                        if (parentFragment != null && parentFragment.checkSlowMode(view)) {
-                            return;
-                        }
-                        AlertsCreator.ensurePaidMessageConfirmation(currentAccount, dialog_id, 1, stars -> {
-                            final SendMessagesHelper.SendMessageParams params = SendMessagesHelper.SendMessageParams.of(command, dialog_id, replyingMessageObject, getThreadMessage(), null, false, null, null, null, true, 0, 0, null, false);
-                            params.sendMessageChatArguments = parentFragment != null ? parentFragment.getMessageChatSendParams() : null;
-                            params.effect_id = effectId;
-                            params.payStars = stars;
-                            params.monoForumPeer = getSendMonoForumPeerId();
-                            params.suggestionParams = getSendMessageSuggestionParams();
-                            SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
-                            setFieldText("");
-                            botCommandsMenuContainer.dismiss();
-                            sendButton.setEffect(effectId = 0);
-                        });
-                    }
+                    sendBotCommand(view, command, true);
                 }
             }
         });
@@ -8323,6 +8347,9 @@ public class ChatActivityEnterView extends FrameLayout implements
             public boolean onItemClick(View view, int position) {
                 if (view instanceof BotCommandsMenuView.BotCommandView) {
                     String command = ((BotCommandsMenuView.BotCommandView) view).getCommand();
+                    if (org.ngram.chat.PinnedCommands.options(parentFragment, view, command)) {
+                        return true;
+                    }
                     setFieldText(command + " ");
                     botCommandsMenuContainer.dismiss();
                     return true;
@@ -9407,11 +9434,6 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private boolean shownAiButton;
     private void showAiButton(boolean show_) {
-        if (iosField && (messageEditText == null || messageEditText.getLineCount() < 6)) {
-            // Ngram: it stands between the two other buttons of the field, there must be room for the three
-            show_ = false;
-            if (!shownAiButton) return;
-        }
         final boolean show = ExteraConfig.getTelegramAiEditor() && (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()); // [DICTATION] the styles island replaces it
 
         if (shownAiButton == show) return;
@@ -9419,8 +9441,10 @@ public class ChatActivityEnterView extends FrameLayout implements
             MessagesController.getInstance(currentAccount).getTonesController().load();
         }
         shownAiButton = show;
-        aiButton.setVisibility(View.VISIBLE);
-        aiButton.animate()
+        // Ngram: on the round piece of glass above the clip it is moved by FieldGlass
+        if (iosField) invalidate();
+        else aiButton.setVisibility(View.VISIBLE);
+        if (!iosField) aiButton.animate()
             .alpha(show ? 1.0f : 0.0f)
             .scaleX(show ? 1.0f : 0.6f)
             .scaleY(show ? 1.0f : 0.6f)
@@ -9447,8 +9471,8 @@ public class ChatActivityEnterView extends FrameLayout implements
                 aiHint.setMultilineText(true);
                 aiHint.setText(getString(R.string.AIEditorHint));
                 setHintGlass(aiHint);
-                aiHint.setJointPx(iosField ? 1f : 0f, iosField ? -dp(IOS_SIDE + DEFAULT_HEIGHT / 2f) : aiButton.getWidth() / 2f + dp(4));
-                addView(aiHint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 200, Gravity.TOP, 0, -200 + 4, 0, 0));
+                aiHint.setJointPx(0f, iosField ? dp(DEFAULT_HEIGHT / 2f) : aiButton.getWidth() / 2f + dp(4));
+                addView(aiHint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 200, Gravity.TOP, 0, iosField ? -200 - 18 : -200 + 4, 0, 0));
                 aiHint.setOnHiddenListener(() -> removeView(thisHint));
                 aiHint.setDuration(4000L);
                 aiHint.show();
@@ -12011,7 +12035,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                         messageEditText.setHintText(getString("ChannelBroadcast", R.string.ChannelBroadcast), animated);
                     }
                 } else {
-                    messageEditText.setHintText(getString(R.string.TypeMessage));
+                    messageEditText.setHintText(org.ngram.extra.SmallText.hint(getString(R.string.TypeMessage)));
                 }
             }
         }
@@ -13071,7 +13095,11 @@ public class ChatActivityEnterView extends FrameLayout implements
                     setWebPage(null, true);
                     parentFragment.fallbackFieldPanel();
                 }
+                if (start == 0 && end == text.length()) {
+                    org.ngram.chat.UndoSend.begin(parentFragment, text, replyingMessageObject);
+                }
                 SendMessagesHelper.getInstance(currentAccount).sendMessage(params);
+                org.ngram.chat.UndoSend.end();
                 start = end + 1;
             } while (end != text.length());
             return true;
@@ -14033,6 +14061,16 @@ public class ChatActivityEnterView extends FrameLayout implements
         @Override
         public int rightWidth() {
             return iosRightWidth();
+        }
+
+        @Override
+        public View above() {
+            return aiButton;
+        }
+
+        @Override
+        public boolean aboveShown() {
+            return shownAiButton && !isRecordingAudioVideo();
         }
 
         @Override
@@ -16627,7 +16665,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         final TLRPC.UserFull myUserInfo = MessagesController.getInstance(currentAccount).getUserFull(UserConfig.getInstance(currentAccount).getClientUserId());
         final TLRPC.User user = getParentFragment() == null ? null : getParentFragment().getCurrentUser();
         final boolean visible =
-                Features.on(Feature.GIFTS) && !MessagesController.getInstance(currentAccount).premiumPurchaseBlocked() &&
+                Features.on(Feature.GIFTS) && !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_GIFT_BUTTON) && !MessagesController.getInstance(currentAccount).premiumPurchaseBlocked() &&
                         getParentFragment() != null && user != null &&
                         !BuildVars.IS_BILLING_UNAVAILABLE &&
             (!UserObject.isUserSelf(user) || myUserInfo != null && myUserInfo.display_gifts_button) &&
@@ -17051,7 +17089,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         boolean hasBotWebView = hasBotWebView();
         boolean canShowBotsMenu = botMenuButtonType != BotMenuButtonType.NO_BUTTON && dialog_id > 0;
         boolean wasVisible = botButton != null && botButton.getVisibility() == VISIBLE;
-        if (hasBotWebView || hasBotCommands || hasQuickReplies || botReplyMarkup != null) {
+        if (hasBotWebView || hasBotCommands && (dialog_id > 0 || !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_BOT_MENU)) || hasQuickReplies || botReplyMarkup != null) {
             if (botReplyMarkup != null) {
                 if (isPopupShowing() && currentPopupContentType == POPUP_CONTENT_BOT_KEYBOARD && botReplyMarkup.is_persistent) {
                     if (botButton != null && botButton.getVisibility() != GONE) {
@@ -20463,6 +20501,7 @@ public class ChatActivityEnterView extends FrameLayout implements
         if (wasHeight > 0 && textFieldContainer.getMeasuredHeight() != wasHeight) {
             for (int i = 0; i < 2; ++i) {
                 final View view = i == 0 ? aiButton : richButton;
+                if (iosField && i == 0) continue;
                 view.setTranslationY(view.getTranslationY() + textFieldContainer.getMeasuredHeight() - wasHeight);
                 view.animate()
                     .translationY(0)

@@ -181,6 +181,17 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         actionBar.addView(closeView, LayoutHelper.createFrame(54, 54, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 8, 0));
         ScaleStateListAnimator.apply(closeView, .1f, 1.5f);
         closeView.setOnClickListener(v -> this.dismiss());
+        // Ngram: the internet for the user's own AI
+        final ImageView webView = new ImageView(context);
+        webView.setScaleType(ImageView.ScaleType.CENTER);
+        webView.setImageResource(R.drawable.msg_language);
+        org.ngram.extra.AiWebMenu.paint(webView, resourcesProvider);
+        ThemeBind.selectorBackground(webView, Theme.createSelectorDrawable(Theme.multAlpha(getThemedColor(Theme.key_windowBackgroundWhiteBlackText), .10f)), null, ThemeBind.multAlpha(Theme.key_windowBackgroundWhiteBlackText, .10f), resourcesProvider);
+        actionBar.addView(webView, LayoutHelper.createFrame(54, 54, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, 62, 0));
+        ScaleStateListAnimator.apply(webView, .1f, 1.5f);
+        webView.setOnClickListener(v -> org.ngram.extra.AiWebMenu.show(context, resourcesProvider,
+                textRich != null ? org.ngram.extra.ArticleAi.own(currentAccount) : TelegramAiReplacement.replacesEditor(currentAccount),
+                () -> org.ngram.extra.AiWebMenu.paint(webView, resourcesProvider)));
 
         tabsContainer = new FrameLayout(context);
         tabs = new Tabs(context, currentAccount, false, resourcesProvider);
@@ -1255,7 +1266,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             adapter.whiteSectionStart();
             items.add(UItem.asCustom(20, alwaysCell));
             adapter.whiteSectionEnd();
-            items.add(UItem.asShadow(22, ALWAYS_FOOTER));
+            items.add(UItem.asShadow(22, LocaleController.getString(R.string.NgramAlwaysHereInfo)));
             return;
         }
         items.add(UItem.asShadow(null));
@@ -1263,8 +1274,6 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
 
     // ---------------------------------------------------------------- [AI-ALWAYS] "Always use in this chat"
 
-    private static final String ALWAYS_TITLE = "Always use in this chat";
-    private static final String ALWAYS_FOOTER = "Every message you send in this chat will be rewritten with these settings.";
     private AlwaysCell alwaysCell;
     private Runnable onAlwaysChanged;
     private boolean alwaysRestored;
@@ -1460,7 +1469,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         // text first (keeps the switch where it is), then the switch animates to the new state
         if (!alwaysCell.inited) {
             alwaysCell.inited = true;
-            alwaysCell.setTextAndValueAndCheck(ALWAYS_TITLE, "", false, false, false);
+            alwaysCell.setTextAndValueAndCheck(LocaleController.getString(R.string.NgramAlwaysHere), "", false, false, false);
         }
         CharSequence sub = null;
         if (shown != null) {
@@ -1924,7 +1933,10 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             if (aiFallbackCancel != null) {
                 aiFallbackCancel.run();
             }
-            aiFallbackCancel = TelegramAiReplacement.compose(req, styleTabs.getSelectedTone(), from_lang, res -> onResult.run(res, null), (errorCode, errorMessage) -> {
+            aiFallbackCancel = TelegramAiReplacement.compose(req, styleTabs.getSelectedTone(), from_lang, res -> {
+                onResult.run(res, null);
+                org.ngram.extra.AiWebMenu.told(bulletinContainer, resourcesProvider);
+            }, (errorCode, errorMessage) -> {
                 AiController.showErrorBulletin(bulletinContainer, resourcesProvider, errorCode, errorMessage, null);
                 aiFallbackFailed = true;
                 onResult.run(null, null);
@@ -1994,7 +2006,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             fixedTextLoading = true;
         }
 
-        requestId = ConnectionsManager.getInstance(currentAccount).sendRequestTyped(req, AndroidUtilities::runOnUIThread, (res, err) -> {
+        final Utilities.Callback2<TLRPC.TL_composedRichMessageWithAI, TLRPC.TL_error> onResult = (res, err) -> {
             requestId = -1;
 
             loading = false;
@@ -2039,7 +2051,24 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             }
 
             adapter.update(true);
-        });
+        };
+        // Ngram: articles may go to the user's own AI too
+        if (org.ngram.extra.ArticleAi.own(currentAccount)) {
+            if (aiFallbackCancel != null) {
+                aiFallbackCancel.run();
+            }
+            aiFallbackCancel = org.ngram.extra.ArticleAi.change(getContext(), resourcesProvider, currentAccount, req, styleTabs.getSelectedTone(), from_lang, textRich, article -> {
+                final TLRPC.TL_composedRichMessageWithAI res = new TLRPC.TL_composedRichMessageWithAI();
+                res.result = article;
+                onResult.run(res, null);
+                org.ngram.extra.AiWebMenu.told(bulletinContainer, resourcesProvider);
+            }, (code, message) -> {
+                if (code != 0) AiController.showErrorBulletin(bulletinContainer, resourcesProvider, code, message, null);
+                onResult.run(null, null);
+            });
+        } else {
+            requestId = ConnectionsManager.getInstance(currentAccount).sendRequestTyped(req, AndroidUtilities::runOnUIThread, onResult);
+        }
 
         adapter.update(true);
     }

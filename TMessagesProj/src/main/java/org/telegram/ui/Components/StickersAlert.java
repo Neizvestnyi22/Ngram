@@ -1268,6 +1268,9 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
         } else {
             optionsButton.addSubItem(MENU_COPY_LINK, R.drawable.msg_link, LocaleController.getString(R.string.CopyLink));
             optionsButton.addSubItem(MENU_CREATOR, R.drawable.msg_openprofile, LocaleController.getString(R.string.ChannelCreator));
+            if (parentFragment != null && org.ngram.extra.PackCopy.on(stickerSet)) {
+                optionsButton.addSubItem(MENU_NGRAM_COPY, R.drawable.msg_copy, LocaleController.getString(R.string.NgramPackCopy));
+            }
             optionsButton.addSubItem(MENU_REFRESH, R.drawable.msg_retry, LocaleController.getString(R.string.Refresh));
         }
 
@@ -1371,8 +1374,16 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
 
     private Runnable cancelSearchCreatorRunnable = null;
 
+    private static final int MENU_NGRAM_COPY = 940;
+
     private void onSubItemClick(int id) {
         if (stickerSet == null) {
+            return;
+        }
+        if (id == MENU_NGRAM_COPY) {
+            final TLRPC.TL_messages_stickerSet copied = stickerSet;
+            dismiss();
+            AndroidUtilities.runOnUIThread(() -> org.ngram.extra.PackCopy.ask(parentFragment, copied), 250);
             return;
         }
         String stickersUrl;

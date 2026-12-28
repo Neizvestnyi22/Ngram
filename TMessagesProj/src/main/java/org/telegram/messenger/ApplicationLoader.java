@@ -351,6 +351,7 @@ public class ApplicationLoader extends Application implements Provider {
 
         NativeLoader.initNativeLibs(ApplicationLoader.applicationContext);
         NativeCrashHandler.init(NativeCrashHandler.getCrashFlagPath());
+        org.ngram.fonts.Fonts.start();
 
         try {
             ConnectionsManager.native_setJava(false);

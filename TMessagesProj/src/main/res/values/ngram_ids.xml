@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="menu_ngram_note" type="id"/>
+    <item name="menu_ngram_style" type="id"/>
     <item name="menu_ngram_capsule" type="id"/>
 </resources>

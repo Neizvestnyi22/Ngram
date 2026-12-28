@@ -66,6 +66,11 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
     private int maxWidthPx;
     private boolean fillAvailableWidth;
     private boolean swipeSelectionEnabled = true;
+    private org.ngram.glass.AccountSwipe accountSwipe;
+
+    public void setAccountSwipe(GlassTabView tab, int account) {
+        accountSwipe = new org.ngram.glass.AccountSwipe(tab, account);
+    }
     private boolean drawTopDivider;
 
     public void setMaxWidth(int maxWidthPx) {
@@ -749,6 +754,9 @@ public class MainTabsLayout extends AnimatedLinearLayout implements ItemOptions.
         }
         if (liquidPress != null) {
             liquidPress.touch(ev, getWidth(), getHeight());
+        }
+        if (accountSwipe != null && accountSwipe.touch(ev, findChildUnder(this, ev.getX(), ev.getY()), () -> clickHelper.cancel(this, ev.getX(), ev.getY()))) {
+            return true;
         }
         // extera
         if (swipeSelectionEnabled) {

@@ -1995,7 +1995,8 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
     }
 
     @Override
-    public boolean dispatchTouchEvent(@NonNull MotionEvent ev) {
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        org.ngram.glass.LiquidTouch.touch(getWindow() == null ? null : getWindow().getDecorView(), ev); // Ngram: buttons answer as the back arrow does
         // closing: no second tap on a button
         return exiting || super.dispatchTouchEvent(ev);
     }

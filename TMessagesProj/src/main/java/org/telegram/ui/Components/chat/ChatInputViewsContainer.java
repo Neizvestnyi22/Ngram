@@ -307,10 +307,15 @@ public class ChatInputViewsContainer extends FrameLayout implements Theme.Colora
         }
 
         blurredBackgroundDrawable.setBounds(tmpRect);
-        if (drawInputBackground)
-            blurredBackgroundDrawable.draw(canvas);
+        if (drawInputBackground) {
+            if (fieldGlass != null) { // Ngram: the glass of the field goes with the finger on its text
+                org.ngram.glass.LiquidTouch.draw(canvas, this, blurredBackgroundDrawable, dp(7), true);
+            } else {
+                blurredBackgroundDrawable.draw(canvas);
+            }
+        }
         if (fieldGlass != null && drawInputBackground) {
-            fieldGlass.draw(canvas, getMeasuredWidth(), tmpRect.bottom);
+            fieldGlass.draw(canvas, getMeasuredWidth(), tmpRect.top, tmpRect.bottom);
         }
         if (dictationDrawer != null && drawInputBackground) { // [DICTATION] glow above the island's glass, under its content
             dictationDrawer.draw(canvas, blurredBackgroundDrawable.getPaddedBounds());

@@ -88,6 +88,15 @@ public class PaintTypeface {
         this.font = null;
     }
 
+    PaintTypeface(String key, String name, LazyTypeface.LazyTypefaceLoader loader) {
+        this.key = key;
+        this.name = name;
+        this.nameKey = null;
+        this.typeface = null;
+        this.lazyTypeface = new LazyTypeface(loader);
+        this.font = null;
+    }
+
     PaintTypeface(String key, String nameKey, LazyTypeface lazyTypeface) {
         this.key = key;
         this.nameKey = nameKey;
@@ -151,6 +160,7 @@ public class PaintTypeface {
         loadingTypefaces = true;
         Utilities.themeQueue.postRunnable(() -> {
             ArrayList<PaintTypeface> typefaces = new ArrayList<PaintTypeface>(BUILT_IN_FONTS);
+            typefaces.addAll(chosen());
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && SYSTEM_FONTS_ENABLED) {
                 Set<Font> fonts = SystemFonts.getAvailableFonts();
                 Iterator<Font> i = fonts.iterator();
@@ -189,6 +199,20 @@ public class PaintTypeface {
                 NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.customTypefacesLoaded);
             });
         });
+    }
+
+    /** The fonts that the user has taken from the shop. */
+    private static List<PaintTypeface> chosen() {
+        final ArrayList<PaintTypeface> result = new ArrayList<>();
+        for (org.ngram.fonts.Fonts.Font font : org.ngram.fonts.Fonts.INSTANCE.forEditor()) {
+            result.add(new PaintTypeface("ngram_" + font.id, font.title, () -> org.ngram.fonts.Fonts.INSTANCE.face(font)));
+        }
+        return result;
+    }
+
+    /** A font was added or removed. */
+    public static void reload() {
+        typefaces = null;
     }
 
     public static List<PaintTypeface> get() {

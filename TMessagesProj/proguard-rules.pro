@@ -121,6 +121,7 @@
 }
 
 -keep class com.google.mlkit.nl.languageid.internal.LanguageIdentificationJni { *; }
+-keep class com.google.mlkit.nl.translate.** { *; }
 
 # Fix long screenshot on some ROMs
 -keepnames class androidx.recyclerview.widget.RecyclerView

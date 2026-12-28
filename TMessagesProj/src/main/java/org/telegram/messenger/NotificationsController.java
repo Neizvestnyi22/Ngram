@@ -1670,7 +1670,7 @@ public class NotificationsController extends BaseController implements Notificat
                         }
                         settingsCache.put(dialog_id, value);
                     }
-                    value = value || org.ngram.notify.Similar.passes(messageObject);
+                    value = (value || org.ngram.notify.Similar.passes(messageObject)) && !org.ngram.guard.Guard.silences(messageObject, original_dialog_id);
                     if (!value || dialog_id == openedDialogId && ApplicationLoader.isScreenOn) {
                         continue;
                     }
@@ -1761,7 +1761,7 @@ public class NotificationsController extends BaseController implements Notificat
                         }
                         settingsCache.put(dialogId, value);
                     }
-                    value = value || org.ngram.notify.Similar.passes(messageObject);
+                    value = (value || org.ngram.notify.Similar.passes(messageObject)) && !org.ngram.guard.Guard.silences(messageObject, originalDialogId);
                     if (!value || dialogId == openedDialogId && ApplicationLoader.isScreenOn) {
                         continue;
                     }
@@ -5884,6 +5884,10 @@ public class NotificationsController extends BaseController implements Notificat
             if (dialogKey.dialogId != UserObject.VERIFY && dialogKey.dialogId != UserObject.OAUTH) {
                 if (wearReplyAction != null) {
                     builder.addAction(wearReplyAction);
+                }
+                if (!waitingForPasscode && !dialogKey.story) {
+                    final NotificationCompat.Action ngramReaction = org.ngram.extra.NoticeReaction.action(currentAccount, dialogId, lastMessageObject, maxId, internalId);
+                    if (ngramReaction != null) builder.addAction(ngramReaction);
                 }
                 if (!waitingForPasscode && !dialogKey.story && (lastMessageObject == null || !lastMessageObject.isStoryReactionPush)) {
                     builder.addAction(readAction);

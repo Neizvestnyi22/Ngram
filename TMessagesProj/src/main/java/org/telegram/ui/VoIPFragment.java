@@ -178,6 +178,7 @@ public class VoIPFragment implements
     private VoIPStatusTextView statusTextView;
     private ConferenceParticipantsView participantsView;
     private ImageView backIcon;
+    private org.ngram.voice.CallCaptions callCaptions;
     private ImageView addIcon;
     private int speakerPhoneIconResId;
     private ImageView speakerPhoneIcon;
@@ -546,6 +547,7 @@ public class VoIPFragment implements
     }
 
     private void destroy() {
+        if (callCaptions != null) callCaptions.destroy();
         if (VoIPService.getSharedInstance() != null) {
             // this unregisterStateListener never called because
             // VoIPService.getSharedInstance() becomes null
@@ -1205,6 +1207,7 @@ public class VoIPFragment implements
             }
         });
 
+        callCaptions = new org.ngram.voice.CallCaptions(context, currentAccount, callingUser.id, frameLayout, backIcon, buttonsLayout);
         backIcon.setOnClickListener(view -> {
             if (lockOnScreen) return;
             onBackPressed();
@@ -1777,6 +1780,7 @@ public class VoIPFragment implements
         if (isFinished || switchingToPip) {
             return;
         }
+        if (callCaptions != null) callCaptions.update(currentState == VoIPService.STATE_ESTABLISHED);
         lockOnScreen = false;
         boolean animated = previousState != -1;
         boolean showAcceptDeclineView = false;
@@ -3003,6 +3007,7 @@ public class VoIPFragment implements
     }
 
     public void onPauseInternal() {
+        if (callCaptions != null) callCaptions.visible(false);
         PowerManager pm = (PowerManager) activity.getSystemService(Context.POWER_SERVICE);
 
         boolean screenOn;
@@ -3029,6 +3034,7 @@ public class VoIPFragment implements
     }
 
     public void onResumeInternal() {
+        if (callCaptions != null) callCaptions.visible(true);
         if (VoIPPiPView.getInstance() != null) {
             VoIPPiPView.finish();
         }

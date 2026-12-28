@@ -49,6 +49,9 @@ import java.util.ArrayList;
 
 public class AvatarDrawable extends Drawable {
 
+    private android.graphics.Path ngramShape;
+    private int ngramShapeSize, ngramShapeVersion;
+
     private TextPaint namePaint;
     private boolean hasGradient;
     private boolean hasAdvancedGradient;
@@ -654,7 +657,17 @@ public class AvatarDrawable extends Drawable {
                 canvas.rotate(-45, size / 2.0f, size / 2.0f);
             }
             AndroidUtilities.rectTmp.set(0, 0, size, size);
-            if (roundRadius == 0) {
+            if (org.ngram.look.AvatarShape.fits(size, size, roundRadius < 0 ? size / 2f : roundRadius)) {
+                if (ngramShape == null) {
+                    ngramShape = new android.graphics.Path();
+                }
+                if (ngramShapeSize != size || ngramShapeVersion != org.ngram.look.AvatarShape.version) {
+                    ngramShapeSize = size;
+                    ngramShapeVersion = org.ngram.look.AvatarShape.version;
+                    org.ngram.look.AvatarShape.into(ngramShape, AndroidUtilities.rectTmp);
+                }
+                canvas.drawPath(ngramShape, backgroundPaint);
+            } else if (roundRadius == 0) {
                 canvas.drawRect(AndroidUtilities.rectTmp, backgroundPaint);
             } else if (roundRadius > 0) {
                 canvas.drawRoundRect(AndroidUtilities.rectTmp, roundRadius, roundRadius, backgroundPaint);

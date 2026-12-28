@@ -710,7 +710,7 @@ public class ScrollSlidingTextTabStrip extends HorizontalScrollView implements T
             }
             canvas.translate(getScrollX(), 0);
             backgroundDrawable.setShadowAlpha(this.open.set(isOpen));
-            backgroundDrawable.draw(canvas);
+            if (tabCount > 0) backgroundDrawable.draw(canvas); // without tabs only a thin line would be left of it
             canvas.clipPath(clipPath);
             canvas.translate(-getScrollX(), 0);
             canvas.translate(left.set(0), 0);

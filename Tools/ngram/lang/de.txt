@@ -197,19 +197,13 @@ NgramClipsTopics|Themen
 NgramClipsTopicsNews|Wie in den News von Telegram
 NgramClipsTopicsNewsInfo|Diese Auswahl gilt nur für Clips. Die Interessen des Tabs „News“ werden in dessen Einstellungen festgelegt
 NgramClipsTopicsMore|Andere Themen
-NgramClipsTopicsAll|alle
-NgramClipsEyes|Thema am Bild erkennen
-NgramClipsEyesInfo|Wenn ein Beitrag keinen Text hat, wird das Titelbild betrachtet. Läuft auf dem Handy
-NgramClipsEars|Thema an der Sprache erkennen
-NgramClipsEarsInfo|Wenn Text und Titelbild nicht reichen, wird gesucht, wo gesprochen wird, und auf dem Handy erkannt. Lädt ein Sprachmodell, etwa 35 MB, und Videos bis 20 MB über WLAN
-NgramClipsTunes|Thema an der Musik erkennen
-NgramClipsTunesInfo|Videos ohne Worte, in denen durchgehend Musik läuft, kommen zum Thema Musik. Lädt Videos bis 20 MB über WLAN
+NgramClipsTopicsAll|Alle
 NgramClipsTopicsInfo|Mit gewählten Themen zeigt „Für dich“ nur Beiträge dazu. Wie viele andere dazukommen, stellst du auf dem vorigen Bildschirm ein. Ohne Auswahl kommen alle Themen der Reihe nach. Das Thema wird an Text, Kanal und Bild erkannt.
 NgramClipsAi|KI-Helfer
 NgramClipsAiOn|KI sortiert die Beiträge
 NgramClipsAiOnInfo|Liest die Texte öffentlicher Beiträge: worum es geht, ob es Werbung ist und ob es zu dir passt
 NgramClipsWish|Was mir gezeigt werden soll
-NgramClipsWishSet|festgelegt
+NgramClipsWishSet|Festgelegt
 NgramClipsWishHint|In eigenen Worten: Katzen und Renovieren, keine Politik
 NgramClipsAiTaste|Nach meinem Geschmack einrichten
 NgramClipsAiTasteAsk|Das wird an %1$s gesendet, und die KI schlägt Themen und Wörter vor:
@@ -225,7 +219,6 @@ NgramClipsAiNoPlan|Die KI hat nichts vorgeschlagen. Versuche es mit anderen Wort
 NgramClipsAiEnough|Heute keine KI-Anfragen mehr
 NgramClipsWhyWish|Die KI meint, es passt zu deinem Wunsch
 NgramClipsMode|Modus
-NgramClipsModeCustom|eigener
 NgramClipsModeBalanced|Ausgewogen
 NgramClipsModeBalancedInfo|von allem etwas
 NgramClipsModeFresh|Neueste
@@ -319,14 +312,16 @@ NgramGiftCompare|Gegenüber dem niedrigsten
 NgramGiftOnSale|Jetzt im Verkauf
 NgramGiftAbove|%1$d%% darüber
 NgramGiftBelow|%1$d%% darunter
-FtStoryAi|Story-Foto mit KI ändern
+FtAccountSwipe|Konten per Wischen
+FtAccountSwipeInfo|Ziehe dein Foto in der unteren Leiste nach oben oder unten, um zu einem anderen Konto zu wechseln
+FtStoryAi|Foto mit KI ändern
 FtStoryAiInfo|Kreise eine Stelle auf dem Foto ein und sag, was dort sein soll. Braucht in den KI-Einstellungen einen Dienst, der Bilder bearbeiten kann.
 NgramStoryAiCircle|Kreise ein, was geändert werden soll
 NgramStoryAiHint|Was hier sein soll
 NgramStoryAiModel|Bildmodell
 NgramStoryAiModelInfo|Der Name des Modells, das Bilder bearbeitet. Es wird mit Adresse und Schlüssel des in den KI-Einstellungen gewählten Dienstes benutzt.
 NgramStoryAiConsent|Das Foto und dein Text werden an %1$s gesendet, den Dienst aus den KI-Einstellungen.
-NgramStoryAiNoService|Der in den KI-Einstellungen gewählte Dienst kann keine Bilder bearbeiten
+NgramStoryAiNoService|Der in den KI-Einstellungen gewählte Dienst kann keine Bilder bearbeiten. Gemini, OpenAI und OpenRouter können es
 NgramStoryAiFailed|Das Bild konnte nicht erstellt werden
 FtExQuick|Schnelle Fotos und Sticker
 FtExQuickInfo|Halte die Büroklammer oder die Sticker-Taste, um ein kürzlich benutztes zu wählen.
@@ -383,7 +378,6 @@ NgramClipsMoreLikeDone|Es kommen mehr solche Beiträge
 NgramClipsLessLike|Kein Interesse
 NgramClipsHidden|%1$s ist in den Clips ausgeblendet
 NgramClipsSettings|Clip-Einstellungen
-NgramClipsWhat|Was gezeigt wird
 NgramClipsPhotos|Fotobeiträge
 NgramClipsPhotosInfo|Nicht nur Videos. Alben mit Video werden immer ganz gezeigt.
 NgramClipsHideSeen|Angesehenes ausblenden
@@ -405,27 +399,17 @@ NgramClipsBackdrop|Unscharfer Hintergrund
 NgramClipsCaptions|Beitragstext
 NgramClipsCounters|Aufrufe und andere Zähler
 NgramClipsAlgorithm|Reihenfolge von „Für dich“
-NgramClipsSmart|Lernen, was mir gefällt
-NgramClipsSmartInfo|Daraus, was du zu Ende siehst, magst, speicherst und überspringst
-NgramClipsSmartAdded|Auch in „Meine Kanäle“ nutzen
-NgramClipsSmartAddedInfo|Sonst kommen die neuesten Beiträge zuerst
-NgramClipsTaste|Mein Geschmack
-NgramClipsFresh|Frische Beiträge
-NgramClipsPopular|Beliebte Beiträge
-NgramClipsVariety|Vielfalt der Kanäle
-NgramClipsExplore|Etwas Neues
 NgramClipsOwn|Meine Kanäle
 NgramClipsOthers|Nicht zu den Themen
-NgramClipsOff|aus
-NgramClipsResetOrder|Reihenfolge zurücksetzen
-NgramClipsAlgorithmInfo|Die empfohlenen Kanäle kommen von Telegram. Die Reihenfolge wird auf diesem Handy berechnet, und was du ansiehst, wird dafür an niemanden gesendet.
+NgramClipsOff|Aus
+NgramClipsAlgorithmInfo|Der Feed lernt aus dem, was du ansiehst. Das bleibt auf dem Handy, solange du nicht beim gemeinsamen Empfehlen mitmachst.
 NgramClipsFilters|Wörter und Kanäle
 NgramClipsLoved|Mehr mit Wörtern
 NgramClipsBlocked|Nie mit Wörtern
 NgramClipsHiddenChannels|Ausgeblendete Kanäle
 NgramClipsFiltersInfo|Die Wörter werden im Text des Beitrags gesucht.
 NgramClipsWordsHint|Wörter, durch Kommas getrennt
-NgramClipsNone|keine
+NgramClipsNone|Keine
 NgramClipsNoHidden|Keine Kanäle ausgeblendet
 NgramClipsReturnChannel|Tippe auf einen Kanal, um ihn wieder zu zeigen
 NgramClipsData|Was gelernt wurde
@@ -517,7 +501,7 @@ NgramClipsSimilarTo|Wie %1$s
 NgramClipsSearch|Clips suchen
 NgramClipsSearchHint|Zum Beispiel: Weltraum, Fußball, Rezepte
 NgramClipsHistory|Angesehen
-NgramClipsAtLeast|ab %1$s
+NgramClipsAtLeast|Ab %1$s
 NgramClipsFollowers|Abonnenten des Kanals
 NgramClipsViews|Aufrufe des Beitrags
 NgramClipsAge|Nicht älter als
@@ -526,26 +510,22 @@ NgramClipsUpright|Hochformat
 NgramClipsLying|Querformat
 NgramClipsShortest|Nicht kürzer als
 NgramClipsAtEnd|Am Ende eines Videos
-NgramClipsAtEndRepeat|wiederholen
-NgramClipsAtEndNext|nächster Clip
-NgramClipsAtEndStop|anhalten
+NgramClipsAtEndRepeat|Wiederholen
+NgramClipsAtEndNext|Nächster Clip
+NgramClipsAtEndStop|Anhalten
 NgramClipsHoldRate|Geschwindigkeit beim Halten
 NgramClipsEdgeSeek|Doppeltippen am Rand
 NgramClipsCaptionSize|Größe der Beschreibung
 NgramClipsCaptionLines|Zeilen der Beschreibung
 NgramClipsCommentOrder|Reihenfolge der Kommentare
-NgramClipsNewest|neueste zuerst
-NgramClipsOldest|älteste zuerst
-NgramClipsBest|beliebte zuerst
+NgramClipsNewest|Neueste zuerst
+NgramClipsOldest|Älteste zuerst
+NgramClipsBest|Beliebte zuerst
 NgramClipsByTags|Auch nach Hashtags suchen
-NgramClipsByTagsInfo|Ohne dies werden Kanäle übereinander, über weitergeleitete Beiträge und nach Namen gefunden
 NgramClipsStartAdded|Mit „Meine Kanäle“ öffnen
 NgramClipsCatalogue|Offene Liste auf GitHub
 NgramClipsCatalogueOn|Die Kanalliste nutzen
-NgramClipsCatalogueNow|Jetzt aktualisieren
 NgramClipsCatalogueInfo|Die Liste wird von Menschen von Hand gepflegt. Die App lädt sie nur herunter, höchstens einmal pro Stunde, und sendet nichts über dich.
-NgramClipsMood|Der Stimmung folgen
-NgramClipsMoodInfo|Was du gerade angesehen hast, zählt mehr
 NgramClipsLanguages|Sprachen der Beiträge
 NgramClipsLanguagesInfo|Keine gewählt: jede Sprache. Beiträge ohne Worte werden immer gezeigt.
 NgramClipsIncognito|Inkognito
@@ -587,33 +567,15 @@ NgramUnwrapTon|TON-Wallet
 NgramUnwrapPassword|Passwort: %1$s
 NgramUnwrapOpenNetwork|Netzwerk ohne Passwort
 NgramUnwrapCopied|Passwort kopiert
-NgramInterpreter|Sprachübersetzer
-FtInterpreterInfo|Sprich in einer Sprache, und das Handy zeigt und sagt es in einer anderen. Kann auch Untertitel von Videos übersetzen.
-NgramInterpreterHint|Tippe auf ein Mikrofon und sprich.\nDeine Worte erscheinen hier in der anderen Sprache.
-NgramInterpreterSwap|Sprachen tauschen
-NgramInterpreterSpeak|Sprechen: %1$s
-NgramInterpreterCopy|Übersetzung kopieren
-NgramInterpreterCopySaid|Gesagtes kopieren
-NgramInterpreterDeaf|Dieses Handy kann diese Sprache nicht erkennen: %1$s
-NgramInterpreterFailed|Die Sprache wurde nicht erkannt
+NgramInterpreter|Videos, Clips und Anrufe übersetzen
+FtInterpreterInfo|Untertitel in deiner Sprache in Videos, Storys und Clips; in Anrufen die Worte des Gegenübers, auf dem Handy übersetzt.
+NgramCallsAbout|Was im Anruf gesagt wird, erscheint als Text in der gewählten Sprache. Erkannt und übersetzt wird auf diesem Handy: Nichts wird gesendet oder gespeichert. Die Sprachmodelle werden einmal geladen, etwa 30 MB je Sprache.
+NgramCallsLoading|Sprache wird geladen…
+NgramCallsReady|Ich höre zu…
+NgramCallsNoModel|Die Sprache konnte nicht geladen werden. Prüfe die Verbindung.
 NgramInterpreterNoTranslation|Keine Übersetzung. Prüfe die Verbindung.
-NgramInterpreterMute|Dieses Handy hat keine Stimme für diese Sprache: %1$s
-NgramInterpreterAloud|Übersetzung vorlesen
-NgramInterpreterTurns|Von selbst auf die Antwort hören
-NgramInterpreterLarge|Großer Text
-NgramInterpreterRate|Sprechtempo: %1$s
-NgramInterpreterRateTitle|Sprechtempo
-NgramInterpreterCaptions|Videountertitel: %1$s
 NgramInterpreterCaptionsOff|Wie gesprochen
-NgramInterpreterModels|Sprachen der Erkennung
-NgramInterpreterLanguage|Sprache
-NgramInterpreterClear|Leeren
-NgramInterpreterPrivacy|Wohin die Worte gehen
-NgramInterpreterPrivacyIn|Die Sprache wird auf diesem Handy erkannt.
-NgramInterpreterPrivacyOut|Für mindestens eine dieser Sprachen erkennt der Dienst des Handys die Sprache, der das Internet nutzen kann.
-NgramInterpreterPrivacyText|Der Text wird vom Dienst aus den Übersetzer-Einstellungen übersetzt und an ihn gesendet. Das Gespräch wird nicht gespeichert.
 NgramSync|Synchronisierung
-NgramSyncOld|Die Synchronisierung braucht Android 8 oder neuer.
 NgramSyncSignIn|Mit GitHub anmelden
 NgramSyncToken|GitHub verbinden
 NgramSyncTokenInfo|Erstelle ein Token mit der einzigen Berechtigung „gist“ und füge es hier ein. Es liegt verschlüsselt auf diesem Handy und wird nur an GitHub gesendet.
@@ -621,7 +583,7 @@ NgramSyncTokenWrong|GitHub hat das Token nicht angenommen
 NgramSyncInfo|Deine Themen, dein Geschmack, der Verlauf und die Ngram-Einstellungen sind dann auf allen deinen Handys gleich. Sie liegen in einem geheimen Gist deines eigenen GitHub-Kontos und werden schon auf dem Handy verschlüsselt. Ngram erhält Zugriff auf alle deine Gists: Eine engere Berechtigung hat GitHub nicht.
 NgramSyncPassword|Passwort der Synchronisierung festlegen
 NgramSyncPasswordInfo|Mindestens 8 Zeichen, auf allen Handys gleich. Niemand sonst kennt es: Vergisst du es, lässt sich die Kopie auf GitHub nicht öffnen, aber die Einstellungen auf dem Handy bleiben.
-NgramSyncNow|Jetzt synchronisieren
+NgramSyncNow|Synchronisieren
 NgramSyncItself|Automatisch synchronisieren
 NgramSyncWhat|Themen, Geschmack und Verlauf der Clips, Feed-Einstellungen, Funktionen und Aussehen von Ngram, gesperrte Wörter, Übersetzer-Einstellungen. Nachrichten, Entwürfe, KI-Schlüssel und das Telegram-Konto werden nie kopiert.
 NgramSyncShow|Meine Gists öffnen
@@ -639,7 +601,6 @@ NgramSyncFailed|Synchronisierung fehlgeschlagen. Versuche es später noch einmal
 NgramCaptions|Untertitel und Übersetzung
 NgramCaptionsTranslate|Untertitelsprache
 NgramCaptionsNone|Aus
-NgramCaptionsSilent|Keine Sprache gehört, die das Handy erkennen kann
 NgramCaptionsAbout|Die Sprache wird auf dem Handy erkannt, das Sprachmodell wird einmal geladen. Für eine Übersetzung werden die Worte an den Dienst gesendet, der in den Übersetzer-Einstellungen gewählt ist.
 FtNoticesInfo|Neues vom Autor: neue Versionen und wichtige Mitteilungen
 NgramFeatureBroken|Vorübergehend aus: Es wurde ein Fehler gefunden. Nach der Reparatur geht es von selbst wieder an
@@ -733,19 +694,13 @@ NgramStatusOn|Aktive Funktionen
 NgramStatusPhone|Handy
 NgramStatusRenewed|Aktualisiert: %1$s
 NgramStatusVersion|Version
-NgramClipsAtEndTwice|zweimal abspielen, dann das nächste
-NgramClipsPeople|Von Menschen empfohlene Kanäle
-NgramClipsPeopleInfo|Die App gleicht die Empfehlungen auf deinem Handy mit deinem Geschmack ab
+NgramClipsAtEndTwice|Zweimal abspielen, dann das nächste
 NgramClipsCollections|Sammlungen und Themen
 NgramClipsCollectionsChosen|Sammlungen
 NgramClipsNew|Neue Kanäle
 NgramClipsRecommend|Kanäle empfehlen
 NgramClipsRecommendInfo|Kanäle in der Liste: %1$d. Sie wird alle zwei Stunden aus den eingesandten Empfehlungen neu berechnet.
-NgramClipsRecommendHow|Markiere öffentliche Kanäle, die auch für andere sehenswert sind. Nichts ist vorausgewählt und nichts wird von selbst gesendet.
-NgramClipsRecommendNone|Du folgst noch keinen öffentlichen Kanälen
 NgramClipsRecommendGo|Weiter auf GitHub
-NgramClipsRecommendHold|Halte einen Kanal gedrückt, um sein Thema zu ändern.
-NgramClipsRecommendMost|Höchstens %1$d Kanäle
 NgramClipsRecommendChoose|Markiere mindestens einen Kanal
 NgramClipsRecommendSure|Es öffnet sich eine GitHub-Seite mit den gewählten Kanälen: %1$d. Absenden musst du sie selbst. **Alle sehen die Liste unter deinem GitHub-Namen.** Schließe den Eintrag später auf GitHub, um deine Stimme zurückzunehmen.
 NgramClipsAbout|Clips: %1$s
@@ -769,8 +724,8 @@ NgramClipsEnough|Genug für heute?
 NgramClipsEnoughText|Du wolltest höchstens %1$d Min. am Tag Clips ansehen.
 NgramClipsEnoughMore|Noch %1$d Min.
 NgramClipsDayLimit|Tageslimit
-NgramClipsQualityBest|die beste
-NgramClipsQualityLight|leicht, weniger Daten
+NgramClipsQualityBest|Die beste
+NgramClipsQualityLight|Leicht, weniger Daten
 NgramClipsAhead|Clips im Voraus laden
 NgramClipsKeepFeed|Feed beim selben Clip öffnen
 NgramClipsKeepFeedInfo|Wenn höchstens eine halbe Stunde vergangen ist
@@ -800,3 +755,1401 @@ NgramTokenNone|In der Zwischenablage ist kein Token. Tippe auf GitHub auf das Ko
 NgramTokenOther|Dieses Token ist für etwas anderes. Tippe hier auf „GitHub öffnen“ und erstelle ein neues.
 NgramTokenByHand|Von Hand eingeben
 NgramTokenSafe|Das Token bleibt verschlüsselt auf diesem Handy und wird nur an GitHub gesendet. Nach dem Verbinden wird es aus der Zwischenablage gelöscht. Zeig es niemandem.
+NgramBadgeOfficial|Offiziell
+NgramBadgePartner|Partner
+NgramBadgeSponsor|Sponsor
+NgramBadgeAmbassador|Botschafter
+NgramBadgeManager|Manager
+NgramBadgeEditor|Redakteur
+NgramBadgeWriter|Schriftsteller
+NgramBadgeArtist|Künstler
+NgramBadgePhotographer|Fotograf
+NgramBadgeVideo|Videomacher
+NgramBadgeStreamer|Streamer
+NgramBadgePodcaster|Podcaster
+NgramBadgeGamer|Gamer
+NgramBadgeStudent|Student
+NgramBadgeTeacher|Lehrer
+NgramBadgeAlchemist|Alchemist
+NgramBadgeEngineer|Ingenieur
+NgramBadgeSecurity|Sicherheitsexperte
+NgramBadgeAnalyst|Analyst
+NgramBadgeFoodie|Feinschmecker
+NgramBadgeTraveller|Reisender
+NgramBadgeAthlete|Sportler
+NgramBadgeDriver|Fahrer
+NgramBadgeStickers|Sticker-Autor
+NgramBadgeThemes|Theme-Autor
+NgramBadgeBots|Bot-Entwickler
+NgramBadgeChannel|Kanalautor
+NgramBadgeAdministrator|Administrator
+NgramBadgeFirst|Einer der Ersten
+NgramBadgeMorning|Frühaufsteher
+NgramBadgeNight|Nachteule
+NgramBadgeFast|Blitzschnell
+NgramBadgeWinner|Gewinner
+NgramBadgeStar|Star
+NgramBadgeHero|Held
+NgramBadgeIdea|Ideengeber
+NgramBadgeGenerous|Großzügig
+NgramBadgeBirthday|Geburtstagskind
+NgramBadgeCommentator|Kommentator
+NgramBadgeInviter|Bringt Freunde mit
+NgramBadgeCollector|Sammler
+NgramBadgeExplorer|Entdecker
+NgramBadgeCat|Kätzchen
+NgramBadgeGhost|Gespenst
+NgramBadgeActor|Schauspieler
+NgramBadgeAgent|Geheimagent
+NgramBadgeGuitarist|Gitarrist
+NgramBadgeWizard|Zauberer
+NgramBadgeHoliday|Im Urlaub
+NgramBadgeSleepy|Schlafmütze
+NgramBadgeBomb|Bombe
+NgramBadgeTuner|Feinabstimmer
+NgramBadgeCleaner|Ordnungsfan
+NgramBadgeVoice|Stimme
+NgramBadgeListener|Musikfan
+NgramBadgeReader|Leser
+NgramBadgeEye|Adlerauge
+NgramBadgeFavourite|Liebling
+NgramBadgeWelcomer|Begrüßer
+NgramBadgeApproved|Empfohlen
+NgramBadgeTrusted|Vertrauenswürdig
+NgramBadgeSeller|Händler
+NgramBadgeBusiness|Unternehmer
+NgramBadgeKeeper|Schlüsselhüter
+NgramBadgeTelegrammer|Telegrammer
+NgramBadgeAndroid|Android-Fan
+NgramBadgeParty|Stimmungskanone
+NgramBadgeUnique|Einzigartig
+NgramBadgeForever|Für immer dabei
+NgramBadgeSharp|Volltreffer
+NgramBadgeClimber|Gipfelstürmer
+NgramBadgeSupport|Support
+NgramBadgeActivist|Aktivist
+NgramBadgeSilent|Schweiger
+NgramBadgeLocal|Einer von uns
+NgramBadgePoet|Dichter
+NgramBadgeTrend|Im Trend
+NgramBadgeMeme|Meme-Meister
+NgramBadgeSound|Toningenieur
+NgramBadgeVoter|Abstimmer
+NgramBadgeCorrespondent|Korrespondent
+NgramBadgeOrganizer|Organisator
+NgramBadgeCourier|Liefert immer
+NgramBadgePuzzle|Auf der Welle
+NgramBadgeMemory|Vergisst nichts
+FtConvert|Einheiten und Währungen
+FtConvertInfo|Preis, Entfernung, Temperatur oder Zeit in einer Nachricht gedrückt halten, um sie in gewohnten Einheiten zu sehen
+FtSkipSilence|Stille überspringen
+FtSkipSilenceInfo|Lange Pausen in Sprachnachrichten werden übersprungen
+FtUndoSend|Senden rückgängig machen
+FtUndoSendInfo|Eine Nachricht wartet ein paar Sekunden vor dem Senden und kann zurückgeholt werden
+FtReplyChain|Antwortkette
+FtReplyChainInfo|Alle Nachrichten, die einander beantworten, auf einem Bildschirm
+FtTextPinch|Textgröße mit zwei Fingern
+FtTextPinchInfo|Zwei Finger im Chat spreizen oder zusammenziehen, um die Textgröße zu ändern
+FtPinnedCommands|Angeheftete Befehle
+FtPinnedCommandsInfo|Die Bot-Befehle, die du brauchst, bleiben über dem Eingabefeld
+FtReading|Lesefortschritt
+FtReadingInfo|Wie viele Beiträge eines Kanals übrig sind und wie lange das Lesen dauert
+FtFonts|Schriften
+FtFontsInfo|Kostenlose Schriften für die ganze App und eine eigene Schrift aus einer Datei
+FtLooks|Profilgestaltung
+FtLooksInfo|Hintergründe, Rahmen, Titel und anderes, was Ngram-Nutzer in den Profilen der anderen sehen
+FtWordEffects|Effekte für Wörter
+FtWordEffectsInfo|Glückwünsche und liebe Worte starten eine Animation im Chat
+FtTextStyles|Buchstaben in anderem Stil
+FtTextStylesInfo|Text beim Schreiben markieren, um ihn in fette, geschwungene, eingekreiste und andere Buchstaben zu verwandeln, die alle sehen
+FtRaffle|Verlosung
+FtRaffleInfo|Wählt zufällige Gewinner unter denen, die Kommentare oder Nachrichten geschrieben haben
+NgramAboutMinutes|etwa %1$d Min.
+NgramAllRead|Alles gelesen
+NgramChainTitle|Antworten: %1$d
+NgramCommandFirst|An den Anfang
+NgramCommandInsert|Ins Feld einfügen
+NgramCommandMany|Höchstens %1$d Befehle können angeheftet werden
+NgramCommandPin|Befehl anheften
+NgramCommandUnpin|Befehl lösen
+NgramDayBefore|am Vortag
+NgramNextDay|am nächsten Tag
+NgramLessMinute|weniger als eine Minute
+NgramReadMinutes|%1$d Min. Lesezeit
+NgramTextUsual|Normale Größe
+NgramUndoSendTitle|Zeit zum Rückgängigmachen
+NgramUndoSendWait|Wird gesendet…
+NgramUnreadPosts|Übrige Beiträge: %1$d
+NgramYourTime|%1$s deiner Zeit
+NgramFontsAll|Alle
+NgramFontsAnswer|Gut, und dir? Bis 7:30 Uhr!
+NgramFontsAnyLetters|Beliebige Schrift
+NgramFontsBroken|Diese Datei ist keine verwendbare Schrift
+NgramFontsByName|Nach Name
+NgramFontsChosen|Schrift: %1$s
+NgramFontsCyrillic|Mit Kyrillisch
+NgramFontsDisplay|Für Überschriften
+NgramFontsFile|Aus Datei
+NgramFontsFrom|Die Schrift stammt von Google Fonts, einer kostenlosen Sammlung mit offenen Lizenzen. Google sieht die Anfrage nach der Schrift, aber nicht, wer du in Telegram bist.
+NgramFontsHand|Handschrift
+NgramFontsLike|Zu Favoriten
+NgramFontsLiked|Zu Favoriten hinzugefügt
+NgramFontsMine|Favoriten
+NgramFontsMono|Festbreite
+NgramFontsNoCyrillic|ohne Kyrillisch
+NgramFontsNoCyrillicInfo|Diese Schrift hat keine kyrillischen Buchstaben: Sie sehen aus wie sonst.
+NgramFontsNone|Nichts gefunden
+NgramFontsOffline|Die Schrift konnte nicht geladen werden. Prüfe die Verbindung.
+NgramFontsOwn|Eigene Schrift
+NgramFontsOwnInfo|Die Datei bleibt auf diesem Telefon und wird nirgendwohin gesendet.
+NgramFontsRandom|Zufällig
+NgramFontsReset|Normale Schrift
+NgramFontsSample|Hallo! Wie geht’s?
+NgramFontsSans|Serifenlos
+NgramFontsSerif|Mit Serifen
+NgramFontsUnlike|Aus Favoriten entfernen
+NgramFontsUnliked|Aus Favoriten entfernt
+NgramFontsUse|Schrift verwenden
+NgramFontsUsual|Die normale Schrift ist zurück
+NgramToneGold|Gold
+NgramToneSunset|Sonnenuntergang
+NgramToneEmerald|Smaragd
+NgramToneSky|Himmel
+NgramToneOcean|Ozean
+NgramToneTeal|Türkis
+NgramToneRuby|Rubin
+NgramTonePurple|Purpur
+NgramTonePink|Rosa
+NgramToneNight|Nacht
+NgramToneSteel|Stahl
+NgramToneIce|Eis
+NgramToneSilver|Silber
+NgramToneBronze|Bronze
+NgramTonePlatinum|Platin
+NgramToneRainbow|Regenbogen
+NgramToneFire|Feuer
+NgramToneNeon|Neon
+NgramToneForest|Wald
+NgramToneCandy|Bonbon
+NgramLookPhoto|Hintergrundfoto
+NgramLookBackdrop|Hintergrundfarben
+NgramLookPattern|Emoji-Muster
+NgramLookFrame|Rahmen um das Foto
+NgramLookDecor|Schmuck am Foto
+NgramLookName|Farbe des Namens
+NgramLookSign|Zeichen neben dem Namen
+NgramLookTitle|Titel
+NgramLookStatus|Status
+NgramLookQuote|Zitat
+NgramLookLinks|Meine Links
+NgramLookTags|Interessen
+NgramLookAsk|Frage an Besucher
+NgramLookDay|Tageszähler
+NgramLookZone|Meine Ortszeit
+NgramLookGreeting|Begrüßung
+NgramLookEffect|Animation im Profil
+NgramLookChat|Animation im Chat
+NgramLookRow|Farbe in der Chatliste
+NgramLookCard|Farbe der Profilkarte
+NgramLookTurning|Drehendes Foto
+NgramLookGuests|Gästebuch
+NgramLookLevel|Level
+NgramLookPoints|Punkte
+NgramLookThanks|Danksagungen
+NgramLookNumber|Mitgliedsnummer
+NgramLookChecked|Von Ngram geprüft
+NgramLookLetter|Brief vom Autor
+NgramLookEarly|Früher Zugang
+NgramFrameRing|Ring
+NgramFrameDouble|Doppelring
+NgramFrameDots|Punkte
+NgramFrameDashes|Striche
+NgramFrameGlow|Leuchten
+NgramDecorCrown|Krone
+NgramDecorSanta|Weihnachtsmütze
+NgramDecorHorns|Hörner
+NgramDecorEars|Katzenohren
+NgramDecorHalo|Heiligenschein
+NgramDecorFlower|Blume
+NgramDecorStar|Stern
+NgramDecorBow|Schleife
+NgramDecorHeart|Herz
+NgramDecorBolt|Blitz
+NgramDecorLeaf|Blatt
+NgramDecorLetter|Buchstabe N
+NgramEffectConfetti|Konfetti
+NgramEffectSnow|Schnee
+NgramEffectHearts|Herzen
+NgramEffectStars|Sterne
+NgramEffectPetals|Blütenblätter
+NgramEffectLeaves|Blätter
+NgramEffectBubbles|Blasen
+NgramEffectSparks|Funken
+NgramEffectLetters|Buchstaben N
+NgramEffectRain|Regen
+NgramOnlyGiven|Der Autor von Ngram schaltet diese Funktion einzeln frei
+NgramCaptionsListening|Video wird angehört…
+NgramCaptionsNotHere|Für dieses Video sind keine Untertitel möglich
+NgramCaptionsFile|Aus einer Untertiteldatei
+NgramLook|Mein Aussehen in Ngram
+NgramLookOn|An
+NgramLookDaysLeft|%1$s: noch %2$d Tage
+NgramLookDayToday|%1$s: heute!
+NgramLookDaysPast|%1$s: Tag %2$d
+NgramLookNone|Keine
+NgramLookDayAsk|Gib dem Tag einen Namen und wähle dann das Datum. Davor werden die übrigen Tage gezählt, danach die vergangenen.
+NgramLookDayName|Urlaub, Geburtstag, Hochzeit…
+NgramLookLinksAsk|Bis zu vier Links, jeder in einer eigenen Zeile
+NgramLookAskAsk|Die Frage in der ersten Zeile, die Antworten in den nächsten
+NgramLookCheckedBy|Vom Autor von Ngram geprüft
+NgramLookLevelIs|Level %1$s
+NgramLookPointsIs|Punkte: %1$s
+NgramLookThanksIs|Danksagungen: %1$s
+NgramLookZoneIs|Hier ist es jetzt %1$s
+NgramLookSee|Mein Profil ansehen
+NgramLookShow|Allen zeigen
+NgramLookHide|Nicht mehr zeigen
+NgramLookHideSure|Deine Gestaltung wird aus der Ngram-Gruppe gelöscht, und niemand außer dir sieht sie.
+NgramLookInfo|Änderungen siehst nur du, bis du „Allen zeigen“ drückst. Dann gehen sie als Nachricht von dir in die offene Ngram-Gruppe, und jeder kann sie sehen.
+NgramLookNoClub|Es gibt noch keine Ngram-Gruppe, daher siehst nur du deine Gestaltung.
+NgramLookLocked|Was ein Schloss hat, vergibt der Autor von Ngram.
+NgramLookPhotoOther|Foto auswählen
+NgramLookPhotoWrong|Dieses Foto konnte nicht verwendet werden
+NgramLookBackground|Hintergrund
+NgramLookWords|Texte
+NgramLookMoves|Animation und Farben
+NgramClubThank|Danke sagen
+NgramClubGuestWrite|Ins Gästebuch schreiben
+NgramClubGuestHide|Eintrag ausblenden
+NgramClubPublic|Das wird unter deinem Namen in die offene Ngram-Gruppe geschrieben. Jeder kann es lesen.
+NgramClubWords|Dein Text
+NgramClubSure|Du trittst der offenen Ngram-Gruppe bei, und was du tust, wird dort unter deinem Namen geschrieben. Jeder kann es sehen. Du kannst deine Nachrichten jederzeit löschen.
+NgramClubDone|Fertig
+NgramClubAlready|Das hast du schon getan
+NgramClubRefused|Telegram hat diese Nachricht nicht durchgelassen. Versuche es später.
+NgramClubInfo|Eine offene Gruppe, in der Ngram-Nutzer ihre Gestaltung zeigen, einander danken und Ideen vorschlagen.
+NgramClubPeople|Personen
+NgramClubPeopleInfo|Alle, die ihre Gestaltung öffentlich gezeigt haben.
+NgramClubIdeas|Ideen
+NgramClubIdeasInfo|Was sich Nutzer für Ngram wünschen. Stimme für das, was dir gefällt.
+NgramClubBest|Am meisten bedankt
+NgramClubBestInfo|Personen, denen am häufigsten gedankt wurde.
+NgramClubReport|Problem melden
+NgramClubReportInfo|Schreibe, was passiert ist und was du davor getan hast. App-Version und Telefonmodell werden ergänzt. Das wird unter deinem Namen in die offene Gruppe geschrieben.
+NgramClubOpen|Gruppe öffnen
+NgramClubIdeaAdd|Idee vorschlagen
+NgramClubEmpty|Hier ist noch nichts
+NgramClubIdeaBy|%1$s · Stimmen: %2$d
+NgramClubVote|Dafür stimmen
+NgramClubUnvote|Stimme zurücknehmen
+NgramRaffleInfo|Das Telefon wählt die Gewinner zufällig. Jede Person zählt einmal, egal wie viel sie geschrieben hat.
+NgramRaffleCount|Anzahl der Gewinner
+NgramRaffleWord|Nur wer dieses Wort geschrieben hat
+NgramRaffleNobody|Es gibt niemanden zur Auswahl
+NgramRaffleAmong|Gewinner unter %1$d Personen
+NgramRafflePut|Ins Eingabefeld einfügen
+NgramGiftTitle|Du hast etwas Neues bekommen
+NgramGiftText|Der Autor von Ngram hat dir gegeben:
+NgramGiftThanks|Super!
+NgramLinkChannel|Nachrichtenkanal
+NgramLinkChat|Diskussion
+NgramLinkBot|Bot
+NgramLinkCode|Quellcode
+NgramLinkVersions|Alle Versionen
+NgramLinkIdeas|Ideen und Probleme
+NgramLinkSite|Website
+NgramLinkAsk|Ist dieser Link von uns?
+NgramLinkAskInfo|Füge einen Link ein, der dir im Namen von Ngram geschickt wurde.
+NgramLinkOurs|Ja, das ist ein offizieller Link
+NgramLinkNotOurs|Nein, dieser Link steht nicht auf der offiziellen Liste. Gib dort keine Codes oder Passwörter ein.
+NgramLinksInfo|Halte einen Link gedrückt, um ihn zu kopieren oder zu teilen. Ngram fragt in Nachrichten nie nach einem Anmeldecode oder Passwort.
+NgramRecommendChannel|Für Clips empfehlen
+NgramRecommendPrivate|Nur ein öffentlicher Kanal kann empfohlen werden
+NgramRecommendSend|Senden
+NgramRecommendAdd|Zu meiner Liste
+NgramRecommendAdded|Zu deiner Liste hinzugefügt
+NgramRecommendList|Öffnen
+NgramRecommendPick|Wähle bis zu %1$d Themen. Das erste ist das Hauptthema.
+NgramRecommendLooking|Letzte Beiträge werden gelesen…
+NgramRecommendUnsure|Aus den Beiträgen geht das Thema nicht hervor, wähle selbst
+NgramRecommendSure|Laut den Beiträgen: %1$s
+NgramRecommendByName|Kanal per Link hinzufügen
+NgramRecommendNameHint|@name oder t.me/name
+NgramRecommendNotFound|Einen solchen öffentlichen Kanal gibt es nicht
+NgramRecommendInfo|Du musst einem Kanal nicht folgen, um ihn zu empfehlen. Der Knopf ist auch im Menü eines Beitrags im Feed, eines Clips und eines Kanalprofils.
+NgramRecommendMine|Meine Empfehlungen
+NgramRecommendSent|gesendet
+NgramRecommendBad|nicht empfohlen
+NgramRecommendMet|Gefielen dir in den Clips
+NgramRecommendFollowed|Kanäle, denen du folgst
+NgramRecommendTopics|Themen ändern
+NgramRecommendMarkBad|Davon abraten
+NgramRecommendMarkGood|Empfehlen
+NgramRecommendRemove|Aus der Liste entfernen
+NgramFilters|Filter und Reihenfolge
+NgramFiltersOrder|Reihenfolge
+NgramFiltersOrderPublic|Für dich
+NgramFiltersOrderOwn|Meine Kanäle
+NgramFiltersOrderInfo|„Nach Zeit“ geht streng von neu nach alt. „Reihum“ nimmt je einen Beitrag aus jedem Kanal, damit keiner verloren geht.
+NgramFiltersByInterest|Nach Interesse
+NgramFiltersByTime|Nach Zeit
+NgramFiltersByViews|Nach Aufrufen
+NgramFiltersInTurn|Reihum
+NgramFiltersPosts|Beiträge
+NgramFiltersTags|Mit Hashtags
+NgramFiltersTagsShow|Zeigen
+NgramFiltersTagsFew|Weniger davon
+NgramFiltersTagsLast|Zuletzt
+NgramFiltersTagsHide|Nie
+NgramFiltersTagsInfo|Kanäle, denen du folgst, werden auch mit Hashtags gezeigt.
+NgramFiltersReposts|Ohne weitergeleitete
+NgramFiltersRepostsInfo|Nur was der Kanal selbst veröffentlicht hat
+NgramFiltersCalls|Ohne Aufrufe
+NgramFiltersCallsInfo|Beiträge ausblenden, die zum Abonnieren, Beitreten oder Anklicken auffordern
+NgramFiltersChannels|Kanäle
+NgramFiltersMost|Nicht größer als
+NgramFiltersAtMost|Bis %1$s
+NgramFiltersReset|Filter zurücksetzen
+NgramTopicCode|Programmieren
+NgramTopicSpace|Weltraum
+NgramTopicFootball|Fußball
+NgramTopicFitness|Fitness
+NgramTopicPhoto|Fotografie
+NgramTopicArchitecture|Architektur und Wohnen
+NgramTopicBeauty|Schönheit
+NgramTopicGarden|Garten
+NgramTopicMoto|Motorräder
+NgramTopicTransport|Züge, Flugzeuge, Schiffe
+NgramTopicWeather|Wetter
+NgramTopicLaw|Recht
+NgramTopicJobs|Arbeit und Karriere
+NgramTopicShopping|Einkaufen
+NgramTopicLanguages|Sprachen
+NgramTopicTheatre|Theater und Bühne
+NgramTopicCartoons|Zeichentrick
+NgramTopicCalm|Ruhig und entspannend
+NgramTopicFishing|Angeln und Jagd
+NgramTopicExtreme|Extrem
+NgramTopicMarketing|Marketing
+NgramTopicMystery|Rätselhaftes
+NgramTopicCrafts|Handarbeit
+NgramTopicTalks|Podcasts und Interviews
+NgramTopicOther|Sonstiges
+NgramClipsByTagsInfo|Aus: Beiträge mit Hashtags werden nur gezeigt, wenn nichts anderes übrig ist. Das lässt sich in den Filtern ändern.
+NgramClipsRecommendHow|Empfiehl allen Ngram-Nutzern öffentliche Kanäle und gib an, worum es dort geht. Nichts wird von selbst gesendet.
+FtGuard|Warnungen und Meldungen
+FtGuardInfo|Zeigt, wovor der Autor von Ngram warnt, und lässt dich Personen, Bots, Kanäle und Gruppen melden und auf diesem Handy ausblenden
+NgramGuardMenu|Sperre in Ngram
+NgramGuardWarning|Ngram warnt dich
+NgramGuardBlocked|In Ngram blockiert
+NgramGuardFrom|Das ist die Meinung des Autors von Ngram, nicht von Telegram. Die Entscheidung liegt bei dir.
+NgramGuardLeave|Zurück
+NgramGuardOpen|Trotzdem öffnen
+NgramGuardClear|Verstanden
+NgramGuardMistake|Das ist ein Irrtum
+NgramGuardWhy|Was die Warnung sagt
+NgramGuardReport|Dem Autor von Ngram melden
+NgramGuardTelegram|Telegram melden
+NgramGuardTelegramShort|Melden
+NgramGuardAway|Auf diesem Handy blockieren
+NgramGuardAwaySure|Kein Ton, keine Beiträge in den Feeds, und Nachrichten in Gruppen werden verdeckt. Das gilt nur in Ngram auf diesem Handy, Telegram erfährt nichts davon: Schreiben kann man dir weiterhin.
+NgramGuardAwayDone|Auf diesem Handy blockiert
+NgramGuardBack|Auf diesem Handy freigeben
+NgramGuardBackDone|Freigegeben
+NgramGuardHidden|Ausgeblendet: Du hast den Absender blockiert
+NgramGuardReportInfo|Nur der Autor von Ngram kann die Meldung lesen. Sie geht durch die offene Gruppe von Ngram: Andere sehen, dass du eine geschickt hast, aber nicht, über wen und was darin steht.
+NgramGuardReportWords|Was ist passiert
+NgramGuardSent|Meldung gesendet
+NgramGuardSentMore|Du kannst es auch Telegram melden
+NgramGuardAlready|Das hast du heute schon gemeldet
+NgramGuardTooMany|Zu viele Meldungen an einem Tag. Versuche es morgen wieder.
+NgramGuardScam|Betrug
+NgramGuardSpam|Spam
+NgramGuardFake|Gibt sich als jemand anderes aus
+NgramGuardVirus|Viren und gefährliche Dateien
+NgramGuardAbuse|Beleidigungen und Drohungen
+NgramGuardAdult|Inhalte für Erwachsene
+NgramGuardFraud|Nimmt Geld und liefert nichts
+NgramGuardPrivacy|Veröffentlicht persönliche Daten
+NgramGuardLies|Falschmeldungen
+NgramGuardStolen|Kopiert fremde Werke
+NgramGuardOther|Etwas anderes
+NgramGuardBadgeScam|BETRUG
+NgramGuardBadgeSpam|SPAM
+NgramGuardBadgeFake|FAKE
+NgramGuardBadgeVirus|VIRUS
+NgramGuardBadgeAbuse|DROHUNGEN
+NgramGuardBadgeAdult|18+
+NgramGuardBadgeFraud|ABZOCKE
+NgramGuardBadgePrivacy|DATENLECK
+NgramGuardBadgeLies|FALSCH
+NgramGuardBadgeStolen|KOPIE
+NgramGuardBadgeOther|WARNUNG
+NgramBadgeDefender|Beschützer der Community
+NgramBadgeScamHunter|Betrugsjäger
+NgramBadgeWatchful|Wachsam
+NgramBadgeHonest|Für Ehrlichkeit
+NgramStoryTeam|Arbeitet an Ngram.
+NgramStoryTests|Hilft, Ngram besser zu machen: findet Fehler und bringt Ideen ein.
+NgramStoryHelps|Hilft dem Projekt und den Menschen darin.
+NgramStoryGuards|Bemerkt Betrüger und hilft, andere zu schützen.
+NgramStoryTrust|Der Autor von Ngram kennt dieses Konto und vertraut ihm.
+NgramStoryEarly|Von Anfang an bei Ngram dabei.
+NgramStoryMakes|Erschafft Eigenes und teilt es.
+NgramStorySkill|Kennt sich damit gut aus und liebt es.
+NgramStoryWins|Fällt in der Community von Ngram positiv auf.
+NgramStoryMood|Für Charakter und gute Laune vergeben.
+NgramStoryOwn|Vom Autor von Ngram vergeben.
+NgramCaptionsSpoken|Welche Sprache wird gesprochen?
+NgramCaptionsSpokenAbout|Die Sprache ließ sich nicht heraushören: Es läuft Musik oder es wird wenig gesprochen. Wähle sie aus, dann erscheinen die Untertitel.
+NgramCaptionsSpokenPick|Gesprochene Sprache…
+NgramCaptionsLater|Der Ton ist noch nicht geladen. Versuche es in ein paar Sekunden noch einmal.
+NgramSyncTelegram|Über Telegram einschalten
+NgramSyncTelegramInfo|Ein Tippen, keine Anmeldung. Die Kopie liegt in einem privaten Kanal deines eigenen Kontos, den nur du siehst. Schalte es auf einem anderen Handy mit diesem Konto genauso ein, dann finden sie sich.
+NgramSyncGithub|Anderer Weg: GitHub
+NgramSyncLock|Kopie mit Passwort verschließen
+NgramSyncLockInfo|Es geht auch ohne: Dann ist die Kopie so geschützt wie jeder deiner privaten Kanäle. Mit Passwort können nur deine Handys sie öffnen; vergisst du es, lässt sie sich nicht mehr öffnen.
+NgramSyncShowChannel|Kanal mit der Kopie öffnen
+NgramSyncWipeChannel|Kopie löschen
+NgramSyncWipeChannelInfo|Der private Kanal mit der Kopie wird samt Inhalt endgültig gelöscht. Die Einstellungen auf diesem Handy bleiben.
+NgramSyncOff|Auf diesem Handy ausschalten
+NgramSyncOffInfo|Die Kopie bleibt in deinem Kanal, deine anderen Handys nutzen sie weiter.
+NgramSyncLocked|Mindestens 8 Zeichen, auf allen Handys gleich. Ist die Kopie schon verschlossen, gib das Passwort vom anderen Handy ein.
+NgramSyncTelegramAgain|Das Konto mit der Kopie ist nicht mehr auf diesem Handy. Schalte die Synchronisierung neu ein.
+NgramSyncOther|Der Kanal gehört einem anderen Konto auf diesem Handy. Wechsle zuerst dorthin.
+NgramSyncChannelAbout|Private Kopie deiner Ngram-Einstellungen. Nur du siehst sie. Bitte hier nichts schreiben und keine Nachrichten löschen.
+NgramClipsAdviceSure|Kanäle zum Senden: %1$d. Nur der Autor von Ngram kann den Brief öffnen; die Gruppe sieht, dass etwas gesendet wurde, aber nicht was.
+NgramClipsAdviceDone|Gesendet. Angenommene Kanäle erscheinen bei allen im Feed.
+NgramClipsAdviceFailed|Senden nicht möglich. Versuche es später noch einmal.
+NgramClipsDepth|Thema des Beitrags
+NgramClipsDepthWords|Am Text
+NgramClipsDepthPictures|Text und Bild
+NgramClipsDepthSound|Text, Bild und Ton (lädt bis zu 35 MB)
+NgramClipsTogether|Gemeinsam empfehlen
+NgramClipsTogetherInfo|Sendet einmal am Tag verschlüsselt, welche öffentlichen Kanäle du angesehen und übersprungen hast
+NgramClipsTogetherSure|Der Feed wird besser, wenn er aus dem entsteht, was viele ansehen. **Einmal am Tag** sendet Ngram von selbst, welche **öffentlichen** Kanäle du angesehen oder übersprungen und welche Beiträge du zu Ende gesehen hast. Keine Chats, keine privaten Kanäle, nichts aus dem Inkognito-Modus.\n\nNur der Autor von Ngram kann es öffnen, und veröffentlicht wird nur, was **drei oder mehr Personen** gemeinsam haben, ohne Namen. Dafür trittst du der offenen Ngram-Gruppe bei: Ihre Mitglieder sehen, dass du dort bist und dass etwas Verschlüsseltes gesendet wurde.\n\nIn den Einstellungen der Clips lässt es sich ausschalten.
+NgramClipsTogetherYes|Mitmachen
+NgramClipsTogetherNo|Nein, danke
+NgramTopicWrong|Falsches Thema
+NgramTopicSet|Thema angeben
+NgramTopicPick|Worum geht es in diesem Video?
+NgramTopicVideo|Für dieses Video ändern
+NgramTopicChannel|Für den ganzen Kanal ändern
+NgramTopicDone|Thema geändert
+NgramTopicSent|Bei dir ist das Thema geändert. Sobald es bestätigt ist, ändert es sich für alle.
+NgramAdminBadges|Abzeichen
+NgramAdminForever|Für immer
+NgramAdminOpen|Profil öffnen
+NgramAdminUntil|bis %1$s
+NgramGiveMedals|Medaillen
+NgramGiveFeatures|App-Funktionen
+NgramOfferChannel|Neuer Kanal
+NgramOfferTopics|Thema eines Kanals
+NgramOfferVideo|Thema eines Videos
+NgramOfferBad|Kanal ausschließen
+NgramExtras|Extras
+NgramExtrasOpen|Einstellungen der Extras
+NgramExtrasNone|Alle Extras sind aus. Schalte sie in der Funktionsliste ein.
+FtRecentEmoji|Zuletzt benutzte Emoji zuerst
+FtRecentEmojiInfo|Die letzten Emoji stehen in der Reihenfolge der Benutzung, und es sind mehr.
+FtStickerThumbs|Sticker in der Chatliste
+FtStickerThumbsInfo|Ein kleines Bild des Stickers neben der letzten Nachricht.
+FtGiftDates|Wann ein Geschenk frei wird
+FtGiftDatesInfo|Genaues Datum und Uhrzeit, ab wann ein Geschenk verkauft oder weitergegeben werden kann, und eine Erinnerung in „Gespeichertes“.
+FtBotLinks|Linkprüfung
+FtBotLinksInfo|Zeigt die echte Adresse eines verdächtigen Links, entfernt Tracking-Zusätze und warnt vor einem versteckten Code in Bot-Links.
+FtLoadSpeed|Downloadgeschwindigkeit
+FtLoadSpeedInfo|Prozent, Tempo und Restzeit unter einer Datei, die geladen wird.
+FtAnimationSpeed|Tempo der Animationen
+FtAnimationSpeedInfo|Macht alle Animationen der App schneller oder langsamer oder schaltet sie ab.
+FtPhoneCountry|Land einer Nummer
+FtPhoneCountryInfo|Flagge und Land nach der Telefonnummer im Profil.
+FtNoticeReaction|Reaktion aus der Mitteilung
+FtNoticeReactionInfo|Ein Knopf unter der Mitteilung setzt eine Reaktion, ohne den Chat zu öffnen.
+FtFlashColors|Farbiges Licht für runde Videos
+FtFlashColorsInfo|Das Frontlicht kann farbig leuchten und sich langsam drehen.
+FtLongRound|Lange runde Videos
+FtLongRoundInfo|Du nimmst länger als eine Minute auf, und Ngram sendet es als mehrere runde Videos nacheinander.
+FtTraces|Hinter mir aufräumen
+FtTracesInfo|Im Chatmenü: löscht deine Reaktionen, deine Nachrichten nach Art und Alter und Dienstnachrichten.
+FtStarsBook|Sterne und Rating
+FtStarsBookInfo|Wann Punkte ins Rating kommen und wofür Sterne ausgegeben wurden.
+FtBlocked|Sperrliste mit Suche
+FtBlockedInfo|Suche, Arten und Entsperren vieler auf einmal.
+FtSearchHistory|Suchverlauf in Chats
+FtSearchHistoryInfo|Ein Uhr-Knopf in der Chatsuche zeigt, wonach du früher gesucht hast.
+FtLivingStatus|Lebendiger Status
+FtLivingStatusInfo|Der Premium-Status neben deinem Namen zeigt Akku, Stunde oder Tag.
+NgramPerSecond|%1$s/s
+NgramLeftSeconds|noch %1$d s
+NgramLeftMinutes|noch %1$d Min %2$d s
+NgramLeftHours|noch %1$d Std %2$d Min
+NgramBotLink|Link zu einem Bot
+NgramBotLinkText|Der Link öffnet %1$s mit einem versteckten Code:\n\n%2$s\n\nEr kann dem Ersteller des Links verraten, dass du darüber kamst.
+NgramBotLinkClean|Ohne den Code
+NgramBotLinkFull|So wie er ist
+NgramBotLinkTrust|Für %1$s nicht mehr fragen
+NgramBotLinksAsk|Jedes Mal fragen
+NgramBotLinksClean|Immer ohne den Code öffnen
+NgramBotLinksForget|Vertraute vergessen
+NgramBotLinksInfo|Manche Bots brauchen den Code, etwa um eine Datei zu geben.
+NgramReactWith|Mit %1$s reagieren
+NgramReaction|Reaktion
+NgramReactionQuick|Die schnelle
+NgramReactionRead|Chat als gelesen markieren
+NgramGiftOne|Geschenk
+NgramGiftRemind|Erinnern
+NgramGiftCanSell|%1$s kann jetzt verkauft werden
+NgramGiftCanPass|%1$s kann jetzt weitergegeben werden
+NgramGiftReminded|Die Erinnerung kommt in „Gespeichertes“
+NgramServerWait|Telegram bittet, %1$d s zu warten
+NgramServerTooLong|Telegram bittet um %1$d Min Pause. Mach später weiter.
+NgramTracesReactions|Meine Reaktionen
+NgramTracesAll|Alle meine Nachrichten
+NgramTracesMedia|Meine Fotos und Videos
+NgramTracesFiles|Meine Dateien
+NgramTracesVoice|Meine Sprach- und Rundnachrichten
+NgramTracesService|Dienstnachrichten
+NgramServicePeople|Beigetreten und verlassen
+NgramServicePins|Angeheftete Nachrichten
+NgramServicePolls|Umfragen und Listen
+NgramServiceCalls|Anrufe
+NgramTracesDepth|Wie weit zurück
+NgramTracesWhole|Der ganze Verlauf
+NgramTracesLast|Die letzten %1$d Nachrichten
+NgramTracesOlder|Älter als
+NgramTracesAnyAge|Jedes Alter
+NgramTracesDays|%1$d T.
+NgramTracesSearching|Durchgesehen: %1$d\nGefunden: %2$d
+NgramTracesNothing|Nichts gefunden
+NgramTracesFoundReactions|Reaktionen gefunden: %1$d. Alle entfernen? Bezahlte bleiben.
+NgramTracesFoundMessages|Nachrichten gefunden: %1$d. Für alle löschen? Das lässt sich nicht rückgängig machen.
+NgramTracesRemoving|%1$d von %2$d erledigt
+NgramTracesDone|Entfernt: %1$d
+NgramTracesDonePart|Entfernt: %1$d. Von Telegram abgelehnt: %2$d
+NgramStarsRead|Zahlungen gelesen: %1$d
+NgramRatingComing|Punkte unterwegs
+NgramRatingOpen|Zeigt, an welchem Tag wie viele Punkte kommen und wofür deine Sterne ausgegeben wurden.
+NgramRatingNothing|Nichts unterwegs
+NgramRatingInfo|Telegram zählt eine Zahlung nach 21 Tagen zum Rating. Die Punktzahl ist geschätzt: Ein Geschenk bringt einen je Stern, alles andere ein Fünftel.
+NgramStarsWhole|Alle Ausgaben zählen
+NgramStarsWholeInfo|Liest den ganzen Zahlungsverlauf aus Telegram. Die Zahlen bleiben auf dem Handy.
+NgramStarsTotal|Insgesamt ausgegeben
+NgramStarsMoneyInfo|Der Geldbetrag ist nach Telegrams Kurs geschätzt.
+NgramStarsKinds|Wofür
+NgramStarsPeople|An wen
+NgramStarsResale|Geschenke von anderen
+NgramStarsReactions|Bezahlte Reaktionen
+NgramStarsMessages|Bezahlte Nachrichten
+NgramStarsSubscriptions|Abos
+NgramStarsMedia|Bezahlte Beiträge
+NgramStarsBots|Bots und Mini-Apps
+NgramBlockedBots|Bots
+NgramBlockedChats|Kanäle und Gruppen
+NgramBlockedDeleted|Gelöschte Konten
+NgramBlockedInfo|Tippen zum Auswählen, halten für das Profil.
+NgramBlockedEvery|Alle angezeigten wählen
+NgramBlockedNone|Niemanden wählen
+NgramBlockedUnblock|Entsperren: %1$d
+NgramBlockedSure|Entsperren: %1$d? Sie können dir dann wieder schreiben.
+NgramBlockedRead|Gelesen: %1$d
+NgramBlockedDone|Entsperrt: %1$d von %2$d
+NgramSearchesHere|In diesem Chat
+NgramSearchesOther|In anderen Chats
+NgramSearchesEmpty|Hier steht, wonach du in Chats suchst.
+NgramSearchesInfo|Nur auf diesem Handy. Halte eine Zeile, um sie zu löschen.
+NgramSearchesClear|Verlauf löschen
+NgramSearchesSure|Alle Suchen dieses Kontos löschen?
+NgramSearchesOne|Diese Suche löschen?
+NgramStatusBattery|Akkustand
+NgramStatusHour|Stunde
+NgramStatusDay|Tag des Monats
+NgramStatusInfo|Braucht Telegram Premium. Alle sehen es. Läuft, solange Ngram läuft; beim Ausschalten kehrt dein früherer Status zurück.
+NgramStatusPremium|Dafür brauchst du Telegram Premium
+NgramAnimationsNone|Ohne Animationen
+NgramAnimationsInfo|100% ist das normale Tempo. Auf einem schwachen Handy wirken 150–200% flotter.
+NgramSecondsShort|%1$d s
+NgramRoundInfo|Wie viele Minuten eine Aufnahme dauern kann. Sie wird in Teile bis zu einer Minute geschnitten; nach der ersten Minute wird gesendet, wenn du fertig bist.
+NgramFlashTurn|Zeit für eine volle Drehung
+NgramFlashStill|Steht still
+NgramStoryAiNoKey|Das Bild zeichnet dein eigener KI-Dienst, darum muss er zuerst verbunden sein: Öffne die KI-Einstellungen und füge einen Dienst hinzu, der Bilder bearbeiten kann, samt Schlüssel.
+NgramLinkCopy|Kopieren
+NgramLinkWhere|Herausfinden, wohin er führt
+NgramLinkLooks|Sieht aus wie %1$s, ist aber eine andere Seite: %2$s. Gib dort weder Code noch Passwort ein.
+NgramLinkName|Der Name vor dem @ soll täuschen: Der Link führt zu %1$s.
+NgramLinkMixed|In der Adresse sind Buchstaben verschiedener Alphabete gemischt. So werden bekannte Seiten gefälscht.
+NgramLinkNumbers|Zahlen statt eines Seitennamens.
+NgramLinkProgram|Der Link lädt ein Programm. Installiere nur, was du für sicher hältst.
+NgramLinkShort|Ein Kurzlink verbirgt sein Ziel.
+NgramLinkPlain|Die Verbindung ist nicht geschützt.
+NgramLinkUnknown|Die Seite hat nicht gesagt, wohin der Link führt.
+NgramLinkWarn|Wann fragen
+NgramLinkSuspicious|Verdächtige
+NgramLinkShortToo|Auch Kurzlinks
+NgramLinkEvery|Jeden Link
+NgramLinkMarks|Zusätze entfernen
+NgramLinkMarksInfo|Teile wie utm_source und fbclid, die der Seite sagen, woher du kommst
+NgramLinkInfo|Die Adresse wird auf dem Handy geprüft. Nur „Herausfinden, wohin er führt“ geht ins Netz.
+FtMentionAvatars|Bilder bei Erwähnungen
+FtMentionAvatarsInfo|Ein kleines Bild der Person oder des Kanals vor einer Erwähnung in der Nachricht.
+FtPhotoBubbles|Blasen in den Farben des Fotos
+FtPhotoBubblesInfo|Die Blase unter einem Foto oder Video nimmt seine Farben an, der Text bleibt lesbar.
+FtBlurViewer|Unscharfer Hintergrund von Fotos
+FtBlurViewerInfo|Um ein geöffnetes Foto oder Video dasselbe Bild unscharf statt Schwarz.
+FtReactionsTotal|Alle Reaktionen als eine Zahl
+FtReactionsTotalInfo|Neben der Uhrzeit einer Nachricht mit mehreren Reaktionsarten: wie viele es insgesamt sind.
+FtPlainButtons|Bot-Knöpfe ohne Farben
+FtPlainButtonsInfo|Grüne, rote und blaue Knöpfe von Bots sehen wie normale aus.
+NgramChatTools|Chat-Werkzeuge
+FtNumbers|Chatstatistik
+FtNumbersInfo|In den Chat-Werkzeugen: wer wann was schreibt, die besten Beiträge nach Reaktionen, Aufrufen und Weiterleitungen, und ein Bild mit den Zahlen.
+FtAutoRead|Automatisch lesen
+FtAutoReadInfo|In den Chat-Werkzeugen: Neue Nachrichten im gewählten Chat gelten sofort als gelesen.
+FtLeaveLater|Verlassen nach Zeit
+FtLeaveLaterInfo|In den Werkzeugen eines Kanals oder einer Gruppe: Ngram verlässt sie zur gewählten Zeit.
+FtDeleteLater|Nachricht nach Zeit löschen
+FtDeleteLaterInfo|Im Menü deiner Nachricht: Sie wird zur gewählten Zeit für alle gelöscht.
+FtSendWhenRead|Senden, wenn gelesen
+FtSendWhenReadInfo|Senden-Knopf halten: Der Text geht raus, sobald die andere Person deine letzte Nachricht gelesen hat.
+FtTidy|Chats aufräumen
+FtTidyInfo|Findet lange stille Chats, um sie zusammen zu archivieren, stummzuschalten oder zu verlassen, und kann sie selbst archivieren.
+NgramLater|Aufgeschoben
+NgramLaterDelete|Nach Zeit löschen
+NgramLaterNever|Ohne Timer
+NgramLaterLeaves|Ngram verlässt: %1$s
+NgramLaterDeletes|Wird gelöscht: %1$s
+NgramLaterReads|Geht raus, wenn deine letzte Nachricht gelesen ist
+NgramLaterEmpty|Hier steht, was du aufschiebst: Chat verlassen, Nachricht löschen, Senden nach dem Lesen.
+NgramLaterInfo|Wird erledigt, solange Ngram läuft. Was fällig wird, während es zu ist, folgt beim nächsten Start.
+NgramLaterNow|Jetzt ausführen
+NgramLaterChat|Chat öffnen
+NgramLaterCancel|Abbrechen
+NgramAutoReadStart|Automatisch als gelesen markieren
+NgramAutoReadStop|Nicht mehr automatisch lesen
+NgramAutoReadOn|Neue Nachrichten hier werden automatisch gelesen
+NgramAutoReadOff|Dieser Chat wird nicht mehr automatisch gelesen
+NgramTidyGroups|Gruppen
+NgramTidyQuiet|Still seit mehr als
+NgramTidyAuto|Automatisch archivieren
+NgramTidyAutoInfo|So lange stille Chats gehen ins Archiv; angeheftete und ungelesene bleiben.
+NgramTidyNothing|Solche Chats gibt es nicht
+NgramTidyChosen|Gewählt: %1$d
+NgramTidyUnread|ungelesen: %1$d
+NgramTidyInfo|Halte einen Chat, um ihn zu öffnen oder für immer auszulassen. Angeheftete und solche, in denen du Admin bist, fehlen hier.
+NgramTidyDo|Was mit den gewählten tun
+NgramTidySpare|Nicht mehr vorschlagen
+NgramTidyLeave|Verlassen und löschen
+NgramTidyLeaveSure|Kanäle und Gruppen verlassen und Chats mit Personen aus deiner Liste löschen: %1$d? Die andere Seite behält die Nachrichten.
+NgramNumbersHow|Wie viel zählen
+NgramNumbersInfo|Ngram liest die Nachrichten aus Telegram und zählt sie auf dem Handy. Die Texte werden weder gespeichert noch gesendet.
+NgramNumbersAll|Nachrichten
+NgramNumbersSince|Gezählt ab
+NgramNumbersPerDay|Im Schnitt pro Tag
+NgramNumbersTalk|Sprach- und Rundnachrichten
+NgramNumbersCard|Bild mit den Zahlen teilen
+NgramNumbersHours|Nach Stunden
+NgramNumbersDays|Nach Wochentagen
+NgramNumbersKinds|Was gesendet wird
+NgramNumbersPeople|Wer am meisten schreibt
+NgramNumbersBest|Die besten Beiträge
+NgramNumbersMore|Mehr zeigen
+NgramNumbersPremium|Premium-Emoji
+NgramNumbersByReactions|Nach Reaktionen
+NgramNumbersByForwards|Nach Weiterleitungen
+NgramNumbersByReplies|Nach Antworten
+NgramNumbersTexts|Texte
+NgramNumbersPhotos|Fotos
+NgramNumbersVideos|Videos
+NgramNumbersVoices|Sprachnachrichten
+NgramNumbersRounds|Runde Videos
+NgramNumbersStickers|Sticker
+NgramNumbersGifs|GIFs
+NgramNumbersFiles|Dateien
+FtReshape|In etwas anderes umwandeln
+FtReshapeInfo|Im Menü der Nachricht und des Senden-Knopfs: Video als rundes, Bild als Foto, Sticker, PNG, JPEG oder WebP.
+FtSound|Ton bearbeiten
+FtSoundInfo|Für Musik, Sprache und Videos: Teil ausschneiden, Tempo, Tonhöhe und Raum ändern, Namen und Cover setzen, dann als Sprachnachricht oder Titel senden.
+FtEvenSound|Gleichmäßige Lautstärke
+FtEvenSoundInfo|Der Player macht leise Titel und Sprachnachrichten lauter und laute leiser.
+NgramReshapeRound|Als rundes Video senden
+NgramReshapeSound|Ton entnehmen
+NgramReshapePhoto|Als Foto senden
+NgramReshapeSticker|Als Sticker senden
+NgramReshapePng|PNG-Datei
+NgramReshapeJpg|JPEG-Datei
+NgramReshapeWebp|WebP-Datei
+NgramReshapeLoad|Lade die Datei zuerst
+NgramReshapeWrong|Diese Datei ließ sich nicht umwandeln
+NgramSoundLoading|Aufnahme wird angehört…
+NgramSoundWrong|Hier ist kein Ton, den das Handy lesen kann
+NgramSoundPart|Welcher Teil
+NgramSoundTrim|Stille an den Enden abschneiden
+NgramSoundListen|Anhören
+NgramSoundStop|Stopp
+NgramSoundMood|Fertiger Klang
+NgramSoundOwn|Eigener
+NgramSoundSlowed|Verlangsamt mit Hall
+NgramSoundNightcore|Nightcore
+NgramSoundBass|Mehr Bass
+NgramSoundHall|Konzertsaal
+NgramSoundAround|Rund um den Kopf
+NgramSoundClear|Klare Stimme
+NgramSoundSpeed|Tempo
+NgramSoundPitch|Tonhöhe
+NgramSoundLow|Bass
+NgramSoundHigh|Höhen
+NgramSoundTurn|Der Ton wandert um den Kopf
+NgramSoundEven|Lautstärke angleichen
+NgramSoundNames|Angaben zum Titel
+NgramSoundPerformer|Interpret
+NgramSoundWords|Liedtext
+NgramSoundThere|Gewählt
+NgramSoundNamesInfo|Sie werden in die Datei geschrieben, also zeigen auch andere Player sie an.
+NgramSoundVoice|Als Sprachnachricht senden
+NgramSoundTrack|Als Titel senden
+NgramSoundSave|Auf dem Handy speichern
+NgramSoundWork|Fertig: %1$d%%
+FtAvatarShapes|Formen der Avatare
+FtAvatarShapesInfo|Klee, Keks, Herz, Stern, Pixel und andere Umrisse für Avatare überall.
+FtPhotoQuality|Fotoqualität
+FtPhotoQualityInfo|Wie stark Fotos vor dem Senden komprimiert werden.
+FtProfilePhotos|Meine Profilfotos
+FtProfilePhotosInfo|Alle Profilfotos im Raster: gewählte oder alle auf einmal löschen.
+FtMessageFacts|Mehr über eine Nachricht
+FtMessageFactsInfo|In den Details einer Nachricht: Aufrufe, Weiterleitungen, Umfragen, Codec, Ton, App des runden Videos und mehr.
+FtChatCard|Chat-Karte
+FtChatCardInfo|In den Chat-Werkzeugen: Gründung, Regeln, Dateien nach Art, erste Nachricht, wer wann beitrat.
+FtFloatingRound|Rundes Video über anderen Apps
+FtFloatingRoundInfo|Ein laufendes rundes Video bleibt auf dem Bildschirm, wenn du Ngram verlässt. Das Handy fragt nach Erlaubnis.
+NgramShapeUsual|Üblich
+NgramShapeSquircle|Weiches Quadrat
+NgramShapeCookie|Keks
+NgramShapeClover|Klee
+NgramShapeSun|Sonne
+NgramShapePentagon|Fünfeck
+NgramShapeHexagon|Sechseck
+NgramShapeDiamond|Raute
+NgramShapeDrop|Tropfen
+NgramShapeArch|Bogen
+NgramShapePixels|Pixel
+NgramShapeInfo|Nur du siehst es. Die erste Form folgt den Ecken aus den Darstellungseinstellungen.
+NgramQualityUsual|Wie Telegram
+NgramQualityInfo|Mehr ist klarer und größer. Als Datei gesendete Fotos bleiben unberührt.
+NgramAllow|erlauben
+NgramOverlayInfo|Ohne die Erlaubnis, über anderen Apps zu erscheinen, bleibt das runde Video in Ngram.
+NgramYes|Ja
+NgramNo|Nein
+NgramProfileNoPhotos|Dein Profil hat keine Fotos
+NgramPhotosDelete|Gewählte löschen: %1$d
+NgramPhotosInfo|Tippe auf ein Foto, um es zu wählen.
+NgramPhotosSure|Fotos endgültig aus deinem Profil löschen: %1$d?
+NgramFactViews|Aufrufe
+NgramFactForwards|Weiterleitungen
+NgramFactReactions|Reaktionen
+NgramFactReplies|Antworten
+NgramFactAuthor|Autor
+NgramFactBot|Über einen Bot
+NgramFactReply|Antwort auf die Nachricht
+NgramFactGroup|Albumnummer
+NgramFactGoes|Wird gelöscht
+NgramFactLetters|Zeichen / Wörter
+NgramFactVoters|Abgestimmt
+NgramFactPoll|Umfrage
+NgramFactPublic|offen
+NgramFactSecret|anonym
+NgramFactQuiz|Quiz
+NgramFactSeveral|mehrere Antworten
+NgramFactClosed|geschlossen
+NgramFactCloses|Endet
+NgramFactEmoji|Emoji des Stickers
+NgramFactStream|Spielt beim Laden
+NgramFactPacked|Komprimierung
+NgramCardCopy|Tippe auf eine Zeile, um sie zu kopieren.
+NgramCardFiles|Was im Chat ist
+NgramCardFirst|Die erste Nachricht
+NgramCardJoined|Wer wann beitrat
+NgramCardJoinedInfo|Bis zu tausend Mitglieder, die Telegram dir zeigt.
+NgramCardNoMembers|Telegram zeigt die Mitglieder hier nicht
+NgramCardId|ID
+NgramCardLanguage|Sprache
+NgramCardPhoto|Foto gesetzt
+NgramCardAccount|Konto seit
+NgramCardCountry|Land der Nummer
+NgramCardCommon|Gemeinsame Chats
+NgramCardCalls|Du darfst anrufen
+NgramCardVoices|Nimmt Sprachnachrichten an
+NgramCardTimer|Nachrichten werden gelöscht nach
+NgramCardKind|Art
+NgramCardCreated|Erstellt
+NgramCardEntered|Du bist beigetreten
+NgramCardCopying|Kopieren erlaubt
+NgramCardByRequest|Beitritt auf Anfrage
+NgramCardMembers|Mitglieder
+NgramCardOnline|Online
+NgramCardAdmins|Administratoren
+NgramCardLimited|Eingeschränkt
+NgramCardOld|Neue Mitglieder sehen alte Nachrichten
+NgramCardHidden|Mitglieder sichtbar
+NgramCardLinked|Verknüpfter Chat
+NgramCardUrls|Links
+FtProfileTabs|Tabs in Profilen
+FtProfileTabsInfo|Eigene Reihenfolge von Medien, Dateien, Musik, Geschenken und anderen Tabs in jedem Profil; unnötige lassen sich ausblenden.
+FtBottomBar|Untere Leiste
+FtBottomBarInfo|Eigene Reihenfolge der Tabs unten; unnötige lassen sich ausblenden.
+FtAutoLoad|Automatisches Laden hier
+FtAutoLoadInfo|In den Chat-Werkzeugen: Fotos, Videos, Dateien und Sprachnachrichten laden automatisch oder nie, nur für diesen Chat.
+FtFind|Weite Suche
+FtFindInfo|Mehrere Wörter zugleich, Person, Art und Zeitraum, in einem Chat oder überall. Findet auch Personen nach ID, Telefon oder @Name.
+FtTeams|Leute zusammenrufen
+FtTeamsInfo|Eigene Personengruppen: Ein Tipp setzt alle ihre Namen ins Feld eines Gruppenchats.
+FtSponsors|Kanäle, die ein Bot verlangt
+FtSponsorsInfo|Tritt den verlangten Kanälen zusammen bei, halte sie stumm im Archiv und verlasse alle mit einem Knopf.
+FtPhotoFx|Fotoeffekte
+FtPhotoFxInfo|Glitch, Neon, Bleistift, Comic, Kassette und 19 weitere, auf dem Handy berechnet. Im Fotomenü: Umwandeln.
+FtTrash|Fotos in den Papierkorb
+FtTrashInfo|Im Anhangfenster gewählte Fotos können in den Papierkorb des Handys, wo sie 30 Tage bleiben. Ab Android 11.
+FtTypingPill|Wer schreibt, über dem Feld
+FtTypingPillInfo|Gesichter, Namen und bewegte Punkte direkt über dem Feld.
+FtLetters|Buchstaben in Bewegung
+FtLettersInfo|Buchstaben kommen mit Bewegung ins Feld, gelöschte zerfallen in Funken.
+FtOwed|Wer auf Antwort wartet
+FtOwedInfo|Ein Ring um das Bild einer Person, die du gelesen, aber nicht beantwortet hast: In einem Tag wird er von Grün zu Rot.
+FtRepeats|Wiederholungen einklappen
+FtRepeatsInfo|Gleiche Worte einer Person in einer Gruppe binnen zehn Minuten erscheinen einmal; der Rest öffnet sich über das Nachrichtenmenü.
+NgramTabsOrder|Halten und ziehen; tippen zum Ausblenden
+NgramTabsHidden|Ausgeblendet
+NgramTabsAlways|Dieser Tab ist immer da
+NgramTabsProfileInfo|Ein Tab erscheint im Profil nur, wenn etwas darin ist.
+NgramTabsBottomInfo|News, Feed, Kontakte und Anrufe erscheinen nur, wenn sie in Telegram oder in der Darstellung eingeschaltet sind.
+NgramLoadUsual|Wie überall
+NgramLoadAlways|Immer
+NgramLoadNever|Nie
+NgramLoadInfo|Wo nichts gewählt ist, gelten die allgemeinen Einstellungen von Telegram.
+NgramLoadLimit|Größte Datei
+NgramLoadLimitInfo|Größere Dateien folgen den allgemeinen Einstellungen, auch wo „immer“ gewählt ist. Die Grenze gilt für alle Chats.
+NgramMegabytes|%1$d MB
+NgramFindEverywhere|In allen Chats
+NgramFindWordsInfo|Mehrere Suchen zugleich trennt ein senkrechter Strich. Eine Nummer mit Plus, eine ID oder ein @Name sucht auch eine Person.
+NgramFindPerson|Von wem
+NgramFindAny|Beliebig
+NgramFindSince|Seit
+NgramFindInfo|Ein zweiter Tipp auf den gewählten Tag nimmt ihn weg.
+NgramFindGo|Suchen
+NgramFindPeople|Personen und Chats
+NgramFindFound|Nachrichten gefunden: %1$d
+NgramFindMedia|Ohne Wörter
+NgramTeam|%1$s, Personen: %2$d
+NgramTeamNew|Neues Team
+NgramTeamInfo|Bis zu 20 Personen. Ihre Namen kommen ins Feld, die Nachricht sendest du selbst.
+NgramTeamName|Name des Teams
+NgramTeamSaved|Team „%1$s“ gespeichert, Personen: %2$d
+NgramTeamCall|Namen ins Feld setzen
+NgramTeamPeople|Personen ändern
+NgramSponsorsHere|Der Bot verlangt diese
+NgramSponsorsPrivate|privater Kanal
+NgramSponsorsQuiet|Stumm und ins Archiv
+NgramSponsorsJoin|Gewählten beitreten: %1$d
+NgramSponsorsInfo|Sieh die Liste erst durch: In Bot-Knöpfe kann jeder jeden Kanal setzen. Pausen verhindern, dass Telegram dich einschränkt.
+NgramSponsorsJoined|So beigetreten
+NgramSponsorsLeave|Alle verlassen
+NgramSponsorsSure|Alle für Bots betretenen Kanäle verlassen? Manche Bots funktionieren danach nicht mehr.
+NgramSponsorsLeft|Fertig, Kanäle verlassen
+NgramSponsorsDone|%1$d von %2$d beigetreten
+NgramSponsorsNone|Verlangt ein Bot Kanäle, halte seine Nachricht und wähle „Kanäle, die ein Bot verlangt“.
+NgramFxAgain|Andere Variante
+NgramFxSend|Foto senden
+NgramFxInfo|Das Foto wird auf dem Handy geändert und geht nirgendwohin, bis du es sendest.
+NgramFxNone|Original
+NgramFxGlitch|Glitch
+NgramFxMelt|Schmelzen
+NgramFxComics|Comic
+NgramFxPrint|Zeitung
+NgramFxConsole|Konsole
+NgramFxHexagons|Waben
+NgramFxCassette|Kassette
+NgramFxTube|Alter Fernseher
+NgramFxPrism|Prisma
+NgramFxHeat|Wärme
+NgramFxNight|Nachtsicht
+NgramFxPencil|Bleistift
+NgramFxCartoon|Zeichentrick
+NgramFxMetal|Metall
+NgramFxOld|Altes Foto
+NgramFxFilm|Film
+NgramFxLights|Lichter
+NgramFxWater|Wasser
+NgramFxLens|Linse
+NgramFxMirror|Spiegel
+NgramTrash|In den Papierkorb des Handys
+NgramTypingMany|%1$d Personen schreiben
+NgramTypingText|schreibt
+NgramTypingVoice|nimmt eine Sprachnachricht auf
+NgramTypingRound|nimmt ein rundes Video auf
+NgramTypingPhoto|sendet ein Foto
+NgramTypingVideo|sendet ein Video
+NgramTypingFile|sendet eine Datei
+NgramTypingSticker|wählt einen Sticker
+NgramTypingGame|spielt
+NgramLettersWay|Wie Buchstaben erscheinen
+NgramLettersFade|Einblenden
+NgramLettersRise|Von unten
+NgramLettersFall|Von oben
+NgramLettersWave|Welle
+NgramLettersSparks|Funken von gelöschten Buchstaben
+NgramLettersWeak|Auch auf schwachem Handy
+NgramOwedAfter|Ring erscheint nach
+NgramOwedInfo|Nur private Chats. In den Chat-Werkzeugen kannst du sagen, dass keine Antwort nötig ist.
+NgramOwedForgive|Keine Antwort nötig
+NgramRepeat|Noch einmal dasselbe
+NgramRepeatShow|Wiederholung zeigen
+NgramGuardQuiet|Nur ohne Ton
+NgramGuardLoud|Ton wieder an
+NgramGuardQuietDone|Diese Person meldet sich in keinem Chat mehr mit Ton
+NgramGuardLoudDone|Ton ist wieder an
+FtDocuments|Dokumente in der App
+FtDocumentsInfo|Word, Excel, PowerPoint, LibreOffice, EPUB, FB2, RTF, HTML, gespeicherte E-Mails, CSV und Archivlisten öffnen sich als Artikel, ohne andere Apps.
+FtMosaic|Foto als Mosaik aus Stories
+FtMosaicInfo|Ein Foto wird in Stories geschnitten, die im Profil wieder das ganze Bild ergeben. Im Fotomenü: Umwandeln.
+FtMiniAppFacts|Über diese Mini-App
+FtMiniAppFactsInfo|Im Menü einer Mini-App: auf wessen Seite sie läuft, und ein Knopf, der ihre Daten auf diesem Handy löscht.
+FtSimilarGifts|Gleiche Geschenke im Verkauf
+FtSimilarGiftsInfo|Vom Menü eines Sammelgeschenks zur Liste gleicher Geschenke, die andere in Telegram verkaufen.
+FtGiftNote|An ein Geschenk erinnern
+FtGiftNoteInfo|In den Werkzeugen eines privaten Chats: Am gewählten Tag schickt dir Telegram eine Notiz in „Gespeichertes“. Nichts wird von selbst gekauft.
+FtSky|Wetter über Chats
+FtSkyInfo|Schnee, Regen, Sterne oder fallendes Laub über dem Hintergrund, nach Wahl oder wie gerade in deiner Stadt.
+NgramDocumentCut|Der Rest fehlt: Das Dokument ist zu lang.
+NgramDocumentRows|Angezeigt: %1$d von %2$d Zeilen
+NgramDocumentFiles|Dateien: %1$d, entpackt %2$s
+NgramDocumentName|Name
+NgramDocumentSize|Größe
+NgramMosaicRows|Zeilen
+NgramMosaicInfo|Die Stories sind für alle offen, dauern 24 Stunden und bleiben im Profil. Für ein ebenes Bild darf es keine neueren geben.
+NgramMosaicSend|Stories veröffentlichen
+NgramMosaicSure|Zu veröffentlichende Stories: %1$d. Alle werden sie sehen.
+NgramMosaicStarted|Stories werden gesendet
+NgramMosaicLimit|Telegram lässt dich gerade keine weiteren Stories veröffentlichen
+NgramMiniAppText|Läuft auf der Seite **%1$s**, %2$s.\n\nWas du darin tust, geht an den Betreiber dieser Seite, nicht an Telegram.
+NgramMiniAppSecure|Die Verbindung ist geschützt
+NgramMiniAppOpen|Die Verbindung ist NICHT geschützt
+NgramMiniAppForget|Ihre Daten löschen
+NgramGiftsAlike|Gleiche im Verkauf
+NgramGiftNoteText|Zeit für ein Geschenk an %1$s
+NgramGiftNoteDone|Die Notiz kommt in „Gespeichertes“
+NgramSkyKind|Was zeigen
+NgramSkyCity|Wie in meiner Stadt
+NgramSkySnow|Schnee
+NgramSkyRain|Regen
+NgramSkyStars|Sterne
+NgramSkyLeaves|Fallendes Laub
+NgramSkyCityName|Stadt
+NgramSkyCityInfo|Nur der Name der Stadt geht an den freien Dienst Open-Meteo. Der Standort des Handys wird nicht verwendet.
+NgramSkyCityWrong|Diese Stadt wurde nicht gefunden
+FtSmall|Kleinigkeiten
+FtSmallInfo|Ein Bildschirm kleiner Schalter: ungenutzte Knöpfe und Zeilen ausblenden, verdeckte Fotos sofort öffnen, vor dem Senden anhören
+NgramSmallChat|In Chats
+NgramSmallMenu|Chatmenü
+NgramSmallProfile|In Profilen
+NgramSmallApp|Ganze App
+NgramSmallAgain|Gerade offene Bildschirme ändern sich beim nächsten Öffnen.
+NgramSmallHidden|Verdeckten Text sofort zeigen
+NgramSmallCovered|Verdeckte Fotos und Videos sofort zeigen
+NgramSmallPreviews|Links ohne Vorschau senden
+NgramSmallHear|Sprachnachricht vor dem Senden anhören
+NgramSmallGift|Kein Geschenkknopf im Textfeld
+NgramSmallBotMenu|Kein Bot-Befehlsknopf in Gruppen
+NgramSmallHint|Eigene Worte im leeren Textfeld
+NgramSmallBoost|Kein „Boost“
+NgramSmallReport|Kein „Melden“
+NgramSmallClear|Kein „Verlauf löschen“
+NgramSmallWallpaper|Kein „Hintergrund“
+NgramSmallColours|Schlichter Kopf ohne Farben und Muster
+NgramSmallPinned|Keine Geschenke um das Foto
+NgramSmallRating|Kein Rating
+NgramSmallMusic|Keine Musik
+NgramSmallBusiness|Keine Öffnungszeiten und Adresse
+NgramSmallBirthday|Kein Geburtstag
+NgramSmallChannel|Kein persönlicher Kanal
+NgramSmallMark|Keine Zeichen anderer Firmen
+NgramSmallLowercase|Ganze Oberfläche in Kleinbuchstaben
+FtMusicInfo|Eigene Songlisten aus allen Chats, Musiksuche überall und Radio aus aller Welt
+NgramTunesAdd|Zu einer Musikliste
+NgramTunesNew|Neue Liste
+NgramTunesName|Name der Liste
+NgramTunesAdded|Zu „%1$s“ hinzugefügt
+NgramTunesEverywhere|Musik in allen Chats suchen
+NgramTunesLists|Meine Listen
+NgramTunesRemove|Diese Liste löschen
+NgramTunesInfo|Zum Hinzufügen einen Song im Chat halten. Langes Drücken hier nimmt ihn aus der Liste.
+NgramTunesGone|Diese Songs sind nicht mehr in den Chats
+NgramRadio|Radio
+NgramRadioPlays|Stopp: %1$s
+NgramRadioWaits|Verbinde: %1$s
+NgramRadioFind|Sender suchen
+NgramRadioFindInfo|Bei leerem Feld siehst du beliebte Sender deines Landes.
+NgramRadioInfo|Sender aus dem offenen Verzeichnis Radio Browser. Langes Drücken merkt oder entfernt einen Sender.
+NgramRadioWrong|Dieser Sender antwortet nicht
+FtSpeak|Sprachnachricht aus Text
+FtSpeakInfo|Dein geschriebener Text wird mit den Stimmen des Handys zur Sprachnachricht, ohne Internet
+NgramSpeakText|Text
+NgramSpeakInfo|Es sind die im Handy installierten Stimmen. Weitere lassen sich in dessen Spracheinstellungen hinzufügen.
+NgramSpeakNone|Dieses Handy hat keine Sprachausgabe. Installiere eine aus dem App-Store und versuche es erneut.
+NgramSpeakWrong|Das Handy konnte diesen Text nicht sprechen
+FtDonors|Wer Geschenke macht
+FtDonorsInfo|Die großzügigsten Personen eines Profils oder Kanals nach den für alle sichtbaren Geschenken
+NgramDonorsAll|Geschenke: %1$d, Personen: %2$d
+NgramDonorsLine|Geschenke: %1$d, Sterne: %2$d
+NgramDonorsHidden|Namen verborgen
+NgramDonorsInfo|Gezählt werden nur im Profil gezeigte Geschenke, zum Preis des Shops.
+NgramDonorsKinds|Häufigste Geschenke
+FtDuel|Profile vergleichen
+FtDuelInfo|Ein spielerischer Vergleich zweier Profile nach dem, was beide allen zeigen
+NgramDuelMe|Mit mir vergleichen
+NgramDuelEven|Unentschieden!
+NgramDuelWon|%1$s gewinnt
+NgramDuelLevel|Rating-Stufe
+NgramDuelAbout|Zeichen in der Bio
+NgramDuelPremium|Premium
+NgramDuelName|Benutzername
+NgramDuelBirthday|Geburtstag sichtbar
+NgramDuelChannel|Eigener Kanal
+NgramDuelOlder|Älteres Konto
+FtPackCopy|Kopie eines Stickerpakets
+FtPackCopyInfo|Macht aus einem anderen dein eigenes Paket zum Umbenennen, Sortieren und Ergänzen
+NgramPackCopy|Eigene Kopie erstellen
+NgramPackName|Name des Pakets
+NgramPackInfo|Das neue Paket gehört dir. Sticker darin: %1$d (bis 120 oder 200 Emoji).
+NgramPackWrong|Telegram hat das Paket nicht angenommen. Versuche einen anderen Namen.
+FtPinHere|Aus dem Chat anheften
+FtPinHereInfo|Heftet den offenen Chat in der Liste oder einem Ordner an, ohne ihn zu verlassen
+NgramPinMain|Alle Chats
+NgramPinTake|Alle Chats: lösen
+NgramPinDone|Chat angeheftet
+NgramPinOff|Chat gelöst
+NgramPinFull|Zu viele angeheftete Chats
+FtSecondWindow|Zweiter Chat daneben
+FtSecondWindowInfo|Öffnet den Chat in einem zweiten Fenster, sodass zwei Chats zugleich zu sehen sind
+FtStrangers|Worte von Fremden
+FtStrangersInfo|Chats von Personen außerhalb deiner Kontakte mit gewählten Wörtern gehen stumm ins Archiv
+NgramStrangersWords|Wörter oder Sätze, durch Kommas getrennt
+NgramStrangersInfo|Schreibt ein Unbekannter eines dieser Wörter, geht der Chat stumm ins Archiv. Niemand wird blockiert, nichts gelöscht.
+FtDiscord|Discord in der Bio
+FtDiscordInfo|Zeigt in deiner Bio, was du in Discord spielst oder hörst, solange Ngram läuft
+NgramDiscordId|Deine Discord-ID
+NgramDiscordWords|Was geschrieben wird
+NgramDiscordWordsInfo|{activity} ist, was du tust, {bio} ist dein eigener Text.
+NgramDiscordInfo|Der Status kommt vom offenen Dienst Lanyard: Tritt einmal dessen Discord-Server bei, sonst sieht er dich nicht. Deine Bio kehrt zurück, wenn du aufhörst zu spielen.
+FtCardLook|Guthabenkarte
+FtCardLookInfo|Acht Farben für die Guthabenkarte in Wallet und Profil
+NgramCardLookInfo|Nur du siehst diese Farbe. Karten von Sammelgeschenken behalten ihre eigene.
+NgramCardUsual|Wie in Telegram
+NgramCardGraphite|Graphit
+NgramCardViolet|Violett
+FtHold|Dauer des langen Drückens
+FtHoldInfo|Wie schnell sich das Menü öffnet, wenn du eine Nachricht oder einen Chat hältst
+NgramHoldMs|%1$d ms
+NgramHoldInfo|Gilt in Listen und Chats, nachdem sie neu geöffnet wurden.
+NgramProfileTools|Ngram: über das Profil
+NgramMiniAppJournal|Protokoll
+NgramMiniAppSaid|Meldungen der Seite
+NgramMiniAppLoaded|Geladene Dateien
+FtNewsPlus|News: mehr Kontrolle
+FtNewsPlusInfo|Filter, Reihenfolge, Aussehen, Vorlesen, Beiträge für später und das Wichtigste des Tages für die News von Telegram
+NgramNewsTune|News-Einstellungen von Ngram
+NgramNewsTuneInfo|Filter, Reihenfolge, Aussehen und Werkzeuge für deine News
+NgramNewsToday|Heute: Beiträge %1$d, Minuten %2$d
+NgramNewsAny|Kein Limit
+NgramNewsRest|An eine Pause erinnern
+NgramNewsRestInfo|Nach so vielen Minuten News am Tag kommt eine kurze Erinnerung. Gezählt wird nur auf diesem Handy.
+NgramNewsRestNow|Du liest heute schon %1$d Min. News. Zeit für eine Pause?
+NgramNewsAll|Alles
+NgramNewsTexts|Nur Text
+NgramNewsLong|Lange Texte
+NgramNewsPopular|Beliebteste zuerst
+NgramNewsLoved|Lieblingskanäle zuerst
+NgramNewsImportantFirst|Wichtige Wörter zuerst
+NgramNewsOnly|Nur Beiträge mit diesen Wörtern
+NgramNewsImportant|Wichtige Wörter
+NgramNewsWordsInfo|Wichtige Wörter werden in Beiträgen hervorgehoben. Die Reihenfolge gilt in „Hinzugefügt“: Empfehlungen folgen der Ordnung von Telegram.
+NgramNewsHide|Was ausblenden
+NgramNewsNoAds|Werbebeiträge von Kanälen
+NgramNewsNoPolls|Umfragen und Quiz
+NgramNewsNoGiveaways|Verlosungen und bezahlte Beiträge
+NgramNewsNoBare|Fotos und Videos ohne Text
+NgramNewsNoTwins|Dieselbe Nachricht aus anderen Kanälen
+NgramNewsNoSeen|Beiträge, die ich schon gesehen habe
+NgramNewsShorter|Texte kürzer als
+NgramNewsLetters|%1$d Zeichen
+NgramNewsDaily|Beiträge eines Kanals pro Tag
+NgramNewsPosts|Bis zu %1$d
+NgramNewsViews|Mit weniger Aufrufen als
+NgramNewsViewsShort|%1$d
+NgramNewsLovedList|Lieblingskanäle
+NgramNewsAwayList|Aus den News ausgeblendete Kanäle
+NgramNewsTapToTake|Tippe auf einen Kanal, um ihn zu entfernen
+NgramNewsForever|Immer
+NgramNewsTextSize|Textgröße: %1$s
+NgramNewsLines|Zeilen vor „Mehr anzeigen“
+NgramNewsWhole|Ganzer Beitrag
+NgramNewsClock|Genaue Zeit der Beiträge
+NgramNewsReading|Lesedauer eines Beitrags
+NgramNewsMinutes|%1$d Min. Lesezeit
+NgramNewsCounts|Reaktionen und Kommentare neben Aufrufen
+NgramNewsStill|Videos nicht von selbst abspielen
+NgramNewsSaving|Bilder nur im WLAN vorausladen
+NgramNewsCalm|Nur durch Ziehen aktualisieren
+NgramNewsLater|Später lesen
+NgramNewsLaterDone|Beitrag zurückgelegt
+NgramNewsLaterNone|Noch nichts hier. Halte einen Beitrag in den News und wähle „Mehr“, dann „Später lesen“.
+NgramNewsLaterInfo|Langes Drücken entfernt einen Beitrag. Die Liste bleibt nur auf diesem Handy.
+NgramNewsDigest|Das Wichtigste des Tages
+NgramNewsDigestNone|Noch nichts zur Auswahl: Scrolle etwas durch die News.
+NgramNewsDigestInfo|Auf dem Handy aus geladenen Beiträgen gewählt, nach Aufrufen, Reaktionen und Kommentaren. Gleiche Nachrichten erscheinen einmal.
+NgramNewsListen|Vorlesen
+NgramNewsListenHere|Ab hier vorlesen
+NgramNewsListening|Es wird vorgelesen. Zum Stoppen „Mehr“ erneut öffnen.
+NgramNewsStop|Vorlesen stoppen
+NgramNewsSimilar|Mehr dazu suchen
+NgramNewsLove|Lieblingskanal
+NgramNewsUnlove|Kein Lieblingskanal mehr
+NgramNewsLoveDone|Der Kanal ist jetzt ein Lieblingskanal
+NgramNewsUnloveDone|Der Kanal ist kein Lieblingskanal mehr
+NgramNewsAwayDay|Kanal für einen Tag ausblenden
+NgramNewsAwayWeek|Kanal für eine Woche ausblenden
+NgramNewsAwayAlways|Kanal hier immer ausblenden
+NgramNewsAwayDone|Der Kanal ist aus den News ausgeblendet. Du bist weiterhin abonniert.
+NgramNewsReadAll|Alles als gelesen markieren
+FtMarks|Mein Zeichen neben einem Namen
+FtMarksInfo|Setze ein Zeichen neben eine Person oder einen Chat: Kollege, Freund, Verkäufer. Nur du siehst es, auf diesem Handy. Im Profilmenü unter „Ngram: über das Profil“.
+NgramMarkChoose|Zeichen wählen
+NgramMarkOther|Anderes
+NgramMarkInfo|Dieses Zeichen hast du gesetzt. Niemand sonst sieht es.
+FtPostFile|Text als Datei speichern
+FtPostFileInfo|Eine Nachricht oder ein Beitrag landet als .md-Datei in den Downloads, mit Fettschrift, Links, Zitaten und Code. In den Nachrichtendetails und im News-Menü.
+NgramSmallGreeting|Kein Begrüßungssticker im leeren Chat
+NgramSmallStar|Keine bezahlte Reaktion
+NgramSmallTodo|Keine Checklisten bei Anhängen
+NgramSmallStatus|Kein Emoji-Status und Premium-Stern
+NgramAdminDone|Fertig
+NgramAdminBadgeTerm|Für wie lange
+NgramGiveLook|Profilgestaltung
+NgramGiveTerm|Für wie lange
+NgramGiftFrom|Ab %1$s
+NgramTracesLinks|Meine Links
+NgramServiceAll|Alle
+NgramServiceRest|Sonstiges
+NgramTracesFoundSoFar|Gefunden: %1$d
+NgramStarsGifts|Geschenke
+NgramStarsOther|Sonstiges
+NgramBlockedShow|Anzeigen
+NgramBlockedAll|Alle
+NgramBlockedPeople|Personen
+NgramStatusOff|Aus
+NgramMinutes|%1$d Min.
+NgramLinkOpen|Öffnen
+NgramLaterLeave|Verlassen nach Zeit
+NgramLaterRead|Senden, wenn gelesen
+NgramLaterOpen|Anzeigen
+NgramTidyChannels|Kanäle
+NgramTidyFound|Gefunden: %1$d
+NgramNumbersRead|Gelesen: %1$d
+NgramNumbersOrder|Reihenfolge
+NgramNumbersByViews|Nach Aufrufen
+NgramNumbersMusic|Musik
+NgramSoundPlain|So wie er ist
+NgramSoundRoom|Echo
+NgramSoundTitle|Titel
+NgramSoundCover|Verdecken
+NgramSoundNone|Keine
+NgramShapeLeaf|Blatt
+NgramShapeHeart|Herz
+NgramShapeStar|Star
+NgramFactSilent|Ohne Ton
+NgramCardGifts|Geschenke
+NgramCardRemoved|Entfernt
+NgramFindWords|Texte
+NgramFindUntil|Bis
+NgramFindNothing|Nichts gefunden
+NgramFxStrength|Stärke
+NgramFxPixels|Pixel
+NgramFxSunset|Sonnenuntergang
+NgramFxOcean|Ozean
+NgramFxNeon|Neon
+FtMusic|Musik
+NgramSpeakVoice|Stimme
+NgramSpeakSend|Als Sprachnachricht senden
+NgramDuelGifts|Geschenke
+NgramDuelPhotos|Fotos
+NgramCardGold|Gold
+NgramCardEmerald|Smaragd
+NgramCardRuby|Rubin
+NgramCardSunset|Sonnenuntergang
+NgramCardIce|Eis
+NgramNewsMore|Mehr
+NgramNewsWhat|Was zeigen
+NgramNewsOrder|Reihenfolge
+NgramNewsUsual|Wie in Telegram
+NgramNewsOlder|Älter als
+NgramNewsHoursShort|%1$d Std.
+NgramNewsLooks|Aussehen
+NgramNewsLaterAdd|Später lesen
+FtMany|Mehr als 100 Nachrichten auswählen
+FtManyInfo|Zum Weiterleiten, Löschen oder Kopieren auf einmal. Telegram nimmt 100 pro Anfrage, deshalb sendet Ngram in Teilen; nach sehr vielen kann es um eine Pause bitten.
+FtNet|Netz und Telefon
+FtNetInfo|In den Extras: Antwort von Telegram, Internetgeschwindigkeit, deine Adresse, Prüfung von Seiten und Bots, saubere Links und Daten des Telefons, mit einem Bild zum Teilen.
+FtChatCopy|Chat sichern
+FtChatCopyInfo|In den Chat-Werkzeugen und Extras: eine Seite für jeden Browser oder reiner Text, mit Fotos und Dateien, aus einem Chat oder aus allen.
+NgramCopyAll|Alle Chats sichern
+NgramCopyFormat|Format
+NgramCopyPage|Eine Seite mit Suche, für jeden Browser
+NgramCopyText|Reiner Text, braucht am wenigsten Platz
+NgramCopyDepth|Wie viele
+NgramCopyWhere|Wohin
+NgramCopyDownloads|Downloads
+NgramCopyChats|Welche Chats
+NgramCopyWhat|Was mitgenommen wird
+NgramCopyFaces|Profilbilder
+NgramCopyInfo|Größere Dateien und Fotos werden nur genannt. Geheime Chats, Chats mit Speicherverbot und was von selbst verschwindet, werden nicht gesichert. Die Datei bleibt bei dir: Ngram schickt sie nirgendwohin.
+NgramCopyDone|Gesicherte Nachrichten: %1$d
+NgramCopyChat|Chat %1$d von %2$d
+NgramCopySpace|Auf dem Telefon ist zu wenig Platz frei
+NgramCopyWrong|Sichern nicht möglich: Telegram antwortet nicht
+NgramNetState|Zustand
+NgramNetOnline|Verbunden
+NgramNetOffline|Keine Verbindung
+NgramNetDelay|Antwortzeit
+NgramNetServer|Rechenzentrum
+NgramNetWay|Netz
+NgramNetProxy|Proxy
+NgramNetLocal|Im Heimnetz
+NgramNetSpeed|Internetgeschwindigkeit
+NgramNetMeasure|Messen
+NgramNetMbit|%1$s Mbit/s
+NgramNetDown|Download
+NgramNetUp|Upload
+NgramNetSpeedInfo|Gemessen über Server von Cloudflare. Bis zu 80 MB Datenverbrauch.
+NgramNetAddress|Adresse im Internet
+NgramNetFind|Herausfinden
+NgramNetOther|Andere Adresse nachschlagen
+NgramNetAddressInfo|Land, Stadt und Anbieter nennt der freie Dienst ipwho.is, oft nur ungefähr. Er sieht die Adresse, aber nicht dein Telegram.
+NgramNetCountry|Land
+NgramNetCity|Stadt
+NgramNetProvider|Anbieter
+NgramNetZone|Zeitzone
+NgramNetNotFound|Nichts gefunden. Prüfe die Eingabe
+NgramNetChecks|Prüfungen
+NgramNetSite|Seite prüfen
+NgramNetSiteWorks|Die Seite antwortet: Code %1$d, %2$d ms
+NgramNetSiteNot|Die Seite antwortet nicht
+NgramNetSiteTo|Führt zu %1$s
+NgramNetSiteCert|Das Zertifikat gilt bis %1$s
+NgramNetBot|Bot prüfen
+NgramNetBotThere|Diesen Bot gibt es. Ob er antwortet, sieht man nur im Chat mit ihm.
+NgramNetBotPeople|Nutzer im Monat: %1$s
+NgramNetBotNot|Diesen Bot gibt es nicht
+NgramNetBotPerson|Das ist ein Mensch, kein Bot
+NgramNetLink|Link säubern
+NgramNetLinkDone|Der Link ohne Tracking-Zusätze ist kopiert
+NgramNetPhone|Telefon
+NgramNetModel|Modell
+NgramNetSystem|System
+NgramNetChip|Prozessor
+NgramNetMemory|Arbeitsspeicher
+NgramNetStorage|Speicher
+NgramNetFree|%1$s von %2$s frei
+NgramNetScreen|Bildschirm
+NgramNetBattery|Akku
+NgramNetVersion|App
+NgramNetCopyInfo|Ein Tipp auf eine Zeile kopiert sie.
+NgramNetAsPicture|Als Bild
+NgramNetAsText|Als Text
+FtChatCount|Wie viele Chats
+FtChatCountInfo|In den Extras: alle Chats des Kontos nach Art gezählt – Personen, Bots, Gruppen, Kanäle, gelöschte Konten, deine eigenen und das Archiv.
+NgramChatsCount|Zählen
+NgramChatsAgain|Neu zählen
+NgramChatsRead|Gefundene Chats: %1$d
+NgramChatsAll|Insgesamt
+NgramChatsDeleted|Gelöschte Konten
+NgramChatsSecret|Geheime auf diesem Telefon
+NgramChatsOwn|Von dir erstellt
+NgramChatsAdmin|Du bist Admin
+NgramChatsUnread|Mit ungelesenen
+NgramChatsInfo|„Gespeichertes“ zählt nur zur Gesamtzahl. Ein Tipp auf eine Art öffnet ihre Chats.
+FtGiftId|Geschenk-ID
+FtGiftIdInfo|In den Angaben zum Geschenk, mit einer Taste zum Kopieren.
+NgramGiftId|ID
+NgramGiftKindId|ID der Art
+FtArticleAi|KI für Artikel
+FtArticleAiInfo|Im Artikel-Editor wählst du, wer schreibt: Telegram oder deine eigene KI mit deinem Schlüssel. Die Auswahl steht im Fenster der KI-Taste.
+NgramArticleAiAdd|Eigene verbinden oder einrichten …
+NgramArticleAiConsent|Der Text des Artikels und deine Anfrage gehen mit deinem Schlüssel an %1$s. Fotos und Videos werden nicht gesendet.
+NgramAlwaysHere|In diesem Chat immer verwenden
+NgramAlwaysHereInfo|Jede Nachricht, die du in diesem Chat sendest, wird mit diesen Einstellungen umgeschrieben.
+NgramNothingHeard|Nichts erkannt — hier eingeben
+NgramOwnBackground|Lade einen eigenen Hintergrund für den Kanal hoch.
+NgramTabsMoved|Reihenfolge der Tabs geändert.
+NgramPostsWith|Beiträge mit %1$s
+NgramClipsKeepFiles|Clip-Dateien löschen nach
+NgramClipsKeepFilesInfo|Von den Clips geladene Videos und Fotos werden von selbst gelöscht, höchstens 300 MB bleiben gespeichert. Was schon auf dem Gerät war, bleibt unberührt.
+NgramClipsFreeNow|Clip-Dateien jetzt löschen
+NgramClipsFreed|Freigegeben: %1$s
+NgramJoinWhere|Kanal hinzufügen zu
+NgramJoinAsk|Fragen
+NgramJoinChats|Abonnieren
+NgramJoinChatsInfo|Der Kanal steht in der Chatliste und kann danach zu News verschoben werden
+NgramJoinNews|Zu News hinzufügen
+NgramJoinNewsInfo|Die Beiträge stehen in News, der Kanal nicht in den Chats. Danach kannst du abonnieren
+NgramJoinRemember|Um nicht mehr gefragt zu werden, wähle die Antwort in Ngram-Einstellungen → %1$s.
+NgramMoveToNews|Zu News verschieben
+FtSessions|Schutz vor Sitzungsdiebstahl
+FtSessionsInfo|In den Extras: meldet neue Anmeldungen, Sitzungen in einem anderen Land und Skriptprogramme und beendet sie sofort.
+NgramSessionNew|Neue Anmeldung
+NgramSessionUnconfirmed|Telegram bittet um Bestätigung dieser Anmeldung
+NgramSessionWaits|Jemand kennt den Anmeldecode, aber nicht das Passwort
+NgramSessionScript|Ein Skriptprogramm, kein Messenger
+NgramSessionMoved|Die Sitzung ist jetzt in einem anderen Land
+NgramSessionTwin|Die Sitzung dieses Telefons wird vielleicht auch anderswo genutzt. Falls du kein VPN eingeschaltet hast, melde dich hier ab und neu an.
+NgramSessionEnded|Ngram hat diese Anmeldung beendet
+NgramSessionMine|Das bin ich
+NgramSessionFresh|Telegram erlaubt einer neuen Sitzung erst nach einem Tag, andere zu beenden. Nutze ein Gerät, auf dem du früher angemeldet warst.
+NgramSessionAfter|Die Sitzung ist beendet. Schalte das Passwort der zweistufigen Bestätigung ein oder ändere es, damit der Code allein nicht reicht.
+NgramSessionCheck|Jetzt prüfen
+NgramSessionClear|Nichts Verdächtiges
+NgramSessionLook|Zu prüfen: %1$d
+NgramSessionLimits|Ngram prüft die Anmeldungen beim Öffnen und alle 15 Minuten, solange es läuft. Es fragt nur Telegram, und alles Gemerkte bleibt auf diesem Telefon. Ein anderes Land kann auch VPN oder eine Reise bedeuten.
+NgramSessionProtect|Schutz
+NgramSessionNotices|Verdächtige Anmeldungen melden
+NgramSessionLock|Neue Anmeldungen sofort beenden
+NgramSessionLockInfo|Solange das an ist, beendet Ngram jede neue Anmeldung ohne Rückfrage, auch deine. Schalte es aus, bevor du dich auf einem anderen Gerät anmeldest.
+NgramSessionLog|Was aufgefallen ist
+NgramExteraServer|exteraGram-Server
+NgramExteraBadges|exteraGram-Abzeichen zeigen
+NgramExteraInfo|Für Abzeichen lädt Ngram höchstens zweimal täglich die ganze öffentliche Liste und fragt nie nach einzelnen Personen. Beim Ausschalten wird sie gelöscht.
+NgramExteraAsk|Der Server gehört den Autoren von exteraGram, nicht Ngram. Er sieht wie jede Website deine IP-Adresse und dass Ngram fragt. Konto, Kontakte und Chats werden nicht gesendet.
+NgramExteraDone|Abzeichen erhalten: %1$d
+NgramExteraFailed|Der Server hat nicht geantwortet. Ngram fragt später erneut.
+NgramExteraMusic|Musik in Profilen
+NgramExteraMusicInfo|Von Last.fm und Stats.fm. Der Server erfährt, wessen Profil du öffnest.
+NgramExteraDates|Genaues Registrierungsdatum
+NgramExteraDatesInfo|Vom exteraGram-Bot, nur für Konten mit seinem Abzeichen. Der Bot erfährt dein Konto und nach wem du fragst.
+NgramAiWeb|Internet für die KI
+NgramAiWebFree|Kostenlose Quellen
+NgramAiWebKey|Suche im ganzen Web mit eigenem Schlüssel
+NgramAiWebKeyHint|Schlüssel des Dienstes
+NgramAiWebInfo|Deine eigene KI kann Fakten, Nachrichten, Wetter und Kurse suchen und Links aus deinem Text lesen, wenn sie deiner Anfrage oder deinem Stil folgt. An die Quellen gehen nur die Suchwörter, ohne Telefonnummern, E-Mails und Nutzernamen. Prüfe den Text vor dem Senden.
+NgramAiWebOwn|Nur deine eigene KI kann das Internet nutzen: Die KI von Telegram läuft auf dessen Server. Wähle in den Einstellungen deine eigene KI für den Editor.
+NgramAiWebUsed|Aus dem Internet: %1$s
+NgramExteraDonate|Autoren von exteraGram unterstützen
+NgramExteraDonateAsk|Das Geld geht an die Autoren von exteraGram, nicht an Ngram, und sie vergeben das Abzeichen. Du zahlst in ihrem Telegram-Bot, der dein Konto sieht. Ngram ist nicht beteiligt und kann nichts erstatten.
+NgramIosPressInfo|Glas und Tasten schwellen unter dem Finger an, dehnen sich nach ihm und federn zurück
+FtReadAloud|Nachrichten vorlesen
+FtReadAloudInfo|„Vorlesen“ im Menü einer Nachricht und der ganze Chat Nachricht für Nachricht. Es lesen die Stimmen des Handys, nichts wird verschickt
+NgramReadAloud|Vorlesen
+NgramReadChat|Chat vorlesen
+NgramReadOn|Weiterlesen
+NgramReadNow|Wird vorgelesen
+NgramReadPaused|Pausiert
+NgramReadDone|Zu Ende gelesen
+NgramReadWaits|Warten auf neue Nachrichten
+NgramReadNothing|Auf dem Bildschirm gibt es nichts vorzulesen
+NgramReadOf|%1$d von %2$d gelesen

@@ -332,6 +332,28 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     private final RectF roundRect = new RectF();
     private final Matrix shaderMatrix = new Matrix();
     private final Path roundPath = new Path();
+
+    private boolean ngramAvatar;
+    private Path ngramShape;
+    private final RectF ngramShapeRect = new RectF();
+    private int ngramShapeVersion;
+
+    /** An avatar may have another outline; everything else stays rounded. */
+    private void drawRound(Canvas canvas) {
+        if (ngramAvatar && org.ngram.look.AvatarShape.fits(roundRect.width(), roundRect.height(), roundRadius[0])) {
+            if (ngramShape == null) {
+                ngramShape = new Path();
+            }
+            if (ngramShapeVersion != org.ngram.look.AvatarShape.version || !ngramShapeRect.equals(roundRect)) {
+                ngramShapeVersion = org.ngram.look.AvatarShape.version;
+                ngramShapeRect.set(roundRect);
+                org.ngram.look.AvatarShape.into(ngramShape, roundRect);
+            }
+            canvas.drawPath(ngramShape, roundPaint);
+        } else {
+            canvas.drawRoundRect(roundRect, roundRadius[0], roundRadius[0], roundPaint);
+        }
+    }
     private static final float[] radii = new float[8];
     private float overrideAlpha = 1.0f;
     private int isPressed;
@@ -425,6 +447,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
     }
 
     public void setForUserOrChat(TLObject object, Drawable avatarDrawable, Object parentObject, boolean animationEnabled, int vectorType, boolean big) {
+        ngramAvatar = true;
         if (parentObject == null) {
             parentObject = object;
         }
@@ -1410,7 +1433,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                                     if (roundRadius[0] == 0) {
                                         canvas.drawRect(roundRect, roundPaint);
                                     } else {
-                                        canvas.drawRoundRect(roundRect, roundRadius[0], roundRadius[0], roundPaint);
+                                        drawRound(canvas);
                                     }
                                 }
                             } catch (Exception e) {
@@ -1526,7 +1549,7 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
                                             canvas.drawRect(roundRect, roundPaint);
                                         }
                                     } else {
-                                        canvas.drawRoundRect(roundRect, roundRadius[0], roundRadius[0], roundPaint);
+                                        drawRound(canvas);
                                     }
                                 }
                             } catch (Exception e) {

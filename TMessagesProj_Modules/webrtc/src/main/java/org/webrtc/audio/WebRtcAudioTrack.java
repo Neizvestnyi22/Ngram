@@ -114,6 +114,10 @@ class WebRtcAudioTrack {
         // Upon return, the buffer position will have been advanced to reflect
         // the amount of data that was successfully written to the AudioTrack.
         assertTrue(sizeInBytes <= byteBuffer.remaining());
+        final JavaAudioDeviceModule.PlayedSamplesCallback played = JavaAudioDeviceModule.playedSamplesCallback;
+        if (played != null) {
+          played.onPlayed(byteBuffer, sizeInBytes, audioTrack.getSampleRate(), audioTrack.getChannelCount());
+        }
         if (speakerMute) {
           byteBuffer.clear();
           byteBuffer.put(emptyBytes);

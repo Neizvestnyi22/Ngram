@@ -61,6 +61,7 @@ class GlassPreview(context: Context) : View(context) {
     }
 
     private fun drawPicture(canvas: Canvas) {
+        paint.color = 0xFFFFFFFF.toInt() // the picture takes its strength from here
         paint.shader = sky
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
         paint.shader = null
@@ -77,7 +78,6 @@ class GlassPreview(context: Context) : View(context) {
             at += step
         }
         canvas.drawText("Ngram", width / 2f, height * 0.36f, text)
-        canvas.drawText(getString(R.string.NgramIosPreview), width / 2f, height * 0.68f, small)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -113,6 +113,7 @@ class GlassPreview(context: Context) : View(context) {
             paint.color = if (dark) 0xB0202024.toInt() else 0xB0FFFFFF.toInt()
             canvas.drawRoundRect(shape, radius, radius, paint)
         }
+        canvas.drawText(getString(R.string.NgramIosPreview), cx, cy + small.textSize * 0.35f, small)
         if (moving) postInvalidateOnAnimation()
     }
 

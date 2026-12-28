@@ -103,6 +103,9 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
 
     public EditTextCaption(Context context, Theme.ResourcesProvider resourcesProvider) {
         super(context);
+        if (org.ngram.extra.LetterMotion.on()) {
+            letterMotion = new org.ngram.extra.LetterMotion(this);
+        }
         this.resourcesProvider = resourcesProvider;
         quoteColor = themedQuoteColor = Theme.getColor(Theme.key_chat_inQuote, resourcesProvider);
         addTextChangedListener(new TextWatcher() {
@@ -966,6 +969,9 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
         } else if (itemId == R.id.menu_underline) {
             makeSelectedUnderline();
             return true;
+        } else if (itemId == R.id.menu_ngram_style) {
+            org.ngram.chat.TextStyles.choose(this, resourcesProvider);
+            return true;
         } else if (itemId == R.id.menu_spoiler) {
             makeSelectedSpoiler();
             return true;
@@ -1073,6 +1079,9 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
         canvas.save();
         canvas.translate(0, offsetY);
         super.onDraw(canvas);
+        if (letterMotion != null) {
+            letterMotion.draw(canvas);
+        }
         try {
             if (captionLayout != null && userNameLength == length()) {
                 Paint paint = getPaint();

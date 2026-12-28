@@ -136,6 +136,32 @@ public class RichEditorListView extends UniversalRecyclerView {
         this(context, currentAccount, resourcesProvider, delegate, new RichEditorListView[1]);
     }
 
+    /** Ngram: an article out of HTML, built by the same code that builds what is written in the editor. */
+    public static TL_iv.RichMessage articleOf(Context context, int account, Theme.ResourcesProvider resourcesProvider, String html) {
+        final RichEditorListView list = new RichEditorListView(context, account, resourcesProvider, new Delegate() {
+            @Override public ItemOptions makeMenu(View anchor) { return null; }
+            @Override public void onSelectionChanged() {}
+            @Override public void onContentChanged() {}
+            @Override public void onHistoryChanged() {}
+            @Override public void onOpenAttachRequest(int allowedLayouts, int initialLayoutType) {}
+            @Override public void onOpenLocationRequest(BlockRow row) {}
+            @Override public void onSlashSuggest(RichTextCell cell, String query) {}
+            @Override public void onListScrolled(int dy) {}
+            @Override public void onListLayoutUpdated() {}
+            @Override public void makeEditTextFocusable(RichEditText et, boolean showKeyboard) {}
+            @Override public void onInlineButtonEditRequested(InlineButtonEdit edit, View anchor) {}
+            @Override public void onBlockButtonEditRequested(BlockButtonEdit edit, View anchor) {}
+            @Override public void onReorderStart() {}
+            @Override public boolean onReorderMove(float screenX, float screenY) { return false; }
+            @Override public void onReorderEnd() {}
+        });
+        list.rows.clear();
+        list.rows.addAll(RichHtml.parse(html, list.quoteAuthors));
+        final TL_iv.RichMessage article = new TL_iv.RichMessage();
+        article.blocks = list.flattenRowsToBlocks();
+        return article;
+    }
+
     public void setFileRefParentObject(MessageObject messageObject) {
         fileRefParentObject = messageObject;
     }

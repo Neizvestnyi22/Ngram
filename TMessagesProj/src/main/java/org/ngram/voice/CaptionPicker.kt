@@ -7,6 +7,8 @@ package org.ngram.voice
 import android.content.Context
 import org.ngram.features.Feature
 import org.ngram.features.Features
+import org.ngram.ui.Pick
+import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessageObject
@@ -17,6 +19,7 @@ import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.VideoPlayerCaptions
 import org.telegram.ui.Dictation.DictationAsr
+import org.telegram.ui.Dictation.LiveCaptions
 import java.util.Locale
 
 /** One choice for the captions of videos, stories and clips: none, as spoken, or in another language. */
@@ -24,6 +27,10 @@ object CaptionPicker {
 
     @JvmStatic
     fun translates() = Features.on(Feature.INTERPRETER)
+
+    /** Whether the words of calls can be shown and translated: the phone does all of it. */
+    @JvmStatic
+    fun inCalls() = translates() && LiveCaptions.isAvailable()
 
     /** Whether captions can be offered where Telegram itself has none. */
     @JvmStatic
@@ -43,7 +50,7 @@ object CaptionPicker {
         return when {
             !on -> getString(R.string.NgramCaptionsNone)
             to.isEmpty() || !translate -> getString(R.string.NgramInterpreterCaptionsOff)
-            else -> InterpreterActivity.title(to)
+            else -> title(to)
         }
     }
 
@@ -52,39 +59,93 @@ object CaptionPicker {
      * The answer is given in the same way.
      */
     @JvmStatic
-    fun dialog(context: Context, resources: Theme.ResourcesProvider?, now: String?, none: Boolean, spoken: Boolean, translate: Boolean, chosen: Utilities.Callback<String?>): AlertDialog {
+    fun dialog(context: Context, resources: Theme.ResourcesProvider?, now: String?, none: Boolean, spoken: Boolean, translate: Boolean, speech: Boolean = false, chosen: Utilities.Callback<String?>): AlertDialog =
+        dialog(context, resources, now, none, spoken, if (translate) LANGUAGES else emptyList(), getString(R.string.NgramCaptionsAbout), speech = speech, chosen = chosen)
+
+    /** The same for calls, whose words stay on the phone. [done] runs once it has been changed. */
+    @JvmStatic
+    fun calls(context: Context, resources: Theme.ResourcesProvider?, done: Runnable): AlertDialog =
+        dialog(context, resources, if (LiveCaptions.isEnabled()) SpeechConfig.calls else null, true, true, PhoneTranslator.languages, getString(R.string.NgramCallsAbout)) { to ->
+            if (to != null) SpeechConfig.calls = to
+            LiveCaptions.setEnabled(to != null)
+            done.run()
+        }
+
+    private fun dialog(
+        context: Context, resources: Theme.ResourcesProvider?, now: String?, none: Boolean, spoken: Boolean, languages: List<String>, about: String, file: Boolean = false, speech: Boolean = false, chosen: Utilities.Callback<String?>,
+    ): AlertDialog {
         val codes = ArrayList<String?>()
         if (none) codes.add(null)
         if (spoken) codes.add("")
-        if (translate) {
-            val first = listOf(now, Locale.getDefault().language, SpeechConfig.mine, SpeechConfig.theirs).filter { !it.isNullOrEmpty() }.map { Words.base(it!!) }.distinct().filter { it in InterpreterActivity.LANGUAGES }
+        if (file) codes.add(FILE)
+        if (speech) codes.add(SPEECH)
+        if (languages.isNotEmpty()) {
+            val first = (listOf(now.takeIf { it != FILE && it != SPEECH }, Locale.getDefault().language) + SpeechConfig.recent).filter { !it.isNullOrEmpty() }.map { Words.base(it!!) }.distinct().filter { it in languages }
             codes.addAll(first)
-            codes.addAll((InterpreterActivity.LANGUAGES - first.toSet()).sortedBy(InterpreterActivity::title))
+            codes.addAll((languages - first.toSet()).sortedBy(::title))
         }
         val names = codes.map {
-            val name = when (it) {
+            when (it) {
                 null -> getString(R.string.NgramCaptionsNone)
                 "" -> getString(R.string.NgramInterpreterCaptionsOff)
-                else -> InterpreterActivity.title(it)
+                FILE -> getString(R.string.NgramCaptionsFile)
+                SPEECH -> getString(R.string.NgramCaptionsSpokenPick)
+                else -> title(it)
             }
-            if (it == now) "$name  ✓" else name
         }
-        return AlertDialog.Builder(context, resources)
-            .setTitle(getString(R.string.NgramCaptions))
-            .setMessage(getString(R.string.NgramCaptionsAbout))
-            .setItems(names.toTypedArray<CharSequence>()) { _, i -> chosen.run(codes[i]) }
-            .create()
+        return Pick.one(context, resources, getString(R.string.NgramCaptions), names, codes.indexOf(now), message = about) { chosen.run(codes[it]) }!!
     }
 
     /** The choice for what is being watched. [ready] runs once the captions are wanted, before they start. */
     @JvmStatic
     fun watching(context: Context, resources: Theme.ResourcesProvider?, captions: VideoPlayerCaptions, translate: Boolean, ready: Runnable?): AlertDialog {
         val on = captions.isActive || ready != null && VideoPlayerCaptions.isWanted()
-        return dialog(context, resources, if (on) (if (translate) SpeechConfig.captions else "") else null, true, true, translate) { to ->
+        return dialog(context, resources, if (on) (if (translate) SpeechConfig.captions else "") else null, true, true, translate, captions.canChoose()) { to ->
+            if (to == SPEECH) return@dialog AndroidUtilities.runOnUIThread { speech(context, resources, captions).show() }
             // what cannot be translated says nothing about the language of the others
             if (to != null && translate) SpeechConfig.captions = to
             if (to != null) ready?.run()
             captions.want(to != null)
         }
     }
+
+    /** For the player: also a file with subtitles. [captions] is null where speech cannot be heard on this phone. */
+    @JvmStatic
+    fun video(
+        context: Context, resources: Theme.ResourcesProvider?, captions: VideoPlayerCaptions?, translate: Boolean, file: Boolean, fromFile: Utilities.Callback<Boolean>, listening: Runnable,
+    ): AlertDialog {
+        val now = if (file) FILE else if (captions == null || !captions.isActive && !captions.isWaiting) null else if (translate) SpeechConfig.captions else ""
+        val about = getString(if (captions == null) R.string.NgramCaptionsNotHere else R.string.NgramCaptionsAbout)
+        return dialog(context, resources, now, true, captions != null, if (captions != null && translate) LANGUAGES else emptyList(), about, true, captions?.canChoose() == true) { to ->
+            if (to == SPEECH) return@dialog AndroidUtilities.runOnUIThread { speech(context, resources, captions!!).show() }
+            if (to == FILE) return@dialog fromFile.run(true)
+            fromFile.run(false)
+            if (to != null && translate) SpeechConfig.captions = to
+            captions?.want(to != null)
+            if (captions?.isWaiting == true) listening.run()
+        }
+    }
+
+    /** Music or few words keep the phone from telling the language by ear: then the user says it. */
+    @JvmStatic
+    fun speech(context: Context, resources: Theme.ResourcesProvider?, captions: VideoPlayerCaptions): AlertDialog {
+        val known = DictationAsr.languages().map(Words::base).distinct()
+        val first = (SpeechConfig.spoken + Locale.getDefault().language + "en").map(Words::base).distinct().filter { it in known }
+        val codes = first + (known - first.toSet()).sortedBy(::title)
+        val about = getString(if (codes.isEmpty()) R.string.NgramCaptionsLater else R.string.NgramCaptionsSpokenAbout)
+        return Pick.one(context, resources, getString(R.string.NgramCaptionsSpoken), codes.map(::title), SpeechConfig.spoken.firstOrNull()?.let { codes.indexOf(Words.base(it)) } ?: -1, message = about) { i ->
+            SpeechConfig.spoken = listOf(codes[i]) + SpeechConfig.spoken
+            captions.speak(codes[i])
+        }!!
+    }
+
+    private const val SPEECH = "speech"
+    private const val FILE = "file"
+
+    private val LANGUAGES = listOf(
+        "ar", "bg", "cs", "da", "de", "el", "en", "es", "et", "fa", "fi", "fr", "he", "hi", "hr", "hu", "id", "it", "ja", "ka", "kk", "ko",
+        "lt", "lv", "ms", "nl", "no", "pl", "pt", "ro", "ru", "sk", "sl", "sr", "sv", "th", "tr", "uk", "ur", "uz", "vi", "zh"
+    )
+
+    private fun title(code: String): String = Locale.forLanguageTag(code).let { it.getDisplayLanguage(it).replaceFirstChar(Char::uppercase) }
 }

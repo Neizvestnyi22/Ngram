@@ -112,7 +112,7 @@ public class VoiceTextPanel extends FrameLayout {
         editText.setInputType(EditorInfo.TYPE_CLASS_TEXT | EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE | EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES);
         editText.setCursorSize(dp(20));
         editText.setCursorWidth(1.5f);
-        editText.setHint("Nothing recognised — type here");
+        editText.setHint(org.telegram.messenger.LocaleController.getString(org.telegram.messenger.R.string.NgramNothingHeard));
         editText.setVisibility(GONE);
         editText.setAlpha(0f);
         addView(editText, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP | Gravity.LEFT, 10, 40, 6, 11));

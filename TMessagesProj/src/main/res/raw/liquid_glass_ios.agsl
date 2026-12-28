@@ -16,7 +16,7 @@ uniform float2 center;
 uniform float2 size;    // half of the shape
 uniform float4 radius;  // right bottom, right top, left bottom, left top
 uniform float4 optics;  // how deep the rim is, how far it pulls, how far the colours part, how much it magnifies
-uniform float4 light;   // the width of the bright line, its strength, the width of the glow
+uniform float4 light;   // the width of the bright line, its strength, the width of the glow, how dark the far side is
 uniform float4 foreground_color_premultiplied;
 
 float4 seen(float2 at) {
@@ -42,30 +42,36 @@ half4 main(in float2 fragCoord) {
   float2 base = center + p / optics.w - pull;
   float2 spread = pull * optics.z;
 
-  float4 shown;
-  if (dot(spread, spread) < 0.04) {
-    shown = seen(base);
-  } else {
-    float4 a = seen(base + spread);
-    float4 b = seen(base + spread * 0.6667);
-    float4 c = seen(base + spread * 0.3333);
-    float4 d = seen(base);
-    float4 e = seen(base - spread * 0.3333);
-    float4 f = seen(base - spread * 0.6667);
-    float4 g = seen(base - spread);
-    shown.ra = (a.ra + b.ra * 0.6667 + c.ra * 0.3333) * 0.5;
-    float2 green = (b.ga * 0.3333 + c.ga * 0.6667 + d.ga + e.ga * 0.6667 + f.ga * 0.3333) / 3.0;
-    float2 blue = (e.ba * 0.3333 + f.ba * 0.6667 + g.ba) * 0.5;
-    shown.g = green.x;
-    shown.b = blue.x;
-    shown.a = max(shown.a, max(green.y, blue.y));
+  float4 shown = seen(base);
+  if (dot(spread, spread) >= 0.04) {
+    // red goes out, blue goes in; three looks are enough under the frost
+    float4 red = seen(base + spread * 0.7);
+    float4 blue = seen(base - spread * 0.7);
+    shown = float4(red.r, shown.g, blue.b, max(shown.a, max(red.a, blue.a)));
   }
-  shown = foreground_color_premultiplied + shown * (1.0 - foreground_color_premultiplied.a);
+  // tinted evenly for the text on it; a tint that fades towards the rim looks like a white blot
+  // dark glass over a white picture needs all of its tone, or the light text on it is lost
+  float pale = dot(foreground_color_premultiplied.rgb, float3(0.299, 0.587, 0.114)) / max(foreground_color_premultiplied.a, 0.001);
+  float4 tint = foreground_color_premultiplied * mix(1.0, 0.84, pale);
+  shown = tint + shown * (1.0 - tint.a);
+
+  // far from the rim there is only the tone
+  if (-edge > max(light.x, light.z)) return half4(shown);
 
   float line = clamp(1.0 + edge / max(light.x, 0.001), 0.0, 1.0);
   float glow = clamp(1.0 + edge / max(light.z, 0.001), 0.0, 1.0);
-  float key = clamp(dot(away, float2(-0.7071, -0.7071)), 0.0, 1.0);
-  float fill = clamp(dot(away, float2(0.7071, 0.7071)), 0.0, 1.0);
-  float lit = light.y * (0.3 + 0.7 * max(key, 0.6 * fill)) * max(line * line, 0.45 * glow * glow);
-  return half4(shown * (1.0 - lit) + lit);
+  float key = clamp(dot(away, float2(-0.5704, -0.8214)), 0.0, 1.0);
+  float fill = clamp(dot(away, float2(0.5704, 0.8214)), 0.0, 1.0);
+
+  // glass has a thickness: it is a little darker inside the edge that the light does not reach
+  float bright = smoothstep(0.7, 1.0, dot(shown.rgb, float3(0.299, 0.587, 0.114)));
+  shown.rgb *= 1.0 - light.w * (glow * glow * (0.35 + 0.65 * fill) * (1.0 - line) + bright * line * (1.0 - 0.7 * key));
+
+  // the lamp is at the upper left; a thinner light comes back from the far side
+  float lit = light.y * (1.5 * line * line * (0.16 + 0.84 * max(key * key, 0.55 * fill * fill)) + 0.05 * glow * glow);
+  lit = clamp(lit, 0.0, 0.92);
+
+  // a highlight takes some of the colour that it lies on
+  float3 colour = mix(float3(1.0), clamp(shown.rgb * 1.6 + 0.12, 0.0, 1.0), 0.3);
+  return half4(shown * (1.0 - lit) + float4(colour, 1.0) * lit);
 }

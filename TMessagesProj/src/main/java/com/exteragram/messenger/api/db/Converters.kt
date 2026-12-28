@@ -30,7 +30,8 @@ class Converters {
 
     @TypeConverter
     fun toBadgeDTO(json: String?): BadgeDTO? {
-        return gson.fromJson(json, BadgeDTO::class.java)
+        // Ngram: one spoiled record must not hide all the others
+        return runCatching { gson.fromJson(json, BadgeDTO::class.java) }.getOrNull()
     }
 
     @TypeConverter
@@ -40,7 +41,7 @@ class Converters {
 
     @TypeConverter
     fun toNowPlayingInfoDTO(json: String?): NowPlayingInfoDTO? {
-        return gson.fromJson(json, NowPlayingInfoDTO::class.java)
+        return runCatching { gson.fromJson(json, NowPlayingInfoDTO::class.java) }.getOrNull()
     }
 
     @TypeConverter

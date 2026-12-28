@@ -216,7 +216,7 @@ public class UserInfoCell extends View implements NotificationCenter.Notificatio
                     footer = new Text(sb, 12);
                     final org.ngram.admin.ReadyBadge ready = org.ngram.admin.ReadyBadge.of(badge.getDocumentId());
             if (ready != null) {
-                final android.graphics.drawable.Drawable seal = ready.drawable();
+                final android.graphics.drawable.Drawable seal = ready.drawable(null);
                 seal.setBounds(0, 0, AndroidUtilities.dp(16), AndroidUtilities.dp(16));
                 sb.setSpan(new android.text.style.ImageSpan(seal, android.text.style.ImageSpan.ALIGN_BOTTOM), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             } else {

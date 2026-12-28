@@ -79,6 +79,8 @@ public class MessageDetailsPopupWrapper {
     private final int FILE_PATH = 1;
     private final int LOCATION = 2;
     private final int BITRATE = 3;
+    private static final int PACKED = 1931;
+    private static final int POST_FILE = 77;
     private final int RESOLUTION = 4;
     private final int PLATFORM = 5;
     public LinearLayout swipeBack;
@@ -226,6 +228,15 @@ public class MessageDetailsPopupWrapper {
                 dc = MessageObject.getMedia(messageObject.messageOwner).webpage.document.dc_id;
             }
         }
+        for (org.ngram.extra.MessageFacts.Fact fact : org.ngram.extra.MessageFacts.lines(messageObject)) {
+            items.add(new Item(fact.icon, fact.title, fact.text));
+        }
+        if (org.ngram.extra.MessageFacts.on() && (messageObject.isVideo() || messageObject.isRoundVideo() || messageObject.isMusic() || messageObject.isVoice() || messageObject.isGif())) {
+            items.add(new Item(PACKED, R.drawable.msg_customize, LocaleController.getString(R.string.NgramFactPacked), "…"));
+        }
+        if (org.ngram.extra.PostFile.on(messageObject)) {
+            items.add(new Item(POST_FILE, R.drawable.msg_download, LocaleController.getString(R.string.FtPostFile), ".md"));
+        }
         if (dc != 0) {
             items.add(new Item(R.drawable.msg_satellite, LocaleController.getString(R.string.Datacenter), String.format(Locale.ROOT, "DC%d, %s", dc, ChatUtils.getDCName(dc))));
         }
@@ -281,6 +292,18 @@ public class MessageDetailsPopupWrapper {
                         }
                     });
                 });
+            } else if (i.id == PACKED) {
+                ChatUtils.utilsQueue.postRunnable(() -> {
+                    final String packed = org.ngram.extra.MessageFacts.packed(messageObject, filePath);
+                    AndroidUtilities.runOnUIThread(() -> {
+                        if (packed != null) {
+                            item.setSubtext(packed);
+                            i.subtitle = packed;
+                        } else {
+                            item.setVisibility(View.GONE);
+                        }
+                    });
+                });
             } else if (i.id == BITRATE) {
                 ChatUtils.utilsQueue.postRunnable(() -> {
                     var bitrate = getBitrate(messageObject, filePath);
@@ -331,7 +354,9 @@ public class MessageDetailsPopupWrapper {
             item.setTag(i);
             item.setOnClickListener(view -> {
                 closeMenu();
-                if (i.id == FILE_PATH && !TextUtils.isEmpty(filePath)) {
+                if (i.id == POST_FILE) {
+                    org.ngram.extra.PostFile.save(fragment, messageObject);
+                } else if (i.id == FILE_PATH && !TextUtils.isEmpty(filePath)) {
                     Uri uri;
                     try {
                         uri = FileProvider.getUriForFile(context, ApplicationLoader.getApplicationId() + ".provider", new File(filePath));

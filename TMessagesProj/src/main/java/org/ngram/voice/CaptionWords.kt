@@ -18,12 +18,20 @@ object CaptionWords {
     private var lookedAt = 0L
     private var toldAt = 0L
     private var failed = false
+    private var last: Pair<String, String>? = null
 
     /** The translated line, or null while there is none: then the caption stays as it is spoken. */
     @JvmStatic
     fun of(now: StoryCaptions.Segment): CharSequence? {
         val to = SpeechConfig.captions
-        return if (to.isEmpty() || !CaptionPicker.translates()) null else ready["$to:${now.text}"]
+        if (to.isEmpty() || !CaptionPicker.translates()) return null
+        val key = "$to:${now.text}"
+        ready[key]?.let {
+            last = key to it
+            return it
+        }
+        // the line has grown while it was being heard: until the whole of it is translated, its beginning stays
+        return last?.takeIf { key.startsWith(it.first) }?.second
     }
 
     /** The line of the moment [ms] and the next ones are translated before they are said. Called with every frame. */
@@ -31,10 +39,13 @@ object CaptionWords {
     fun ahead(segments: List<StoryCaptions.Segment>?, ms: Long) {
         val to = SpeechConfig.captions
         val time = SystemClock.elapsedRealtime()
-        if (to.isEmpty() || segments == null || time - lookedAt < 200 || !CaptionPicker.translates()) return
+        if (to.isEmpty() || segments == null || time - lookedAt < 80 || !CaptionPicker.translates()) return
         lookedAt = time
         val first = segments.indexOfFirst { it.end > ms }
-        if (first >= 0) for (i in first until minOf(segments.size, first + 4)) ask(segments[i].text.toString(), to)
+        if (first >= 0) for (i in first until minOf(segments.size, first + 8)) {
+            // the last line may still get words, so it is asked for only when its time is near
+            if (i < segments.lastIndex || segments[i].start < ms + 2_500) ask(segments[i].text.toString(), to)
+        }
     }
 
     /** Whether the viewer is to be told that there is no translation: once in a while, not with every line. */
@@ -50,7 +61,7 @@ object CaptionWords {
 
     private fun ask(text: String, to: String) {
         val key = "$to:$text"
-        if (text.isBlank() || key in ready || asked.size > 6 || SystemClock.elapsedRealtime() - failedAt < 5_000 && failedAt != 0L || !asked.add(key)) return
+        if (text.isBlank() || key in ready || asked.size > 8 || SystemClock.elapsedRealtime() - failedAt < 5_000 && failedAt != 0L || !asked.add(key)) return
         Words.translate(text, "auto", to) {
             asked.remove(key)
             // without a connection it is tried again in a while

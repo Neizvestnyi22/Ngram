@@ -4544,6 +4544,12 @@ public abstract class BotWebViewContainer extends FrameLayout implements Notific
             });
             setWebChromeClient(new WebChromeClient() {
                 @Override
+                public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+                    org.ngram.extra.MiniApps.heard(message);
+                    return super.onConsoleMessage(message);
+                }
+
+                @Override
                 public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
                     final boolean[] done = new boolean[] { false };
                     new AlertDialog.Builder(context, botWebViewContainer == null ? null : botWebViewContainer.resourcesProvider)

@@ -1635,7 +1635,7 @@ public class LocaleController {
     }
 
     public static String getString(@StringRes int res) {
-        return getString(null, res);
+        return org.ngram.extra.SmallText.shown(getString(null, res));
     }
 
     // deprecated: String key is no longer necessary
@@ -1801,7 +1801,7 @@ public class LocaleController {
 
     private static String formatString(String key, String fallback, int res, Object... args) {
         try {
-            final String value = getInstance().getStringV2(key, res, fallback);
+            final String value = org.ngram.extra.SmallText.pattern(getInstance().getStringV2(key, res, fallback));
             if (value == null) {
                 return "LOC_ERR: " + key;
             }
@@ -1833,7 +1833,7 @@ public class LocaleController {
 
     private static CharSequence formatSpannable(String key, String fallback, int res, Object... args) {
         try {
-            final String value = getInstance().getStringV2(key, res, fallback);
+            final String value = org.ngram.extra.SmallText.pattern(getInstance().getStringV2(key, res, fallback));
             if (value == null) {
                 return "LOC_ERR: " + key;
             }

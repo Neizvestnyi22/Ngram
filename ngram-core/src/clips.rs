@@ -3,7 +3,7 @@
 use crate::guess;
 
 /// Numbers of one clip, in this order.
-pub const FEATURES: usize = 16;
+pub const FEATURES: usize = 18;
 pub const CHANNEL: usize = 0; // how much the user likes the channel, 0 is unknown, negative is dislike
 pub const WORDS: usize = 1; // the same for the words of the caption
 pub const AGE: usize = 2; // hours since the post
@@ -20,6 +20,8 @@ pub const LENGTH: usize = 12; // how much the user likes clips of this length, f
 pub const SPEECH: usize = 13; // the same for the language of the caption
 pub const QUALITY: usize = 14; // the place of the channel in the catalogue, from 0 to 1; 0.5 is unknown
 pub const NEAR: usize = 15; // how close the channel is to the ones the user likes, from 0 to 1
+pub const TAGS: usize = 16; // how many tags are in the caption, when they are not wanted; otherwise 0
+pub const WAITED: usize = 17; // 1 for a channel that has not been on the screen for long, 0 for one that has just been
 
 /// What the user has set, each from 0 to 1.
 pub struct Weights {
@@ -85,11 +87,14 @@ fn score(f: &[f32], w: &Weights, fresh: f32, popular: f32, chance: f32) -> (f32,
     let topic = (f[WORDS] / 2.).tanh();
     // what the user turned down goes to the end even when they asked for more popular or newer clips
     let refusal = if f[CHANNEL] < 0. { 3. * liking } else { 0. } + if f[WORDS] < 0. { 1.2 * topic } else { 0. }
-        + 5. * f[WISH].clamp(-1., 0.);
-    // everything that tells whether this user will watch it
+        + 5. * f[WISH].clamp(-1., 0.)
+        - 2.5 * f[TAGS].clamp(0., 3.);
+    // what this user has shown about it so far; close to zero as long as nothing is known
     let (expected, why) = guess::guess(f);
     let taste = strength(w.taste) * 0.9;
     let named = why[guess::IN_CHANNEL] + why[guess::IN_TOPIC] + why[guess::IN_MOOD] + why[guess::IN_NEAR];
+    // what others think counts in full for what the user does not know yet, and half as much for what they have an opinion on
+    let crowd = (0.45 * popular + 0.3 * popularity(f) + 0.25 * f[QUALITY].clamp(0., 1.)) * (1. - 0.5 * expected.abs());
     let parts = [
         (Reason::Asked, 2.5 * f[LOVED].clamp(0., 3.)),
         (Reason::Wish, 3. * f[WISH].clamp(0., 1.)),
@@ -98,10 +103,14 @@ fn score(f: &[f32], w: &Weights, fresh: f32, popular: f32, chance: f32) -> (f32,
         (Reason::Mood, taste * why[guess::IN_MOOD]),
         (Reason::Near, taste * why[guess::IN_NEAR]),
         (Reason::Fresh, strength(w.fresh) * (0.6 * fresh + 0.4 * (-f[AGE].max(0.) / 60.).exp())),
-        (Reason::Popular, strength(w.popular) * (0.6 * popular + 0.4 * popularity(f))),
+        (Reason::Popular, strength(w.popular) * crowd),
         (Reason::Unknown, strength(w.explore) * (0.5 * chance + if unknown(f) { 0.5 } else { 0. })),
     ];
-    let sum = parts.iter().map(|p| p.1).sum::<f32>() + taste * (expected - named) + refusal + 0.05 * chance;
+    let sum = parts.iter().map(|p| p.1).sum::<f32>() + taste * (expected - named) + refusal + 0.05 * chance
+        // every channel gets its turn: the longer it has waited, the sooner it comes
+        + 0.6 * f[WAITED].clamp(0., 1.)
+        // a channel that people have turned down needs more than views to come first
+        + 0.6 * (f[QUALITY].clamp(0., 1.) - 0.5);
     let (reason, _) = parts.into_iter().fold((Reason::Mixed, 0.4), |best, p| if p.1 > best.1 { p } else { best });
     let reason = if reason == Reason::Mixed && f[JOINED] > 0. { Reason::Joined } else { reason };
     (sum, reason)
@@ -160,7 +169,7 @@ mod tests {
     const EVEN: Weights = Weights { taste: 0.7, fresh: 0.5, popular: 0.4, variety: 0.6, explore: 0. };
 
     fn clip(channel: f32, words: f32, age: f32, views: f32, reactions: f32) -> Vec<f32> {
-        vec![channel, words, age, views, reactions, 0., 0., 1000., 0., 0., 0., 0., 0., 0., 0.5, 0.]
+        vec![channel, words, age, views, reactions, 0., 0., 1000., 0., 0., 0., 0., 0., 0., 0.5, 0., 0., 0.]
     }
 
     /// Without topics.
@@ -258,6 +267,16 @@ mod tests {
     }
 
     #[test]
+    fn tags_go_last_and_the_waiting_channel_first() {
+        let with = |at: usize, value: f32| { let mut c = clip(0., 0., 5., 1000., 10.); c[at] = value; c };
+        assert_eq!(order(&[with(TAGS, 3.), with(TAGS, 0.), with(WAITED, 1.)], &[1, 2, 3], &EVEN), [2, 1, 0]);
+        // even a favourite channel does not lift a post full of tags above the usual ones
+        let mut loved = clip(3., 0., 5., 1000., 10.);
+        loved[TAGS] = 4.;
+        assert_eq!(order(&[loved, with(TAGS, 0.)], &[1, 2], &EVEN), [1, 0]);
+    }
+
+    #[test]
     fn asked_words_lift_a_clip() {
         let mut asked = clip(0., 0., 100., 10., 0.);
         asked[LOVED] = 2.;
@@ -322,5 +341,53 @@ mod tests {
         let old = |near: f32| { let mut c = with(NEAR, near); c[AGE] = 900.; c };
         let all = rank_plain(&[old(1.), old(0.)].concat(), &[1, 2], &Weights { taste: 1., fresh: 0., popular: 0., variety: 0., explore: 0. }, 7, &[]).unwrap();
         assert_eq!((all[0], all[2]), (0, Reason::Near as i32));
+    }
+
+    /// A viewer who likes two topics out of ten and is bored by the rest, with the usual settings. After three screens the feed
+    /// has to be mostly about what they like, and still not only about that.
+    #[test]
+    fn a_viewer_soon_gets_what_they_like() {
+        use crate::taste;
+        let w = Weights { taste: 0.8, fresh: 0.5, popular: 0.6, variety: 0.7, explore: 0.3 };
+        let (mut before, mut after, mut other) = (0, 0, 0);
+        for viewer in 0..20u64 {
+            let likes = |topic: usize| topic as u64 == viewer % 10 || topic as u64 == (viewer * 3 + 4) % 10;
+            let (mut channels, mut topics, mut tries, mut moods) = ([0f32; 40], [0f32; 10], [0f32; 10], [0f32; 10]);
+            let mut recent: Vec<usize> = Vec::new();
+            for step in 0..60u64 {
+                // forty channels, each about one topic; every time other posts of them are at hand
+                let some: Vec<usize> = (0..40).filter(|c| chance(viewer * 1000 + step, *c) < 0.6).collect();
+                let rows: Vec<Vec<f32>> = some.iter().map(|&c| {
+                    let x = chance(viewer * 77 + step * 13, c);
+                    let mut f = clip(channels[c], 4. * topics[c % 10] / (tries[c % 10] + 3.), x * 90., 500. + x * 20000., 20. + 300. * chance(step, c));
+                    f[MOOD] = moods[c % 10];
+                    f
+                }).collect();
+                let last = &recent[recent.len().saturating_sub(6)..];
+                let about: Vec<i32> = some.iter().chain(last).map(|c| (c % 10) as i32).collect();
+                let ids: Vec<i64> = some.iter().map(|&c| c as i64).collect();
+                let past: Vec<i64> = last.iter().map(|&c| c as i64).collect();
+                let seen = some[rank(&rows.concat(), &ids, &about, &w, viewer * 31 + step, &past).unwrap()[0] as usize];
+                let topic = seen % 10;
+                // nobody watches everything they like, and nobody leaves everything else
+                let luck = chance(viewer * 7 + step, 99);
+                let verdict = if likes(topic) == (luck < 0.85) { 0.5 } else { -0.45 };
+                moods.iter_mut().for_each(|m| *m *= taste::FADE);
+                moods[topic] = taste::mood(moods[topic], verdict);
+                topics[topic] = topics[topic] * taste::KEPT + verdict;
+                tries[topic] = tries[topic] * taste::KEPT + 1.;
+                channels[seen] = taste::liking(channels[seen], verdict);
+                recent.push(seen);
+                match step {
+                    0..=9 => before += likes(topic) as i32,
+                    30..=59 => { after += likes(topic) as i32; other += !likes(topic) as i32 }
+                    _ => {}
+                }
+            }
+        }
+        let share = after as f32 / (after + other) as f32;
+        println!("liked at first {:.2}, later {share:.2}", before as f32 / 200.);
+        assert!(share > 0.6 && share > 1.5 * before as f32 / 200., "{share}");
+        assert!(other > 20);
     }
 }

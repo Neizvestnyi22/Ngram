@@ -395,6 +395,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
     private final LiveCaptionsDrawable liveCaptionsDrawable;
     private final LiveCaptionsView liveCaptionsView;
     private final LiveCaptions liveCaptions;
+    private final org.ngram.voice.LiveWords liveWords;
     private final ActionBarMenuSubItem permissionItem;
     private final ActionBarMenuSubItem recordItem;
     private final ActionBarMenuSubItem screenItem;
@@ -2268,6 +2269,14 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
                         }
                     });
                 } else if (id == live_captions_item) {
+                    if (org.ngram.voice.CaptionPicker.inCalls()) {
+                        org.ngram.voice.CaptionPicker.calls(getContext(), new DarkBlueThemeResourcesProvider(), () -> {
+                            liveWords.clear();
+                            updateLiveCaptionsItem(true);
+                            updateLiveCaptions();
+                        }).show();
+                        return;
+                    }
                     LiveCaptions.setEnabled(!LiveCaptions.isEnabled());
                     updateLiveCaptionsItem(true);
                     updateLiveCaptions();
@@ -5217,18 +5226,19 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
         liveCaptionsView = new LiveCaptionsView(context);
         liveCaptionsView.setOnContentHeightChanged(this::checkGroupCallUiPositions_MessagesList);
         containerView.addView(liveCaptionsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, 0, 0, 0, 0, 0));
+        liveWords = new org.ngram.voice.LiveWords(() -> {}, (from, id, text, ended) -> liveCaptionsView.setCaption(accountInstance.getCurrentAccount(), from, id, text, ended));
         liveCaptions = new LiveCaptions(new LiveCaptions.Listener() {
             @Override
             public void onCaption(int ssrc, long id, String text, boolean ended) {
                 if (ssrc == LiveCaptions.SSRC_SELF) {
                     if (selfPeer != null) {
-                        liveCaptionsView.setCaption(accountInstance.getCurrentAccount(), MessageObject.getPeerId(selfPeer), id, text, ended);
+                        liveWords.heard(MessageObject.getPeerId(selfPeer), id, text, ended);
                     }
                     return;
                 }
                 final TLRPC.GroupCallParticipant participant = call != null ? call.participantsBySources.get(ssrc) : null;
                 if (participant != null) {
-                    liveCaptionsView.setCaption(accountInstance.getCurrentAccount(), MessageObject.getPeerId(participant.peer), id, text, ended);
+                    liveWords.heard(MessageObject.getPeerId(participant.peer), id, text, ended);
                 }
             }
 
@@ -10424,6 +10434,7 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
             liveCaptions.start(getContext(), accountInstance.getCurrentAccount(), currentChat != null ? -currentChat.id : 0);
         } else if (!run && liveCaptions.isRunning()) {
             liveCaptions.stop();
+            liveWords.clear();
             liveCaptionsView.clear();
         }
     }

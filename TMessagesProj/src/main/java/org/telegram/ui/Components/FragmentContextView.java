@@ -152,6 +152,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
     private RLottieDrawable muteDrawable;
     private ImageView closeButton;
     private ActionBarMenuItem playbackSpeedButton;
+    private org.ngram.voice.Silence.Item silenceItem;
     private SpeedIconDrawable speedIcon;
     private ActionBarMenuSlider.SpeedSlider speedSlider;
     private ActionBarMenuItem.Item[] speedItems = new ActionBarMenuItem.Item[6];
@@ -926,6 +927,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
         speedItems[4] = playbackSpeedButton.lazilyAddSubItem(4, R.drawable.msg_speed_veryfast, getString(R.string.SpeedVeryFast));
         speedItems[5] = playbackSpeedButton.lazilyAddSubItem(5, R.drawable.msg_speed_superfast, getString(R.string.SpeedSuperFast));
         speedPitchItem = new SpeedPitchMenuItem(playbackSpeedButton, resourcesProvider);
+        silenceItem = new org.ngram.voice.Silence.Item(playbackSpeedButton, resourcesProvider);
         if (AndroidUtilities.density >= 3.0f) {
             playbackSpeedButton.setPadding(0, 1, 0, 0);
         }
@@ -957,6 +959,7 @@ public class FragmentContextView extends FrameLayout implements NotificationCent
             ThemeBind.backgroundColor(speedSlider, Theme.key_actionBarDefaultSubmenuBackground, resourcesProvider);
             speedSlider.invalidateBlur(fragment instanceof ChatActivity);
             speedPitchItem.update(isMusic);
+            silenceItem.update(isMusic);
             playbackSpeedButton.redrawPopup(Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground));
             playbackSpeedButton.updateColor();
             updatePlaybackButton(false);

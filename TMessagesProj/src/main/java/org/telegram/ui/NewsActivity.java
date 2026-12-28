@@ -164,7 +164,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
     private final HashSet<Integer> selectedCategories = new HashSet<>();
     private final HashSet<Integer> savedCategories = new HashSet<>();
     private boolean savingCategories, destroyed, categoriesLoading, categoriesError, categoriesSaved;
-    private int lastFontSize = SharedConfig.fontSize;
+    private int lastFontSize = org.ngram.feed.News.size();
     private ViewPagerFixed pager;
     private FilterTabsView tabs;
     // The chat list's search pill under the header; it scrolls away with the feed and opens the search mode.
@@ -1131,7 +1131,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                 if (feed.read_max_position != null && isNewer(feed.read_max_position, state.readPosition)) state.readPosition = feed.read_max_position;
                 count = feed.messages.size();
                 // a page of hidden posts is not the end of the feed
-                for (TLRPC.Message message : feed.messages) if (addMessage(state, message) || org.ngram.feed.PostFilter.hides(message)) added++;
+                for (TLRPC.Message message : org.ngram.feed.News.arrange(feed.messages)) if (addMessage(state, message) || org.ngram.feed.PostFilter.hides(message)) added++;
                 // Prefer the server cursor; older responses may only include messages.
                 if (feed.min_position != null) {
                     state.offset = feed.min_position;
@@ -1216,10 +1216,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
 
     @Override public void onResume() {
         super.onResume();
-        if (postFilter != org.ngram.feed.PostFilter.getVersion()) {
-            postFilter = org.ngram.feed.PostFilter.getVersion();
-            for (int page = 0; page < 2; page++) if (feeds[page] != null && feeds[page].loaded) loadFeed(page, true);
-        }
+        ngramRenew();
         if (parentLayout == null || !parentLayout.isInPreviewMode()) hidePreviewBlur();
         checkFontSize();
         if (wasSelected && pager != null) {
@@ -1228,8 +1225,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
     }
 
     private void checkFontSize() {
-        if (lastFontSize == SharedConfig.fontSize) return;
-        lastFontSize = SharedConfig.fontSize;
+        if (lastFontSize == org.ngram.feed.News.size()) return;
+        lastFontSize = org.ngram.feed.News.size();
         for (FeedState state : feeds) {
             if (state.list == null) continue;
             state.list.getRecycledViewPool().clear();
@@ -1287,6 +1284,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         if (org.ngram.feed.PostFilter.hides(message)) return false;
         MessageObject messageObject = new MessageObject(currentAccount, message, false, false);
         if (state == feeds[SEARCH]) messageObject.setQuery(searchQuery);
+        else org.ngram.feed.News.mark(messageObject);
         FeedTelemetry.keepLowest(state.postIds, readKey(message), message.id);
         if (message.grouped_id != 0 && addToAlbum(state, messageObject)) return true;
         if (index < 0) state.items.add(messageObject);
@@ -2069,7 +2067,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      * priority, which the loader raises.
      */
     private void prefetch(int page) {
-        if (destroyed || page < 0 || page >= feeds.length) return;
+        if (destroyed || page < 0 || page >= feeds.length || !org.ngram.feed.News.loadsAhead()) return;
         FeedState state = feeds[page];
         UniversalRecyclerView list = state.list;
         if (list == null || list.adapter == null || state.items.isEmpty()) return;
@@ -2208,7 +2206,10 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         options.add(R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
         if (canSavePost(message)) options.add(R.drawable.msg_saved, getString(R.string.NgramClipsSave), () -> savePost(messages));
         options.add(R.drawable.msg_link, getString(R.string.CopyLink), () -> copyLink(message));
-        options.add(R.drawable.msg_customize, getString(R.string.NgramPostFilter), () -> presentFragment(new org.ngram.feed.PostFilterActivity()));
+        if (org.ngram.clips.Advices.offered(currentAccount, message.getDialogId())) {
+            options.add(R.drawable.msg_channel, getString(R.string.NgramRecommendChannel), () -> org.ngram.clips.Advices.ask(this, message.getDialogId()));
+        }
+        options.add(R.drawable.msg_customize, getString(R.string.NgramNewsMore), () -> org.ngram.feed.NewsMore.open(this, message, page == 1, ngramHost(page)));
         // It rests between the header and the tab bar, never under their pills.
         int[] location = new int[2];
         fragmentView.getLocationInWindow(location);
@@ -2297,6 +2298,60 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         String prefix = "https://" + getMessagesController().linkPrefix + "/";
         if (!TextUtils.isEmpty(username)) return prefix + username + "/" + message.getId();
         return prefix + "c/" + (-message.getDialogId()) + "/" + message.getId();
+    }
+
+    private org.ngram.feed.NewsMore.Host ngramHost(int page) {
+        return new org.ngram.feed.NewsMore.Host() {
+            @Override public String link(MessageObject message) {
+                return postLink(message);
+            }
+
+            @Override public List<MessageObject> loaded() {
+                final ArrayList<MessageObject> posts = new ArrayList<>();
+                for (Object item : feeds[page].items) if (item instanceof MessageObject) posts.add((MessageObject) item);
+                return posts;
+            }
+
+            @Override public void find(String words) {
+                if (searchField == null) return;
+                setSearching(true);
+                searchField.setCloseButtonVisible(true);
+                searchField.editText.setText(words);
+            }
+
+            @Override public void readAll() {
+                final FeedState state = feeds[1];
+                TLRPC.Message max = null;
+                for (MessageObject post : loaded()) {
+                    final TLRPC.Message message = post.messageOwner;
+                    if (max == null || message.date > max.date || message.date == max.date && message.id > max.id) max = message;
+                }
+                if (max == null) return;
+                final TL_feed.FeedPosition position = new TL_feed.FeedPosition();
+                position.date = max.date;
+                position.peer = max.peer_id;
+                position.id = max.id;
+                if (!isNewer(position, state.readPosition)) return;
+                state.readPosition = position;
+                getMessagesStorage().updateNewsFeedState(1, state.offset, state.readPosition);
+                updateNewPostsPill(1, true);
+                final TL_feed.TL_feed_readFeed req = new TL_feed.TL_feed_readFeed();
+                req.max_position = position;
+                getConnectionsManager().sendRequest(req, (response, error) -> {
+                    if (response instanceof TLRPC.Updates) getMessagesController().processUpdates((TLRPC.Updates) response, false);
+                });
+            }
+
+            @Override public void renew() {
+                ngramRenew();
+            }
+        };
+    }
+
+    private void ngramRenew() {
+        if (postFilter == org.ngram.feed.PostFilter.getVersion()) return;
+        postFilter = org.ngram.feed.PostFilter.getVersion();
+        for (int i = 0; i < 2; i++) if (feeds[i] != null && feeds[i].loaded) loadFeed(i, true);
     }
 
     private boolean canSavePost(MessageObject message) {
@@ -2847,7 +2902,10 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         previewItem(menu, !recommended && skipLanguage == null, false, R.drawable.msg_share, getString(R.string.ShareFile), () -> forward(page, message, messages));
         if (canSavePost(message)) previewItem(menu, false, false, R.drawable.msg_saved, getString(R.string.NgramClipsSave), () -> savePost(messages));
         previewItem(menu, false, false, R.drawable.msg_link, getString(R.string.CopyLink), () -> copyLink(message));
-        previewItem(menu, false, true, R.drawable.msg_customize, getString(R.string.NgramPostFilter), () -> presentFragment(new org.ngram.feed.PostFilterActivity()));
+        if (org.ngram.clips.Advices.offered(currentAccount, message.getDialogId())) {
+            previewItem(menu, false, false, R.drawable.msg_channel, getString(R.string.NgramRecommendChannel), () -> org.ngram.clips.Advices.ask(this, message.getDialogId()));
+        }
+        previewItem(menu, false, true, R.drawable.msg_customize, getString(R.string.NgramNewsMore), () -> org.ngram.feed.NewsMore.open(this, message, page == 1, ngramHost(page)));
         haptic();
         preparePreviewBlur();
         carryTranslation(page, message);
@@ -3175,6 +3233,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             reads[page].tracker.setActive(on);
             reads[page].tracker.tick();
         }
+        final int ngramRest = org.ngram.feed.News.tick(counting && active);
+        if (ngramRest > 0) org.ngram.feed.NewsMore.rest(this, ngramRest);
         AndroidUtilities.runOnUIThread(telemetryTick, counting || active ? 100 : 400);
     }
 
@@ -3197,7 +3257,10 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             FeedTelemetry.Attribution rec = slate(state, post);
             FeedTelemetry.Entry entry = FeedTelemetry.inView(post.getDialogId(), postId(state, post), post.messageOwner.grouped_id, top, top + child.getHeight(),
                 list.getPaddingTop(), list.getHeight() - Math.max(list.getPaddingBottom(), imeHeight), (rec != null ? rec : NO_SLATE).with(layout(page, cell)));
-            if (entry != null) entries.add(entry);
+            if (entry != null) {
+                entries.add(entry);
+                if (wasSelected) org.ngram.feed.News.see(post);
+            }
         }
         reads[page].tracker.update(entries);
     }
@@ -4121,6 +4184,13 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                     for (TLRPC.Message message : cache.messages) {
                         addMessage(state, message);
                     }
+                    if (state.items.isEmpty()) {
+                        // the filters hide every kept post now: the page is asked for as if nothing had been kept
+                        state.messageKeys.clear();
+                        state.postIds.clear();
+                        loadFeed(page, false);
+                        return;
+                    }
                     state.offset = cache.offset;
                     state.readPosition = cache.readPosition;
                     state.loaded = true;
@@ -4164,6 +4234,10 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             return;
         }
         if (state.loading || state.openRefreshInFlight) {
+            state.wantsOpenRefresh = false;
+            return;
+        }
+        if (!org.ngram.feed.News.renewsItself()) {
             state.wantsOpenRefresh = false;
             return;
         }

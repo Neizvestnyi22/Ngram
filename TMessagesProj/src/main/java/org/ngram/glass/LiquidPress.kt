@@ -4,7 +4,11 @@
  */
 package org.ngram.glass
 
+import android.graphics.Canvas
 import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.RadialGradient
+import android.graphics.Shader
 import android.os.Build
 import android.view.Choreographer
 import android.view.MotionEvent
@@ -23,12 +27,19 @@ class LiquidPress(private val changed: Runnable) : Choreographer.FrameCallback {
     private val swell = Spring(PRESS_STIFFNESS, PRESS_DAMPING)
     private val pullX = Spring(RELEASE_STIFFNESS, RELEASE_DAMPING, 0.1f)
     private val pullY = Spring(RELEASE_STIFFNESS, RELEASE_DAMPING, 0.1f)
-    private var width = 1f
-    private var height = 1f
+    var width = 1f
+        private set
+    var height = 1f
+        private set
     private var startX = 0f
     private var startY = 0f
     private var lastFrame = 0L
     private var running = false
+
+    /** How strongly this one answers: a wide field needs less than a button. */
+    var gain = 1f
+    private var atX = 0f
+    private var atY = 0f
 
     var held = false
         private set
@@ -50,9 +61,12 @@ class LiquidPress(private val changed: Runnable) : Choreographer.FrameCallback {
         this.height = height
         startX = x
         startY = y
+        atX = x
+        atY = y
         pullX.snap(0f)
         pullY.snap(0f)
         held = true
+        latest = this
         swell.tune(PRESS_STIFFNESS, PRESS_DAMPING)
         swell.target = 1f
         run()
@@ -60,6 +74,8 @@ class LiquidPress(private val changed: Runnable) : Choreographer.FrameCallback {
 
     fun move(x: Float, y: Float) {
         if (!held) return
+        atX = x
+        atY = y
         pullX.snap(x - startX)
         pullY.snap(y - startY)
         run()
@@ -72,6 +88,15 @@ class LiquidPress(private val changed: Runnable) : Choreographer.FrameCallback {
         swell.target = 0f
         pullX.target = 0f
         pullY.target = 0f
+        run()
+    }
+
+    /** At once, without the swing back. */
+    private fun drop() {
+        held = false
+        swell.snap(0f)
+        pullX.snap(0f)
+        pullY.snap(0f)
         run()
     }
 
@@ -88,6 +113,27 @@ class LiquidPress(private val changed: Runnable) : Choreographer.FrameCallback {
         into.setScale(scaleX, scaleY, centerX, centerY)
         into.postTranslate(shiftX, shiftY)
     }
+
+    /**
+     * The light under the finger, inside of a piece of glass at [left]..[bottom]; [originX] and [originY] are where the element
+     * that takes the touches begins.
+     */
+    fun glow(canvas: Canvas, left: Float, top: Float, right: Float, bottom: Float, radius: Float, originX: Float, originY: Float) {
+        val part = swell.value.coerceIn(0f, 1f)
+        if (part < 0.02f || !IosStyle.shines()) return
+        val paint = lamp ?: Paint(Paint.ANTI_ALIAS_FLAG).also {
+            lamp = it
+            it.shader = RadialGradient(0f, 0f, 1f, intArrayOf(0xFFFFFFFF.toInt(), 0x59FFFFFF, 0x00FFFFFF), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP)
+        }
+        lampPlace.setScale(dpf2(46f), dpf2(46f))
+        lampPlace.postTranslate(originX + atX, originY + atY)
+        paint.shader.setLocalMatrix(lampPlace)
+        paint.alpha = (255 * part * gain * (IosStyle.light * 0.03f).coerceAtMost(0.25f)).toInt()
+        canvas.drawRoundRect(left, top, right, bottom, radius, radius, paint)
+    }
+
+    private var lamp: Paint? = null
+    private val lampPlace = Matrix()
 
     private fun run() {
         if (running) return
@@ -109,7 +155,7 @@ class LiquidPress(private val changed: Runnable) : Choreographer.FrameCallback {
     }
 
     private fun shape() {
-        val force = IosStyle.force()
+        val force = IosStyle.force() * gain
         val base = 1f + dpf2(15f) * force * swell.value / max(width, height)
         val aspect = width / height
         val dx = pullX.value / aspect
@@ -139,6 +185,15 @@ class LiquidPress(private val changed: Runnable) : Choreographer.FrameCallback {
         private const val PRESS_DAMPING = 27.3f
         private const val RELEASE_STIFFNESS = 250f
         private const val RELEASE_DAMPING = 11.8f
+
+        private var latest: LiquidPress? = null
+
+        /** A menu opens over the pressed button and draws it in its own shape: two different ones would be seen. */
+        @JvmStatic
+        fun menuOpens() {
+            latest?.takeIf { it.held }?.drop()
+            latest = null
+        }
 
         /** For a whole view: over whatever else moves it, so nothing has to know about it. */
         @JvmStatic

@@ -48,8 +48,13 @@ public class ScamDrawable extends Drawable {
     public static final int TYPE_SCAM = 0;
     public static final int TYPE_FAKE = 1;
     public static final int TYPE_SPAM = 2;
+    /** Ngram: from here on are the badges of what the author of the app warns about. */
+    public static final int TYPE_NGRAM = 10;
 
     private static String getTextForType(int type) {
+        if (type >= TYPE_NGRAM) {
+            return org.ngram.guard.Guard.labelText(type);
+        }
         switch (type) {
             case TYPE_SCAM:
                 return LocaleController.getString(R.string.ScamMessage);

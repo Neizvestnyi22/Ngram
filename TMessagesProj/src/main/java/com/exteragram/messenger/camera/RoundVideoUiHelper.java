@@ -109,6 +109,7 @@ public final class RoundVideoUiHelper {
     }
 
     public static void applyFlashSettings(@NonNull FlashViews flashViews) {
+        flashViews.coloured = true;
         flashViews.setWarmth(ExteraConfig.getFlashWarmth());
         flashViews.setIntensity(ExteraConfig.getFlashIntensity());
     }
@@ -168,7 +169,11 @@ public final class RoundVideoUiHelper {
             @NonNull FlashViews flashViews,
             @Nullable Runnable onDismiss
     ) {
-        return ItemOptions.makeOptions(container, resourcesProvider, flashButton)
+        ItemOptions options = ItemOptions.makeOptions(container, resourcesProvider, flashButton);
+        if (org.ngram.features.Features.on(org.ngram.features.Feature.FLASH_COLORS)) {
+            options.addView(new org.ngram.extra.FlashColors.Row(container.getContext(), flashViews::invalidate)).addSpaceGap();
+        }
+        return options
                 .addView(
                         new SliderView(container.getContext(), SliderView.TYPE_WARMTH)
                                 .setValue(ExteraConfig.getFlashWarmth())

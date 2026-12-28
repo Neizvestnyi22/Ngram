@@ -1853,7 +1853,7 @@ public class WallpapersListActivity extends BaseFragment implements Notification
                     if (position == resetInfoRow) {
                         cell.setText(LocaleController.getString(R.string.ResetChatBackgroundsInfo));
                     } else if (position == galleryHintRow) {
-                        cell.setText("Upload your own background for the channel.");
+                        cell.setText(LocaleController.getString(R.string.NgramOwnBackground));
                     }
                     break;
                 }

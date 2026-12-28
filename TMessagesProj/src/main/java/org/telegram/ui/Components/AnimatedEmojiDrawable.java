@@ -1361,12 +1361,12 @@ public class AnimatedEmojiDrawable extends Drawable {
 
         public boolean set(long documentId, int cacheType, boolean animated) {
             // Ngram: the badges that come with the app are drawn, not downloaded
-            final org.ngram.admin.ReadyBadge ready = org.ngram.admin.ReadyBadge.of(documentId);
+            final Drawable ready = org.ngram.look.Several.drawable(documentId, this, account);
             if (ready != null) {
-                if (drawables[0] instanceof org.ngram.admin.ReadyBadge.Seal && ((org.ngram.admin.ReadyBadge.Seal) drawables[0]).getBadge() == ready) {
+                if (org.ngram.look.Several.shows(drawables[0], documentId)) {
                     return false;
                 }
-                set(ready.drawable(), animated);
+                set(ready, animated);
                 return true;
             }
             if (drawables[0] instanceof AnimatedEmojiDrawable && ((AnimatedEmojiDrawable) drawables[0]).getDocumentId() == documentId) {

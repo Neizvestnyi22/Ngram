@@ -25,7 +25,7 @@ class ClipsTopicsActivity : BasePreferencesActivity() {
         add(ClipsTopic.NEWS_TAB)
         items.add(UItem.asShadow(getString(R.string.NgramClipsTopicsNewsInfo)))
         items.add(UItem.asHeader(getString(R.string.NgramClipsTopicsMore)))
-        add(ClipsTopic.entries - ClipsTopic.NEWS_TAB.toSet())
+        add(ClipsTopic.sorted - ClipsTopic.NEWS_TAB.toSet())
         items.add(UItem.asShadow(getString(R.string.NgramClipsTopicsInfo)))
     }
 

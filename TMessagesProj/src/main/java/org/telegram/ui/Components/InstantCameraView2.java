@@ -476,6 +476,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                 .setFrameRate(SharedSettings.roundVideoFrameRate.get())
                 .setCompositionEnabled(SharedSettings.roundVideoComposition.get())
                 .setAppendOnlyOutput(secretChat)
+                .setMaximumDurationMs(org.ngram.extra.LongRound.longestMs())
                 .setListener(sessionListener)
                 .setOutputListener(upload)
                 .setScreenFlashController(this::setScreenFlashEnabled);
@@ -789,6 +790,10 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                         - info.getRecordingStartedAtRealtimeMs()
         );
         lastVisibleDurationMs = duration;
+        if (duration > org.ngram.extra.LongRound.USUAL_MS && upload != null) { // Ngram: it will leave in parts
+            upload.release(true);
+            upload = null;
+        }
         progressView.setProgress(duration / (float) info.getMaximumDurationMs());
         dispatchRecordingUiFrame(duration);
     }
@@ -1014,6 +1019,10 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         if (options == null) return;
         pendingSend = null;
         sent = true;
+        if (result.getDurationMs() > org.ngram.extra.LongRound.USUAL_MS + 500) {
+            sendInParts(result, options);
+            return;
+        }
         TelegramRoundVideoUpload.UploadInfo uploadInfo = upload == null
                 ? null
                 : upload.getUploadInfo(result.getOutputId(), result.getFile());
@@ -1050,6 +1059,28 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
         MediaController.getInstance().requestRecordAudioFocus(false);
         if (sendDetached) {
             // Released by the session itself right after this completion callback.
+            sendDetached = false;
+            session = null;
+        }
+    }
+
+    /** Ngram: Telegram takes a minute at most. */
+    private void sendInParts(@NonNull RoundVideoSession.Result result, SendOptions options) {
+        if (upload != null) upload.release(true);
+        upload = null;
+        MediaController.getInstance().requestRecordAudioFocus(false);
+        final boolean silent = !result.hasAudio();
+        org.ngram.extra.LongRound.cut(result.getFile(), result.getDurationMs(), (files, lengths) -> {
+            for (int i = 0; i < lengths.length; i++) {
+                VideoEditedInfo info = createVideoEditedInfo(files.get(i), lengths[i], null);
+                info.muted = silent;
+                MediaController.PhotoEntry entry = new MediaController.PhotoEntry(0, 0, 0, files.get(i).getAbsolutePath(), 0, true, 0, 0, 0);
+                entry.ttl = options.ttl;
+                if (i == 0) entry.effectId = options.effectId;
+                delegate.sendMedia(entry, info, options.notify, options.scheduleDate, options.scheduleRepeatPeriod, false, options.stars);
+            }
+        });
+        if (sendDetached) {
             sendDetached = false;
             session = null;
         }

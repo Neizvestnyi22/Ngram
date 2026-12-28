@@ -102,7 +102,8 @@ object BadgesController {
                 is TLRPC.Chat -> obj.id to false
                 else -> return null
             }
-            org.ngram.admin.Board.badge(if (isUser) id else -id)?.let { return BadgeDTO(it.emoji, it.text) }
+            org.ngram.admin.Board.badge(if (isUser) id else -id)?.let { return BadgeDTO(org.ngram.admin.Board.sign(if (isUser) id else -id), it.text) }
+            org.ngram.extra.Marks.of(if (isUser) id else -id)?.let { return BadgeDTO(it.number, it.words) }
             if (!isUser && isTrusted(id)) {
                 return TRUSTED_BADGE
             }
@@ -296,13 +297,21 @@ object BadgesController {
 
     /** A badge given by Ngram has nothing to do with supporting exteraGram, so it tells only its own words. */
     private fun showNgramBadge(fragment: BaseFragment, dialog: Long, name: String?, resourcesProvider: Theme.ResourcesProvider?, container: FrameLayout?): Boolean {
+        if (org.ngram.admin.Board.badge(dialog) == null && org.ngram.extra.Marks.of(dialog) != null) {
+            org.ngram.extra.Marks.choose(fragment, dialog)
+            return true
+        }
         val given = org.ngram.admin.Board.badge(dialog) ?: return false
+        if (org.ngram.look.LookCell.wanted(dialog) && container == null) {
+            org.ngram.look.LookHooks.open(fragment, dialog)
+            return true
+        }
         val badge = BadgeDTO(given.emoji, given.text)
         val ready = org.ngram.admin.ReadyBadge.of(given.emoji)
         if (ready != null) {
             val factory = if (container != null) BulletinFactory.of(container, resourcesProvider) else BulletinFactory.of(fragment)
             val words = formatBadgeText(badge, name, name.orEmpty() + " · " + ready.words)
-            (if (given.about == null) factory.createSimpleBulletin(ready.drawable(), words) else factory.createSimpleBulletin(ready.drawable(), words, given.about)).show()
+            factory.createSimpleBulletin(ready.drawable(), words, org.ngram.admin.Board.told(given, dialog)).show()
             return true
         }
         val words = LocaleController.formatString(R.string.NgramBadge, name.orEmpty())

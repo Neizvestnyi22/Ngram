@@ -116,6 +116,7 @@ class ClipMedia(context: Context, private val account: Int) : FrameLayout(contex
         release()
         turned = false
         message = new
+        ClipFiles.show(new.currentAccount, new)
         val sizes: ArrayList<TLRPC.PhotoSize>?
         val full: ImageLocation?
         val small: ImageLocation?
@@ -251,6 +252,7 @@ class ClipMedia(context: Context, private val account: Int) : FrameLayout(contex
         player?.releasePlayer(true)
         player = null
         qualities = null
+        message?.let { ClipFiles.hide(it.currentAccount, it) }
         message = null
         cover.animate().cancel()
     }

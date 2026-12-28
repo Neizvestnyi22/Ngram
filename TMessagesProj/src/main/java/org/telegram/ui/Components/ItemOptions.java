@@ -1711,6 +1711,7 @@ public class ItemOptions {
         if (actionBarPopupWindow != null || linearLayout != null || menuOverlayShown) {
             return this;
         }
+        org.ngram.glass.LiquidPress.menuOpens();
 
         if (getLastView() instanceof ActionBarPopupWindow.GapView) {
             AndroidUtilities.removeFromParent(getLastView());

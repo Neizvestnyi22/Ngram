@@ -17,8 +17,12 @@ package com.exteragram.messenger.badges
 import com.exteragram.messenger.api.ApiController
 import com.exteragram.messenger.getApiBotInfo
 import com.exteragram.messenger.utils.network.RemoteUtils
+import org.ngram.extra.ExteraServer
+import org.telegram.messenger.LocaleController.getString
+import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.browser.Browser
+import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import java.util.Locale
 
@@ -29,7 +33,7 @@ object DonationLauncher {
     private const val REMOTE_NAME = "universal"
 
     @JvmStatic
-    fun isEnabled(): Boolean = donates().any { isDonationEntry(it.substringBefore('#'), it.substringAfter('#', "")) }
+    fun isEnabled(): Boolean = ExteraServer.on
 
     @JvmStatic
     fun isDonationEntry(name: String, details: String): Boolean {
@@ -49,15 +53,16 @@ object DonationLauncher {
     @JvmStatic
     fun open(fragment: BaseFragment, customBadge: Boolean) {
         val activity = fragment.parentActivity ?: return
-        val details = donates().map { it.substringAfter('#', "") }
-        val url = if (details.any { isDonationLink(it) }) {
-            buildString {
-                append("https://t.me/").append(getApiBotInfo().second).append('/').append(APP_NAME)
-                if (customBadge) append("?startapp=").append(START_CUSTOM_BADGE)
-            }
-        } else {
-            donates().firstOrNull { isDonationEntry(it.substringBefore('#'), "") }?.substringAfter('#', "") ?: return
-        }
+        // Ngram: only this address, nothing about money is taken from the network. Paying is between the user and that bot.
+        val url = "https://t.me/" + getApiBotInfo().second + "/" + APP_NAME + if (customBadge) "?startapp=$START_CUSTOM_BADGE" else ""
+        fragment.showDialog(
+            AlertDialog.Builder(activity, fragment.resourceProvider).setTitle(getString(R.string.NgramExteraDonate)).setMessage(getString(R.string.NgramExteraDonateAsk))
+                .setPositiveButton(getString(R.string.Continue)) { _, _ -> go(fragment, url) }.setNegativeButton(getString(R.string.Cancel), null).create()
+        )
+    }
+
+    private fun go(fragment: BaseFragment, url: String) {
+        val activity = fragment.parentActivity ?: return
         Browser.openUrl(activity, url)
         ApiController.watchDonation(UserConfig.getInstance(fragment.currentAccount).clientUserId)
     }

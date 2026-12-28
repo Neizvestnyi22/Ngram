@@ -200,14 +200,6 @@ public class MainMenuHelper {
                             null
                     )
                     : null;
-            case INTERPRETER -> org.ngram.features.Features.on(org.ngram.features.Feature.INTERPRETER)
-                    ? new MenuItemInfo(
-                            R.drawable.msg_translate,
-                            getString(R.string.NgramInterpreter),
-                            () -> fragment.presentFragment(new org.ngram.voice.InterpreterActivity()),
-                            null
-                    )
-                    : null;
             case FEED -> new MenuItemInfo(
                             R.drawable.ic_feed,
                             getString(R.string.Feed),

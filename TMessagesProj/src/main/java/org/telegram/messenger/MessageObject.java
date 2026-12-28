@@ -216,6 +216,7 @@ public class MessageObject {
     public CharSequence quizExplanation;
     public CharSequence youtubeDescription;
     public MessageObject replyMessageObject;
+    public Object ngramUnwrapped; // what org.ngram.unwrap.Unwrap knows about this photo: asked for with every frame
     public MessageObject ngramOriginal; // the photo that this card stands for, see org.ngram.unwrap.Unwrap
     public int type = 1000;
     public long reactionsLastCheckTime;
@@ -277,7 +278,7 @@ public class MessageObject {
     public boolean expandedExplanation;
     public boolean forceShowPollResults;
 
-    public boolean isSpoilersRevealed;
+    public boolean isSpoilersRevealed = org.ngram.extra.Small.on(org.ngram.extra.Small.SHOW_HIDDEN);
     public boolean isMediaSpoilersRevealed;
     public org.ngram.notes.Marks.Info ngramMarks;
     public boolean isMediaSpoilersRevealedInSharedMedia;
@@ -662,7 +663,7 @@ public class MessageObject {
     }
 
     public boolean hasMediaSpoilers() {
-        return !isRepostPreview && (messageOwner.media != null && messageOwner.media.spoiler || needDrawBluredPreview()) || isHiddenSensitive();
+        return !isRepostPreview && (messageOwner.media != null && messageOwner.media.spoiler && !org.ngram.extra.Small.on(org.ngram.extra.Small.SHOW_COVERED) || needDrawBluredPreview()) || isHiddenSensitive() || org.ngram.guard.Guard.covers(this);
     }
 
     public Boolean isSensitiveCached;
@@ -7998,6 +7999,7 @@ public class MessageObject {
             addEntitiesToText(caption, useManualParse);
             caption = FormattedDateSpan.applyFormatedDateEntities(caption);
             org.ngram.ban.WordBan.apply(this, caption);
+            caption = org.ngram.guard.Guard.cover(this, caption);
             org.ngram.prices.Prices.mark(caption);
             if (isVideo()) {
                 addUrlsByPattern(isOutOwner(), caption, true, 3, (int) getDuration(), false);
@@ -8609,6 +8611,9 @@ public class MessageObject {
                 if (linksCount >= MediaDataController.MAX_LINKS_COUNT) continue;
                 linksCount++;
                 spannable.setSpan(new URLSpanNoUnderline(url, run), run.start, run.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                if (run.urlEntity instanceof TLRPC.TL_messageEntityMention && !photoViewer && run.start == run.urlEntity.offset) {
+                    org.ngram.extra.MentionAvatars.add(spannable, run.start, run.end, url, 0);
+                }
             } else if (run.urlEntity instanceof TLRPC.TL_messageEntityEmail) {
                 if (linksCount >= MediaDataController.MAX_LINKS_COUNT) continue;
                 linksCount++;
@@ -8652,6 +8657,9 @@ public class MessageObject {
                 spannable.setSpan(new URLSpanReplacement(url, run), run.start, run.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             } else if (run.urlEntity instanceof TLRPC.TL_messageEntityMentionName) {
                 spannable.setSpan(new URLSpanUserMention("" + ((TLRPC.TL_messageEntityMentionName) run.urlEntity).user_id, t, run), run.start, run.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                if (!photoViewer && run.start == run.urlEntity.offset) {
+                    org.ngram.extra.MentionAvatars.add(spannable, run.start, run.end, null, ((TLRPC.TL_messageEntityMentionName) run.urlEntity).user_id);
+                }
             } else if (run.urlEntity instanceof TLRPC.TL_inputMessageEntityMentionName) {
                 spannable.setSpan(new URLSpanUserMention("" + ((TLRPC.TL_inputMessageEntityMentionName) run.urlEntity).user_id.user_id, t, run), run.start, run.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             } else if ((run.flags & TextStyleSpan.FLAG_STYLE_MONO) != 0) {
@@ -9103,6 +9111,7 @@ public class MessageObject {
         messageText = FormattedDateSpan.applyFormatedDateEntities(messageText);
         if (!isBotPendingDraft) {
             org.ngram.ban.WordBan.apply(this, messageText);
+            messageText = org.ngram.extra.Repeats.fold(this, org.ngram.guard.Guard.cover(this, messageText));
             org.ngram.prices.Prices.mark(messageText);
         }
 

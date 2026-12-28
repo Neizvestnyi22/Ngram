@@ -33,6 +33,9 @@ for Android.
   the video), search by what is on a photo (on the phone), a reply to a part of a photo,
   before and after, scratch cards, actions for one photo of an album, notes on moments of a video, AI changes
   to a circled part of a story photo.
+- **News, reading and safety:** any message or a whole chat read aloud by the phone's voice, how much of a channel
+  is read and how long the rest takes, filters and order for Telegram News, a detector of stolen sessions, warnings
+  about channels and people, translated captions in videos, clips, stories and calls.
 - **Gestures and looks:** message swipes, hold to react, swipe to unread, pinch to resize the emoji panel,
   a chat that stays in place, a black hole for deleted messages, a party with a mirror ball.
 - **More:** screen sharing quality, GRAM requests, a price scale for gifts, notifications from a muted channel

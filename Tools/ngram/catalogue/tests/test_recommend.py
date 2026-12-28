@@ -29,7 +29,32 @@ class Recommend(unittest.TestCase):
     def test_one_person_one_voice(self):
         self.assertNotIn('newone', build(issue('a', '+ newone TECH'), issue('a', '+ newone TECH', at='2027-01-02')))
         got = votes([issue('a', '+ first1 TECH'), issue('a', '+ second TECH', at='2027-02-02')])
-        self.assertEqual(list(got['a']), ['second'])
+        self.assertEqual(set(got['a']), {'first1', 'second'})
+        # the newest word about a channel counts
+        got = votes([issue('a', '- first1', at='2027-02-02'), issue('a', '+ first1 TECH')])
+        self.assertFalse(got['a']['first1'][0])
+
+    def test_several_topics(self):
+        got = build(issue('a', '+ newone FOOD TRAVEL HUMOR'), issue('b', '+ newone TRAVEL FOOD'), issue('c', '+ newone FOOD'))['newone']
+        self.assertEqual(got['topics'], ['FOOD', 'TRAVEL'])
+        self.assertEqual(sum(got['shares']), 100)
+        self.assertGreater(got['shares'][0], got['shares'][1])
+
+    def test_a_narrow_topic_brings_the_wide_one(self):
+        got = build(issue('owner', '+ newone FOOTBALL'))['newone']
+        self.assertEqual((got['topics'], got['shares']), (['FOOTBALL', 'SPORT'], [100, 0]))
+
+    def test_other(self):
+        self.assertEqual(build(issue('owner', '+ newone OTHER'))['newone']['topics'], ['OTHER'])
+        self.assertEqual(build(issue('owner', '+ newone OTHER FOOD'))['newone']['topics'], ['FOOD'])
+
+    def test_people_may_add_topics_to_the_list(self):
+        self.assertEqual(build(*(issue(f'p{i}', '+ Listed SPACE') for i in range(3)))['Listed']['topics'], ['SPACE', 'TECH', 'SCIENCE'])
+
+    def test_hot(self):
+        at = {'at': '1970-04-08'}
+        self.assertIn('hot', build(issue('a', '+ newone TECH', **at), issue('b', '+ newone TECH', **at))['newone'])
+        self.assertNotIn('hot', build(issue('a', '+ newone TECH', at='1970-01-02'), issue('b', '+ newone TECH', **at))['newone'])
 
     def test_what_does_not_count(self):
         for more in ({'state': 'closed'}, {'title': 'bug'}, {'pull_request': {}}):
@@ -50,6 +75,23 @@ class Recommend(unittest.TestCase):
 
     def test_no_names_of_people(self):
         self.assertNotIn('secret_person', str(make(LIST, votes([issue('secret_person', '+ newone TECH'), issue('b', '+ newone TECH')]), 'owner', {}, 1)))
+
+    def test_decisions(self):
+        said = votes([issue('a', '+ newone TECH ru\n+ other1 FOOD'), issue('b', '+ other1 FOOD')])
+        def feed(**decisions):
+            made = make(LIST, said, 'owner', {}, 100, {'v': 1, **decisions})
+            return {c['name']: c for c in made['channels']}, made.get('waiting', [])
+        got, waiting = feed()
+        self.assertEqual((set(got), waiting), ({'Listed', 'other1'}, [{'name': 'newone', 'topics': ['TECH'], 'languages': ['ru'], 'people': 1}]))
+        # without the switch even two people wait for the author
+        got, waiting = feed(auto=False)
+        self.assertEqual((set(got), [w['name'] for w in waiting]), ({'Listed'}, ['other1', 'newone']))
+        got, waiting = feed(channels={'newone': {'name': 'newone', 'topics': 'SPACE HUMOR', 'languages': 'ru'}, 'other1': {'name': 'other1', 'topics': 'TRAVEL', 'listed': False}}, settled={'+newone': 5})
+        self.assertEqual((got['newone']['topics'][0], got['other1']['topics'], waiting), ('SPACE', ['TRAVEL'], []))
+        got, waiting = feed(settled={'+newone': 5, '+other1': 5}, blocked=['Listed'])
+        self.assertEqual((got, waiting), ({}, []))
+        for odd in ([], {'channels': [], 'settled': 3, 'blocked': {}}, {'channels': {'x': 1, 'ab': {'name': 'ab', 'topics': 'TECH'}, 'evil': {'name': 'other', 'topics': 'TECH'}}}):
+            self.assertEqual({c['name'] for c in make(LIST, said, 'owner', {}, 100, odd)['channels']}, {'Listed', 'other1'})
 
     def test_since_is_kept(self):
         got = build(issue('owner', '+ newone TECH'), before={'listed': 5})

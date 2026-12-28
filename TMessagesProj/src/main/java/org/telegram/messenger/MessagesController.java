@@ -3484,6 +3484,19 @@ public class MessagesController extends BaseController implements NotificationCe
             return peerColor;
         }
 
+        /** Ngram: chosen colours, white text on them. */
+        public static PeerColor ngram(int edge, int center, int pattern) {
+            final PeerColor peerColor = new PeerColor();
+            peerColor.id = -1;
+            peerColor.hidden = true;
+            final int[] all = {edge, center, edge, center, 0xFFFFFFFF, 0xFFFFFFFF};
+            System.arraycopy(all, 0, peerColor.colors, 0, 6);
+            System.arraycopy(all, 0, peerColor.darkColors, 0, 6);
+            peerColor.patternColor = pattern;
+            peerColor.textColor = 0xFFFFFFFF;
+            return peerColor;
+        }
+
         public static PeerColor fromCollectible(TLRPC.EmojiStatus status) {
             if (!(status instanceof TLRPC.TL_emojiStatusCollectible)) return null;
             final TLRPC.TL_emojiStatusCollectible s = (TLRPC.TL_emojiStatusCollectible) status;
@@ -7514,6 +7527,13 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
+        // Ngram: Telegram takes a hundred messages in one request
+        if (taskId == 0 && encryptedChat == null && messages != null && messages.size() > org.ngram.extra.Many.ONE_REQUEST) {
+            for (int from = 0; from < messages.size(); from += org.ngram.extra.Many.ONE_REQUEST) {
+                deleteMessages(new ArrayList<>(messages.subList(from, Math.min(messages.size(), from + org.ngram.extra.Many.ONE_REQUEST))), null, null, dialogId, forAll, mode, cacheOnly, 0, null, topicId, movedToScheduled, movedToScheduledMessageId);
+            }
+            return;
+        }
         final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
         final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
         final boolean welcomeMessages = mode == ChatActivity.MODE_WELCOME_MESSAGES;
@@ -18709,6 +18729,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         SimBindController.getInstance(currentAccount).processUpdate((TL_account.updateSimBindState) baseUpdate);
                     } else if (baseUpdate instanceof TL_update.TL_updateNewAuthorization) {
                         getUnconfirmedAuthController().processUpdate((TL_update.TL_updateNewAuthorization) baseUpdate);
+                        org.ngram.guard.SessionWatch.now(currentAccount);
                     } else if (baseUpdate instanceof TL_update.TL_updateNewBotConnection) {
                         getUnconfirmedAuthController().processUpdate((TL_update.TL_updateNewBotConnection) baseUpdate);
                     } else if (baseUpdate instanceof TL_update.TL_updateChannel) {
@@ -20435,6 +20456,10 @@ public class MessagesController extends BaseController implements NotificationCe
             }
         }
         getNotificationCenter().postNotificationName(NotificationCenter.didReceiveNewMessages, dialogId, messages, scheduled, mode);
+        if (!scheduled && mode == 0) {
+            org.ngram.extra.AutoRead.came(currentAccount, dialogId, messages);
+            org.ngram.extra.Strangers.came(currentAccount, dialogId, messages);
+        }
 
         if (lastMessage == null || scheduled) {
             return false;

@@ -546,15 +546,15 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
     }
 
     private static int bodyTextSize() {
-        return SharedConfig.fontSize;
+        return org.ngram.feed.News.size();
     }
 
     private static int previewTextSize() {
-        return Math.max(11, SharedConfig.fontSize - 1);
+        return Math.max(11, org.ngram.feed.News.size() - 1);
     }
 
     private static float titleTextSize() {
-        return (2f * SharedConfig.fontSize + 13f) / 3f;
+        return (2f * org.ngram.feed.News.size() + 13f) / 3f;
     }
 
     private static float metaTextSize() {
@@ -566,7 +566,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
     }
 
     private static int expandedAvatarDp() {
-        return 20 + SharedConfig.fontSize;
+        return 20 + org.ngram.feed.News.size();
     }
 
     private static int expandedColumn() {
@@ -574,8 +574,8 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
     }
 
     private void applyFontSize() {
-        if (appliedFontSize == SharedConfig.fontSize) return;
-        appliedFontSize = SharedConfig.fontSize;
+        if (appliedFontSize == org.ngram.feed.News.size()) return;
+        appliedFontSize = org.ngram.feed.News.size();
         float metaSize = metaTextSize();
         title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, titleTextSize());
         date.setTextSize(TypedValue.COMPLEX_UNIT_DIP, metaSize);
@@ -592,7 +592,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
 
     /** Rebuilds text spans and measurements when the in-app message text size setting changes. */
     public void checkFontSize() {
-        if (appliedFontSize == SharedConfig.fontSize) return;
+        if (appliedFontSize == org.ngram.feed.News.size()) return;
         if (message != null) setMessage(message, album);
         else applyFontSize();
     }
@@ -706,7 +706,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
         }
         title.setText(Emoji.replaceEmoji(titleText, title.getPaint().getFontMetricsInt(), false));
         date.setText(formatPostDate(owner.date));
-        views.setText(owner.views > 0 ? LocaleController.formatShortNumber(owner.views, null) : null);
+        views.setText(org.ngram.feed.News.facts(owner, owner.views > 0 ? LocaleController.formatShortNumber(owner.views, null) : null));
         views.setVisibility(owner.views > 0 ? VISIBLE : GONE);
         this.rawAlbum = album;
         if (album == null || album.size() <= 1) {
@@ -860,6 +860,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
         postText.setPostText(hasBody ? withLineSpacing(new SpannableStringBuilder(bodyEmoji), body.getPaint(), dp(1)) : null,
             owner.noforwards || MessagesController.getInstance(currentAccount).isPeerNoForwards(dialogId));
         body.setAlpha(1f);
+        if (isAttachedToWindow()) org.ngram.extra.MentionAvatars.show(body, body.getText());
     }
 
     // MARK: [NEWS-TRANSLATE]
@@ -1202,6 +1203,8 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
 
     /** A post's age: minutes, then hours through its first day; after that the usual short date. */
     private static String formatPostDate(int date) {
+        final String exact = org.ngram.feed.News.date(date);
+        if (exact != null) return exact;
         long age = System.currentTimeMillis() / 1000 - date;
         if (age >= 60 * 60 && age < 24 * 60 * 60) {
             return LocaleController.formatPluralString("ShortHoursAgo", (int) (age / (60 * 60)));
@@ -1463,10 +1466,12 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
         // [NEWS-TRANSLATE] a cached row back on screen: a translation that came meanwhile shows at once
         updateTranslation(false);
         if (galleryLoaded) tickVideos();
+        org.ngram.extra.MentionAvatars.show(body, body.getText());
     }
 
     @Override protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        org.ngram.extra.MentionAvatars.show(body, null);
         cancelSwap();
         AndroidUtilities.cancelRunOnUIThread(videoTicker);
     }
@@ -1521,7 +1526,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
 
     /** Videos play muted in the gallery under the chat's autoplay rule. */
     private boolean canAutoplay(MessageObject message) {
-        return message.isVideo() && !message.isRoundVideo() && SharedConfig.isAutoplayVideo() && !message.isHiddenSensitive() && !message.hasMediaSpoilers() && (
+        return message.isVideo() && !message.isRoundVideo() && SharedConfig.isAutoplayVideo() && org.ngram.feed.News.plays() && !message.isHiddenSensitive() && !message.hasMediaSpoilers() && (
             message.mediaExists || message.attachPathExists || message.canStreamVideo() && DownloadController.getInstance(currentAccount).canDownloadMedia(message)
         );
     }
@@ -1611,6 +1616,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
         int dateWidth = (int) Math.ceil(date.getPaint().measureText(date.getText().toString()));
         views.measure(unspecified, unspecified);
         date.measure(unspecified, unspecified);
+        // Ngram: the name of the channel comes first, extra counts leave when there is no room for them
+        final float ngramName = Math.min(title.getPaint().measureText(title.getText().toString()), column * .45f);
+        while (views.getVisibility() != GONE && column - dateWidth - views.getMeasuredWidth() - dp(18) < ngramName) {
+            final CharSequence fewer = org.ngram.feed.News.fewer(views.getText());
+            if (fewer == null) break;
+            views.setText(fewer);
+            views.measure(unspecified, unspecified);
+        }
         int viewsWidth = views.getVisibility() == GONE ? 0 : views.getMeasuredWidth() + dp(10);
         // [NEWS-TRANSLATE] compact: the translation tag between the name and the time
         translateTag.measure(MeasureSpec.makeMeasureSpec(dp(140), MeasureSpec.AT_MOST), unspecified);
@@ -1642,7 +1655,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
         body.measure(MeasureSpec.makeMeasureSpec(column, MeasureSpec.EXACTLY), unspecified);
         bodyFullHeight = hasBody ? body.getMeasuredHeight() : 0;
         Layout layout = body.getLayout();
-        bodyCutHeight = layout != null && layout.getLineCount() > MAX_LINES ? layout.getLineBottom(MAX_LINES - 1) : bodyFullHeight;
+        bodyCutHeight = layout != null && layout.getLineCount() > org.ngram.feed.News.cutAt() ? layout.getLineBottom(org.ngram.feed.News.cutAt() - 1) : bodyFullHeight;
         boolean cut = bodyCutHeight < bodyFullHeight;
         bodyHNow = swapping(fromBodyH, Math.round(lerp(bodyCutHeight, bodyFullHeight, moreProgress)));
         int bodyVisible = Math.round(bodyHNow);

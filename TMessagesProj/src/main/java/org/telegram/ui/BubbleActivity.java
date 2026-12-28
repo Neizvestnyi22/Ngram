@@ -105,7 +105,8 @@ public class BubbleActivity extends BasePermissionsActivity implements INavigati
         passcodeView = new PasscodeView(this);
         drawerLayoutContainer.addView(passcodeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 
-        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.closeOtherAppActivities, this);
+        // the second window of Ngram stands beside the first one
+        if (!getIntent().getBooleanExtra("ngramBeside", false)) NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.closeOtherAppActivities, this);
 
         actionBarLayout.removeAllFragments();
 

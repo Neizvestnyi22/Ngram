@@ -696,6 +696,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private final static int disable_no_forwards = 47;
     private final static int send_money = 48;
     private final static int export_history = 49;
+    private final static int ngram_recommend = 950;
+    private final static int ngram_guard = 951;
+    private final static int ngram_tools = 952;
 
     private final static int add_to_folder = 99;
 
@@ -755,6 +758,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int locationRow;
     private int userInfoRow;
     private int ngramBadgeRow;
+    private int ngramLookRow;
     private int channelInfoRow;
     private int usernameRow;
     private int idDcRow;
@@ -1782,13 +1786,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         protected void onAttachedToWindow() {
             super.onAttachedToWindow();
             emoji.attach();
+            look.attach();
         }
 
         @Override
         protected void onDetachedFromWindow() {
             super.onDetachedFromWindow();
             emoji.detach();
+            look.detach();
         }
+
+        /** Ngram: a photo and a pattern chosen by the person. */
+        private final org.ngram.look.LookHeader look = new org.ngram.look.LookHeader(this);
 
         public final AnimatedFloat emojiLoadedT = new AnimatedFloat(this, 0, 440, CubicBezierInterpolator.EASE_OUT_QUINT);
         public final AnimatedFloat emojiFullT = new AnimatedFloat(this, 0, 440, CubicBezierInterpolator.EASE_OUT_QUINT);
@@ -1797,6 +1806,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         private boolean emojiIsCollectible;
 
         public void setBackgroundEmojiId(long emojiId, boolean isCollectible, boolean animated) {
+            if (org.ngram.extra.Small.on(org.ngram.extra.Small.PLAIN_PROFILE)) {
+                emojiId = 0;
+                isCollectible = false;
+            }
             emoji.set(emojiId, animated);
             emoji.setColor(emojiColor);
             emojiIsCollectible = isCollectible;
@@ -1907,6 +1920,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         canvas.drawRect(0, 0, getMeasuredWidth(), y1, backgroundPaint);
                     }
                 }
+                look.draw(canvas, getMeasuredWidth(), y1, progressToGradient);
                 if (hasEmoji && !capturing) {
                     final float loadedScale = emojiLoadedT.set(isEmojiLoaded());
                     boolean shoudIgnore = openAnimationInProgress && playProfileAnimation == 2;
@@ -3434,6 +3448,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     presentFragment(fragment);
                 } else if (id == share) {
                     onShareClicked();
+                } else if (id == ngram_tools) {
+                    org.ngram.extra.ProfileTools.open(ProfileActivity.this, getDialogId());
+                } else if (id == ngram_guard) {
+                    org.ngram.guard.GuardMenu.open(ProfileActivity.this, getDialogId());
+                } else if (id == ngram_recommend) {
+                    org.ngram.clips.Advices.ask(ProfileActivity.this, -chatId);
                 } else if (id == add_shortcut) {
                     try {
                         long did;
@@ -4654,6 +4674,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         break;
                     case ProfileActionsView.KEY_DISCUSS:
                         openDiscussion();
+                        break;
+                    case ProfileActionsView.KEY_NGRAM_GIVE:
+                        presentFragment(new org.ngram.look.PersonActivity(ProfileActivity.this.getDialogId()));
                         break;
                     case ProfileActionsView.KEY_OPEN_CHANNEL:
                         openDiscussion();
@@ -6132,6 +6155,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (animatedEmojiDrawable != null && animatedEmojiDrawable.getImageReceiver() != null) {
                     animatedEmojiDrawable.getImageReceiver().startAnimation();
                 }
+                org.ngram.look.LookHooks.profilePicture(canvas, this, getAvatarBaseRadius(), ProfileActivity.this.getDialogId(), 1f - currentExpandAnimatorValue);
             }
         };
         avatarImage.createBlurEffect(getActionsExtraHeight());
@@ -6477,7 +6501,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         });
         ratingView.setOnClickListener(this::showStarRatingBottomSheet);
         if (userInfo != null) {
-            ratingView.set(userInfo.stars_rating);
+            ratingView.set(org.ngram.extra.Small.on(org.ngram.extra.Small.NO_RATING) ? null : userInfo.stars_rating);
         }
 
         avatarContainer2.addView(ratingView);
@@ -6516,6 +6540,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         avatarContainer2.addView(storyView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         giftsView = new ProfileGiftsView(context, currentAccount, getDialogId(), avatarContainer, avatarImage, resourcesProvider);
         giftsView.setBubbles(newDesign);
+        if (org.ngram.extra.Small.on(org.ngram.extra.Small.NO_PINNED_GIFTS)) {
+            giftsView.setVisibility(View.GONE);
+        }
         avatarContainer2.addView(giftsView, 0, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         final View giftsFrontLayer = giftsView.getFrontLayer();
         if (giftsFrontLayer != null) {
@@ -6910,7 +6937,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             .start();
 
         BulletinFactory.of(this)
-            .createSimpleBulletin(R.raw.contact_check, "Tab order changed.")
+            .createSimpleBulletin(R.raw.contact_check, LocaleController.getString(R.string.NgramTabsMoved))
             .show();
     }
 
@@ -10584,7 +10611,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             if (uid == userId) {
                 userInfo = (TLRPC.UserFull) args[1];
                 if (ratingView != null) {
-                    ratingView.set(userInfo.stars_rating);
+                    ratingView.set(org.ngram.extra.Small.on(org.ngram.extra.Small.NO_RATING) ? null : userInfo.stars_rating);
                 }
                 if (storyView != null) {
                     storyView.setStories(userInfo.stories);
@@ -11210,6 +11237,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
     @Override
     public void onTransitionAnimationEnd(boolean isOpen, boolean backward) {
+        if (isOpen && !backward) {
+            org.ngram.look.LookHooks.profileOpened(this, getDialogId(), () -> {
+                if (fragmentView == null || listAdapter == null) return;
+                updateProfileData(false);
+                updateRowsIds();
+                listAdapter.notifyDataSetChanged();
+                avatarImage.invalidate();
+            });
+        }
         if (isOpen && simpleActionBar != null) {
             simpleActionBar.setAlpha(1f);
             simpleActionBar.setSideButtonsOffset(0);
@@ -11927,7 +11963,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     ) {
         userInfo = value;
         if (ratingView != null) {
-            ratingView.set(userInfo.stars_rating);
+            ratingView.set(org.ngram.extra.Small.on(org.ngram.extra.Small.NO_RATING) ? null : userInfo.stars_rating);
         }
         if (storyView != null) {
             storyView.setStories(userInfo.stories);
@@ -12092,6 +12128,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         noteRow = -1;
         userInfoRow = -1;
         ngramBadgeRow = -1;
+        ngramLookRow = -1;
         locationRow = -1;
         channelInfoRow = -1;
         usernameRow = -1;
@@ -12182,7 +12219,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         if (userId != 0) {
             TLRPC.User user = getMessagesController().getUser(userId);
             if (userInfo != null && userInfo.saved_music != null && (imageUpdater == null || myProfile) && NowPlayingController.isSeparateStylesSupported()) {
-                hasMusic = true;
+                hasMusic = !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_MUSIC);
             }
 
             if (emptyRow < 0 && emptyRow2 < 0) {
@@ -12203,6 +12240,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 setUsernameRow = rowCount++;
                 if (ExteraConfig.getShowIdAndDc() != 0) idDcRow = rowCount++;
                 bioRow = rowCount++;
+                if (org.ngram.look.LookCell.wanted(userId)) {
+                    ngramLookRow = rowCount++;
+                }
+                if (org.ngram.admin.Board.about(userId) != null) {
+                    ngramBadgeRow = rowCount++;
+                }
 
                 settingsSectionRow = rowCount++;
 
@@ -12281,7 +12324,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
                 if (userInfo != null && (userInfo.flags2 & 64) != 0 && (profileChannelMessageFetcher == null || !profileChannelMessageFetcher.loaded || !profileChannelMessageFetcher.messageObjects.isEmpty())) {
                     final TLRPC.Chat channel = getMessagesController().getChat(userInfo.personal_channel_id);
-                    if (channel != null && (ChatObject.isPublic(channel) || !ChatObject.isNotInChat(channel))) {
+                    if (channel != null && (ChatObject.isPublic(channel) || !ChatObject.isNotInChat(channel)) && !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_CHANNEL)) {
                         channelRow = rowCount++;
                         channelDividerRow = rowCount++;
                     }
@@ -12293,6 +12336,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (userInfo != null && !TextUtils.isEmpty(userInfo.about)) {
                     userInfoRow = rowCount++;
                 }
+                if (org.ngram.look.LookCell.wanted(userId)) {
+                    ngramLookRow = rowCount++;
+                }
                 if (org.ngram.admin.Board.about(userId) != null) {
                     ngramBadgeRow = rowCount++;
                 }
@@ -12301,13 +12347,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 }
                 if (ExteraConfig.getShowIdAndDc() != 0) idDcRow = rowCount++;
                 if (userInfo != null) {
-                    if (userInfo.birthday != null) {
+                    if (userInfo.birthday != null && !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_BIRTHDAY)) {
                         birthdayRow = rowCount++;
                     }
-                    if (userInfo.business_work_hours != null) {
+                    if (userInfo.business_work_hours != null && !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_BUSINESS)) {
                         bizHoursRow = rowCount++;
                     }
-                    if (userInfo.business_location != null) {
+                    if (userInfo.business_location != null && !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_BUSINESS)) {
                         bizLocationRow = rowCount++;
                     }
                     if (userInfo.note != null) {
@@ -12459,6 +12505,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (chatInfo.location instanceof TLRPC.TL_channelLocation) {
                         locationRow = rowCount++;
                     }
+                }
+                if (org.ngram.look.LookCell.wanted(-chatId)) {
+                    ngramLookRow = rowCount++;
                 }
                 if (org.ngram.admin.Board.about(-chatId) != null) {
                     ngramBadgeRow = rowCount++;
@@ -12932,10 +12981,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 final MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
                 peerColor = peerColors == null ? null : peerColors.getColor(colorId);
             }
+            peerColor = org.ngram.extra.Small.on(org.ngram.extra.Small.PLAIN_PROFILE) ? null : org.ngram.look.Looks.colors(user.id, peerColor);
             if (wasPeerColor != peerColor) {
                 updatedPeerColor();
             }
             if (topView != null) {
+                topView.look.set(user.id);
                 topView.setBackgroundEmojiId(emojiStatus instanceof TLRPC.TL_emojiStatusCollectible ? ((TLRPC.TL_emojiStatusCollectible) emojiStatus).pattern_document_id : UserObject.getOnlyProfileEmojiId(user), emojiStatus instanceof TLRPC.TL_emojiStatusCollectible || BadgesController.INSTANCE.hasBadge(user), true);
             }
             if (ratingView != null) {
@@ -13033,6 +13084,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 avatarImage.setAnimateFromImageReceiver(fromAvatarImage.getImageReceiver());
             }
             {
+                newString = org.ngram.look.Looks.name(newString, user.id);
                 if (!nameTextView.getText().equals(newString)) {
                     nameTextView.setText(newString);
                 }
@@ -13057,11 +13109,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 Drawable rightDrawable1 = null;
                 Drawable rightDrawable2 = null;
 
-                boolean hasStatus = !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0;
-                boolean isPremium = getMessagesController().isPremiumUser(user);
+                final boolean ngramNoStatus = org.ngram.extra.Small.on(org.ngram.extra.Small.NO_STATUS);
+                boolean hasStatus = !ngramNoStatus && !MessagesController.isSupportUser(user) && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0;
+                boolean isPremium = !ngramNoStatus && getMessagesController().isPremiumUser(user);
 
                 ArrayList<Drawable> statusIcons = new ArrayList<>();
 
+                final Drawable ngramWarning = org.ngram.guard.Guard.drawable(getDialogId(), resourcesProvider);
+                if (ngramWarning != null) {
+                    statusIcons.add(ngramWarning);
+                    nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.NgramGuardWarning);
+                }
                 if (user.scam || user.fake) {
                     statusIcons.add(getScamDrawable(user.scam ? 0 : 1));
                     nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.ScamMessage);
@@ -13114,7 +13172,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 rightIconIsStatus = hasStatus;
                 rightIconIsPremium = !hasStatus && isPremium && badge == null;
 
-                if (leftIcon == null && currentEncryptedChat == null && user.bot_verification_icon != 0) {
+                if (leftIcon == null && currentEncryptedChat == null && user.bot_verification_icon != 0 && !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_THIRD_MARK)) {
                     nameTextView.setLeftDrawableOutside(true);
                     leftIcon = getBotVerificationDrawable(user.bot_verification_icon, false);
                 } else {
@@ -13247,10 +13305,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 MessagesController.PeerColors peerColors = MessagesController.getInstance(currentAccount).profilePeerColors;
                 peerColor = peerColors == null ? null : peerColors.getColor(colorId);
             }
+            peerColor = org.ngram.extra.Small.on(org.ngram.extra.Small.PLAIN_PROFILE) ? null : org.ngram.look.Looks.colors(-chat.id, peerColor);
             if (wasPeerColor != peerColor) {
                 updatedPeerColor();
             }
             if (topView != null) {
+                topView.look.set(-chat.id);
                 topView.setBackgroundEmojiId(ChatObject.getProfileEmojiId(chat), chat != null && chat.emoji_status instanceof TLRPC.TL_emojiStatusCollectible || BadgesController.INSTANCE.hasBadge(chat), true);
             }
             setCollectibleGiftStatus(chat.emoji_status instanceof TLRPC.TL_emojiStatusCollectible ? (TLRPC.TL_emojiStatusCollectible) chat.emoji_status : null);
@@ -13357,6 +13417,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     title = chat.title;
                 }
                 if (title != null) {
+                    title = org.ngram.look.Looks.name(title, -chatId);
                     try {
                         title = Emoji.replaceEmoji(title, nameTextView.getPaint().getFontMetricsInt(), false);
                     } catch (Exception ignore) {
@@ -13383,10 +13444,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 Drawable rightDrawable2 = null;
 
                 var badge = BadgesController.INSTANCE.getBadge(chat);
-                boolean hasStatus = DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0;
+                boolean hasStatus = !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_STATUS) && DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0;
 
                 ArrayList<Drawable> statusIcons = new ArrayList<>();
 
+                final Drawable ngramWarning = org.ngram.guard.Guard.drawable(getDialogId(), resourcesProvider);
+                if (ngramWarning != null) {
+                    statusIcons.add(ngramWarning);
+                    nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.NgramGuardWarning);
+                }
                 if (chat.scam || chat.fake) {
                     statusIcons.add(getScamDrawable(chat.scam ? 0 : 1));
                     nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.ScamMessage);
@@ -13448,7 +13514,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     }
                 }
 
-                if (chat.bot_verification_icon != 0) {
+                if (chat.bot_verification_icon != 0 && !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_THIRD_MARK)) {
                     nameTextView.setLeftDrawableOutside(true);
                     nameTextView.setLeftDrawable(getBotVerificationDrawable(chat.bot_verification_icon, false));
                 } else {
@@ -13914,6 +13980,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     if (ChatObject.isPublic(chat)) {
                         otherItem.addSubItem(share, R.drawable.msg_share, LocaleController.getString(R.string.BotShare));
                         shareAction = !chat.creator;
+                        if (org.ngram.clips.Advices.offered(currentAccount, -chatId)) {
+                            otherItem.addSubItem(ngram_recommend, R.drawable.msg_channel, LocaleController.getString(R.string.NgramRecommendChannel));
+                        }
                     }
                     if (!BuildVars.IS_BILLING_UNAVAILABLE && !getMessagesController().premiumPurchaseBlocked()) {
                         StarsController.getInstance(currentAccount).loadStarGifts();
@@ -13977,6 +14046,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
 
         if (!myProfile && currentEncryptedChat == null && ExportUiHelper.canExportHistory(chatId != 0 ? getMessagesController().getChat(chatId) : null, isTopic)) {
             ExportUiHelper.addHistoryMenuItem(otherItem, export_history, isTopic, add_shortcut, delete_topic, leave_group, delete_group);
+        }
+
+        if (!myProfile && org.ngram.guard.GuardMenu.offered(currentAccount, getDialogId())) {
+            otherItem.addSubItem(ngram_guard, R.drawable.msg_report, LocaleController.getString(R.string.NgramGuardMenu));
+        }
+        if (currentEncryptedChat == null && !isTopic && org.ngram.extra.ProfileTools.on(this, getDialogId())) {
+            otherItem.addSubItem(ngram_tools, R.drawable.msg_customize, LocaleController.getString(R.string.NgramProfileTools));
         }
 
         if (imageUpdater != null) {
@@ -14045,6 +14121,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             actionsView.set(ProfileActionsView.KEY_VIDEO, videoCallItemVisible);
             actionsView.set(ProfileActionsView.KEY_DISCUSS, discussAction);
             actionsView.set(ProfileActionsView.KEY_OPEN_CHANNEL, openChannelAction);
+            actionsView.set(ProfileActionsView.KEY_NGRAM_GIVE, org.ngram.look.LookHooks.gives(currentAccount) && (userId != 0 || currentChat != null) && !isTopic);
             actionsView.set(ProfileActionsView.KEY_LEAVE, leaveAction);
             actionsView.set(ProfileActionsView.KEY_STORY, addStoryAction);
             actionsView.set(ProfileActionsView.KEY_VOICE_CHAT, voiceChatAction);
@@ -14754,7 +14831,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 VIEW_TYPE_TEXT_DETAIL_MULTILINE_2 = 30,
                 VIEW_TYPE_EMPTY2 = 31,
                 VIEW_TYPE_TEXT2 = 32,
-                VIEW_TYPE_LINKED_COMMUNITY = 33
+                VIEW_TYPE_LINKED_COMMUNITY = 33,
+                VIEW_TYPE_NGRAM_LOOK = 34
                         ;
 
         private Context mContext;
@@ -14782,6 +14860,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     };
                     textDetailCell.setContentDescriptionValueFirst(true);
                     view = textDetailCell;
+                    break;
+                case VIEW_TYPE_NGRAM_LOOK:
+                    view = new org.ngram.look.LookCell(mContext, resourcesProvider);
                     break;
                 case VIEW_TYPE_LINKED_COMMUNITY:
                     view = new CommunityLinkView(mContext, resourcesProvider);
@@ -15158,7 +15239,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                             phoneNumber = null;
                         }
                         isFragmentPhoneNumber = phoneNumber != null && phoneNumber.matches("888\\d{8}");
-                        detailCell.setTextAndValue(text, LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), needsDivider);
+                        detailCell.setTextAndValue(text, org.ngram.extra.PhoneCountry.describe(LocaleController.getString(isFragmentPhoneNumber ? R.string.AnonymousNumber : R.string.PhoneMobile), phoneNumber), needsDivider);
                     } else if (position == idDcRow) {
                         long id = 0;
                         String dc = "";
@@ -15371,6 +15452,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         }
                         aboutLinkCell.setMoreButtonDisabled(true);
                     }
+                    break;
+                case VIEW_TYPE_NGRAM_LOOK:
+                    org.ngram.look.LookHooks.cell((org.ngram.look.LookCell) holder.itemView, ProfileActivity.this, ProfileActivity.this.getDialogId());
                     break;
                 case VIEW_TYPE_LINKED_COMMUNITY:
                     CommunityLinkView linkView = (CommunityLinkView) holder.itemView;
@@ -16061,6 +16145,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return VIEW_TYPE_TEXT_DETAIL;
             } else if (position == usernameRow || position == setUsernameRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE;
+            } else if (position == ngramLookRow) {
+                return VIEW_TYPE_NGRAM_LOOK;
             } else if (position == noteRow) {
                 return VIEW_TYPE_TEXT_DETAIL_MULTILINE_2;
             } else if (position == userInfoRow || position == channelInfoRow || position == bioRow || position == ngramBadgeRow) {
@@ -17524,6 +17610,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, locationRow, sparseIntArray);
             put(++pointer, userInfoRow, sparseIntArray);
             put(++pointer, ngramBadgeRow, sparseIntArray);
+            put(++pointer, ngramLookRow, sparseIntArray);
             put(++pointer, channelInfoRow, sparseIntArray);
             put(++pointer, usernameRow, sparseIntArray);
             put(++pointer, idDcRow, sparseIntArray);
@@ -18708,6 +18795,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         ThemeBind.textColor(titleView2, Theme.key_windowBackgroundWhiteBlackText, getResourceProvider());
         linearLayout.addView(titleView2, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 20, 0, 20, 12));
 
+        if (userFull.id == UserConfig.getInstance(currentAccount).getClientUserId() && org.ngram.extra.StarsBook.on()) {
+            PremiumFeatureCell cell = new PremiumFeatureCell(context, getResourceProvider());
+            cell.title.setText(getString(R.string.NgramRatingComing));
+            cell.description.setText(getString(R.string.NgramRatingOpen));
+            cell.imageView.setImageResource(R.drawable.msg_recent);
+            ThemeBind.colorFilter(cell.imageView, Theme.key_windowBackgroundWhiteBlackText, getResourceProvider(), PorterDuff.Mode.SRC_ATOP);
+            cell.setOnClickListener(v -> {
+                dismiss.run();
+                presentFragment(new org.ngram.extra.StarsActivity());
+            });
+            linearLayout.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 6, 0, 6, -2));
+        }
         {
             PremiumFeatureCell cell = new PremiumFeatureCell(context, getResourceProvider());
             cell.title.setText(getString(R.string.StarRatingTitle1));

@@ -879,6 +879,12 @@ public final class DictationAsr {
         return routeFor(lang, base, false);
     }
 
+    /** Ngram: the user says which language is spoken in a video. Null: no model for it, or the list isn't known yet. */
+    public static Route routeForVideo(String lang) {
+        final Route base = route(null);
+        return base == null ? null : routeFor(lang, base, true);
+    }
+
     /** All base languages supported by any server model (for tinylid when no model is downloaded yet). */
     public static String allSupportedLidLanguages() {
         final String[] all = languages();
@@ -1776,6 +1782,24 @@ public final class DictationAsr {
         if (base == null || pcm == null || pcm.length == 0) return null;
         final Route r = detectRoute(pcm, base);
         return r == base ? null : r; // base: nothing heard, not a verdict
+    }
+
+    /** Ngram: the same after the first {@code count} samples of a video; null while tinylid isn't sure enough for so little. */
+    public static Route detectRouteEarly(float[] pcm, int count) {
+        DictationLid.ensureForFile(ApplicationLoader.applicationContext);
+        final Route base = route(null);
+        if (base == null || !DictationLid.isReady()) return null; // it's not waited for: the next look has more to hear
+        final byte[] pcm16 = new byte[count * 2];
+        for (int i = 0; i < count; i++) {
+            final int v = Math.max(-32768, Math.min(32767, Math.round(pcm[i] * 32768f)));
+            pcm16[i * 2] = (byte) v;
+            pcm16[i * 2 + 1] = (byte) (v >> 8);
+        }
+        final int[] speechMs = {0};
+        final float[] probs = DictationLid.predictNow(pcm16, 1000, speechMs);
+        final DictationLid.Verdict v = DictationLid.verdict(probs, Math.max(.6f, DictationLid.minConfidence(speechMs[0])));
+        FileLog.d("Dictation: tinylid: " + count / 16 + " ms of a video, " + speechMs[0] + " ms speech: " + v);
+        return v != null && v.sure ? routeFor(v.lang, base, true) : null;
     }
 
     /**

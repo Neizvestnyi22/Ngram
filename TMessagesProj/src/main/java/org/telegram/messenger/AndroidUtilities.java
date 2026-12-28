@@ -276,7 +276,8 @@ public class AndroidUtilities {
     public static Typeface bold() {
         if (mediumTypeface == null) {
             if (SharedConfig.useSystemBoldFont && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                mediumTypeface = FontUtils.getSystemTypeface(TYPEFACE_ROBOTO_MEDIUM);
+                final Typeface chosen = org.ngram.fonts.Fonts.replace(TYPEFACE_ROBOTO_MEDIUM);
+                mediumTypeface = chosen != null ? chosen : FontUtils.getSystemTypeface(TYPEFACE_ROBOTO_MEDIUM);
             } else {
                 mediumTypeface = getTypeface(TYPEFACE_ROBOTO_MEDIUM);
             }
@@ -2547,6 +2548,10 @@ public class AndroidUtilities {
     public static Typeface getTypeface(String assetPath) {
         return typefaceCache.computeIfAbsent(assetPath, path -> {
             try {
+                final Typeface chosen = org.ngram.fonts.Fonts.replace(path);
+                if (chosen != null) {
+                    return chosen;
+                }
                 if (!ExteraConfig.getUseSystemFonts()) {
                     return FontUtils.getFontFromAssets(path);
                 }

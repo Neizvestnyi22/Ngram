@@ -370,6 +370,7 @@ dependencies {
 
     implementation 'com.google.mlkit:genai-prompt:1.0.0-beta4'
     implementation 'com.google.mlkit:language-id:17.0.6'
+    implementation 'com.google.mlkit:translate:17.0.3'
     implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
     // [NGRAM] with the model inside: the other one waits until Google services load it, and silently knows nothing until then
     implementation 'com.google.mlkit:image-labeling:17.0.9'
@@ -392,7 +393,7 @@ dependencies {
     fullImplementation("com.exteragram.hook:hook-core:1.0.0")
     fullImplementation("com.exteragram.hook.thirdparty:lsplant:6.4-extera.8")
     fullImplementation("com.bytedance.android:shadowhook:2.0.1")
-    fullImplementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
+    implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
 
     implementation ('com.google.guava:guava:33.8.0-android') {
         exclude group: 'com.google.code.findbugs', module: 'jsr305'

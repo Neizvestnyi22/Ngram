@@ -160,9 +160,15 @@ public class PrivacyUsersActivity extends BaseFragment implements NotificationCe
             public void onItemClick(int id) {
                 if (id == -1) {
                     finishFragment();
+                } else if (id == 1) {
+                    presentFragment(new org.ngram.extra.BlockedActivity());
                 }
             }
         });
+
+        if (currentType == TYPE_BLOCKED && org.ngram.features.Features.on(org.ngram.features.Feature.BLOCKED_LIST)) {
+            simpleActionBar.createMenu().addItem(1, R.drawable.outline_header_search).setContentDescription(LocaleController.getString(R.string.FtBlocked));
+        }
 
         fragmentView = new FrameLayout(context);
         FrameLayout frameLayout = (FrameLayout) fragmentView;

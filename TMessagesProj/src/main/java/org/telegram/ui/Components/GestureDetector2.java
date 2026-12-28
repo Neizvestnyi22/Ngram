@@ -286,7 +286,7 @@ public class GestureDetector2 {
 
                 if (mIsLongpressEnabled) {
                     mHandler.removeMessages(LONG_PRESS);
-                    mHandler.sendMessageDelayed(mHandler.obtainMessage(LONG_PRESS, 0, 0), ViewConfiguration.getLongPressTimeout());
+                    mHandler.sendMessageDelayed(mHandler.obtainMessage(LONG_PRESS, 0, 0), org.ngram.extra.Hold.time());
                 }
                 mHandler.sendEmptyMessageAtTime(SHOW_PRESS, mCurrentDownEvent.getDownTime() + TAP_TIMEOUT);
                 handled |= mListener.onDown(ev);

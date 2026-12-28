@@ -85,6 +85,7 @@ public class FragmentFloatingButton extends FrameLayout implements FactorAnimato
                             : ViewOutlineProviderImpl.BOUNDS_OVAL
             );
             setTranslationZ(dpf2(FabUiHelper.getFabElevationDp()));
+            setForeground(new org.ngram.glass.Shine(() -> ExteraConfig.getSquareFab() ? (float) dp(FabUiHelper.getFabCornerRadiusDp()) : 1000f));
         }
 
         if (isSubButton) {

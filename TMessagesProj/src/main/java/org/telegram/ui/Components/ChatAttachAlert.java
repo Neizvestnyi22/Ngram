@@ -8831,7 +8831,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                     contactButton = buttonsCount++;
                 }
                 musicButton = buttonsCount++;
-                if (todoEnabled) {
+                if (todoEnabled && !org.ngram.extra.Small.on(org.ngram.extra.Small.NO_TODO)) {
                     todoButton = buttonsCount++;
                 }
                 if (baseFragment instanceof ChatActivity && ((ChatActivity) baseFragment).getChatMode() == 0 && user != null && !paidUser && !user.bot && QuickRepliesController.getInstance(currentAccount).hasReplies()) {

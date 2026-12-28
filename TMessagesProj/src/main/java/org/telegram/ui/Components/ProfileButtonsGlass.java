@@ -136,6 +136,7 @@ public final class ProfileButtonsGlass {
         headerSource = new Source(new SettingsSource(simpleGlass.factory));
 
         actionsFactory = createFactory(engine, actionsSource);
+        actionsFactory.setFlat();
         headerFactory = createFactory(engine, headerSource);
         headerFactory.setLiquidGlassEffectAllowed(true);
 
@@ -144,6 +145,7 @@ public final class ProfileButtonsGlass {
         menuFactory.setLiquidGlassEffectAllowed(true);
 
         tabsFactory = createFactory(engine, new TabsSource(new SettingsSource(simpleGlass.factory)));
+        tabsFactory.setFlat();
     }
 
     private BlurredBackgroundDrawableViewFactory createFactory(GlassEngine engine, GlassSource source) {

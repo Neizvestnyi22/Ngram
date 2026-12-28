@@ -370,6 +370,9 @@ public class Browser {
         if (context == null || uri == null) {
             return;
         }
+        if (org.ngram.extra.BotLinks.handle(context, uri)) {
+            return;
+        }
         FeedReports.pendingLink.opened(uri.toString()); // a chat's open_link, sent at the open
         if (!keepWebAuthTokens) {
             uri = withoutWebAuthTokens(uri);

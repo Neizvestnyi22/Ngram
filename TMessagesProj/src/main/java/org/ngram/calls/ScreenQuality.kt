@@ -42,6 +42,7 @@ object ScreenQuality {
                 chosen = choices[which]
                 start.run()
             }
+            .setNegativeButton(getString(R.string.Cancel), null)
             .create()
             .show()
     }

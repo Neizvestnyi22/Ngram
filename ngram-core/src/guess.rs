@@ -3,7 +3,7 @@
 
 use crate::clips::*;
 
-pub const INPUTS: usize = 13;
+pub const INPUTS: usize = 9;
 
 /// What each input means, in this order; the first is the same for every clip.
 pub const IN_CHANNEL: usize = 1;
@@ -12,8 +12,9 @@ pub const IN_MOOD: usize = 3;
 pub const IN_NEAR: usize = 4;
 
 /// What each sign is worth. The numbers are chosen by hand and are the same for everyone: what differs between users is only
-/// what they themselves have watched, liked and left.
-pub const WORTH: [f32; INPUTS] = [0., 1.5, 1.2, 1.3, 0.7, 0.8, 0.7, 0.7, 0.2, 0.5, 1.2, -0.15, 0.3];
+/// what they themselves have watched, liked and left. How others receive the clip and how new it is are counted apart, in
+/// clips.rs: what one person likes must not be mixed up with what is popular.
+pub const WORTH: [f32; INPUTS] = [0., 1.5, 1.2, 1.3, 0.7, 0.8, 0.7, 1.2, 0.3];
 
 pub fn inputs(f: &[f32]) -> [f32; INPUTS] {
     [
@@ -24,11 +25,7 @@ pub fn inputs(f: &[f32]) -> [f32; INPUTS] {
         f[NEAR].clamp(0., 1.),
         f[LENGTH].clamp(-1., 1.),
         f[SPEECH].clamp(-1., 1.),
-        popularity(f) - 0.45,
-        (-f[AGE].max(0.) / 72.).exp() - 0.4,
-        f[QUALITY].clamp(0., 1.) - 0.5,
         f[WISH].clamp(-1., 1.),
-        if f[CHANNEL] == 0. && f[JOINED] == 0. { 1. } else { 0. },
         f[JOINED].clamp(0., 1.),
     ]
 }
@@ -51,7 +48,7 @@ mod tests {
     use super::*;
 
     fn clip(change: impl Fn(&mut [f32])) -> Vec<f32> {
-        let mut f = vec![0., 0., 24., 1000., 10., 0., 0., 1000., 0., 0., 0., 0., 0., 0., 0.5, 0.];
+        let mut f = vec![0., 0., 24., 1000., 10., 0., 0., 1000., 0., 0., 0., 0., 0., 0., 0.5, 0., 0., 0.];
         assert_eq!(f.len(), FEATURES);
         change(&mut f);
         f

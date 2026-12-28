@@ -4351,7 +4351,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                     if (popupWindow != null && popupWindow.isShowing()) {
                         popupWindow.dismiss(true);
                     }
-                    org.ngram.voice.CaptionPicker.dialog(getContext(), resourcesProvider, captionsView.getTranslation(), false, true, true, to ->
+                    org.ngram.voice.CaptionPicker.dialog(getContext(), resourcesProvider, captionsView.getTranslation(), false, true, true, false, to ->
                         captionsView.translate(to, () -> BulletinFactory.of(PaintView.this, resourcesProvider).createSimpleBulletin(R.raw.error, getString(R.string.NgramInterpreterNoTranslation)).show())
                     ).show();
                 });

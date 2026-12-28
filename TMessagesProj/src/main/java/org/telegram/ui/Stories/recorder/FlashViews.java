@@ -227,6 +227,8 @@ public class FlashViews {
 
     private final Matrix gradientMatrix = new Matrix();
     private RadialGradient gradient;
+    /** Ngram: the light may be coloured (round videos only). */
+    public boolean coloured;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private void invalidateGradient() {
@@ -263,7 +265,7 @@ public class FlashViews {
         }
     }
 
-    private void invalidate() {
+    public void invalidate() {
         backgroundView.invalidate();
         foregroundView.invalidate();
     }
@@ -272,6 +274,14 @@ public class FlashViews {
         if (gradient != null) {
             invalidateGradient();
             gradient.setLocalMatrix(gradientMatrix);
+            if (coloured && paint.getAlpha() > 0 && org.ngram.extra.FlashColors.on()) {
+                paint.setShader(org.ngram.extra.FlashColors.mix(gradient, lastWidth, lastHeight));
+                if (org.ngram.extra.FlashColors.turns()) {
+                    (bg ? backgroundView : foregroundView).postInvalidateOnAnimation();
+                }
+            } else {
+                paint.setShader(gradient);
+            }
             if (bg) {
                 canvas.drawRect(0, 0, lastWidth, lastHeight, paint);
             } else {

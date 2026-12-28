@@ -52,6 +52,10 @@ public class StoryCaptions {
     // with OVERLAP_MS of the audio beyond its cuts: a word at a cut is heard whole by both chunks, and kept by the one
     // its middle is in — never recognized from half of it.
     private static final long CHUNK_MS = 30_000, CUT_SEARCH_MS = 2_000, OVERLAP_MS = 1_500;
+    // Ngram: a player reads the video while it's being downloaded, and what is said now is wanted now: short chunks, and
+    // the language is told as soon as tinylid is sure of it (looked at after so much audio)
+    private static final long WATCHED_CHUNK_MS = 5_000, WATCHED_CUT_MS = 800, WATCHED_OVERLAP_MS = 800;
+    private static final long[] WATCHED_DETECT_MS = {2_000, 4_000, 6_000, 9_000, 14_000, 20_000};
     private static final int MAX_SEGMENT_CHARS = 36;
     private static final long MAX_WORD_GAP_MS = 700;
     private static final long SEGMENT_TAIL_MS = 300;
@@ -174,6 +178,7 @@ public class StoryCaptions {
 
     private final String key;
     private final Source file;
+    private final long chunkMs, cutMs, overlapMs;
     private int lookahead = -1;
     private final Runnable onAvailable;
     /** Ngram: nobody speaks in the video, or in a language without a model (main thread). */
@@ -205,7 +210,15 @@ public class StoryCaptions {
     }
 
     public StoryCaptions(Source file, long startMs, long endMs, Runnable onAvailable) {
+        this(file, startMs, endMs, false, onAvailable);
+    }
+
+    /** {@code watched}: Ngram, by a player, perhaps while it's still being downloaded. */
+    public StoryCaptions(Source file, long startMs, long endMs, boolean watched, Runnable onAvailable) {
         this.file = file;
+        chunkMs = watched ? WATCHED_CHUNK_MS : CHUNK_MS;
+        cutMs = watched ? WATCHED_CUT_MS : CUT_SEARCH_MS;
+        overlapMs = watched ? WATCHED_OVERLAP_MS : OVERLAP_MS;
         this.onAvailable = onAvailable;
         this.rangeStart = startMs;
         this.rangeEnd = endMs;
@@ -221,7 +234,18 @@ public class StoryCaptions {
                 for (long window : DETECT_MS) {
                     final boolean whole = endMs > startMs && endMs <= startMs + window + RANGE_SLACK_MS;
                     final long t0 = android.os.SystemClock.elapsedRealtime();
-                    final float[] samples = decode(file, startMs, whole ? endMs : startMs + window, offset);
+                    final DictationAsr.Route[] early = new DictationAsr.Route[1];
+                    final int[] looks = {0};
+                    final float[] samples = decode(file, startMs, whole ? endMs : startMs + window, offset, this, !watched || window != DETECT_MS[0] ? null : (heard, count) -> {
+                        if (looks[0] == WATCHED_DETECT_MS.length || count < WATCHED_DETECT_MS[looks[0]] * 16) return false;
+                        looks[0]++;
+                        early[0] = DictationAsr.detectRouteEarly(heard, count);
+                        return early[0] != null;
+                    });
+                    if (early[0] != null) {
+                        r = early[0];
+                        break;
+                    }
                     float peak = 0;
                     for (int i = 0; samples != null && i < samples.length; i += 7) peak = Math.max(peak, Math.abs(samples[i]));
                     FileLog.d("Dictation: captions: " + (samples == null ? "no audio" : samples.length / 16 + " ms of audio (peak " + Math.round(peak * 100) + "%)") + " from " + startMs + " ms, decoded in " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms");
@@ -247,6 +271,15 @@ public class StoryCaptions {
                 if (finalRoute == null && onSilent != null) onSilent.run();
             });
         }, "StoryCaptions").start();
+    }
+
+    /** Ngram: the next captions of this video are made in {@code lang}, whatever is heard. False: it has no model. */
+    public static boolean choose(Source file, String lang) {
+        final DictationAsr.Route chosen = DictationAsr.routeForVideo(lang);
+        if (chosen == null) return false;
+        cacheKey = file.key() + "|0";
+        cacheRoute = chosen;
+        return true;
     }
 
     /** Speech in a language a speech model knows was heard in the video. */
@@ -293,17 +326,19 @@ public class StoryCaptions {
         rangeEnd = endMs;
         started = true;
         reportedDone = false;
+        // Ngram: the model is loaded while the sound is still on its way
+        if (DictationAsr.isDownloaded(route.model)) DictationAsr.whenReady(route.model, ok -> {});
         if (!segments.isEmpty()) listener.onSegments(segments, false);
         pump();
     }
 
-    private static int chunkOf(long ms) {
-        return (int) (Math.max(0, ms) / CHUNK_MS);
+    private int chunkOf(long ms) {
+        return (int) (Math.max(0, ms) / chunkMs);
     }
 
     private boolean isDone(int index) {
         final Chunk c = chunks.get(index);
-        return c != null && c.done || index * CHUNK_MS >= fileEnd;
+        return c != null && c.done || index * chunkMs >= fileEnd;
     }
 
     /**
@@ -327,13 +362,13 @@ public class StoryCaptions {
             pick = at;
         } else if (lookahead >= 0) {
             for (int i = at + 1; i <= at + lookahead && pick < 0; ++i) {
-                if (i * CHUNK_MS >= fileEnd) break;
+                if (i * chunkMs >= fileEnd) break;
                 if (!isDone(i)) pick = i;
             }
             if (pick < 0) return; // enough for now: more when the video gets there
         } else {
             for (int i = Math.max(first, at); i <= last && pick < 0; ++i) { // on from where the video is
-                if (i * CHUNK_MS >= fileEnd) break;
+                if (i * chunkMs >= fileEnd) break;
                 if (!isDone(i)) pick = i;
             }
             for (int i = first; i < at && i <= last && pick < 0; ++i) {
@@ -371,12 +406,12 @@ public class StoryCaptions {
     private void recognize(int index) {
         busy = true;
         final int g = generation;
-        final long nominalStart = index * CHUNK_MS, nominalEnd = nominalStart + CHUNK_MS;
+        final long nominalStart = index * chunkMs, nominalEnd = nominalStart + chunkMs;
         final Long knownStart = cuts.get(index), knownEnd = cuts.get(index + 1);
         new Thread(() -> {
             float[] samples = null;
             final long[] offset = {nominalStart};
-            final long from = Math.max(0, nominalStart - CUT_SEARCH_MS - OVERLAP_MS), to = nominalEnd + CUT_SEARCH_MS + OVERLAP_MS;
+            final long from = Math.max(0, nominalStart - cutMs - overlapMs), to = nominalEnd + cutMs + overlapMs;
             try {
                 samples = decode(file, from, to, offset);
             } catch (Throwable e) {
@@ -390,13 +425,13 @@ public class StoryCaptions {
                 final long decodedFrom = offset[0], decodedTo = decodedFrom + samples.length / 16;
                 if (decodedTo < to - 1000) audioEnd = decodedTo; // the file ended
                 start = index == 0 ? decodedFrom : knownStart != null ? knownStart
-                    : decodedFrom + quietest(samples, (int) (nominalStart - CUT_SEARCH_MS - decodedFrom) * 16, (int) (nominalStart + CUT_SEARCH_MS - decodedFrom) * 16) / 16;
-                end = audioEnd <= nominalEnd + CUT_SEARCH_MS ? audioEnd : knownEnd != null ? knownEnd
-                    : decodedFrom + quietest(samples, (int) (nominalEnd - CUT_SEARCH_MS - decodedFrom) * 16, (int) (nominalEnd + CUT_SEARCH_MS - decodedFrom) * 16) / 16;
+                    : decodedFrom + quietest(samples, (int) (nominalStart - cutMs - decodedFrom) * 16, (int) (nominalStart + cutMs - decodedFrom) * 16) / 16;
+                end = audioEnd <= nominalEnd + cutMs ? audioEnd : knownEnd != null ? knownEnd
+                    : decodedFrom + quietest(samples, (int) (nominalEnd - cutMs - decodedFrom) * 16, (int) (nominalEnd + cutMs - decodedFrom) * 16) / 16;
                 start = Math.max(decodedFrom, Math.min(decodedTo, start));
                 end = Math.max(start, Math.min(decodedTo, end));
                 // what is recognized: the chunk and the overlap on both sides of it
-                final int a = (int) Math.max(0, Math.min(samples.length, (start - OVERLAP_MS - decodedFrom) * 16)), b = (int) Math.max(a, Math.min(samples.length, (end + OVERLAP_MS - decodedFrom) * 16));
+                final int a = (int) Math.max(0, Math.min(samples.length, (start - overlapMs - decodedFrom) * 16)), b = (int) Math.max(a, Math.min(samples.length, (end + overlapMs - decodedFrom) * 16));
                 sliceStart = decodedFrom + a / 16;
                 if (end - start >= 100) slice = Arrays.copyOfRange(samples, a, b);
             }
@@ -793,7 +828,7 @@ public class StoryCaptions {
      * {@link #MAX_DURATION_MS} of it) as 16 kHz mono samples, {@code offset[0]}: where they begin (ms); null: no audio.
      */
     private float[] decode(Source file, long startMs, long endMs, long[] offset) throws Exception {
-        return decode(file, startMs, endMs, offset, this);
+        return decode(file, startMs, endMs, offset, this, null);
     }
 
     /**
@@ -802,15 +837,20 @@ public class StoryCaptions {
      */
     /** [NGRAM] Only the first {@code endMs}. */
     public static float[] decodeAudio(File file, long endMs) throws Exception {
-        return decode(fromFile(file), 0, endMs, new long[1], null);
+        return decode(fromFile(file), 0, endMs, new long[1], null, null);
     }
 
     public static float[] decodeAudio(File file) throws Exception {
-        return decode(fromFile(file), 0, 0, new long[1], null);
+        return decode(fromFile(file), 0, 0, new long[1], null, null);
+    }
+
+    /** Ngram: hears the samples as they come; true: it's enough. */
+    private interface Hearing {
+        boolean enough(float[] samples, int count);
     }
 
     /** {@code owner}: its sources are closed when it's destroyed (a read waiting for a download ends then). */
-    private static float[] decode(Source file, long startMs, long endMs, long[] offset, StoryCaptions owner) throws Exception {
+    private static float[] decode(Source file, long startMs, long endMs, long[] offset, StoryCaptions owner, Hearing hearing) throws Exception {
         final long startUs = Math.max(0, startMs) * 1000;
         final long endUs = (endMs <= startMs ? startMs + MAX_DURATION_MS : Math.min(endMs, startMs + MAX_DURATION_MS)) * 1000;
         final MediaExtractor extractor = new MediaExtractor();
@@ -891,6 +931,7 @@ public class StoryCaptions {
                             pos += step;
                         }
                         pos -= frames;
+                        if (hearing != null && hearing.enough(out, count)) outputDone = true;
                     }
                     codec.releaseOutputBuffer(index, false);
                 }

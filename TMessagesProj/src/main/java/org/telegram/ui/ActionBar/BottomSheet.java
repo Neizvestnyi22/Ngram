@@ -2307,7 +2307,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
     }
 
     @Override
-    public boolean dispatchTouchEvent(@NonNull MotionEvent ev) {
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        org.ngram.glass.LiquidTouch.touch(getWindow() == null ? null : getWindow().getDecorView(), ev); // Ngram: buttons answer as the back arrow does
         if (dismissed) {
             return false;
         }

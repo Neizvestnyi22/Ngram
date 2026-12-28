@@ -100,7 +100,7 @@ public class VideoPlayerCaptions {
     }
 
     // the chunk the video is in and the one after it: an hour of video isn't captioned for the minute watched
-    private static final int LOOKAHEAD_CHUNKS = 1;
+    private static final int LOOKAHEAD_CHUNKS = 5; // Ngram: of 5 seconds
 
     /**
      * The video being watched: a file on the device, or one being streamed (its audio is read through the loader as
@@ -110,6 +110,8 @@ public class VideoPlayerCaptions {
         if (source != null && !DictationAsr.isLocalTranscriptionAvailable(account)) source = null;
         final String key = source == null ? null : source.key();
         if (TextUtils.equals(key, video)) return;
+        this.account = account;
+        this.source = source;
         stop();
         if (captions != null) {
             captions.destroy();
@@ -119,7 +121,7 @@ public class VideoPlayerCaptions {
         silent = false;
         if (source != null) {
             final StoryCaptions[] self = new StoryCaptions[1];
-            self[0] = captions = new StoryCaptions(source, 0, 0, () -> {
+            self[0] = captions = new StoryCaptions(source, 0, 0, true, () -> {
                 if (captions != self[0]) return;
                 // its language has a model: offered; started by itself only when wanted and with nothing to download
                 if (asked || isWanted() && captions.isModelReady()) start();
@@ -171,12 +173,49 @@ public class VideoPlayerCaptions {
             stop();
         } else if (isAvailable()) {
             start();
-        } else if (silent || captions == null) {
+        } else if (silent) {
             host.onNoSpeech();
         } else {
+            // a stream isn't known at once: it is waited for, but not for ever
             asked = true;
+            AndroidUtilities.cancelRunOnUIThread(giveUp);
+            AndroidUtilities.runOnUIThread(giveUp, 45_000);
         }
         host.onCaptionsStateChanged();
+    }
+
+    private int account;
+    private StoryCaptions.Source source;
+
+    /** Ngram: the sound can be read, so it's enough to say which language is spoken. */
+    public boolean canChoose() {
+        return source != null;
+    }
+
+    /** Ngram: captions from {@code lang}, whatever has been heard. */
+    public boolean speak(String lang) {
+        final StoryCaptions.Source file = source;
+        if (file == null || !StoryCaptions.choose(file, lang)) return false;
+        setWanted(true);
+        asked = false;
+        video = null;
+        setVideo(account, file);
+        if (!active) start();
+        host.onCaptionsStateChanged();
+        return active;
+    }
+
+    /** Ngram: wanted, and the language isn't heard yet. */
+    public boolean isWaiting() {
+        return asked;
+    }
+
+    private final Runnable giveUp = this::stopWaiting;
+
+    private void stopWaiting() {
+        if (!asked) return;
+        asked = false;
+        host.onNoSpeech();
     }
 
     private void start() {
@@ -235,6 +274,7 @@ public class VideoPlayerCaptions {
 
     /** The viewer is closed. */
     public void destroy() {
+        asked = false;
         setVideoNull();
         if (textView != null) {
             AndroidUtilities.removeFromParent(textView);
@@ -248,6 +288,7 @@ public class VideoPlayerCaptions {
             captions.destroy();
             captions = null;
         }
+        source = null;
         video = null;
     }
 

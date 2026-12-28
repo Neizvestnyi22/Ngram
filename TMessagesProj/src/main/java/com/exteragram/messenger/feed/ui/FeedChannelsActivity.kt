@@ -272,7 +272,7 @@ class FeedChannelsActivity : BasePreferencesActivity(), NotificationCenter.Notif
                 toggleBooleanSettingAndRefresh(item) { showFeedUnreadCounter = it }
                 notificationCenter.postNotificationName(NotificationCenter.updateInterfaces, 0)
             }
-            SettingItem.POST_FILTER -> presentFragment(org.ngram.feed.PostFilterActivity())
+            SettingItem.POST_FILTER -> presentFragment(if (org.ngram.feed.News.on) org.ngram.feed.NewsTuneActivity() else org.ngram.feed.PostFilterActivity())
             SettingItem.ARCHIVE -> {
                 val config = FeedConfig.getInstance(currentAccount)
                 config.setIncludeArchived(!config.isIncludeArchived())

@@ -38,6 +38,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.FileLog
 import org.telegram.ui.Components.ForegroundDetector
@@ -61,19 +62,19 @@ object ApiController {
     private const val PROFILES_SCHEMA_KEY = "profilesSchema"
     private const val PROFILES_SCHEMA = 1
 
-    private val PROFILES_SYNC_INTERVAL = Duration.ofMinutes(10).toMillis()
-    private val BOOSTY_SYNC_INTERVAL = Duration.ofMinutes(40).toMillis()
-    private val FAILURE_BACKOFF = Duration.ofMinutes(5).toMillis()
-    private val DONATION_WATCH_INTERVAL = Duration.ofSeconds(10).toMillis()
+    private val PROFILES_SYNC_INTERVAL = Duration.ofHours(12).toMillis() // Ngram: was 10 minutes
+    private val FAILURE_BACKOFF = Duration.ofMinutes(30).toMillis()
+    private val DONATION_WATCH_INTERVAL = Duration.ofMinutes(1).toMillis()
     private val DONATION_WATCH_DURATION = Duration.ofMinutes(15).toMillis()
 
     private var donationWatch: Job? = null
 
     @JvmStatic
     fun init() {
-        if (!started.compareAndSet(false, true)) return
+        // Ngram: only when switched on, and only while the app is used, without a job in the background
+        if (!ApiClient.requestsEnabled) return
         sync()
-        scheduleWorker()
+        if (!started.compareAndSet(false, true)) return
         ForegroundDetector.getInstance().addListener(object : ForegroundDetector.Listener {
             override fun onBecameForeground() {
                 sync()
@@ -92,8 +93,7 @@ object ApiController {
             val now = System.currentTimeMillis()
             if (elapsedSince(now, prefs.getLong(SYNC_FAILURE_TIME_KEY, 0L)) < FAILURE_BACKOFF) return
             val profilesDue = isProfilesSchemaStale(prefs) || elapsedSince(now, prefs.getLong(PROFILES_SYNC_TIME_KEY, 0L)) >= PROFILES_SYNC_INTERVAL
-            val boostyDue = elapsedSince(now, prefs.getLong(BOOSTY_SYNC_TIME_KEY, 0L)) >= BOOSTY_SYNC_INTERVAL
-            if (!profilesDue && !boostyDue) return
+            if (!profilesDue) return
         }
 
         scope.launch {
@@ -114,50 +114,26 @@ object ApiController {
             return@withLock false
         }
 
-        val boostyDue = force || elapsedSince(now, prefs.getLong(BOOSTY_SYNC_TIME_KEY, 0L)) >= BOOSTY_SYNC_INTERVAL
         val fullProfilesSync = isProfilesSchemaStale(prefs)
         val profilesDue = force || fullProfilesSync || elapsedSince(now, prefs.getLong(PROFILES_SYNC_TIME_KEY, 0L)) >= PROFILES_SYNC_INTERVAL
-        if (!boostyDue && !profilesDue) {
+        if (!profilesDue) {
             return@withLock true
         }
 
         var success = true
         var attempted = false
 
-        // sync boosty subscribers
-        if (boostyDue) {
-            attempted = true
-            try {
-                val boostyResponse = ApiClient.apiService.getBoostySubscribers()
-                if (boostyResponse.isSuccessful && boostyResponse.body() != null) {
-                    if (DatabaseHelper.insertBoostySubscribers(boostyResponse.body()!!)) {
-                        prefs.edit { putLong(BOOSTY_SYNC_TIME_KEY, now) }
-                    } else {
-                        success = false
-                    }
-                } else {
-                    success = false
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (t: Throwable) {
-                FileLog.e(t)
-                success = false
-            }
-        }
-
         // sync profiles
         if (profilesDue) {
             attempted = true
             try {
                 val lastSyncTimestamp = if (fullProfilesSync) null else prefs.getString("lastSyncTimestamp", null)
-                val profilesEtag = if (fullProfilesSync) null else prefs.getString("profilesEtag", null)
                 val apiService = ApiClient.apiService
 
                 val response = if (lastSyncTimestamp == null) {
-                    apiService.getAllProfiles(profilesEtag)
+                    apiService.getAllProfiles()
                 } else {
-                    apiService.getUpdates(lastSyncTimestamp, profilesEtag)
+                    apiService.getUpdates(lastSyncTimestamp)
                 }
 
                 if (response.code() == 304) {
@@ -171,8 +147,8 @@ object ApiController {
                     if (stored) {
                         prefs.edit {
                             putString("lastSyncTimestamp", syncWatermark(response))
-                            val etag = response.headers()["ETag"]
-                            if (etag != null) putString("profilesEtag", etag) else remove("profilesEtag")
+                            // Ngram: the mark of the answer is not kept: it could tell one phone from another
+                            remove("profilesEtag")
                             putLong(PROFILES_SYNC_TIME_KEY, now)
                             putInt(PROFILES_SCHEMA_KEY, PROFILES_SCHEMA)
                         }
@@ -204,7 +180,8 @@ object ApiController {
         success
     }
 
-    private suspend fun storeProfiles(profiles: List<ProfileDTO>): Boolean {
+    private suspend fun storeProfiles(received: List<ProfileDTO>): Boolean {
+        val profiles = org.ngram.extra.ExteraServer.safe(received)
         val (profilesToDelete, profilesToInsert) = profiles.partition { it.deleted == true }
         var stored = true
         if (profilesToDelete.isNotEmpty()) {
@@ -250,7 +227,7 @@ object ApiController {
             val deadline = System.currentTimeMillis() + DONATION_WATCH_DURATION
             while (System.currentTimeMillis() < deadline) {
                 delay(DONATION_WATCH_INTERVAL)
-                syncMutex.withLock { fetchProfiles(userId) }
+                performSync(force = true) // Ngram: the changes of the whole list, not a question about this account
                 if (BadgesController.isSupporter(userId) != wasSupporter || BadgesController.canChangeBadge(userId) != couldChangeBadge) {
                     break
                 }
@@ -258,8 +235,37 @@ object ApiController {
         }
     }
 
+    /** Ngram: takes the list now; [done] gets the number of badges on the phone, or null. */
+    fun connect(done: (Int?) -> Unit) {
+        init()
+        scope.launch {
+            val well = performSync(force = true)
+            val count = if (well) ExteraDatabase.getInstance().profileDao().getAll().size else null
+            AndroidUtilities.runOnUIThread { done(count) }
+        }
+    }
+
+    /** Ngram: what came from the server leaves the phone. */
+    fun forget(done: () -> Unit) {
+        scope.launch {
+            syncMutex.withLock {
+                try {
+                    val all = ExteraDatabase.getInstance().profileDao().getAll()
+                    if (all.isNotEmpty()) storeProfiles(all.map { it.copy(deleted = true) })
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (t: Throwable) {
+                    FileLog.e(t)
+                }
+                resetSyncState()
+            }
+            AndroidUtilities.runOnUIThread { done() }
+        }
+    }
+
+    // Ngram: nobody is asked about one by one, that would tell the server who is being looked at
     private suspend fun fetchProfiles(vararg ids: Long) {
-        if (!ApiClient.requestsEnabled) return
+        if (true) return
         val profiles = ArrayList<ProfileDTO>()
         for (id in ids) {
             try {
@@ -283,12 +289,13 @@ object ApiController {
     private fun syncWatermark(response: Response<*>): String {
         response.headers()[SYNC_TIMESTAMP_HEADER]?.let {
             try {
-                return Instant.parse(it).toString()
+                // Ngram: the beginning of the hour before, the same for everybody
+                return Instant.parse(it).truncatedTo(java.time.temporal.ChronoUnit.HOURS).minusSeconds(3600).toString()
             } catch (e: DateTimeParseException) {
                 FileLog.e(e)
             }
         }
-        return Instant.now().toString()
+        return Instant.now().truncatedTo(java.time.temporal.ChronoUnit.HOURS).minusSeconds(7200).toString()
     }
 
     private fun elapsedSince(now: Long, timestamp: Long): Long {

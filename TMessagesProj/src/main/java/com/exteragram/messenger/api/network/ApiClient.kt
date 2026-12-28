@@ -14,11 +14,8 @@
 
 package com.exteragram.messenger.api.network
 
-import com.exteragram.messenger.utils.network.ExteraHttpClient
 import com.google.gson.GsonBuilder
-import okhttp3.Protocol
-import okhttp3.Response
-import okhttp3.ResponseBody.Companion.toResponseBody
+import org.ngram.extra.ExteraServer
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -27,24 +24,11 @@ object ApiClient {
     private const val BASE_URL = "https://api.exteragram.app/api/v1/"
 
     internal val requestsEnabled: Boolean
-        get() = false
+        get() = ExteraServer.on
 
     val apiService: ApiService by lazy {
-        val okHttpClient = ExteraHttpClient.client.newBuilder()
-            .addInterceptor { chain ->
-                if (requestsEnabled) {
-                    chain.proceed(chain.request())
-                } else {
-                    Response.Builder()
-                        .request(chain.request())
-                        .protocol(Protocol.HTTP_1_1)
-                        .code(503)
-                        .message("extera API requests disabled")
-                        .body(ByteArray(0).toResponseBody())
-                        .build()
-                }
-            }
-            .build()
+        // Ngram: a client of its own that can ask only for the public list
+        val okHttpClient = ExteraServer.client()
         val gson = GsonBuilder().create()
         val retrofit = Retrofit.Builder()
             .baseUrl(BASE_URL)

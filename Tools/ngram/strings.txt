@@ -197,19 +197,13 @@ NgramClipsTopics|Topics|Темы|Теми
 NgramClipsTopicsNews|As in the News of Telegram|Как в «Новостях» Telegram|Як у «Новинах» Telegram
 NgramClipsTopicsNewsInfo|The choice here is only for Clips. The interests of the News tab are set in its own settings|Выбор здесь действует только на «Клипы». Интересы вкладки «Новости» задаются в её настройках|Вибір тут діє лише на «Кліпи». Інтереси вкладки «Новини» задаються в її налаштуваннях
 NgramClipsTopicsMore|Other topics|Другие темы|Інші теми
-NgramClipsTopicsAll|all|все|усі
-NgramClipsEyes|Topic by the picture|Тема по картинке|Тема за картинкою
-NgramClipsEyesInfo|When a post has no text, looks at its cover. Works on the phone|Если у поста нет текста, смотрит на обложку. Работает на телефоне|Якщо в пості немає тексту, дивиться на обкладинку. Працює на телефоні
-NgramClipsEars|Topic by the speech|Тема по речи в видео|Тема за мовленням у відео
-NgramClipsEarsInfo|When the text and the cover do not tell, finds where somebody speaks and recognises it on the phone. Downloads a language model, about 35 MB, and videos up to 20 MB over Wi-Fi|Если по тексту и обложке непонятно, находит, где в видео говорят, и распознаёт речь на телефоне. Скачает языковую модель, около 35 МБ, и видео до 20 МБ по Wi-Fi|Якщо за текстом і обкладинкою незрозуміло, знаходить, де у відео говорять, і розпізнає мовлення на телефоні. Завантажить мовну модель, близько 35 МБ, і відео до 20 МБ через Wi-Fi
-NgramClipsTunes|Topic by the music|Тема по музыке|Тема за музикою
-NgramClipsTunesInfo|Videos without words where music plays all the time go to the Music topic. Loads videos up to 20 MB over Wi-Fi|Видео без слов, где всё время играет музыка, попадут в тему «Музыка». Скачивает видео до 20 МБ по Wi-Fi|Відео без слів, де весь час грає музика, потраплять до теми «Музика». Завантажує відео до 20 МБ через Wi-Fi
+NgramClipsTopicsAll|All|Все|Усі
 NgramClipsTopicsInfo|With topics chosen, “For you” shows only posts about them. How many other posts to add is set on the previous screen. Nothing chosen means all topics in turn. The topic is told by the text, the channel and the picture.|Если выбрать темы, «Для вас» показывает посты только о них. Сколько добавить других постов, выбирается на предыдущем экране. Если ничего не выбрано, темы идут по очереди. Тема определяется по тексту, каналу и картинке.|Якщо вибрати теми, «Для вас» показує пости лише про них. Скільки додати інших постів, вибирається на попередньому екрані. Якщо нічого не вибрано, теми йдуть по черзі. Тема визначається за текстом, каналом і картинкою.
 NgramClipsAi|AI helper|Помощник ИИ|Помічник ШІ
 NgramClipsAiOn|AI sorts the posts|ИИ отбирает посты|ШІ відбирає пости
 NgramClipsAiOnInfo|Reads the captions of public posts: what they are about, whether they are advertisements and whether they fit you|Читает подписи публичных постов: о чём они, не реклама ли это и подходят ли вам|Читає підписи публічних постів: про що вони, чи не реклама це й чи підходять вам
 NgramClipsWish|What to show me|Что мне показывать|Що мені показувати
-NgramClipsWishSet|set|задано|задано
+NgramClipsWishSet|Set|Задано|Задано
 NgramClipsWishHint|In your own words: cats and home repair, no politics|Своими словами: котики и ремонт, без политики|Своїми словами: котики та ремонт, без політики
 NgramClipsAiTaste|Set up by my taste|Настроить по моему вкусу|Налаштувати за моїм смаком
 NgramClipsAiTasteAsk|This will be sent to %1$s, and the AI will propose topics and words:|В %1$s уйдёт то, что ниже, а ИИ предложит темы и слова:|До %1$s піде те, що нижче, а ШІ запропонує теми та слова:
@@ -225,7 +219,6 @@ NgramClipsAiNoPlan|The AI has not proposed anything. Try to say it in other word
 NgramClipsAiEnough|No more requests to the AI today|На сегодня запросы к ИИ закончились|На сьогодні запити до ШІ закінчилися
 NgramClipsWhyWish|The AI thinks it fits your request|ИИ считает, что это подходит под ваш запрос|ШІ вважає, що це підходить під ваш запит
 NgramClipsMode|Mode|Режим|Режим
-NgramClipsModeCustom|own|свой|свій
 NgramClipsModeBalanced|Balanced|Сбалансированный|Збалансований
 NgramClipsModeBalancedInfo|a bit of everything|всего понемногу|усього потроху
 NgramClipsModeFresh|Newest|Свежее|Свіже
@@ -319,14 +312,16 @@ NgramGiftCompare|Against the lowest|К минимальной цене|До мі
 NgramGiftOnSale|On sale now|Сейчас в продаже|Зараз у продажу
 NgramGiftAbove|%1$d%% above|на %1$d%% выше|на %1$d%% вище
 NgramGiftBelow|%1$d%% below|на %1$d%% ниже|на %1$d%% нижче
-FtStoryAi|Change a story photo with AI|Правка фото истории с ИИ|Правка фото історії з ШІ
+FtAccountSwipe|Accounts by swipe|Аккаунты свайпом|Акаунти свайпом
+FtAccountSwipeInfo|Drag your photo on the bottom bar up or down to go to another account|Проведите по своему фото на нижней панели вверх или вниз, чтобы перейти в другой аккаунт|Проведіть по своєму фото на нижній панелі вгору або вниз, щоб перейти в інший акаунт
+FtStoryAi|Change a photo with AI|Правка фото с ИИ|Правка фото з ШІ
 FtStoryAiInfo|Circle a place on the photo and say what should be there. Needs a service in the AI settings that can edit pictures.|Обведите место на фото и напишите, что там должно быть. Нужен сервис в настройках ИИ, который умеет править картинки.|Обведіть місце на фото й напишіть, що там має бути. Потрібен сервіс у налаштуваннях ШІ, який вміє правити зображення.
 NgramStoryAiCircle|Circle what to change|Обведите, что изменить|Обведіть, що змінити
 NgramStoryAiHint|What should be here|Что здесь должно быть|Що тут має бути
 NgramStoryAiModel|Picture model|Модель для картинок|Модель для зображень
 NgramStoryAiModelInfo|The name of the model that edits pictures. It is used with the address and the key of the service chosen in the AI settings.|Название модели, которая правит картинки. Адрес и ключ берутся у сервиса, выбранного в настройках ИИ.|Назва моделі, яка править зображення. Адреса й ключ беруться в сервісу, вибраного в налаштуваннях ШІ.
 NgramStoryAiConsent|The photo and your text will be sent to %1$s, the service you chose in the AI settings.|Фото и ваш текст уйдут в %1$s — сервис, который вы выбрали в настройках ИИ.|Фото й ваш текст підуть у %1$s — сервіс, який ви вибрали в налаштуваннях ШІ.
-NgramStoryAiNoService|The service chosen in the AI settings cannot edit pictures|Сервис из настроек ИИ не умеет править картинки|Сервіс із налаштувань ШІ не вміє правити зображення
+NgramStoryAiNoService|The service chosen in the AI settings cannot edit pictures. Gemini, OpenAI and OpenRouter can|Сервис из настроек ИИ не умеет править картинки. Подойдут Gemini, OpenAI и OpenRouter|Сервіс із налаштувань ШІ не вміє редагувати зображення. Підійдуть Gemini, OpenAI та OpenRouter
 NgramStoryAiFailed|The picture could not be made|Не получилось сделать картинку|Не вдалося зробити зображення
 FtExQuick|Quick photos and stickers|Быстрые фото и стикеры|Швидкі фото й стікери
 FtExQuickInfo|Hold the paperclip or the sticker button to pick a recent one.|Удерживайте скрепку или кнопку стикеров, чтобы выбрать из последних.|Утримуйте скріпку або кнопку стікерів, щоб вибрати з останніх.
@@ -383,7 +378,6 @@ NgramClipsMoreLikeDone|There will be more posts like this|Похожих пос�
 NgramClipsLessLike|Not interested|Не интересно|Не цікаво
 NgramClipsHidden|%1$s is hidden from the clips|%1$s больше не появится в клипах|%1$s більше не з'явиться в кліпах
 NgramClipsSettings|Clip settings|Настройки клипов|Налаштування кліпів
-NgramClipsWhat|What to show|Что показывать|Що показувати
 NgramClipsPhotos|Photo posts|Посты с фото|Дописи з фото
 NgramClipsPhotosInfo|Not only videos. Albums with a video are shown whole in any case.|Не только видео. Альбомы, где есть видео, показываются целиком в любом случае.|Не лише відео. Альбоми, де є відео, показуються цілком у будь-якому разі.
 NgramClipsHideSeen|Hide what I have watched|Скрывать просмотренное|Приховувати переглянуте
@@ -405,27 +399,17 @@ NgramClipsBackdrop|Blurred background|Размытый фон|Розмитий �
 NgramClipsCaptions|Post text|Текст поста|Текст допису
 NgramClipsCounters|Views and other counters|Просмотры и другие счётчики|Перегляди та інші лічильники
 NgramClipsAlgorithm|Order of “For you”|Порядок во вкладке «Для вас»|Порядок у вкладці «Для вас»
-NgramClipsSmart|Learn what I like|Учиться тому, что мне нравится|Вчитися тому, що мені подобається
-NgramClipsSmartInfo|From what you watch to the end, like, save and skip|По тому, что вы досматриваете, лайкаете, сохраняете и пролистываете|З того, що ви додивляєтеся, вподобуєте, зберігаєте та гортаєте
-NgramClipsSmartAdded|Use it in “My channels” too|И во вкладке «Мои каналы»|І у вкладці «Мої канали»
-NgramClipsSmartAddedInfo|Otherwise the newest posts come first|Иначе сначала идут новые посты|Інакше спочатку йдуть нові дописи
-NgramClipsTaste|My taste|Мои вкусы|Мої вподобання
-NgramClipsFresh|Fresh posts|Свежие посты|Свіжі дописи
-NgramClipsPopular|Popular posts|Популярные посты|Популярні дописи
-NgramClipsVariety|Variety of channels|Разнообразие каналов|Різноманіття каналів
-NgramClipsExplore|Something new|Что-то новое|Щось нове
 NgramClipsOwn|My channels|Мои каналы|Мої канали
 NgramClipsOthers|Not about the topics|Посты не по темам|Пости не за темами
-NgramClipsOff|off|нет|ні
-NgramClipsResetOrder|Reset the order|Сбросить порядок|Скинути порядок
-NgramClipsAlgorithmInfo|The recommended channels come from Telegram. The order is counted on this phone, and what you watch is not sent to anyone for it.|Рекомендованные каналы присылает Telegram. Порядок считается на этом телефоне, и то, что вы смотрите, для этого никуда не отправляется.|Рекомендовані канали надсилає Telegram. Порядок обчислюється на цьому телефоні, і те, що ви дивитеся, для цього нікуди не надсилається.
+NgramClipsOff|Off|Нет|Ні
+NgramClipsAlgorithmInfo|The feed learns from what you watch. That stays on this phone, unless you take part in recommending together.|Лента учится на том, что вы смотрите. Это остаётся на телефоне, если вы не участвуете в общих рекомендациях.|Стрічка вчиться на тому, що ви дивитеся. Це лишається на телефоні, якщо ви не берете участі у спільних рекомендаціях.
 NgramClipsFilters|Words and channels|Слова и каналы|Слова та канали
 NgramClipsLoved|Show more with words|Чаще показывать со словами|Частіше показувати зі словами
 NgramClipsBlocked|Never show with words|Не показывать со словами|Не показувати зі словами
 NgramClipsHiddenChannels|Hidden channels|Скрытые каналы|Приховані канали
 NgramClipsFiltersInfo|The words are looked for in the text of the post.|Слова ищутся в тексте поста.|Слова шукаються в тексті допису.
 NgramClipsWordsHint|Words separated by commas|Слова через запятую|Слова через кому
-NgramClipsNone|none|нет|немає
+NgramClipsNone|None|Нет|Немає
 NgramClipsNoHidden|No channels are hidden|Скрытых каналов нет|Прихованих каналів немає
 NgramClipsReturnChannel|Tap a channel to show it again|Нажмите на канал, чтобы вернуть его|Натисніть на канал, щоб повернути його
 NgramClipsData|What it has learned|Что он узнал|Що він дізнався
@@ -517,35 +501,32 @@ NgramClipsSimilarTo|Like %1$s|Похоже на %1$s|Схоже на %1$s
 NgramClipsSearch|Search clips|Поиск клипов|Пошук кліпів
 NgramClipsSearchHint|For example: space, football, recipes|Например: космос, футбол, рецепты|Наприклад: космос, футбол, рецепти
 NgramClipsHistory|Watched|Просмотренное|Переглянуте
-NgramClipsAtLeast|from %1$s|от %1$s|від %1$s
+NgramClipsAtLeast|From %1$s|От %1$s|Від %1$s
 NgramClipsFollowers|Followers of the channel|Подписчики канала|Підписники каналу
 NgramClipsViews|Views of the post|Просмотры поста|Перегляди допису
 NgramClipsAge|Not older than|Не старше|Не старше ніж
 NgramClipsShape|Shape of the video|Форма видео|Форма відео
-NgramClipsUpright|vertical|вертикальные|вертикальні
-NgramClipsLying|horizontal|горизонтальные|горизонтальні
+NgramClipsUpright|Vertical|Вертикальные|Вертикальні
+NgramClipsLying|Horizontal|Горизонтальные|Горизонтальні
 NgramClipsShortest|Not shorter than|Не короче|Не коротше ніж
 NgramClipsAtEnd|At the end of a video|В конце видео|Наприкінці відео
-NgramClipsAtEndRepeat|repeat|повторять|повторювати
-NgramClipsAtEndNext|next clip|следующий клип|наступний кліп
-NgramClipsAtEndStop|stop|остановиться|зупинитися
+NgramClipsAtEndRepeat|Repeat|Повторять|Повторювати
+NgramClipsAtEndNext|Next clip|Следующий клип|Наступний кліп
+NgramClipsAtEndStop|Stop|Остановиться|Зупинитися
 NgramClipsHoldRate|Speed while holding|Скорость при удержании|Швидкість під час утримання
 NgramClipsEdgeSeek|Double tap at the edge|Двойное касание у края|Подвійний дотик біля краю
 NgramClipsCaptionSize|Size of the description|Размер описания|Розмір опису
 NgramClipsCaptionLines|Lines of the description|Строк описания|Рядків опису
 NgramClipsCommentOrder|Order of comments|Порядок комментариев|Порядок коментарів
-NgramClipsNewest|newest first|сначала новые|спочатку нові
-NgramClipsOldest|oldest first|сначала старые|спочатку старі
-NgramClipsBest|popular first|популярные|популярні
+NgramClipsNewest|Newest first|Сначала новые|Спочатку нові
+NgramClipsOldest|Oldest first|Сначала старые|Спочатку старі
+NgramClipsBest|Popular first|Популярные|Популярні
 NgramClipsByTags|Search by hashtags too|Искать ещё и по хештегам|Шукати ще й за хештегами
-NgramClipsByTagsInfo|Without it channels are found by each other, by reposts and by their names|Без этого каналы находятся друг через друга, по репостам и по названиям|Без цього канали знаходяться один через одного, за репостами й за назвами
+NgramClipsByTagsInfo|Off: posts with hashtags are shown only when nothing else is left. This can be changed in the filters.|Выключено: посты с хештегами показываются, только если больше ничего не осталось. Это можно изменить в фильтрах.|Вимкнено: дописи з хештегами показуються, лише якщо більше нічого не залишилося. Це можна змінити у фільтрах.
 NgramClipsStartAdded|Open on “My channels”|Открывать на «Мои каналы»|Відкривати на «Мої канали»
 NgramClipsCatalogue|Open list on GitHub|Открытый список на GitHub|Відкритий список на GitHub
 NgramClipsCatalogueOn|Use the list of channels|Использовать список каналов|Використовувати список каналів
-NgramClipsCatalogueNow|Update now|Обновить сейчас|Оновити зараз
 NgramClipsCatalogueInfo|The list is made by people. The app only downloads it, at most once an hour, and sends nothing about you.|Список составляют люди. Приложение только скачивает его, не чаще раза в час, и ничего о вас не отправляет.|Список складають люди. Застосунок лише завантажує його, не частіше ніж раз на годину, і нічого про вас не надсилає.
-NgramClipsMood|Follow the mood|Учитывать настроение|Враховувати настрій
-NgramClipsMoodInfo|What you have just been watching matters more|Важнее то, что вы смотрели только что|Важливіше те, що ви дивилися щойно
 NgramClipsLanguages|Languages of posts|Языки постов|Мови дописів
 NgramClipsLanguagesInfo|None chosen: any language. Posts without words are always shown.|Ничего не выбрано — любые языки. Посты без слов показываются всегда.|Нічого не вибрано — будь-які мови. Дописи без слів показуються завжди.
 NgramClipsIncognito|Incognito|Инкогнито|Інкогніто
@@ -571,19 +552,14 @@ NgramClipsLeftHanded|Buttons on the left|Кнопки слева|Кнопки л
 NgramClipsSaveButton|“Save” button|Кнопка «Сохранить»|Кнопка «Зберегти»
 NgramClipsShareButton|“Share” button|Кнопка «Поделиться»|Кнопка «Поділитися»
 NgramClipsProgress|Progress line|Полоса прогресса|Смуга прогресу
-NgramClipsAtEndTwice|play twice, then the next one|два раза, потом следующий|двічі, потім наступний
-NgramClipsPeople|Channels that people recommend|Каналы, которые советуют люди|Канали, які радять люди
-NgramClipsPeopleInfo|The app matches the recommendations with your tastes on your phone|Приложение сверяет советы с вашими вкусами прямо на телефоне|Застосунок звіряє поради з вашими вподобаннями просто на телефоні
+NgramClipsAtEndTwice|Play twice, then the next one|Два раза, потом следующий|Двічі, потім наступний
 NgramClipsCollections|Collections and topics|Подборки и темы|Добірки й теми
 NgramClipsCollectionsChosen|Collections|Подборки|Добірки
 NgramClipsNew|New channels|Новые каналы|Нові канали
 NgramClipsRecommend|Recommend channels|Посоветовать каналы|Порадити канали
 NgramClipsRecommendInfo|There are %1$d channels on the list. It is counted again every two hours from what people have sent.|В списке каналов: %1$d. Раз в два часа он пересчитывается по тому, что прислали люди.|Каналів у списку: %1$d. Раз на дві години він перераховується за тим, що надіслали люди.
-NgramClipsRecommendHow|Tick the public channels worth watching for others too. Nothing is ticked for you, and nothing is sent by itself.|Отметьте открытые каналы, которые стоит посмотреть и другим. Заранее ничего не отмечено, и само ничего не отправляется.|Позначте відкриті канали, які варто подивитися й іншим. Заздалегідь нічого не позначено, і саме нічого не надсилається.
-NgramClipsRecommendNone|You do not follow any public channels yet|Вы пока не подписаны на открытые каналы|Ви поки не підписані на відкриті канали
+NgramClipsRecommendHow|Recommend public channels to all Ngram users and say what they are about. Nothing is sent by itself.|Посоветуйте публичные каналы всем пользователям Ngram и укажите, о чём они. Само ничего не отправляется.|Порадьте публічні канали всім користувачам Ngram і вкажіть, про що вони. Само нічого не надсилається.
 NgramClipsRecommendGo|Continue on GitHub|Продолжить на GitHub|Продовжити на GitHub
-NgramClipsRecommendHold|Hold a channel to change its topic.|Удерживайте канал, чтобы сменить тему.|Утримуйте канал, щоб змінити тему.
-NgramClipsRecommendMost|No more than %1$d channels|Не больше %1$d каналов|Не більше %1$d каналів
 NgramClipsRecommendChoose|Tick at least one channel|Отметьте хотя бы один канал|Позначте хоча б один канал
 NgramClipsRecommendSure|A page on GitHub will open with the chosen channels: %1$d. You send it yourself. **Everybody will see the list under your GitHub name.** Close the page on GitHub later to take your voice back.|Откроется страница GitHub с выбранными каналами: %1$d. Отправите её вы сами. **Список увидят все, под вашим именем на GitHub.** Чтобы забрать голос, потом закройте эту запись на GitHub.|Відкриється сторінка GitHub із вибраними каналами: %1$d. Надішлете її ви самі. **Список побачать усі, під вашим іменем на GitHub.** Щоб забрати голос, потім закрийте цей запис на GitHub.
 NgramClipsAbout|Clips: %1$s|Клипы: %1$s|Кліпи: %1$s
@@ -607,8 +583,8 @@ NgramClipsEnough|Enough for today?|Хватит на сегодня?|Досит�
 NgramClipsEnoughText|You wanted to watch clips for no more than %1$d min a day.|Вы хотели смотреть клипы не больше %1$d мин в день.|Ви хотіли дивитися кліпи не більше %1$d хв на день.
 NgramClipsEnoughMore|%1$d more min|Ещё %1$d мин|Ще %1$d хв
 NgramClipsDayLimit|Limit for a day|Предел на день|Межа на день
-NgramClipsQualityBest|the best|лучшее|найкраща
-NgramClipsQualityLight|light, less data|лёгкое, меньше трафика|легка, менше трафіку
+NgramClipsQualityBest|The best|Лучшее|Найкраща
+NgramClipsQualityLight|Light, less data|Лёгкое, меньше трафика|Легка, менше трафіку
 NgramClipsAhead|Clips to load in advance|Сколько клипов загружать заранее|Скільки кліпів завантажувати наперед
 NgramClipsKeepFeed|Open the feed at the same clip|Открывать ленту на том же клипе|Відкривати стрічку на тому самому кліпі
 NgramClipsKeepFeedInfo|If no more than half an hour has passed|Если прошло не больше получаса|Якщо минуло не більше пів години
@@ -645,33 +621,15 @@ NgramUnwrapTon|TON wallet|Кошелёк TON|Гаманець TON
 NgramUnwrapPassword|Password: %1$s|Пароль: %1$s|Пароль: %1$s
 NgramUnwrapOpenNetwork|Network without a password|Сеть без пароля|Мережа без пароля
 NgramUnwrapCopied|Password copied|Пароль скопирован|Пароль скопійовано
-NgramInterpreter|Voice Translator|Голосовой переводчик|Голосовий перекладач
-FtInterpreterInfo|Speak in one language, and the phone shows and says it in another. Can also translate the captions of videos.|Говорите на одном языке, а телефон покажет и произнесёт это на другом. Может переводить и субтитры к видео.|Говоріть однією мовою, а телефон покаже й вимовить це іншою. Може перекладати й субтитри до відео.
-NgramInterpreterHint|Tap a microphone and speak.\nYour words will appear here in the other language.|Нажмите на микрофон и говорите.\nВаши слова появятся здесь на другом языке.|Натисніть на мікрофон і говоріть.\nВаші слова з’являться тут іншою мовою.
-NgramInterpreterSwap|Swap languages|Поменять языки местами|Поміняти мови місцями
-NgramInterpreterSpeak|Speak: %1$s|Говорить: %1$s|Говорити: %1$s
-NgramInterpreterCopy|Copy translation|Копировать перевод|Копіювати переклад
-NgramInterpreterCopySaid|Copy what was said|Копировать сказанное|Копіювати сказане
-NgramInterpreterDeaf|This phone can’t recognize this language: %1$s|Телефон не умеет распознавать этот язык: %1$s|Телефон не вміє розпізнавати цю мову: %1$s
-NgramInterpreterFailed|Couldn’t recognize the speech|Не удалось распознать речь|Не вдалося розпізнати мовлення
+NgramInterpreter|Translate videos, clips and calls|Перевод видео, клипов и звонков|Переклад відео, кліпів і дзвінків
+FtInterpreterInfo|Captions in your language in videos, stories and clips, and in calls: what the other side says, translated on the phone.|Субтитры на вашем языке в видео, историях и клипах, а в звонках слова собеседника с переводом прямо на телефоне.|Субтитри вашою мовою у відео, історіях і кліпах, а у дзвінках слова співрозмовника з перекладом просто на телефоні.
+NgramCallsAbout|What is said in the call appears as text, in the language you choose. Speech is recognized and translated on this phone: nothing is sent anywhere or saved. The models of the languages are downloaded once, about 30 MB for each.|Речь в звонке появится текстом на выбранном языке. Она распознаётся и переводится на этом телефоне: никуда не отправляется и не сохраняется. Модели языков загружаются один раз, около 30 МБ на каждый.|Мовлення у дзвінку з’явиться текстом вибраною мовою. Воно розпізнається й перекладається на цьому телефоні: нікуди не надсилається й не зберігається. Моделі мов завантажуються один раз, близько 30 МБ на кожну.
+NgramCallsLoading|Loading the language…|Загружаю язык…|Завантажую мову…
+NgramCallsReady|Listening…|Слушаю…|Слухаю…
+NgramCallsNoModel|The language could not be loaded. Check the connection.|Не удалось загрузить язык. Проверьте связь.|Не вдалося завантажити мову. Перевірте зв’язок.
 NgramInterpreterNoTranslation|No translation. Check the connection.|Нет перевода. Проверьте связь.|Немає перекладу. Перевірте зв’язок.
-NgramInterpreterMute|This phone has no voice for this language: %1$s|В телефоне нет голоса для этого языка: %1$s|У телефоні немає голосу для цієї мови: %1$s
-NgramInterpreterAloud|Say the translation|Произносить перевод|Вимовляти переклад
-NgramInterpreterTurns|Listen to the answer by itself|Сразу слушать ответ|Одразу слухати відповідь
-NgramInterpreterLarge|Large text|Крупный текст|Великий текст
-NgramInterpreterRate|Voice speed: %1$s|Скорость голоса: %1$s|Швидкість голосу: %1$s
-NgramInterpreterRateTitle|Voice speed|Скорость голоса|Швидкість голосу
-NgramInterpreterCaptions|Video captions: %1$s|Субтитры видео: %1$s|Субтитри відео: %1$s
 NgramInterpreterCaptionsOff|As spoken|Как в видео|Як у відео
-NgramInterpreterModels|Recognition languages|Языки распознавания|Мови розпізнавання
-NgramInterpreterLanguage|Language|Язык|Мова
-NgramInterpreterClear|Clear|Очистить|Очистити
-NgramInterpreterPrivacy|Where the words go|Куда уходят слова|Куди йдуть слова
-NgramInterpreterPrivacyIn|Speech is recognized on this phone.|Речь распознаётся на этом телефоне.|Мовлення розпізнається на цьому телефоні.
-NgramInterpreterPrivacyOut|For at least one of these languages the speech is recognized by the service of the phone, which may use the Internet.|Хотя бы для одного из этих языков речь распознаёт служба телефона, и она может использовать интернет.|Принаймні для однієї з цих мов мовлення розпізнає служба телефону, і вона може використовувати інтернет.
-NgramInterpreterPrivacyText|The text is translated by the service chosen in the translator settings and is sent to it. The talk is not saved.|Текст переводит служба, выбранная в настройках переводчика, и он отправляется ей. Разговор не сохраняется.|Текст перекладає служба, вибрана в налаштуваннях перекладача, і він надсилається їй. Розмова не зберігається.
 NgramSync|Sync|Синхронизация|Синхронізація
-NgramSyncOld|Sync needs Android 8 or newer.|Для синхронизации нужен Android 8 или новее.|Для синхронізації потрібен Android 8 або новіший.
 NgramSyncSignIn|Sign in with GitHub|Войти через GitHub|Увійти через GitHub
 NgramSyncToken|Connect GitHub|Подключить GitHub|Підключити GitHub
 NgramSyncTokenInfo|Create a token with the only permission “gist” and paste it here. It is kept encrypted on this phone and is sent only to GitHub.|Создайте токен с единственным разрешением «gist» и вставьте его сюда. Он хранится на этом телефоне в зашифрованном виде и отправляется только в GitHub.|Створіть токен з єдиним дозволом «gist» і вставте його сюди. Він зберігається на цьому телефоні в зашифрованому вигляді й надсилається лише до GitHub.
@@ -690,7 +648,7 @@ NgramSyncTokenWrong|GitHub did not accept the token|GitHub не принял т�
 NgramSyncInfo|Your topics, tastes, watch history and Ngram settings will be the same on all your phones. They are kept in a secret gist of your own GitHub account and are encrypted before they leave the phone. Ngram gets access to all your gists: GitHub has no narrower permission.|Ваши темы, вкусы, история просмотра и настройки Ngram будут одинаковыми на всех ваших телефонах. Они лежат в секретном Gist вашего аккаунта GitHub и шифруются ещё на телефоне. Ngram получит доступ ко всем вашим Gist: более узкого разрешения у GitHub нет.|Ваші теми, смаки, історія перегляду й налаштування Ngram будуть однаковими на всіх ваших телефонах. Вони лежать у секретному Gist вашого акаунта GitHub і шифруються ще на телефоні. Ngram отримає доступ до всіх ваших Gist: вужчого дозволу GitHub не має.
 NgramSyncPassword|Set the sync password|Задать пароль синхронизации|Задати пароль синхронізації
 NgramSyncPasswordInfo|At least 8 characters, the same on all phones. Nobody else knows it: if you forget it, the copy on GitHub can’t be opened, but the settings on the phone stay.|Не меньше 8 знаков, одинаковый на всех телефонах. Его не знает никто, кроме вас: если забудете, копию на GitHub не открыть, но настройки на телефоне останутся.|Щонайменше 8 знаків, однаковий на всіх телефонах. Його не знає ніхто, крім вас: якщо забудете, копію на GitHub не відкрити, але налаштування на телефоні залишаться.
-NgramSyncNow|Sync now|Синхронизировать сейчас|Синхронізувати зараз
+NgramSyncNow|Sync|Синхронизировать|Синхронізувати
 NgramSyncItself|Sync automatically|Синхронизировать автоматически|Синхронізувати автоматично
 NgramSyncWhat|Topics, tastes and history of the clips, feed settings, Ngram features and look, word bans, translator settings. Messages, drafts, AI keys and the Telegram account are never copied.|Темы, вкусы и история клипов, настройки ленты, функции и оформление Ngram, запреты слов, настройки переводчика. Сообщения, черновики, ключи ИИ и аккаунт Telegram не копируются никогда.|Теми, смаки та історія кліпів, налаштування стрічки, функції та вигляд Ngram, заборони слів, налаштування перекладача. Повідомлення, чернетки, ключі ШІ та акаунт Telegram не копіюються ніколи.
 NgramSyncShow|Open my gists|Открыть мои Gist|Відкрити мої Gist
@@ -708,7 +666,6 @@ NgramSyncFailed|Couldn’t sync. Try again later.|Не удалось синхр
 NgramCaptions|Captions and translation|Субтитры и перевод|Субтитри й переклад
 NgramCaptionsTranslate|Caption language|Язык субтитров|Мова субтитрів
 NgramCaptionsNone|Off|Выключены|Вимкнено
-NgramCaptionsSilent|No speech in a language the phone can recognize|Нет речи на языке, который телефон умеет распознавать|Немає мовлення мовою, яку телефон уміє розпізнавати
 NgramCaptionsAbout|Speech is recognized on the phone; the model of its language is downloaded once. For a translation, the words are sent to the service chosen in the translator settings.|Речь распознаётся на телефоне, модель языка загружается один раз. Для перевода слова отправляются службе, выбранной в настройках переводчика.|Мовлення розпізнається на телефоні, модель мови завантажується один раз. Для перекладу слова надсилаються службі, вибраній у налаштуваннях перекладача.
 FtNoticesInfo|News from the author: new versions and important notices|Новости от автора: новые версии и важные объявления|Новини від автора: нові версії та важливі оголошення
 NgramFeatureBroken|Temporarily off: a fault was found. It will come back by itself once it is repaired|Временно отключено: нашлась неисправность. Включится само, когда её исправят|Тимчасово вимкнено: знайдено несправність. Увімкнеться само, коли її виправлять
@@ -745,7 +702,7 @@ NgramBadgeMusician|Musician|Музыкант|Музикант
 NgramBadgeNoText|no caption|без подписи|без підпису
 NgramAdmin|Ngram admin panel|Админка Ngram|Адмінка Ngram
 NgramAdminBadges|Badges|Бейджи|Бейджі
-NgramAdminBadgesInfo|Everyone who uses Ngram sees a badge next to the name. The list with IDs is public. It reaches everybody within an hour or so|Бейдж рядом с именем видят все, у кого установлен Ngram. Список с ID открытый. До всех доходит примерно за час|Бейдж поруч з ім’ям бачать усі, у кого встановлено Ngram. Список з ID відкритий. До всіх доходить приблизно за годину
+NgramAdminBadgesInfo|Everyone who uses Ngram sees a badge next to the name. The list with IDs is public. Others get it when they open Ngram, up to 20 minutes later|Бейдж рядом с именем видят все, у кого установлен Ngram. Список с ID открытый. До остальных доходит, когда они открывают Ngram, с задержкой до 20 минут|Бейдж поруч з ім’ям бачать усі, у кого встановлено Ngram. Список з ID відкритий. До інших доходить, коли вони відкривають Ngram, із затримкою до 20 хвилин
 NgramAdminBadgeGive|Give to someone from the chats|Выдать кому-то из чатов|Видати комусь із чатів
 NgramAdminBadgeName|Give by name or ID|Выдать по имени или ID|Видати за ім’ям або ID
 NgramAdminBadgeNameInfo|@username, a link or a number, several with commas. The ID of a channel or a group begins with a minus|@имя, ссылка или число, можно несколько через запятую. ID канала или группы начинается с минуса|@ім’я, посилання або число, можна кілька через кому. ID каналу чи групи починається з мінуса
@@ -774,8 +731,8 @@ NgramAdminChannelAddInfo|A public channel and its language, for example ru. Afte
 NgramAdminChannelLanguage|Language, two letters|Язык, две буквы|Мова, дві літери
 NgramAdminChannelTopic|Choose at least one topic|Выберите хотя бы одну тему|Виберіть хоча б одну тему
 NgramAdminChannelRemove|Remove the channel? It will not come back even if people recommend it.|Убрать канал? Он не вернётся, даже если его посоветуют люди.|Прибрати канал? Він не повернеться, навіть якщо його порадять люди.
-NgramAdminInfo|Only you and your helpers can write here, Telegram and GitHub check that. Changes reach everybody within about an hour|Писать сюда можете только вы и ваши помощники, это проверяют Telegram и GitHub. До всех изменения доходят примерно за час|Писати сюди можете лише ви та ваші помічники, це перевіряють Telegram і GitHub. До всіх зміни доходять приблизно за годину
-NgramAdminNumbers|Numbers from GitHub|Цифры с GitHub|Цифри з GitHub
+NgramAdminInfo|Only you and your helpers can write here, Telegram and GitHub check that. Others get the changes when they open Ngram, up to 20 minutes later|Писать сюда можете только вы и ваши помощники, это проверяют Telegram и GitHub. До остальных изменения доходят, когда они открывают Ngram, с задержкой до 20 минут|Писати сюди можете лише ви та ваші помічники, це перевіряють Telegram і GitHub. До інших зміни доходять, коли вони відкривають Ngram, із затримкою до 20 хвилин
+NgramAdminNumbers|Statistics|Статистика|Статистика
 NgramAdminStars|Stars|Звёзды|Зірки
 NgramAdminIssues|Open issues|Открытые обращения|Відкриті звернення
 NgramAdminDownloadsAll|Downloads of all versions: %1$d|Скачиваний всех версий: %1$d|Завантажень усіх версій: %1$d
@@ -801,7 +758,10 @@ NgramAdminBadgeLink|Link (https://…), if needed|Ссылка (https://…), е
 NgramAdminBadgeWords|Name, description and link…|Название, описание и ссылка…|Назва, опис і посилання…
 NgramAdminBadgeGiven|Badge given|Выдан бейдж|Видано бейдж
 NgramAdminAtOnce|At once|Сразу|Одразу
-NgramAdminBadgeDays|For how many days, empty means forever|На сколько дней, пусто — навсегда|На скільки днів, порожньо — назавжди
+NgramAdminBadgeTerm|For how long|На сколько выдать|На скільки видати
+NgramAdminOffTerm|For how long|На сколько отключить|На скільки вимкнути
+NgramAdminAfter|in %1$s|через %1$s|через %1$s
+NgramAdminTermInfo|Others get it when they open Ngram, up to 20 minutes later. They may not see something shorter|До остальных доходит, когда они открывают Ngram, с задержкой до 20 минут. Более короткий срок могут не увидеть|До інших доходить, коли вони відкривають Ngram, із затримкою до 20 хвилин. Коротший строк можуть не побачити
 NgramAdminBadgeMemo|Remark for yourself, nobody else sees it|Пометка для себя, другие её не увидят|Примітка для себе, інші її не побачать
 NgramAdminBadgeOther|Another badge|Другой бейдж|Інший бейдж
 NgramAdminBadgesCount|People: %1$d, groups and channels: %2$d. Ending this week: %3$d, already over: %4$d|Людей: %1$d, групп и каналов: %2$d. Закончатся за неделю: %3$d, уже закончились: %4$d|Людей: %1$d, груп і каналів: %2$d. Закінчаться за тиждень: %3$d, уже закінчилися: %4$d
@@ -843,13 +803,11 @@ NgramAdminNoticeAgain|Show once more|Показать ещё раз|Показа
 NgramAdminNoticeButton|Link and button|Ссылка и кнопка|Посилання та кнопка
 NgramAdminNoticeDelete|Delete the notice|Удалить объявление|Видалити оголошення
 NgramAdminNoticeFrom|When to show|Когда показать|Коли показати
-NgramAdminNoticeFromInfo|In how many hours. Empty means at once|Через сколько часов. Пусто — сразу|Через скільки годин. Порожньо — одразу
 NgramAdminNoticeLanguages|Languages|Языки|Мови
 NgramAdminNoticeLanguagesInfo|Codes of languages with spaces, for example ru uk en. Empty means everybody|Коды языков через пробел, например ru uk en. Пусто — всем|Коди мов через пробіл, наприклад ru uk en. Порожньо — усім
 NgramAdminNoticeLoud|Window in the middle of the screen|Окно посередине экрана|Вікно посередині екрана
 NgramAdminNoticeLoudInfo|When off, the notice slides in below and goes away by itself|Если выключить, объявление выедет снизу и само уйдёт|Якщо вимкнути, оголошення виїде знизу й саме зникне
 NgramAdminNoticeUntil|When to remove|Когда убрать|Коли прибрати
-NgramAdminNoticeUntilInfo|In how many days. Empty means never|Через сколько дней. Пусто — никогда|Через скільки днів. Порожньо — ніколи
 NgramAdminNoticeVersions|Versions of Ngram|Версии Ngram|Версії Ngram
 NgramAdminNoticeVersionsInfo|From which version and up to which. Empty means any|С какой версии и по какую. Пусто — любая|З якої версії та по яку. Порожньо — будь-яка
 NgramAdminNoticeWrite|Write the text|Написать текст|Написати текст
@@ -939,7 +897,1548 @@ NgramVaultDisconnect|Disconnect the channel|Отключить канал|Від
 NgramVaultDisconnectInfo|The channel and everything in it stay, the panel only stops writing there|Канал и всё в нём останутся, панель просто перестанет туда писать|Канал і все в ньому залишаться, панель просто перестане туди писати
 NgramVaultInfoPrivate|Only you see it. It holds all the data with your remarks and the journal. What everybody needs, the app copies to GitHub, so a token is needed too|Его видите только вы. В нём лежат все данные с вашими пометками и журнал. То, что нужно всем, приложение копирует на GitHub, поэтому понадобится и токен|Його бачите лише ви. У ньому лежать усі дані з вашими примітками та журнал. Те, що потрібно всім, застосунок копіює на GitHub, тому знадобиться й токен
 NgramVaultNeedsGithub|The channel is connected, but it is private: others will see badges and notices only after you sign in to GitHub|Канал подключён, но он закрытый: другие увидят бейджи и объявления, только когда вы войдёте в GitHub|Канал підключено, але він закритий: інші побачать бейджі й оголошення, лише коли ви ввійдете в GitHub
-NgramVaultPrivate|private|закрытый|закритий
+NgramVaultPrivate|Private|Закрытый|Закритий
 NgramVaultReady|The channel is ready|Канал готов|Канал готовий
 NgramVaultSeen|Sent to everybody|Отправлено всем|Надіслано всім
 NgramVaultUnseen|Saved in the channel, but others do not see it yet: there is no connection with GitHub|Сохранено в канале, но другие этого пока не видят: нет связи с GitHub|Збережено в каналі, але інші цього поки не бачать: немає зв'язку з GitHub
+NgramBadgeOfficial|Official|Официальный|Офіційний
+NgramBadgePartner|Partner|Партнёр|Партнер
+NgramBadgeSponsor|Sponsor|Спонсор|Спонсор
+NgramBadgeAmbassador|Ambassador|Амбассадор|Амбасадор
+NgramBadgeManager|Manager|Менеджер|Менеджер
+NgramBadgeEditor|Editor|Редактор|Редактор
+NgramBadgeWriter|Writer|Писатель|Письменник
+NgramBadgeArtist|Artist|Художник|Художник
+NgramBadgePhotographer|Photographer|Фотограф|Фотограф
+NgramBadgeVideo|Video maker|Видеомейкер|Відеомейкер
+NgramBadgeStreamer|Streamer|Стример|Стример
+NgramBadgePodcaster|Podcaster|Подкастер|Подкастер
+NgramBadgeGamer|Gamer|Геймер|Геймер
+NgramBadgeStudent|Student|Студент|Студент
+NgramBadgeTeacher|Teacher|Учитель|Учитель
+NgramBadgeAlchemist|Alchemist|Алхимик|Алхімік
+NgramBadgeEngineer|Engineer|Инженер|Інженер
+NgramBadgeSecurity|Security expert|Безопасник|Безпечник
+NgramBadgeAnalyst|Analyst|Аналитик|Аналітик
+NgramBadgeFoodie|Foodie|Гурман|Гурман
+NgramBadgeTraveller|Traveller|Путешественник|Мандрівник
+NgramBadgeAthlete|Athlete|Спортсмен|Спортсмен
+NgramBadgeDriver|Driver|Водитель|Водій
+NgramBadgeStickers|Sticker author|Автор стикеров|Автор стікерів
+NgramBadgeThemes|Theme author|Автор тем|Автор тем
+NgramBadgeBots|Bot maker|Создатель ботов|Творець ботів
+NgramBadgeChannel|Channel author|Автор канала|Автор каналу
+NgramBadgeAdministrator|Administrator|Администратор|Адміністратор
+NgramBadgeFirst|One of the first|Один из первых|Один із перших
+NgramBadgeMorning|Early bird|Ранняя пташка|Рання пташка
+NgramBadgeNight|Night owl|Полуночник|Нічна сова
+NgramBadgeFast|Lightning fast|Молниеносный|Блискавичний
+NgramBadgeWinner|Winner|Победитель|Переможець
+NgramBadgeStar|Star|Звезда|Зірка
+NgramBadgeHero|Hero|Герой|Герой
+NgramBadgeIdea|Author of an idea|Автор идеи|Автор ідеї
+NgramBadgeGenerous|Generous|Щедрый|Щедрий
+NgramBadgeBirthday|Birthday|Именинник|Іменинник
+NgramBadgeCommentator|Commentator|Комментатор|Коментатор
+NgramBadgeInviter|Brings friends|Зовёт друзей|Кличе друзів
+NgramBadgeCollector|Collector|Коллекционер|Колекціонер
+NgramBadgeExplorer|Explorer|Исследователь|Дослідник
+NgramBadgeCat|Kitty|Котик|Котик
+NgramBadgeGhost|Ghost|Призрак|Привид
+NgramBadgeActor|Actor|Актёр|Актор
+NgramBadgeAgent|Secret agent|Секретный агент|Таємний агент
+NgramBadgeGuitarist|Guitarist|Гитарист|Гітарист
+NgramBadgeWizard|Wizard|Волшебник|Чарівник
+NgramBadgeHoliday|On holiday|Отпускник|Відпочивальник
+NgramBadgeSleepy|Sleepyhead|Соня|Соня
+NgramBadgeBomb|Bomb|Бомба|Бомба
+NgramBadgeTuner|Fine tuner|Настройщик|Налаштувальник
+NgramBadgeCleaner|Neat one|Чистюля|Чистюля
+NgramBadgeVoice|Voice|Голос|Голос
+NgramBadgeListener|Music lover|Меломан|Меломан
+NgramBadgeReader|Reader|Читатель|Читач
+NgramBadgeEye|Eagle eye|Зоркий глаз|Зірке око
+NgramBadgeFavourite|Favourite|Любимчик|Улюбленець
+NgramBadgeWelcomer|Welcomer|Встречающий|Зустрічає гостей
+NgramBadgeApproved|Approved|Одобрено|Схвалено
+NgramBadgeTrusted|Trusted|Надёжный|Надійний
+NgramBadgeSeller|Shopkeeper|Продавец|Продавець
+NgramBadgeBusiness|Entrepreneur|Предприниматель|Підприємець
+NgramBadgeKeeper|Key keeper|Хранитель ключей|Хранитель ключів
+NgramBadgeTelegrammer|Telegrammer|Телеграмщик|Телеграмник
+NgramBadgeAndroid|Android fan|Андроидовод|Андроїдовод
+NgramBadgeParty|Life of the party|Душа компании|Душа компанії
+NgramBadgeUnique|One of a kind|Единственный в своём роде|Єдиний у своєму роді
+NgramBadgeForever|Here for good|Навсегда с нами|Назавжди з нами
+NgramBadgeSharp|Sharpshooter|Меткий|Влучний
+NgramBadgeClimber|Peak climber|Покоритель вершин|Підкорювач вершин
+NgramBadgeSupport|Support|Поддержка|Підтримка
+NgramBadgeActivist|Activist|Активист|Активіст
+NgramBadgeSilent|Silent one|Молчун|Мовчун
+NgramBadgeLocal|One of us|Свой человек|Своя людина
+NgramBadgePoet|Poet|Поэт|Поет
+NgramBadgeTrend|In trend|В тренде|У тренді
+NgramBadgeMeme|Meme master|Мемолог|Мемолог
+NgramBadgeSound|Sound engineer|Звукорежиссёр|Звукорежисер
+NgramBadgeVoter|Voter|Голосующий|Виборець
+NgramBadgeCorrespondent|Correspondent|Корреспондент|Кореспондент
+NgramBadgeOrganizer|Organizer|Организатор|Організатор
+NgramBadgeCourier|Always delivers|Всегда доставит|Завжди доставить
+NgramBadgePuzzle|On the wave|На волне|На хвилі
+NgramBadgeMemory|Never forgets|Всё помнит|Усе пам’ятає
+FtConvert|Units and currencies|Величины и валюты|Величини та валюти
+FtConvertInfo|Hold a price, a distance, a temperature or a time in a message to see it in what you are used to|Удерживайте цену, расстояние, температуру или время в сообщении, чтобы увидеть их в привычном виде|Утримуйте ціну, відстань, температуру або час у повідомленні, щоб побачити їх у звичному вигляді
+FtSkipSilence|Skip silence|Пропуск тишины|Пропуск тиші
+FtSkipSilenceInfo|Long pauses in voice messages are skipped|Длинные паузы в голосовых сообщениях пропускаются|Довгі паузи в голосових повідомленнях пропускаються
+FtUndoSend|Undo sending|Отмена отправки|Скасування надсилання
+FtUndoSendInfo|A message waits a few seconds before it goes out, and can be taken back|Сообщение ждёт несколько секунд перед отправкой, и его можно вернуть|Повідомлення чекає кілька секунд перед надсиланням, і його можна повернути
+FtReplyChain|Chain of replies|Цепочка ответов|Ланцюжок відповідей
+FtReplyChainInfo|All the messages that answer each other on one screen|Все сообщения, которые отвечают друг другу, на одном экране|Усі повідомлення, що відповідають одне одному, на одному екрані
+FtTextPinch|Text size with two fingers|Размер текста двумя пальцами|Розмір тексту двома пальцями
+FtTextPinchInfo|Spread or pinch two fingers in a chat to change the size of the text|Разведите или сведите два пальца в чате, чтобы изменить размер текста|Розведіть або зведіть два пальці в чаті, щоб змінити розмір тексту
+FtPinnedCommands|Pinned commands|Закреплённые команды|Закріплені команди
+FtPinnedCommandsInfo|The bot commands that you use stay above the message field|Нужные команды бота остаются над полем ввода|Потрібні команди бота залишаються над полем введення
+FtReading|Reading progress|Ход чтения|Перебіг читання
+FtReadingInfo|How many posts of a channel are left and how long they take to read|Сколько постов канала осталось и сколько времени займёт чтение|Скільки дописів каналу залишилося і скільки часу займе читання
+FtFonts|Fonts|Шрифты|Шрифти
+FtFontsInfo|A store of free fonts for the whole app, and your own font from a file|Магазин бесплатных шрифтов для всего приложения и свой шрифт из файла|Крамниця безкоштовних шрифтів для всього застосунку та власний шрифт із файлу
+FtLooks|Looks|Оформление профилей|Оформлення профілів
+FtLooksInfo|Backgrounds, frames, titles and other things that Ngram users see in each other’s profiles|Фоны, рамки, титулы и другое, что пользователи Ngram видят в профилях друг друга|Фони, рамки, титули та інше, що користувачі Ngram бачать у профілях одне одного
+FtWordEffects|Effects for words|Эффекты на слова|Ефекти на слова
+FtWordEffectsInfo|Congratulations and warm words start an animation in the chat|Поздравления и тёплые слова запускают анимацию в чате|Вітання й теплі слова запускають анімацію в чаті
+FtTextStyles|Letters in another style|Буквы в другом стиле|Літери в іншому стилі
+FtTextStylesInfo|Select text while writing to turn it into bold, script, circled and other letters that everybody sees|Выделите текст при наборе, чтобы превратить его в жирные, рукописные, обведённые и другие буквы, которые увидят все|Виділіть текст під час набору, щоб перетворити його на жирні, рукописні, обведені та інші літери, які побачать усі
+FtRaffle|Raffle|Розыгрыш|Розіграш
+FtRaffleInfo|Picks random winners among those who wrote comments or messages|Выбирает случайных победителей среди тех, кто написал комментарии или сообщения|Обирає випадкових переможців серед тих, хто написав коментарі чи повідомлення
+NgramAboutMinutes|about %1$d min|около %1$d мин|близько %1$d хв
+NgramAllRead|All read|Всё прочитано|Усе прочитано
+NgramChainTitle|Replies: %1$d|Ответов: %1$d|Відповідей: %1$d
+NgramCommandFirst|Put first|Поставить первой|Поставити першою
+NgramCommandInsert|Put into the field|Вставить в поле|Вставити в поле
+NgramCommandMany|No more than %1$d commands can be pinned|Закрепить можно не больше %1$d команд|Закріпити можна не більше ніж %1$d команд
+NgramCommandPin|Pin the command|Закрепить команду|Закріпити команду
+NgramCommandUnpin|Unpin the command|Открепить команду|Відкріпити команду
+NgramDayBefore|the day before|накануне|напередодні
+NgramNextDay|the next day|на следующий день|наступного дня
+NgramLessMinute|less than a minute|меньше минуты|менше хвилини
+NgramReadMinutes|%1$d min to read|%1$d мин чтения|%1$d хв читання
+NgramTextUsual|Usual size|Обычный размер|Звичайний розмір
+NgramUndoSendTitle|Time to undo|Время на отмену|Час на скасування
+NgramUndoSendWait|Sending…|Отправка…|Надсилання…
+NgramUnreadPosts|Posts left: %1$d|Осталось постов: %1$d|Залишилося дописів: %1$d
+NgramYourTime|%1$s your time|%1$s по вашему времени|%1$s за вашим часом
+NgramFontsAll|All|Все|Усі
+NgramFontsAnswer|Good, and you? See you at 7:30!|Хорошо, а у тебя? Увидимся в 7:30!|Добре, а в тебе? Побачимося о 7:30!
+NgramFontsAnyLetters|Any letters|Любые буквы|Будь-які літери
+NgramFontsBroken|This file is not a font that can be used|Этот файл не подходит как шрифт|Цей файл не підходить як шрифт
+NgramFontsByName|By name|По названию|За назвою
+NgramFontsChosen|Font: %1$s|Шрифт: %1$s|Шрифт: %1$s
+NgramFontsCyrillic|With Cyrillic|С кириллицей|З кирилицею
+NgramFontsDisplay|For headings|Для заголовков|Для заголовків
+NgramFontsFile|From a file|Из файла|З файлу
+NgramFontsFrom|The font comes from Google Fonts, a free collection with open licences. Google sees the request for the font but not who you are in Telegram.|Шрифт загружается из Google Fonts — бесплатной коллекции с открытыми лицензиями. Google видит запрос шрифта, но не то, кто вы в Telegram.|Шрифт завантажується з Google Fonts — безкоштовної колекції з відкритими ліцензіями. Google бачить запит шрифту, але не те, хто ви в Telegram.
+NgramFontsHand|Handwritten|Рукописные|Рукописні
+NgramFontsLike|Add to favourites|В избранное|До вибраного
+NgramFontsLiked|Added to favourites|Добавлено в избранное|Додано до вибраного
+NgramFontsMine|Favourites|Избранные|Вибрані
+NgramFontsMono|Monospaced|Моноширинные|Моноширинні
+NgramFontsNoCyrillic|no Cyrillic|без кириллицы|без кирилиці
+NgramFontsNoCyrillicInfo|This font has no Cyrillic letters: they will look as usual.|В этом шрифте нет русских букв: они останутся обычными.|У цьому шрифті немає українських літер: вони залишаться звичайними.
+NgramFontsNone|Nothing found|Ничего не найдено|Нічого не знайдено
+NgramFontsOffline|The font could not be downloaded. Check the connection.|Не удалось загрузить шрифт. Проверьте соединение.|Не вдалося завантажити шрифт. Перевірте з’єднання.
+NgramFontsOwn|My font|Свой шрифт|Свій шрифт
+NgramFontsOwnInfo|The file stays on this phone and is not sent anywhere.|Файл остаётся на этом телефоне и никуда не отправляется.|Файл залишається на цьому телефоні й нікуди не надсилається.
+NgramFontsRandom|Random|Случайный|Випадковий
+NgramFontsReset|Usual font|Обычный шрифт|Звичайний шрифт
+NgramFontsSample|Hello! How are you?|Привет! Как дела?|Привіт! Як справи?
+NgramFontsSans|Sans serif|Без засечек|Без засічок
+NgramFontsSerif|Serif|С засечками|Із засічками
+NgramFontsUnlike|Remove from favourites|Убрать из избранного|Прибрати з вибраного
+NgramFontsUnliked|Removed from favourites|Убрано из избранного|Прибрано з вибраного
+NgramFontsUse|Use this font|Применить|Застосувати
+NgramFontsUsual|The usual font is back|Возвращён обычный шрифт|Повернуто звичайний шрифт
+NgramToneGold|Gold|Золото|Золото
+NgramToneSunset|Sunset|Закат|Захід сонця
+NgramToneEmerald|Emerald|Изумруд|Смарагд
+NgramToneSky|Sky|Небо|Небо
+NgramToneOcean|Ocean|Океан|Океан
+NgramToneTeal|Teal|Бирюза|Бірюза
+NgramToneRuby|Ruby|Рубин|Рубін
+NgramTonePurple|Purple|Пурпур|Пурпур
+NgramTonePink|Pink|Розовый|Рожевий
+NgramToneNight|Night|Ночь|Ніч
+NgramToneSteel|Steel|Сталь|Сталь
+NgramToneIce|Ice|Лёд|Лід
+NgramToneSilver|Silver|Серебро|Срібло
+NgramToneBronze|Bronze|Бронза|Бронза
+NgramTonePlatinum|Platinum|Платина|Платина
+NgramToneRainbow|Rainbow|Радуга|Веселка
+NgramToneFire|Fire|Огонь|Вогонь
+NgramToneNeon|Neon|Неон|Неон
+NgramToneForest|Forest|Лес|Ліс
+NgramToneCandy|Candy|Карамель|Карамель
+NgramLookPhoto|Background photo|Фото на фоне|Фото на тлі
+NgramLookBackdrop|Background colours|Цвета фона|Кольори тла
+NgramLookPattern|Pattern of emoji|Узор из эмодзи|Візерунок з емодзі
+NgramLookFrame|Frame around the photo|Рамка вокруг фото|Рамка навколо фото
+NgramLookDecor|Decoration on the photo|Украшение на фото|Прикраса на фото
+NgramLookName|Colour of the name|Цвет имени|Колір імені
+NgramLookSign|Sign next to the name|Знак рядом с именем|Знак поруч з іменем
+NgramLookTitle|Title|Титул|Титул
+NgramLookStatus|Status|Статус|Статус
+NgramLookQuote|Quote|Цитата|Цитата
+NgramLookLinks|My links|Мои ссылки|Мої посилання
+NgramLookTags|Interests|Интересы|Інтереси
+NgramLookAsk|Question to visitors|Вопрос гостям|Запитання гостям
+NgramLookDay|Day counter|Счётчик дней|Лічильник днів
+NgramLookZone|My local time|Моё местное время|Мій місцевий час
+NgramLookGreeting|Greeting|Приветствие|Привітання
+NgramLookEffect|Animation in the profile|Анимация в профиле|Анімація в профілі
+NgramLookChat|Animation in the chat|Анимация в чате|Анімація в чаті
+NgramLookRow|Colour in the chat list|Цвет в списке чатов|Колір у списку чатів
+NgramLookCard|Colour of the profile card|Цвет карточки профиля|Колір картки профілю
+NgramLookTurning|Turning photo|Вращающееся фото|Фото, що обертається
+NgramLookGuests|Guest book|Гостевая книга|Гостьова книга
+NgramLookLevel|Level|Уровень|Рівень
+NgramLookPoints|Points|Очки|Бали
+NgramLookThanks|Thanks|Благодарности|Подяки
+NgramLookNumber|Number of the member|Номер участника|Номер учасника
+NgramLookChecked|Checked by Ngram|Проверено Ngram|Перевірено Ngram
+NgramLookLetter|Letter from the author|Письмо от автора|Лист від автора
+NgramLookEarly|Early access|Ранний доступ|Ранній доступ
+NgramFrameRing|Ring|Кольцо|Кільце
+NgramFrameDouble|Double ring|Двойное кольцо|Подвійне кільце
+NgramFrameDots|Dots|Точки|Крапки
+NgramFrameDashes|Dashes|Штрихи|Штрихи
+NgramFrameGlow|Glow|Сияние|Сяйво
+NgramDecorCrown|Crown|Корона|Корона
+NgramDecorSanta|Santa hat|Шапка Санты|Шапка Санти
+NgramDecorHorns|Horns|Рожки|Ріжки
+NgramDecorEars|Cat ears|Кошачьи ушки|Котячі вушка
+NgramDecorHalo|Halo|Нимб|Німб
+NgramDecorFlower|Flower|Цветок|Квітка
+NgramDecorStar|Star|Звезда|Зірка
+NgramDecorBow|Bow|Бант|Бант
+NgramDecorHeart|Heart|Сердце|Серце
+NgramDecorBolt|Lightning|Молния|Блискавка
+NgramDecorLeaf|Leaf|Лист|Листок
+NgramDecorLetter|Letter N|Буква N|Літера N
+NgramEffectConfetti|Confetti|Конфетти|Конфеті
+NgramEffectSnow|Snow|Снег|Сніг
+NgramEffectHearts|Hearts|Сердечки|Сердечка
+NgramEffectStars|Stars|Звёзды|Зірки
+NgramEffectPetals|Petals|Лепестки|Пелюстки
+NgramEffectLeaves|Leaves|Листья|Листя
+NgramEffectBubbles|Bubbles|Пузыри|Бульбашки
+NgramEffectSparks|Sparks|Искры|Іскри
+NgramEffectLetters|Letters N|Буквы N|Літери N
+NgramEffectRain|Rain|Дождь|Дощ
+NgramOnlyGiven|The author of Ngram opens this function to people one by one|Автор Ngram открывает эту функцию людям по одному|Автор Ngram відкриває цю функцію людям по одному
+NgramCaptionsListening|Listening to the video…|Слушаю видео…|Слухаю відео…
+NgramCaptionsNotHere|Captions cannot be made for this video|Для этого видео нельзя сделать субтитры|Для цього відео не можна зробити субтитри
+NgramCaptionsFile|From a subtitle file|Из файла субтитров|З файлу субтитрів
+NgramLook|My look in Ngram|Мой вид в Ngram|Мій вигляд у Ngram
+NgramLookOn|On|Включено|Увімкнено
+NgramLookDaysLeft|%1$s: days left %2$d|%1$s: осталось дней %2$d|%1$s: залишилося днів %2$d
+NgramLookDayToday|%1$s: today!|%1$s: сегодня!|%1$s: сьогодні!
+NgramLookDaysPast|%1$s: day %2$d|%1$s: день %2$d|%1$s: день %2$d
+NgramLookNone|None|Нет|Немає
+NgramLookDayAsk|Give the day a name, then choose the date. Before it the days left are counted, after it the days passed.|Назовите день, затем выберите дату. До неё считаются оставшиеся дни, после — прошедшие.|Назвіть день, а потім виберіть дату. До неї рахуються дні, що залишилися, після — ті, що минули.
+NgramLookDayName|Holiday, birthday, wedding…|Отпуск, день рождения, свадьба…|Відпустка, день народження, весілля…
+NgramLookLinksAsk|Up to four links, each on its own line|До четырёх ссылок, каждая с новой строки|До чотирьох посилань, кожне з нового рядка
+NgramLookAskAsk|The question on the first line, the answers on the next ones|Вопрос в первой строке, ответы — в следующих|Запитання в першому рядку, відповіді — в наступних
+NgramLookCheckedBy|Checked by the author of Ngram|Проверено автором Ngram|Перевірено автором Ngram
+NgramLookLevelIs|Level %1$s|Уровень %1$s|Рівень %1$s
+NgramLookPointsIs|Points: %1$s|Очки: %1$s|Бали: %1$s
+NgramLookThanksIs|Thanks: %1$s|Благодарности: %1$s|Подяки: %1$s
+NgramLookZoneIs|It is %1$s here now|У меня сейчас %1$s|У мене зараз %1$s
+NgramLookSee|See my profile|Посмотреть свой профиль|Переглянути свій профіль
+NgramLookShow|Show to everybody|Показать всем|Показати всім
+NgramLookHide|Stop showing|Перестать показывать|Припинити показ
+NgramLookHideSure|Your look will be deleted from the Ngram group and nobody but you will see it.|Ваше оформление будет удалено из группы Ngram, и его не увидит никто, кроме вас.|Ваше оформлення буде видалено з групи Ngram, і його не побачить ніхто, крім вас.
+NgramLookInfo|Changes are seen only by you until you press “Show to everybody”. Then they go to the open Ngram group as a message from you, so anyone can see them.|Изменения видите только вы, пока не нажмёте «Показать всем». Тогда они отправятся в открытую группу Ngram сообщением от вашего имени, и увидеть их сможет любой.|Зміни бачите лише ви, доки не натиснете «Показати всім». Тоді вони надійдуть до відкритої групи Ngram повідомленням від вашого імені, і побачити їх зможе будь-хто.
+NgramLookNoClub|There is no Ngram group yet, so your look is seen only by you.|Группы Ngram ещё нет, поэтому оформление видите только вы.|Групи Ngram ще немає, тож оформлення бачите лише ви.
+NgramLookLocked|Things with a lock are given by the author of Ngram.|То, что с замком, выдаёт автор Ngram.|Те, що із замком, видає автор Ngram.
+NgramLookPhotoOther|Choose a photo|Выбрать фото|Вибрати фото
+NgramLookPhotoWrong|This photo could not be used|Не удалось использовать это фото|Не вдалося використати це фото
+NgramLookBackground|Background|Фон|Тло
+NgramLookWords|Words|Надписи|Написи
+NgramLookMoves|Animation and colours|Анимация и цвета|Анімація та кольори
+NgramClubThank|Say thanks|Поблагодарить|Подякувати
+NgramClubGuestWrite|Write in the guest book|Написать в гостевую книгу|Написати до гостьової книги
+NgramClubGuestHide|Hide this entry|Скрыть запись|Приховати запис
+NgramClubPublic|This is written to the open Ngram group under your name. Everybody can read it.|Это попадёт в открытую группу Ngram от вашего имени. Прочитать сможет каждый.|Це потрапить до відкритої групи Ngram від вашого імені. Прочитати зможе кожен.
+NgramClubWords|Your text|Ваш текст|Ваш текст
+NgramClubSure|You will join the open Ngram group, and what you do is written there under your name. Everybody can see it. You can delete your messages at any time.|Вы вступите в открытую группу Ngram, и ваши действия будут записаны там от вашего имени. Их видно всем. Удалить свои сообщения можно в любое время.|Ви приєднаєтеся до відкритої групи Ngram, і ваші дії буде записано там від вашого імені. Їх видно всім. Видалити свої повідомлення можна будь-коли.
+NgramClubDone|Done|Готово|Готово
+NgramClubAlready|You have already done this|Вы уже это сделали|Ви вже це зробили
+NgramClubRefused|Telegram did not let this message through. Try again later.|Telegram не пропустил это сообщение. Попробуйте позже.|Telegram не пропустив це повідомлення. Спробуйте пізніше.
+NgramClubInfo|An open group where Ngram users show their looks, thank each other and propose ideas.|Открытая группа, где пользователи Ngram показывают оформление, благодарят друг друга и предлагают идеи.|Відкрита група, де користувачі Ngram показують оформлення, дякують одне одному й пропонують ідеї.
+NgramClubPeople|People|Люди|Люди
+NgramClubPeopleInfo|Those who have shown their look to everybody.|Те, кто показал своё оформление всем.|Ті, хто показав своє оформлення всім.
+NgramClubIdeas|Ideas|Идеи|Ідеї
+NgramClubIdeasInfo|What people would like to see in Ngram. Vote for what you like.|Что люди хотели бы видеть в Ngram. Голосуйте за то, что нравится.|Що люди хотіли б бачити в Ngram. Голосуйте за те, що подобається.
+NgramClubBest|Most thanked|Кого благодарят|Кому дякують
+NgramClubBestInfo|Those who have been thanked most often.|Те, кого благодарили чаще всего.|Ті, кому дякували найчастіше.
+NgramClubReport|Report a problem|Сообщить о проблеме|Повідомити про проблему
+NgramClubReportInfo|Write what happened and what you did before it. The version of the app and the phone model are added. This is written to the open group under your name.|Напишите, что случилось и что вы делали перед этим. Версия приложения и модель телефона добавятся. Это попадёт в открытую группу от вашего имени.|Напишіть, що сталося і що ви робили перед цим. Версія застосунку й модель телефона додадуться. Це потрапить до відкритої групи від вашого імені.
+NgramClubOpen|Open the group|Открыть группу|Відкрити групу
+NgramClubIdeaAdd|Propose an idea|Предложить идею|Запропонувати ідею
+NgramClubEmpty|Nothing here yet|Здесь пока пусто|Тут поки порожньо
+NgramClubIdeaBy|%1$s · votes: %2$d|%1$s · голосов: %2$d|%1$s · голосів: %2$d
+NgramClubVote|Vote for it|Проголосовать|Проголосувати
+NgramClubUnvote|Take the vote back|Забрать голос|Забрати голос
+NgramRaffleInfo|The phone picks the winners at random. Each person counts once, however much they wrote.|Телефон выбирает победителей случайно. Каждый человек учитывается один раз, сколько бы он ни написал.|Телефон обирає переможців випадково. Кожна людина враховується один раз, скільки б вона не написала.
+NgramRaffleCount|How many winners|Сколько победителей|Скільки переможців
+NgramRaffleWord|Only those who wrote this word|Только те, кто написал это слово|Лише ті, хто написав це слово
+NgramRaffleNobody|There is nobody to choose from|Выбирать не из кого|Немає з кого вибирати
+NgramRaffleAmong|Winners among %1$d people|Победители из %1$d человек|Переможці з %1$d осіб
+NgramRafflePut|Put into the message field|Вставить в поле ввода|Вставити в поле введення
+NgramGiftTitle|You have got something new|У вас кое-что новое|У вас дещо нове
+NgramGiftText|The author of Ngram has given you:|Автор Ngram выдал вам:|Автор Ngram видав вам:
+NgramGiftThanks|Great!|Здорово!|Чудово!
+NgramLinkChannel|News channel|Канал новостей|Канал новин
+NgramLinkChat|Discussion|Обсуждение|Обговорення
+NgramLinkBot|Bot|Бот|Бот
+NgramLinkCode|Source code|Исходный код|Вихідний код
+NgramLinkVersions|All versions|Все версии|Усі версії
+NgramLinkIdeas|Ideas and problems|Идеи и ошибки|Ідеї та помилки
+NgramLinkSite|Website|Сайт|Сайт
+NgramLinkAsk|Is this link ours?|Наша ли это ссылка?|Чи це наше посилання?
+NgramLinkAskInfo|Paste a link that was sent to you in the name of Ngram.|Вставьте ссылку, которую вам прислали от имени Ngram.|Вставте посилання, яке вам надіслали від імені Ngram.
+NgramLinkOurs|Yes, this is an official link|Да, это официальная ссылка|Так, це офіційне посилання
+NgramLinkNotOurs|No, this link is not on the official list. Do not enter codes or passwords there.|Нет, этой ссылки нет в официальном списке. Не вводите там коды и пароли.|Ні, цього посилання немає в офіційному списку. Не вводьте там коди й паролі.
+NgramLinksInfo|Hold a link to copy or share it. Ngram never asks for a login code or a password in messages.|Удерживайте ссылку, чтобы скопировать или переслать её. Ngram никогда не просит код входа или пароль в сообщениях.|Утримуйте посилання, щоб скопіювати або переслати його. Ngram ніколи не просить код входу чи пароль у повідомленнях.
+NgramRecommendChannel|Recommend for the clips|Посоветовать для клипов|Порадити для кліпів
+NgramRecommendPrivate|Only a public channel can be recommended|Посоветовать можно только публичный канал|Порадити можна лише публічний канал
+NgramRecommendSend|Send|Отправить|Надіслати
+NgramRecommendAdd|Add to my list|Добавить в свой список|Додати до свого списку
+NgramRecommendAdded|Added to your list|Добавлено в ваш список|Додано до вашого списку
+NgramRecommendList|Open|Открыть|Відкрити
+NgramRecommendPick|Choose up to %1$d topics. The first is the main one.|Выберите до %1$d тем. Первая — главная.|Виберіть до %1$d тем. Перша — головна.
+NgramRecommendLooking|Reading the last posts…|Читаю последние посты…|Читаю останні дописи…
+NgramRecommendUnsure|The posts do not tell what it is about, choose yourself|По постам тема не понятна, выберите сами|З дописів тема не зрозуміла, виберіть самі
+NgramRecommendSure|By the posts: %1$s|По постам: %1$s|За дописами: %1$s
+NgramRecommendByName|Add a channel by its link|Добавить канал по ссылке|Додати канал за посиланням
+NgramRecommendNameHint|@name or t.me/name|@имя или t.me/имя|@ім’я або t.me/ім’я
+NgramRecommendNotFound|There is no such public channel|Такого публичного канала нет|Такого публічного каналу немає
+NgramRecommendInfo|You do not have to follow a channel to recommend it. The button is also in the menu of a post in the feed, of a clip and of a channel’s profile.|Подписываться на канал не нужно. Кнопка есть и в меню поста в ленте, клипа и профиля канала.|Підписуватися на канал не потрібно. Кнопка є і в меню допису в стрічці, кліпу та профілю каналу.
+NgramRecommendMine|My recommendations|Мои советы|Мої поради
+NgramRecommendSent|sent|отправлено|надіслано
+NgramRecommendBad|not recommended|не советую|не раджу
+NgramRecommendMet|You liked them in the clips|Понравились в клипах|Сподобалися в кліпах
+NgramRecommendFollowed|Channels that you follow|Ваши каналы|Ваші канали
+NgramRecommendTopics|Change the topics|Изменить темы|Змінити теми
+NgramRecommendMarkBad|Warn against it|Не советовать|Не радити
+NgramRecommendMarkGood|Recommend it|Советовать|Радити
+NgramRecommendRemove|Remove from the list|Убрать из списка|Прибрати зі списку
+NgramFilters|Filters and order|Фильтры и порядок|Фільтри й порядок
+NgramFiltersOrder|Order|Порядок|Порядок
+NgramFiltersOrderPublic|For you|Для вас|Для вас
+NgramFiltersOrderOwn|My channels|Мои каналы|Мої канали
+NgramFiltersOrderInfo|“By time” goes strictly from the newest to the oldest. “In turn” takes one post from each channel, so that none is lost.|«По времени» — строго от новых к старым. «По очереди» берёт по одному посту с каждого канала, чтобы ни один не потерялся.|«За часом» — суворо від нових до старих. «По черзі» бере по одному допису з кожного каналу, щоб жоден не загубився.
+NgramFiltersByInterest|By interest|По интересам|За інтересами
+NgramFiltersByTime|By time|По времени|За часом
+NgramFiltersByViews|By views|По просмотрам|За переглядами
+NgramFiltersInTurn|In turn|По очереди|По черзі
+NgramFiltersPosts|Posts|Посты|Дописи
+NgramFiltersTags|With hashtags|С хештегами|З хештегами
+NgramFiltersTagsShow|Show|Показывать|Показувати
+NgramFiltersTagsFew|Few of them|Поменьше|Менше
+NgramFiltersTagsLast|Last|В последнюю очередь|В останню чергу
+NgramFiltersTagsHide|Never|Не показывать|Не показувати
+NgramFiltersTagsInfo|Channels that you follow are shown with hashtags too.|Каналы, на которые вы подписаны, показываются и с хештегами.|Канали, на які ви підписані, показуються і з хештегами.
+NgramFiltersReposts|Without reposts|Без репостов|Без репостів
+NgramFiltersRepostsInfo|Only what the channel has posted itself|Только то, что канал выложил сам|Лише те, що канал виклав сам
+NgramFiltersCalls|Without begging|Без зазываний|Без закликів
+NgramFiltersCallsInfo|Hide posts that ask to subscribe, join or follow a link|Скрывать посты, где просят подписаться, вступить или перейти по ссылке|Приховувати дописи, де просять підписатися, приєднатися чи перейти за посиланням
+NgramFiltersChannels|Channels|Каналы|Канали
+NgramFiltersMost|No bigger than|Не больше|Не більші за
+NgramFiltersAtMost|Up to %1$s|До %1$s|До %1$s
+NgramFiltersReset|Reset the filters|Сбросить фильтры|Скинути фільтри
+NgramTopicCode|Programming|Программирование|Програмування
+NgramTopicSpace|Space|Космос|Космос
+NgramTopicFootball|Football|Футбол|Футбол
+NgramTopicFitness|Fitness|Фитнес|Фітнес
+NgramTopicPhoto|Photography|Фотография|Фотографія
+NgramTopicArchitecture|Architecture and interiors|Архитектура и интерьер|Архітектура та інтер’єр
+NgramTopicBeauty|Beauty|Красота|Краса
+NgramTopicGarden|Garden|Сад и огород|Сад і город
+NgramTopicMoto|Motorcycles|Мотоциклы|Мотоцикли
+NgramTopicTransport|Trains, planes, ships|Поезда, самолёты, корабли|Потяги, літаки, кораблі
+NgramTopicWeather|Weather|Погода|Погода
+NgramTopicLaw|Law|Право|Право
+NgramTopicJobs|Jobs|Работа и карьера|Робота й кар’єра
+NgramTopicShopping|Shopping|Покупки и скидки|Покупки та знижки
+NgramTopicLanguages|Languages|Иностранные языки|Іноземні мови
+NgramTopicTheatre|Theatre and stage|Театр и сцена|Театр і сцена
+NgramTopicCartoons|Cartoons|Мультфильмы|Мультфільми
+NgramTopicCalm|Calm and satisfying|Спокойное и залипательное|Спокійне й заспокійливе
+NgramTopicFishing|Fishing and hunting|Рыбалка и охота|Риболовля й полювання
+NgramTopicExtreme|Extreme|Экстрим|Екстрим
+NgramTopicMarketing|Marketing|Маркетинг|Маркетинг
+NgramTopicMystery|Mystery|Мистика и загадки|Містика й загадки
+NgramTopicCrafts|Crafts|Рукоделие|Рукоділля
+NgramTopicTalks|Podcasts and interviews|Подкасты и интервью|Подкасти та інтерв’ю
+NgramTopicOther|Other|Другое|Інше
+NgramGiveAct|Given|Выдано|Видано
+NgramGiveActTake|Taken back|Забрано|Забрано
+NgramGiveOnly|Functions given by hand|Функции по выдаче|Функції за видачею
+NgramClub|Ngram community|Сообщество Ngram|Спільнота Ngram
+NgramClubAbout|The open group of Ngram for Android: looks, thanks and ideas.|Открытая группа Ngram для Android: оформление, благодарности и идеи.|Відкрита група Ngram для Android: оформлення, подяки та ідеї.
+NgramAdminLonger|Extend by 30 days|Продлить на 30 дней|Продовжити на 30 днів
+NgramAdminLongerSure|All badges that end within a week will last 30 days longer.|Все бейджи, которые заканчиваются в течение недели, продлятся на 30 дней.|Усі бейджі, що закінчуються протягом тижня, подовжаться на 30 днів.
+NgramAdminAttention|Needs attention|Требует внимания|Потребує уваги
+NgramAdminNoticesEnding|Notices ending today|Объявления заканчиваются сегодня|Оголошення закінчуються сьогодні
+NgramAdminOffNow|Functions switched off|Выключенные функции|Вимкнені функції
+NgramAdminLinkReady|Add a ready link|Добавить готовую ссылку|Додати готове посилання
+NgramAdminLinkCheck|Check all links|Проверить все ссылки|Перевірити всі посилання
+NgramAdminLinkAsk|Everybody sees it in “Official links”.|Её увидят все в «Официальных ссылках».|Його побачать усі в «Офіційних посиланнях».
+NgramAdminLinkAbout|Explanation|Пояснение|Пояснення
+NgramAdminLinkWrong|This is not a link|Это не ссылка|Це не посилання
+NgramAdminLinkTwice|This link is already on the list|Такая ссылка уже есть|Таке посилання вже є
+NgramAdminLinkMany|No more than %1$d links|Не больше %1$d ссылок|Не більше ніж %1$d посилань
+NgramAdminLinkGood|All links work|Все ссылки работают|Усі посилання працюють
+NgramAdminLinkBad|Links that do not open: %1$d|Не открываются: %1$d|Не відкриваються: %1$d
+NgramAdminLinkUp|Move up|Выше|Вище
+NgramAdminLinkDown|Move down|Ниже|Нижче
+NgramGive|Give|Выдать|Видати
+NgramGiveNoVault|Create or attach the public channel in the admin panel first: what you give is kept there.|Сначала создайте или подключите открытый канал в админке: выданное хранится там.|Спершу створіть або під’єднайте відкритий канал в адмінці: видане зберігається там.
+NgramGiveBadge|Give a badge|Выдать бейдж|Видати бейдж
+NgramGiveMedal|Give a medal|Выдать медаль|Видати медаль
+NgramGiveSet|Give a ready set|Выдать готовый набор|Видати готовий набір
+NgramGiveInfo|Badges, medals and functions can be given together, each for its own time. Everybody with Ngram 4.3 sees them.|Бейджи, медали и функции можно выдавать вместе, каждому — свой срок. Их видят все, у кого Ngram 4.3.|Бейджі, медалі й функції можна видавати разом, кожному — свій термін. Їх бачать усі, у кого Ngram 4.3.
+NgramGiveFirstInfo|The first badge stands next to the name, the others in the profile.|Первый бейдж стоит у имени, остальные — в профиле.|Перший бейдж стоїть біля імені, решта — у профілі.
+NgramGiveMedals|Medals|Медали|Медалі
+NgramGiveLook|Looks|Оформление|Оформлення
+NgramGiveLookInfo|Set a value yourself, or let the person choose it.|Задайте значение сами или разрешите человеку выбрать.|Задайте значення самі або дозвольте людині вибрати.
+NgramGiveFeatures|Functions of the app|Функции приложения|Функції застосунку
+NgramGiveFeature|Open a function|Открыть функцию|Відкрити функцію
+NgramGiveFeaturesInfo|Functions that are off for everybody or given by hand work for this person.|Функции, которые выключены для всех или выдаются вручную, у этого человека будут работать.|Функції, які вимкнено для всіх або видаються вручну, у цієї людини працюватимуть.
+NgramGiveTakeAll|Take everything back|Забрать всё|Забрати все
+NgramGiveTakeAllSure|Badges, medals, looks and functions will be taken from this person.|У этого человека будут забраны бейджи, медали, оформление и функции.|У цієї людини буде забрано бейджі, медалі, оформлення й функції.
+NgramGiveTerm|For how long|На какой срок|На який термін
+NgramGiveFirst|Make it the first|Сделать первым|Зробити першим
+NgramGiveMetal|What it is made of|Из чего медаль|З чого медаль
+NgramGiveMedalInfo|You may give the medal your own name and say what it is for.|Можно дать медали своё название и написать, за что она.|Можна дати медалі свою назву й написати, за що вона.
+NgramGiveMedalFor|What it is for|За что|За що
+NgramGiveChoice|The person chooses|Человек выбирает сам|Людина вибирає сама
+NgramGiveValue|Set myself|Задать самому|Задати самому
+NgramGiveFree|Open to everybody|Доступно всем|Доступно всім
+NgramGiveFreeInfo|Marked looks are open to all users, the others only to those you give them to.|Отмеченное оформление доступно всем, остальное — только тем, кому вы выдали.|Позначене оформлення доступне всім, решта — лише тим, кому ви видали.
+NgramGiveOnlyAdd|Add a function|Добавить функцию|Додати функцію
+NgramGiveOnlyInfo|These functions work only for people you have opened them to.|Эти функции работают только у людей, которым вы их открыли.|Ці функції працюють лише в людей, яким ви їх відкрили.
+NgramGiveOnlyRemove|The function will be open to everybody again.|Функция снова станет доступна всем.|Функція знову стане доступною всім.
+NgramSetAll|Everything at once|Всё сразу|Усе одразу
+NgramSetGold|Golden set|Золотой набор|Золотий набір
+NgramSetNeon|Neon set|Неоновый набор|Неоновий набір
+NgramSetWinter|Winter set|Зимний набор|Зимовий набір
+NgramSetLove|Romantic set|Романтичный набор|Романтичний набір
+NgramSetFire|Fiery set|Огненный набор|Вогняний набір
+NgramClubCreate|Create the group|Создать группу|Створити групу
+NgramClubAttach|Attach my group|Подключить свою группу|Під’єднати свою групу
+NgramClubOff|Detach the group|Отключить группу|Від’єднати групу
+NgramClubOffSure|People will stop seeing each other’s looks. The group itself stays.|Люди перестанут видеть оформление друг друга. Сама группа останется.|Люди перестануть бачити оформлення одне одного. Сама група залишиться.
+NgramClubAdminInfo|Backgrounds and other looks reach everybody through an open group with a public link. It is created in one tap.|Фоны и другое оформление доходят до всех через открытую группу с публичной ссылкой. Она создаётся одним нажатием.|Фони та інше оформлення доходять до всіх через відкриту групу з публічним посиланням. Вона створюється одним дотиком.
+NgramClubNeedsName|The group needs a public link|Группе нужна публичная ссылка|Групі потрібне публічне посилання
+NgramNews|News channel|Канал новостей|Канал новин
+NgramNewsAttach|Choose the channel|Выбрать канал|Вибрати канал
+NgramNewsPost|Write a post|Написать пост|Написати допис
+NgramNewsPostInfo|The post goes to the news channel at once.|Пост сразу появится в канале новостей.|Допис одразу з’явиться в каналі новин.
+NgramNewsOff|Detach the channel|Отключить канал|Від’єднати канал
+NgramNewsInfo|Marked events are posted there by themselves while your Ngram is running.|Отмеченные события публикуются там сами, пока у вас работает Ngram.|Позначені події публікуються там самі, поки у вас працює Ngram.
+NgramNewsVersion|New versions|Новые версии|Нові версії
+NgramNewsNotice|Notices|Объявления|Оголошення
+NgramNewsPause|Functions switched off and on|Выключение и включение функций|Вимкнення й увімкнення функцій
+NgramNewsWeek|Results of the week|Итоги недели|Підсумки тижня
+NgramNewsNewVersion|Ngram %1$s is out|Вышел Ngram %1$s|Вийшов Ngram %1$s
+NgramOrders|Commands in the channel|Команды в канале|Команди в каналі
+NgramOrdersOn|Obey commands|Выполнять команды|Виконувати команди
+NgramOrdersInfo|Write /help in the private channel from any device, and your Ngram will do what the command says. Only your own messages count.|Напишите /help в закрытом канале с любого устройства, и ваш Ngram выполнит команду. Учитываются только ваши сообщения.|Напишіть /help у закритому каналі з будь-якого пристрою, і ваш Ngram виконає команду. Враховуються лише ваші повідомлення.
+NgramOrdersWrong|I did not understand this command|Не понимаю эту команду|Не розумію цю команду
+NgramOrdersHelp|/badge @name badge 7d\n/medal @name medal gold\n/title @name words\n/give @name function 30d\n/take @name what (or all)\n/who @name\n/notice words\n/off function\n/on function\n/update 4.3\n/news words\n\nTime: 10m, 5h, 7d, 2w|/бейдж @имя бейдж 7д\n/медаль @имя медаль золото\n/титул @имя слова\n/дать @имя функция 30д\n/забрать @имя что (или всё)\n/кто @имя\n/объявление слова\n/выключить функция\n/включить функция\n/обновить 4.3\n/новость слова\n\nСрок: 10м, 5ч, 7д, 2н|/badge @ім’я бейдж 7d\n/medal @ім’я медаль золото\n/title @ім’я слова\n/give @ім’я функція 30d\n/take @ім’я що (або all)\n/who @ім’я\n/notice слова\n/off функція\n/on функція\n/update 4.3\n/news слова\n\nТермін: 10m, 5h, 7d, 2w
+NgramOrdersUnknown|I do not know “%1$s”|Не знаю «%1$s»|Не знаю «%1$s»
+NgramEventNoticeOn|Notice is shown now|Объявление показывается|Оголошення показується
+NgramEventNoticeOff|Notice is over|Объявление закончилось|Оголошення закінчилося
+NgramEventBack|Function is on again|Функция снова включена|Функцію знову ввімкнено
+NgramEventFailed|A check on GitHub has failed|Проверка на GitHub не прошла|Перевірка на GitHub не пройшла
+NgramEventIdea|New idea|Новая идея|Нова ідея
+NgramEventProblem|Problem report|Сообщение о проблеме|Повідомлення про проблему
+FtGuard|Warnings and reports|Предупреждения и жалобы|Попередження та скарги
+FtGuardInfo|Shows what the author of Ngram warns about, lets you report and put people, bots, channels and groups away on this phone|Показывает предупреждения автора Ngram, позволяет пожаловаться и скрыть людей, ботов, каналы и группы на этом телефоне|Показує попередження автора Ngram, дає змогу поскаржитися та приховати людей, ботів, канали й групи на цьому телефоні
+NgramGuardMenu|Block in Ngram|Блокировка в Ngram|Блокування в Ngram
+NgramGuardWarning|Ngram warns you|Предупреждение Ngram|Попередження Ngram
+NgramGuardBlocked|Blocked in Ngram|Заблокировано в Ngram|Заблоковано в Ngram
+NgramGuardFrom|This is the opinion of the author of Ngram, not of Telegram. The decision is yours.|Это мнение автора Ngram, а не Telegram. Решать вам.|Це думка автора Ngram, а не Telegram. Вирішувати вам.
+NgramGuardLeave|Go back|Вернуться|Повернутися
+NgramGuardOpen|Open anyway|Всё равно открыть|Усе одно відкрити
+NgramGuardClear|I understand|Понятно|Зрозуміло
+NgramGuardMistake|This is a mistake|Это ошибка|Це помилка
+NgramGuardWhy|What the warning says|О чём предупреждение|Про що попередження
+NgramGuardReport|Report to the author of Ngram|Пожаловаться автору Ngram|Поскаржитися автору Ngram
+NgramGuardTelegram|Report to Telegram|Пожаловаться в Telegram|Поскаржитися в Telegram
+NgramGuardTelegramShort|Report|Отправить|Надіслати
+NgramGuardAway|Block on this phone|Заблокировать на этом телефоне|Заблокувати на цьому телефоні
+NgramGuardAwaySure|No sound, no posts in the feeds, and messages in groups are covered. This works only in Ngram on this phone, and Telegram is not told about it: they can still write to you.|Не будет звука и постов в лентах, а сообщения в группах закроются. Это работает только в Ngram на этом телефоне, Telegram об этом не узнает: писать вам всё ещё смогут.|Не буде звуку й дописів у стрічках, а повідомлення в групах закриються. Це працює лише в Ngram на цьому телефоні, Telegram про це не дізнається: писати вам усе ще зможуть.
+NgramGuardAwayDone|Blocked on this phone|Заблокировано на этом телефоне|Заблоковано на цьому телефоні
+NgramGuardBack|Unblock on this phone|Разблокировать на этом телефоне|Розблокувати на цьому телефоні
+NgramGuardBackDone|Unblocked|Разблокировано|Розблоковано
+NgramGuardHidden|Hidden: you have blocked the sender|Скрыто: вы заблокировали отправителя|Приховано: ви заблокували відправника
+NgramGuardReportInfo|Only the author of Ngram can read the report. It goes through the open group of Ngram, so others can see that you have sent one, but not about whom or what is in it.|Жалобу прочитает только автор Ngram. Она идёт через открытую группу Ngram: другие увидят, что вы её отправили, но не узнают, на кого и что в ней.|Скаргу прочитає лише автор Ngram. Вона йде через відкриту групу Ngram: інші побачать, що ви її надіслали, але не дізнаються, на кого і що в ній.
+NgramGuardReportWords|What happened|Что случилось|Що сталося
+NgramGuardSent|Report sent|Жалоба отправлена|Скаргу надіслано
+NgramGuardSentMore|Telegram can be told as well|Можно сообщить и в Telegram|Можна повідомити й у Telegram
+NgramGuardAlready|You have already reported this today|Сегодня вы уже жаловались на это|Сьогодні ви вже скаржилися на це
+NgramGuardTooMany|Too many reports for one day. Try again tomorrow.|Слишком много жалоб за день. Попробуйте завтра.|Забагато скарг за день. Спробуйте завтра.
+NgramGuardScam|Scam|Мошенничество|Шахрайство
+NgramGuardSpam|Spam|Спам|Спам
+NgramGuardFake|Pretends to be somebody else|Выдаёт себя за другого|Видає себе за іншого
+NgramGuardVirus|Viruses and dangerous files|Вирусы и опасные файлы|Віруси та небезпечні файли
+NgramGuardAbuse|Insults and threats|Оскорбления и угрозы|Образи та погрози
+NgramGuardAdult|Content for adults|Контент для взрослых|Вміст для дорослих
+NgramGuardFraud|Takes money and gives nothing|Берёт деньги и ничего не даёт|Бере гроші й нічого не дає
+NgramGuardPrivacy|Publishes personal data|Публикует личные данные|Публікує особисті дані
+NgramGuardLies|False news|Ложные новости|Неправдиві новини
+NgramGuardStolen|Copies the work of others|Копирует чужие работы|Копіює чужі роботи
+NgramGuardOther|Something else|Другое|Інше
+NgramGuardBadgeScam|SCAM|СКАМ|СКАМ
+NgramGuardBadgeSpam|SPAM|СПАМ|СПАМ
+NgramGuardBadgeFake|FAKE|ПОДДЕЛКА|ПІДРОБКА
+NgramGuardBadgeVirus|VIRUS|ВИРУС|ВІРУС
+NgramGuardBadgeAbuse|ABUSE|УГРОЗЫ|ПОГРОЗИ
+NgramGuardBadgeAdult|18+|18+|18+
+NgramGuardBadgeFraud|FRAUD|ОБМАН|ОБМАН
+NgramGuardBadgePrivacy|LEAKS|СЛИВ ДАННЫХ|ЗЛИВ ДАНИХ
+NgramGuardBadgeLies|FALSE|ЛОЖЬ|БРЕХНЯ
+NgramGuardBadgeStolen|COPY|ПЛАГИАТ|ПЛАГІАТ
+NgramGuardBadgeOther|WARNING|ВНИМАНИЕ|УВАГА
+NgramBadgeDefender|Defender of the community|Защитник сообщества|Захисник спільноти
+NgramBadgeScamHunter|Scam hunter|Охотник на мошенников|Мисливець на шахраїв
+NgramBadgeWatchful|Watchful|Бдительный|Пильний
+NgramBadgeHonest|Stands for honesty|За честность|За чесність
+NgramGuardAdmin|Warn everybody|Предупредить всех|Попередити всіх
+NgramGuardPart|Reports and warnings|Жалобы и предупреждения|Скарги та попередження
+NgramGuardReports|Reports|Жалобы|Скарги
+NgramGuardReportsInfo|People send them from a profile. They are locked for the key on this phone, and nothing happens without your decision. The number is how many people have reported.|Их отправляют из профиля. Они зашифрованы ключом этого телефона, и без вашего решения ничего не происходит. Число показывает, сколько человек пожаловалось.|Їх надсилають із профілю. Вони зашифровані ключем цього телефона, і без вашого рішення нічого не відбувається. Число показує, скільки людей поскаржилося.
+NgramGuardNoReports|No reports|Жалоб нет|Скарг немає
+NgramGuardBegin|Take reports on this phone|Принимать жалобы на этом телефоне|Приймати скарги на цьому телефоні
+NgramGuardMarks|Warned and blocked|Предупреждения и блокировки|Попередження та блокування
+NgramGuardAdd|Warn or block|Предупредить или заблокировать|Попередити або заблокувати
+NgramGuardGiveWarning|Give a warning|Выдать предупреждение|Видати попередження
+NgramGuardGiveBlock|Block for everybody|Заблокировать для всех|Заблокувати для всіх
+NgramGuardGiveInfo|A badge with the reason appears next to the name for everybody who has Ngram. A block also covers the chat and hides the posts from the feeds, but anybody can still open it. The list is public.|У всех, у кого есть Ngram, рядом с именем появится бейдж с причиной. Блокировка ещё закрывает чат и убирает посты из лент, но открыть его всё равно можно. Список общедоступный.|У всіх, хто має Ngram, поруч з іменем з’явиться бейдж із причиною. Блокування ще закриває чат і прибирає дописи зі стрічок, але відкрити його все одно можна. Список загальнодоступний.
+NgramGuardGiveWords|Everybody will read this. Write only what you can prove.|Это прочитают все. Пишите только то, что можете доказать.|Це прочитають усі. Пишіть лише те, що можете довести.
+NgramGuardReason|Reason|Причина|Причина
+NgramGuardGiveSure|Everybody who has Ngram will see this.|Это увидят все, у кого есть Ngram.|Це побачать усі, хто має Ngram.
+NgramGuardTake|Take the warning back|Снять предупреждение|Зняти попередження
+NgramGuardConfirm|Confirm the report|Подтвердить жалобу|Підтвердити скаргу
+NgramGuardConfirmInfo|The badge of the reason appears for everybody after you confirm. Then you can thank those who have reported.|После подтверждения бейдж с причиной увидят все. Затем можно отблагодарить тех, кто пожаловался.|Після підтвердження бейдж із причиною побачать усі. Потім можна подякувати тим, хто поскаржився.
+NgramGuardThank|Thank for the report|Отблагодарить за жалобу|Подякувати за скаргу
+NgramGuardThankInfo|Give a badge to: %1$s? Everybody will see it.|Выдать бейдж: %1$s? Его увидят все.|Видати бейдж: %1$s? Його побачать усі.
+NgramGuardDecide|Check and decide|Проверить и решить|Перевірити й вирішити
+NgramGuardClose|Reject|Отклонить|Відхилити
+NgramGuardWrongName|The name in the report belongs to somebody else, or the account is unknown here. Nothing was done.|Имя в жалобе принадлежит другому, или этот аккаунт здесь неизвестен. Ничего не сделано.|Ім’я у скарзі належить іншому, або цей акаунт тут невідомий. Нічого не зроблено.
+NgramGuardEvent|New report|Новая жалоба|Нова скарга
+NgramGuardFromWhom|From|От кого|Від кого
+NgramGuardActMark|A warning is given|Выдано предупреждение|Видано попередження
+NgramGuardActTake|A warning is taken back|Предупреждение снято|Попередження знято
+NgramGuardActSeal|Reports are taken|Включён приём жалоб|Увімкнено прийом скарг
+NgramUsers|People|Пользователи|Користувачі
+NgramUsersAll|Everybody|Все|Усі
+NgramUsersMembers|In the group of Ngram|В группе Ngram|У групі Ngram
+NgramUsersLooks|Have shown their look|Оформили профиль|Оформили профіль
+NgramUsersChats|Channels and groups|Каналы и группы|Канали та групи
+NgramUsersShow|Show|Показать|Показати
+NgramUsersChoose|Choose several|Выбрать нескольких|Вибрати кількох
+NgramUsersGive|Give to those chosen: %1$d|Выдать выбранным: %1$d|Видати вибраним: %1$d
+NgramUsersMore|Show more|Показать ещё|Показати ще
+NgramUsersSearchInfo|A name, @username or number|Имя, @username или номер|Ім’я, @username або номер
+NgramUsersInfo|Here are those who have something from you, who are warned, and who have joined the open group. The app does not report on anybody, so others are not seen.|Здесь те, кому вы что-то выдали, кого предупредили и кто вступил в открытую группу. Приложение ни за кем не следит, поэтому остальных не видно.|Тут ті, кому ви щось видали, кого попередили й хто вступив до відкритої групи. Застосунок ні за ким не стежить, тому решти не видно.
+NgramUsersNoClub|There is no open group yet: only those are here who have something from you. The group is created in “Community”.|Открытой группы ещё нет: здесь только те, кому вы что-то выдали. Группа создаётся в разделе «Сообщество».|Відкритої групи ще немає: тут лише ті, кому ви щось видали. Група створюється в розділі «Спільнота».
+NgramUsersShut|Remove from the group|Удалить из группы|Видалити з групи
+NgramUsersLet|Let into the group again|Снова пустить в группу|Знову пустити до групи
+NgramUsersShutInfo|Whoever is removed can not write there: no looks, thanks or reports.|Удалённый не сможет там писать: ни оформления, ни благодарностей, ни жалоб.|Видалений не зможе там писати: ні оформлення, ні подяк, ні скарг.
+NgramStatsPeople|Community|Сообщество|Спільнота
+NgramStatsDay|In a day|За день|За день
+NgramStatsWeek|In a week|За неделю|За тиждень
+NgramStatsMonth|In a month|За месяц|За місяць
+NgramStatsThanks|Thanks|Благодарности|Подяки
+NgramStatsGuests|Entries in guest books|Записи в гостевых книгах|Записи в гостьових книгах
+NgramStatsIdeas|Ideas|Идеи|Ідеї
+NgramStatsProblems|Problems|Сообщения о проблемах|Повідомлення про проблеми
+NgramStatsInfo|Counted by Telegram. How it grows is seen from the day when this page is first opened.|Посчитано Telegram. Рост виден с того дня, когда эта страница открыта впервые.|Пораховано Telegram. Зростання видно з того дня, коли цю сторінку відкрито вперше.
+NgramStatsGiven|Given|Выдано|Видано
+NgramStatsPeopleWith|People and channels|Людям и каналам|Людям і каналам
+NgramStoryTeam|Works on Ngram.|Работает над Ngram.|Працює над Ngram.
+NgramStoryTests|Helps to make Ngram better: finds mistakes and offers ideas.|Помогает делать Ngram лучше: находит ошибки и предлагает идеи.|Допомагає робити Ngram кращим: знаходить помилки й пропонує ідеї.
+NgramStoryHelps|Helps the project and the people in it.|Помогает проекту и людям в нём.|Допомагає проєкту та людям у ньому.
+NgramStoryGuards|Notices deceivers and helps to keep others safe.|Замечает обманщиков и помогает защищать других.|Помічає шахраїв і допомагає захищати інших.
+NgramStoryTrust|The author of Ngram knows and trusts this account.|Автор Ngram знает этот аккаунт и доверяет ему.|Автор Ngram знає цей акаунт і довіряє йому.
+NgramStoryEarly|With Ngram from the very beginning.|С Ngram с самого начала.|З Ngram від самого початку.
+NgramStoryMakes|Creates things of their own and shares them.|Создаёт своё и делится этим.|Створює своє й ділиться цим.
+NgramStorySkill|Knows this well and loves it.|Хорошо в этом разбирается и любит это.|Добре на цьому знається і любить це.
+NgramStoryWins|Stands out in the community of Ngram.|Выделяется в сообществе Ngram.|Вирізняється у спільноті Ngram.
+NgramStoryMood|Given for character and good mood.|Выдан за характер и хорошее настроение.|Видано за характер і гарний настрій.
+NgramStoryOwn|Given by the author of Ngram.|Выдан автором Ngram.|Видано автором Ngram.
+NgramCaptionsSpoken|What language is spoken?|На каком языке говорят?|Якою мовою говорять?
+NgramCaptionsSpokenAbout|The language could not be told by ear: there is music, or there are few words. Choose it, and the captions will appear.|Определить язык на слух не получилось: мешает музыка или слов мало. Выберите его, и субтитры появятся.|Визначити мову на слух не вдалося: заважає музика або слів мало. Виберіть її, і субтитри з’являться.
+NgramCaptionsSpokenPick|Language of the speech…|Язык речи…|Мова мовлення…
+NgramCaptionsLater|The sound has not been loaded yet. Try again in a few seconds.|Звук ещё не загрузился. Попробуйте через несколько секунд.|Звук ще не завантажився. Спробуйте за кілька секунд.
+NgramSyncTelegram|Turn on through Telegram|Включить через Telegram|Увімкнути через Telegram
+NgramSyncTelegramInfo|One tap, nothing to sign in to. The copy lies in a private channel of your own account that only you see. Turn it on in the same way on another phone with this account, and they will find each other.|Одно нажатие, никуда входить не нужно. Копия лежит в закрытом канале вашего аккаунта, его видите только вы. Включите так же на другом телефоне с этим аккаунтом, и они найдут друг друга.|Одне натискання, нікуди входити не треба. Копія лежить у закритому каналі вашого акаунта, його бачите лише ви. Увімкніть так само на іншому телефоні з цим акаунтом, і вони знайдуть один одного.
+NgramSyncGithub|Another way: GitHub|Другой способ: GitHub|Інший спосіб: GitHub
+NgramSyncLock|Close the copy with a password|Закрыть копию паролем|Закрити копію паролем
+NgramSyncLockInfo|It works without one too: the copy is then protected like any private channel of yours. With a password only your phones can open it; if you forget it, the copy cannot be opened.|Работает и без него: тогда копия защищена как любой ваш закрытый канал. С паролем её откроют только ваши телефоны, а если забудете пароль, копию не открыть.|Працює й без нього: тоді копія захищена як будь-який ваш закритий канал. З паролем її відкриють лише ваші телефони, а якщо забудете пароль, копію не відкрити.
+NgramSyncShowChannel|Open the channel with the copy|Открыть канал с копией|Відкрити канал з копією
+NgramSyncWipeChannel|Delete the copy|Удалить копию|Видалити копію
+NgramSyncWipeChannelInfo|The private channel with the copy will be deleted for good together with everything in it. The settings on this phone will stay.|Закрытый канал с копией будет удалён навсегда вместе со всем, что в нём есть. Настройки на этом телефоне останутся.|Закритий канал з копією буде видалено назавжди разом з усім, що в ньому є. Налаштування на цьому телефоні залишаться.
+NgramSyncOff|Turn off on this phone|Выключить на этом телефоне|Вимкнути на цьому телефоні
+NgramSyncOffInfo|The copy will stay in your channel, and your other phones will go on using it.|Копия останется в вашем канале, другие телефоны продолжат ею пользоваться.|Копія залишиться у вашому каналі, інші телефони й далі користуватимуться нею.
+NgramSyncLocked|At least 8 characters, the same on all your phones. If the copy is already closed, enter the password that was set on the other phone.|Не меньше 8 знаков, одинаковый на всех телефонах. Если копия уже закрыта, введите пароль, заданный на другом телефоне.|Не менше 8 знаків, однаковий на всіх телефонах. Якщо копію вже закрито, введіть пароль, заданий на іншому телефоні.
+NgramSyncTelegramAgain|The account that keeps the copy is not on this phone any more. Turn synchronisation on again.|Аккаунта, в котором лежит копия, больше нет на этом телефоне. Включите синхронизацию заново.|Акаунта, у якому лежить копія, більше немає на цьому телефоні. Увімкніть синхронізацію знову.
+NgramSyncOther|The channel belongs to another account on this phone. Switch to it first.|Канал принадлежит другому аккаунту на этом телефоне. Сначала переключитесь на него.|Канал належить іншому акаунту на цьому телефоні. Спочатку перемкніться на нього.
+NgramSyncChannelAbout|A private copy of your Ngram settings. Only you see it. Please do not write here and do not delete the messages.|Личная копия настроек Ngram. Её видите только вы. Не пишите сюда и не удаляйте сообщения.|Особиста копія налаштувань Ngram. Її бачите лише ви. Не пишіть сюди й не видаляйте повідомлення.
+NgramClipsAdviceSure|Channels to send: %1$d. Only the author of Ngram can open the letter; the group sees that something was sent, not what.|Каналов к отправке: %1$d. Открыть письмо может только автор Ngram: группа увидит, что вы что-то отправили, но не что именно.|Каналів до надсилання: %1$d. Відкрити лист може лише автор Ngram: група побачить, що ви щось надіслали, але не що саме.
+NgramClipsAdviceDone|Sent. What is accepted appears in the feed of everybody.|Отправлено. Принятые каналы появятся в ленте у всех.|Надіслано. Прийняті канали з’являться у стрічці в усіх.
+NgramClipsAdviceFailed|It could not be sent. Try again later.|Не удалось отправить. Попробуйте позже.|Не вдалося надіслати. Спробуйте пізніше.
+NgramClipsDepth|Topic of a post|Тема поста|Тема допису
+NgramClipsDepthWords|By the text|По тексту|За текстом
+NgramClipsDepthPictures|By text and picture|По тексту и картинке|За текстом і картинкою
+NgramClipsDepthSound|Text, picture and sound (loads up to 35 MB)|По тексту, картинке и звуку (скачает до 35 МБ)|За текстом, картинкою та звуком (завантажить до 35 МБ)
+NgramClipsTogether|Recommend together|Общие рекомендации|Спільні рекомендації
+NgramClipsTogetherInfo|Once a day sends, locked, which public channels you watched and skipped|Раз в день отправляет в зашифрованном виде, какие публичные каналы вы смотрели и пропускали|Раз на день надсилає в зашифрованому вигляді, які публічні канали ви дивилися й пропускали
+NgramClipsTogetherSure|The feed becomes better when it is counted from what many people watch. **Once a day** Ngram will send by itself which **public** channels you watched or skipped, and which posts you watched to the end. No chats, no private channels, nothing seen in incognito.\n\nOnly the author of Ngram can open it, and only what **three or more people** have in common is published, without names. For this you will join the open group of Ngram: its members see that you are there and that something locked was sent.\n\nIt can be switched off in the settings of the clips.|Лента становится лучше, когда её считают по тому, что смотрят многие. **Раз в день** Ngram сам отправит, какие **публичные** каналы вы смотрели или пропускали и какие посты досмотрели. Без переписок, закрытых каналов и просмотренного в инкогнито.\n\nОткрыть это может только автор Ngram, а публикуется лишь то, что совпало у **трёх и более человек**, без имён. Для этого вы вступите в открытую группу Ngram: её участники увидят, что вы в ней есть и что отправлено что-то зашифрованное.\n\nВыключить можно в настройках клипов.|Стрічка стає кращою, коли її рахують за тим, що дивляться багато людей. **Раз на день** Ngram сам надішле, які **публічні** канали ви дивилися чи пропускали та які дописи додивилися. Без листування, закритих каналів і переглянутого в інкогніто.\n\nВідкрити це може лише автор Ngram, а публікується тільки те, що збіглося у **трьох і більше людей**, без імен. Для цього ви вступите до відкритої групи Ngram: її учасники побачать, що ви в ній є і що надіслано щось зашифроване.\n\nВимкнути можна в налаштуваннях кліпів.
+NgramClipsTogetherYes|Take part|Участвовать|Взяти участь
+NgramClipsTogetherNo|No, thanks|Не нужно|Не потрібно
+NgramTopicWrong|Wrong topic|Не та тема|Не та тема
+NgramTopicSet|Say the topic|Указать тему|Вказати тему
+NgramTopicPick|What is this video about?|О чём это видео?|Про що це відео?
+NgramTopicVideo|Change for this video|Исправить у этого видео|Виправити в цього відео
+NgramTopicChannel|Change for the whole channel|Исправить у всего канала|Виправити в усього каналу
+NgramTopicDone|The topic is changed|Тема исправлена|Тему виправлено
+NgramTopicSent|The topic is changed for you. When it is confirmed, it changes for everybody.|У вас тема исправлена. Когда её подтвердят, она исправится у всех.|У вас тему виправлено. Коли її підтвердять, вона виправиться в усіх.
+NgramOffers|Offers for the clips|Предложения для клипов|Пропозиції для кліпів
+NgramOffersInfo|The number on the right is how many people have offered it. Tap one to accept it, put the topics right or refuse it.|Число справа — сколько человек это предложили. Нажмите, чтобы принять, исправить темы или отказать.|Число праворуч — скільки людей це запропонували. Натисніть, щоб прийняти, виправити теми або відмовити.
+NgramOffersAuto|Accept what is beyond doubt|Принимать очевидное автоматически|Приймати очевидне автоматично
+NgramOffersAutoInfo|On: a topic is accepted when two people say the same or the posts confirm it, a channel when both are so, and a channel is excluded when four people ask for it. Everything else waits here for you. Off: everything waits.|Включено: тема принимается, если её назвали двое или подтверждают посты канала; канал — если верно и то и другое; исключается канал по просьбе четверых. Остальное ждёт вас здесь. Выключено: ждёт всё.|Увімкнено: тема приймається, якщо її назвали двоє або підтверджують дописи каналу; канал — якщо правильне і те, і те; виключається канал на прохання чотирьох. Решта чекає на вас тут. Вимкнено: чекає все.
+NgramOffersWaiting|Waiting for you|Ждут вас|Чекають на вас
+NgramOffersNone|Nothing is waiting.|Ничего не ждёт.|Нічого не чекає.
+NgramOffersNoKey|To read what people send, create the group in “Community”, or accept reports on this phone in “Warnings and reports”.|Чтобы читать присланное, создайте группу в «Сообществе» или включите приём жалоб на этом телефоне в «Предупреждениях и жалобах».|Щоб читати надіслане, створіть групу в «Спільноті» або ввімкніть приймання скарг на цьому телефоні в «Попередженнях і скаргах».
+NgramOffersAll|Accept all|Принять все|Прийняти всі
+NgramOffersRefuseAll|Refuse all|Отказать всем|Відмовити всім
+NgramOffersAllSure|Offers: %1$d. This is done for all of them at once.|Предложений: %1$d. Это будет сделано сразу для всех.|Пропозицій: %1$d. Це буде зроблено одразу для всіх.
+NgramOffersDecided|Accepted channels|Принятые каналы|Прийняті канали
+NgramOffersDone|Done. Everybody gets it within an hour.|Готово. У всех появится в течение часа.|Готово. В усіх з’явиться протягом години.
+NgramOfferChannel|New channel|Новый канал|Новий канал
+NgramOfferTopics|Topic of a channel|Тема канала|Тема каналу
+NgramOfferVideo|Topic of a video|Тема видео|Тема відео
+NgramOfferBad|Exclude the channel|Исключить канал|Виключити канал
+NgramOfferPeople|people: %1$d|людей: %1$d|людей: %1$d
+NgramOfferOpen|Open and look|Открыть и посмотреть|Відкрити й подивитися
+NgramOfferAccept|Accept|Принять|Прийняти
+NgramOfferChange|Change the topics|Изменить темы|Змінити теми
+NgramOfferRefuse|Refuse|Отказать|Відмовити
+NgramOfferRemove|Remove from the feed|Убрать из ленты|Прибрати зі стрічки
+NgramOfferEvent|Offers for the clips|Предложения для клипов|Пропозиції для кліпів
+NgramExtras|Additions|Дополнения|Доповнення
+NgramExtrasOpen|Settings of the additions|Настройки дополнений|Налаштування доповнень
+NgramExtrasNone|All additions are off. Turn them on in the list of functions.|Все дополнения выключены. Включить их можно в списке функций.|Усі доповнення вимкнено. Увімкнути їх можна у списку функцій.
+FtRecentEmoji|Recent emoji first|Сначала недавние эмодзи|Спочатку недавні емодзі
+FtRecentEmojiInfo|The recent emoji go in the order in which you used them, and there are more of them.|Недавние эмодзи идут в том порядке, в каком вы их ставили, и их больше.|Недавні емодзі йдуть у тому порядку, у якому ви їх ставили, і їх більше.
+FtStickerThumbs|Stickers in the chat list|Стикеры в списке чатов|Стікери у списку чатів
+FtStickerThumbsInfo|A small picture of the sticker next to the last message.|Маленькая картинка стикера рядом с последним сообщением.|Маленька картинка стікера поруч з останнім повідомленням.
+FtGiftDates|When a gift is free|Когда подарок освободится|Коли подарунок звільниться
+FtGiftDatesInfo|The exact date and time from which a gift can be sold or passed on, and a reminder in Saved Messages.|Точные дата и время, с которых подарок можно продать или передать, и напоминание в «Избранном».|Точні дата й час, з яких подарунок можна продати або передати, і нагадування в «Збереженому».
+FtBotLinks|Check of links|Проверка ссылок|Перевірка посилань
+FtBotLinksInfo|Shows the real address of a suspicious link, takes off the marks that follow you, and warns of a hidden code in a link to a bot.|Показывает настоящий адрес подозрительной ссылки, убирает метки слежки и предупреждает о скрытом коде в ссылке на бота.|Показує справжню адресу підозрілого посилання, прибирає мітки стеження й попереджає про прихований код у посиланні на бота.
+FtLoadSpeed|Speed of downloads|Скорость загрузки|Швидкість завантаження
+FtLoadSpeedInfo|Percent, speed and the time left under a file that is being loaded.|Проценты, скорость и оставшееся время под файлом, который загружается.|Відсотки, швидкість і час, що лишився, під файлом, який завантажується.
+FtAnimationSpeed|Speed of animations|Скорость анимаций|Швидкість анімацій
+FtAnimationSpeedInfo|Makes the animations of the whole app faster or slower, or removes them.|Ускоряет или замедляет анимации всего приложения или убирает их.|Пришвидшує або сповільнює анімації всього застосунку чи прибирає їх.
+FtPhoneCountry|Country of a number|Страна номера|Країна номера
+FtPhoneCountryInfo|The flag and the country by the phone number in a profile.|Флаг и страна по номеру телефона в профиле.|Прапор і країна за номером телефону в профілі.
+FtNoticeReaction|Reaction from a notification|Реакция из уведомления|Реакція зі сповіщення
+FtNoticeReactionInfo|A button under a notification sets a reaction without opening the chat.|Кнопка под уведомлением ставит реакцию, не открывая чат.|Кнопка під сповіщенням ставить реакцію, не відкриваючи чат.
+FtFlashColors|Coloured light for round videos|Цветная подсветка кружков|Кольорове підсвічування кружечків
+FtFlashColorsInfo|The front light can shine in colours and turn slowly.|Фронтальная подсветка светит разными цветами и медленно вращается.|Фронтальне підсвічування світить різними кольорами й повільно обертається.
+FtLongRound|Long round videos|Длинные кружки|Довгі кружечки
+FtLongRoundInfo|You record for longer than a minute, and Ngram sends it as several round videos in a row.|Записывайте дольше минуты: Ngram отправит несколько кружков подряд.|Записуйте довше хвилини: Ngram надішле кілька кружечків поспіль.
+FtTraces|Clean up after myself|Убрать за собой|Прибрати за собою
+FtTracesInfo|In the menu of a chat: deletes your reactions, your messages by kind and age, and service messages.|В меню чата: удаляет ваши реакции, ваши сообщения по виду и возрасту и служебные сообщения.|У меню чату: видаляє ваші реакції, ваші повідомлення за видом і віком та службові повідомлення.
+FtStarsBook|Stars and rating|Звёзды и рейтинг|Зірки й рейтинг
+FtStarsBookInfo|When the points come into the rating, and what the Stars were spent on.|Когда баллы попадут в рейтинг и на что ушли звёзды.|Коли бали потраплять у рейтинг і на що пішли зірки.
+FtBlocked|Block list search|Поиск в чёрном списке|Пошук у чорному списку
+FtBlockedInfo|Search, kinds and unblocking many at once.|Поиск, разделы и разблокировка сразу многих.|Пошук, розділи й розблокування одразу багатьох.
+FtSearchHistory|History of searches in chats|История поиска в чатах|Історія пошуку в чатах
+FtSearchHistoryInfo|A clock button in the search of a chat shows what you looked for before.|Кнопка с часами в поиске по чату показывает, что вы искали раньше.|Кнопка з годинником у пошуку по чату показує, що ви шукали раніше.
+FtLivingStatus|Living status|Живой статус|Живий статус
+FtLivingStatusInfo|The Premium status next to your name shows the charge, the hour or the day.|Премиум-статус рядом с именем показывает заряд, час или число.|Преміум-статус поруч з іменем показує заряд, годину або число.
+NgramPerSecond|%1$s/s|%1$s/с|%1$s/с
+NgramLeftSeconds|%1$d s left|осталось %1$d с|лишилося %1$d с
+NgramLeftMinutes|%1$d min %2$d s left|осталось %1$d мин %2$d с|лишилося %1$d хв %2$d с
+NgramLeftHours|%1$d h %2$d min left|осталось %1$d ч %2$d мин|лишилося %1$d год %2$d хв
+NgramBotLink|Link to a bot|Ссылка на бота|Посилання на бота
+NgramBotLinkText|The link opens %1$s with a hidden code:\n\n%2$s\n\nIt may tell whoever made the link that you came by it.|Ссылка откроет %1$s со скрытым кодом:\n\n%2$s\n\nПо нему автор ссылки может узнать, что вы пришли от него.|Посилання відкриє %1$s із прихованим кодом:\n\n%2$s\n\nЗа ним автор посилання може дізнатися, що ви прийшли від нього.
+NgramBotLinkClean|Without the code|Без кода|Без коду
+NgramBotLinkFull|As it is|Как есть|Як є
+NgramBotLinkTrust|Do not ask for %1$s any more|Больше не спрашивать для %1$s|Більше не питати для %1$s
+NgramBotLinksAsk|Ask every time|Спрашивать каждый раз|Питати щоразу
+NgramBotLinksClean|Always open without the code|Всегда открывать без кода|Завжди відкривати без коду
+NgramBotLinksForget|Forget the trusted ones|Забыть доверенные|Забути довірені
+NgramBotLinksInfo|Some bots need the code to work, for example to give a file.|Некоторым ботам код нужен для работы, например чтобы выдать файл.|Деяким ботам код потрібен для роботи, наприклад щоб видати файл.
+NgramReactWith|React %1$s|Реакция %1$s|Реакція %1$s
+NgramReaction|Reaction|Реакция|Реакція
+NgramReactionQuick|The quick one|Быстрая|Швидка
+NgramReactionRead|Mark the chat as read|Отмечать чат прочитанным|Позначати чат прочитаним
+NgramGiftFrom|From %1$s|С %1$s|З %1$s
+NgramGiftOne|Gift|Подарок|Подарунок
+NgramGiftRemind|Remind me|Напомнить|Нагадати
+NgramGiftCanSell|%1$s can be sold now|%1$s уже можно продать|%1$s уже можна продати
+NgramGiftCanPass|%1$s can be passed on now|%1$s уже можно передать|%1$s уже можна передати
+NgramGiftReminded|The reminder will come to Saved Messages|Напоминание придёт в «Избранное»|Нагадування прийде у «Збережене»
+NgramServerWait|Telegram asks to wait %1$d s|Telegram просит подождать %1$d с|Telegram просить зачекати %1$d с
+NgramServerTooLong|Telegram asks for a break of %1$d min. Go on later.|Telegram просит перерыв на %1$d мин. Продолжите позже.|Telegram просить перерву на %1$d хв. Продовжте пізніше.
+NgramTracesReactions|My reactions|Мои реакции|Мої реакції
+NgramTracesAll|All my messages|Все мои сообщения|Усі мої повідомлення
+NgramTracesMedia|My photos and videos|Мои фото и видео|Мої фото й відео
+NgramTracesFiles|My files|Мои файлы|Мої файли
+NgramTracesVoice|My voice and round messages|Мои голосовые и кружки|Мої голосові й кружечки
+NgramTracesLinks|My links|Мои ссылки|Мої посилання
+NgramTracesService|Service messages|Служебные сообщения|Службові повідомлення
+NgramServiceAll|All|Все|Усі
+NgramServicePeople|Joined and left|Вступили и вышли|Приєдналися й вийшли
+NgramServicePins|Pinned messages|Закрепления|Закріплення
+NgramServicePolls|Polls and lists|Опросы и списки|Опитування й списки
+NgramServiceCalls|Calls|Звонки|Дзвінки
+NgramServiceRest|Other|Остальные|Решта
+NgramTracesDepth|How far to look|Как далеко искать|Наскільки далеко шукати
+NgramTracesWhole|The whole history|Вся история|Уся історія
+NgramTracesLast|The last %1$d messages|Последние %1$d сообщений|Останні %1$d повідомлень
+NgramTracesOlder|Older than|Старше чем|Старші ніж
+NgramTracesAnyAge|Any age|Любые|Будь-які
+NgramTracesDays|%1$d d.|%1$d дн.|%1$d дн.
+NgramTracesSearching|Looked through: %1$d\nFound: %2$d|Просмотрено: %1$d\nНайдено: %2$d|Переглянуто: %1$d\nЗнайдено: %2$d
+NgramTracesFoundSoFar|Found: %1$d|Найдено: %1$d|Знайдено: %1$d
+NgramTracesNothing|Nothing was found|Ничего не найдено|Нічого не знайдено
+NgramTracesFoundReactions|Reactions found: %1$d. Remove them all? Paid ones stay.|Найдено реакций: %1$d. Убрать все? Платные останутся.|Знайдено реакцій: %1$d. Прибрати всі? Платні залишаться.
+NgramTracesFoundMessages|Messages found: %1$d. Delete them for everybody? This cannot be undone.|Найдено сообщений: %1$d. Удалить у всех? Отменить это нельзя.|Знайдено повідомлень: %1$d. Видалити у всіх? Скасувати це не можна.
+NgramTracesRemoving|Done %1$d of %2$d|Готово %1$d из %2$d|Готово %1$d з %2$d
+NgramTracesDone|Removed: %1$d|Удалено: %1$d|Видалено: %1$d
+NgramTracesDonePart|Removed: %1$d. Refused by Telegram: %2$d|Удалено: %1$d. Telegram отказал: %2$d|Видалено: %1$d. Telegram відмовив: %2$d
+NgramStarsRead|Payments read: %1$d|Прочитано платежей: %1$d|Прочитано платежів: %1$d
+NgramRatingComing|Points on their way|Баллы в пути|Бали в дорозі
+NgramRatingOpen|Shows on which day how many points come, and what your Stars were spent on.|Покажет, в какой день сколько баллов придёт и на что ушли ваши звёзды.|Покаже, якого дня скільки балів прийде й на що пішли ваші зірки.
+NgramRatingNothing|Nothing is on its way|Ничего не ожидается|Нічого не очікується
+NgramRatingInfo|Telegram counts a payment into the rating after 21 days. The number of points is an estimate: a gift gives one for every star, the rest a fifth.|Telegram засчитывает оплату в рейтинг через 21 день. Число баллов примерное: подарок даёт балл за звезду, остальное — пятую часть.|Telegram зараховує оплату в рейтинг через 21 день. Кількість балів приблизна: подарунок дає бал за зірку, решта — п’яту частину.
+NgramStarsWhole|Count all spending|Посчитать все траты|Порахувати всі витрати
+NgramStarsWholeInfo|Reads the whole history of payments from Telegram. The numbers stay on the phone.|Прочитает у Telegram всю историю платежей. Числа останутся на телефоне.|Прочитає в Telegram усю історію платежів. Числа залишаться на телефоні.
+NgramStarsTotal|Spent in all|Всего потрачено|Усього витрачено
+NgramStarsMoneyInfo|The sum in money is an estimate by Telegram's rate.|Сумма в деньгах примерная, по курсу Telegram.|Сума в грошах приблизна, за курсом Telegram.
+NgramStarsKinds|On what|На что|На що
+NgramStarsPeople|To whom|Кому|Кому
+NgramStarsGifts|Gifts|Подарки|Подарунки
+NgramStarsResale|Gifts from other people|Подарки с рук|Подарунки з рук
+NgramStarsReactions|Paid reactions|Платные реакции|Платні реакції
+NgramStarsMessages|Paid messages|Платные сообщения|Платні повідомлення
+NgramStarsSubscriptions|Subscriptions|Подписки|Підписки
+NgramStarsMedia|Paid posts|Платные посты|Платні дописи
+NgramStarsBots|Bots and mini apps|Боты и мини-приложения|Боти й мінізастосунки
+NgramStarsOther|Other|Остальное|Інше
+NgramBlockedShow|Show|Показать|Показати
+NgramBlockedAll|All|Все|Усі
+NgramBlockedPeople|People|Люди|Люди
+NgramBlockedBots|Bots|Боты|Боти
+NgramBlockedChats|Channels and groups|Каналы и группы|Канали й групи
+NgramBlockedDeleted|Deleted accounts|Удалённые аккаунты|Видалені акаунти
+NgramBlockedInfo|Tap to choose, hold to open the profile.|Нажмите, чтобы выбрать, удерживайте, чтобы открыть профиль.|Натисніть, щоб вибрати, утримуйте, щоб відкрити профіль.
+NgramBlockedEvery|Choose all shown|Выбрать всех показанных|Вибрати всіх показаних
+NgramBlockedNone|Choose nobody|Снять выбор|Зняти вибір
+NgramBlockedUnblock|Unblock: %1$d|Разблокировать: %1$d|Розблокувати: %1$d
+NgramBlockedSure|Unblock: %1$d? They will be able to write to you again.|Разблокировать: %1$d? Они снова смогут вам писать.|Розблокувати: %1$d? Вони знову зможуть вам писати.
+NgramBlockedRead|Read: %1$d|Прочитано: %1$d|Прочитано: %1$d
+NgramBlockedDone|Unblocked: %1$d of %2$d|Разблокировано: %1$d из %2$d|Розблоковано: %1$d з %2$d
+NgramSearchesHere|In this chat|В этом чате|У цьому чаті
+NgramSearchesOther|In other chats|В других чатах|В інших чатах
+NgramSearchesEmpty|What you look for inside chats will be here.|Здесь появится то, что вы ищете внутри чатов.|Тут з’явиться те, що ви шукаєте всередині чатів.
+NgramSearchesInfo|Kept only on this phone. Hold a line to delete it.|Хранится только на этом телефоне. Удерживайте строку, чтобы удалить её.|Зберігається лише на цьому телефоні. Утримуйте рядок, щоб видалити його.
+NgramSearchesClear|Clear the history|Очистить историю|Очистити історію
+NgramSearchesSure|Delete all searches of this account?|Удалить все запросы этого аккаунта?|Видалити всі запити цього акаунта?
+NgramSearchesOne|Delete this search?|Удалить этот запрос?|Видалити цей запит?
+NgramStatusOff|Off|Выключен|Вимкнено
+NgramStatusBattery|Charge of the phone|Заряд телефона|Заряд телефона
+NgramStatusHour|Hour|Час|Година
+NgramStatusDay|Day of the month|Число месяца|Число місяця
+NgramStatusInfo|Needs Telegram Premium. Everybody sees it. Works while Ngram runs; when you turn it off, your former status comes back.|Нужен Telegram Premium. Статус видят все. Работает, пока запущен Ngram; если выключить, вернётся прежний статус.|Потрібен Telegram Premium. Статус бачать усі. Працює, поки запущено Ngram; якщо вимкнути, повернеться попередній статус.
+NgramStatusPremium|This needs Telegram Premium|Для этого нужен Telegram Premium|Для цього потрібен Telegram Premium
+NgramAnimationsNone|Without animations|Без анимаций|Без анімацій
+NgramAnimationsInfo|100% is the usual speed. On a weak phone 150–200% feels quicker.|100% — обычная скорость. На слабом телефоне приятнее 150–200%.|100% — звичайна швидкість. На слабкому телефоні приємніше 150–200%.
+NgramMinutes|%1$d min|%1$d мин|%1$d хв
+NgramSecondsShort|%1$d s|%1$d с|%1$d с
+NgramRoundInfo|How many minutes a recording can last. It is cut into parts of up to a minute; after the first minute it is sent when you finish.|Сколько минут может длиться запись. Она режется на части до минуты; после первой минуты отправка идёт, когда вы закончите.|Скільки хвилин може тривати запис. Він ріжеться на частини до хвилини; після першої хвилини надсилання йде, коли ви закінчите.
+NgramFlashTurn|Time of a full turn|Время полного оборота|Час повного оберту
+NgramFlashStill|Stands still|Не вращается|Не обертається
+NgramStoryAiNoKey|Your own AI service draws the picture, so it has to be connected first: open the AI settings, add a service that can edit pictures and its key.|Картинку рисует ваш собственный сервис ИИ, поэтому сначала его нужно подключить: откройте настройки ИИ, добавьте сервис, который умеет менять картинки, и его ключ.|Картинку малює ваш власний сервіс ШІ, тому спочатку його потрібно під’єднати: відкрийте налаштування ШІ, додайте сервіс, який уміє змінювати картинки, і його ключ.
+NgramLinkOpen|Open|Открыть|Відкрити
+NgramLinkCopy|Copy|Скопировать|Скопіювати
+NgramLinkWhere|Find out where it leads|Узнать, куда ведёт|Дізнатися, куди веде
+NgramLinkLooks|It looks like %1$s, but it is another site: %2$s. Do not enter your code or password there.|Похоже на %1$s, но это другой сайт: %2$s. Не вводите там код или пароль.|Схоже на %1$s, але це інший сайт: %2$s. Не вводьте там код або пароль.
+NgramLinkName|The name before the @ sign is there to mislead: the link leads to %1$s.|Имя перед знаком @ стоит для обмана: ссылка ведёт на %1$s.|Ім’я перед знаком @ стоїть для обману: посилання веде на %1$s.
+NgramLinkMixed|Letters of different alphabets are mixed in the address. This is how known sites are forged.|В адресе смешаны буквы разных алфавитов. Так подделывают известные сайты.|В адресі змішано літери різних абеток. Так підробляють відомі сайти.
+NgramLinkNumbers|Numbers instead of the name of a site.|Вместо имени сайта — числа.|Замість імені сайту — числа.
+NgramLinkProgram|The link loads a program. Install only what you trust.|По ссылке загрузится программа. Ставьте только то, чему доверяете.|За посиланням завантажиться програма. Встановлюйте лише те, чому довіряєте.
+NgramLinkShort|A short link hides where it leads.|Короткая ссылка скрывает, куда ведёт.|Коротке посилання приховує, куди веде.
+NgramLinkPlain|The connection is not protected.|Соединение не защищено.|З’єднання не захищене.
+NgramLinkUnknown|The site did not say where the link leads.|Сайт не сообщил, куда ведёт ссылка.|Сайт не повідомив, куди веде посилання.
+NgramLinkWarn|When to ask|Когда спрашивать|Коли питати
+NgramLinkSuspicious|Suspicious ones|Подозрительные|Підозрілі
+NgramLinkShortToo|Short ones too|И короткие тоже|І короткі теж
+NgramLinkEvery|Every link|Любая ссылка|Будь-яке посилання
+NgramLinkMarks|Take off the marks|Убирать метки слежки|Прибирати мітки стеження
+NgramLinkMarksInfo|Parts like utm_source and fbclid that tell the site where you came from|Части вроде utm_source и fbclid, по которым сайт узнаёт, откуда вы пришли|Частини на зразок utm_source і fbclid, за якими сайт дізнається, звідки ви прийшли
+NgramLinkInfo|The address is checked on the phone. Only “Find out where it leads” goes to the net.|Адрес проверяется на телефоне. В сеть выходит только «Узнать, куда ведёт».|Адреса перевіряється на телефоні. У мережу виходить лише «Дізнатися, куди веде».
+FtMentionAvatars|Pictures by mentions|Аватарки у упоминаний|Аватарки біля згадок
+FtMentionAvatarsInfo|A small picture of the person or the channel before a mention in a message.|Маленькая аватарка человека или канала перед упоминанием в сообщении.|Маленька аватарка людини або каналу перед згадкою в повідомленні.
+FtPhotoBubbles|Bubbles in the colours of the photo|Сообщения в цветах фото|Повідомлення в кольорах фото
+FtPhotoBubblesInfo|The bubble under a photo or a video takes its colours, and the caption stays readable.|Фон сообщения с фото или видео берёт их цвета, а подпись остаётся читаемой.|Тло повідомлення з фото або відео бере їхні кольори, а підпис лишається читабельним.
+FtBlurViewer|Blurred background of photos|Размытый фон при просмотре|Розмите тло під час перегляду
+FtBlurViewerInfo|Around an open photo or video, the same picture out of focus instead of black.|Вокруг открытого фото или видео — та же картинка не в фокусе вместо чёрного.|Навколо відкритого фото або відео — та сама картинка не у фокусі замість чорного.
+FtReactionsTotal|All reactions as one number|Сумма реакций|Сума реакцій
+FtReactionsTotalInfo|Next to the time of a message with several kinds of reactions: how many there are in all.|Рядом со временем сообщения, на котором несколько видов реакций, — сколько их всего.|Поруч із часом повідомлення, на якому кілька видів реакцій, — скільки їх усього.
+FtPlainButtons|Bot buttons without colours|Кнопки ботов без цвета|Кнопки ботів без кольору
+FtPlainButtonsInfo|Green, red and blue buttons of bots look like ordinary ones.|Зелёные, красные и синие кнопки ботов выглядят как обычные.|Зелені, червоні й сині кнопки ботів виглядають як звичайні.
+NgramChatTools|Tools of the chat|Инструменты чата|Інструменти чату
+FtNumbers|Statistics of a chat|Статистика чата|Статистика чату
+FtNumbersInfo|In the tools of a chat: who writes, when and what, the best posts by reactions, views and forwards, and a picture with the numbers.|В инструментах чата: кто, когда и что пишет, лучшие посты по реакциям, просмотрам и пересылкам и картинка с числами.|В інструментах чату: хто, коли й що пише, найкращі дописи за реакціями, переглядами й пересиланнями та картинка з числами.
+FtAutoRead|Automatic reading|Автопрочтение чатов|Автопрочитання чатів
+FtAutoReadInfo|In the tools of a chat: new messages of the chosen chat are marked as read at once.|В инструментах чата: новые сообщения выбранного чата сразу отмечаются прочитанными.|В інструментах чату: нові повідомлення вибраного чату одразу позначаються прочитаними.
+FtLeaveLater|Leave by a timer|Выйти по таймеру|Вийти за таймером
+FtLeaveLaterInfo|In the tools of a channel or a group: Ngram leaves it at the chosen time.|В инструментах канала или группы: Ngram выйдет в выбранное время.|В інструментах каналу або групи: Ngram вийде у вибраний час.
+FtDeleteLater|Delete a message by a timer|Удалить сообщение по таймеру|Видалити повідомлення за таймером
+FtDeleteLaterInfo|In the menu of your message: it will be deleted for everybody at the chosen time.|В меню вашего сообщения: оно удалится у всех в выбранное время.|У меню вашого повідомлення: воно видалиться в усіх у вибраний час.
+FtSendWhenRead|Send when read|Отправить, когда прочитают|Надіслати, коли прочитають
+FtSendWhenReadInfo|Hold the send button: the text goes once the other person has read your last message.|Удерживайте кнопку отправки: текст уйдёт, когда собеседник прочитает ваше прошлое сообщение.|Утримуйте кнопку надсилання: текст піде, коли співрозмовник прочитає ваше попереднє повідомлення.
+FtTidy|Tidying of chats|Уборка чатов|Прибирання чатів
+FtTidyInfo|Finds chats that have been quiet for long, to archive, mute or leave them together, and can archive them by itself.|Находит давно молчащие чаты, чтобы разом убрать их в архив, отключить звук или выйти, и умеет архивировать сама.|Знаходить чати, що давно мовчать, щоб разом прибрати їх в архів, вимкнути звук або вийти, і вміє архівувати сама.
+NgramLater|Put off|Отложенные действия|Відкладені дії
+NgramLaterLeave|Leave by a timer|Выйти по таймеру|Вийти за таймером
+NgramLaterDelete|Delete by a timer|Удалить по таймеру|Видалити за таймером
+NgramLaterRead|Send when read|Отправить, когда прочитает|Надіслати, коли прочитає
+NgramLaterNever|No timer|Без таймера|Без таймера
+NgramLaterLeaves|Ngram will leave: %1$s|Ngram выйдет: %1$s|Ngram вийде: %1$s
+NgramLaterDeletes|It will be deleted: %1$s|Удалится: %1$s|Видалиться: %1$s
+NgramLaterReads|It will go when your last message is read|Уйдёт, когда прочитают ваше прошлое сообщение|Піде, коли прочитають ваше попереднє повідомлення
+NgramLaterOpen|Show|Показать|Показати
+NgramLaterEmpty|What you put off will be here: leaving a chat, deleting a message, sending when read.|Здесь появится отложенное: выход из чата, удаление сообщения, отправка после прочтения.|Тут з’явиться відкладене: вихід із чату, видалення повідомлення, надсилання після прочитання.
+NgramLaterInfo|Done while Ngram runs. What falls due while it is closed is done at the next start.|Выполняется, пока Ngram запущен. То, чей срок прошёл без него, выполнится при следующем запуске.|Виконується, поки Ngram запущено. Те, чий строк минув без нього, виконається під час наступного запуску.
+NgramLaterNow|Do it now|Выполнить сейчас|Виконати зараз
+NgramLaterChat|Open the chat|Открыть чат|Відкрити чат
+NgramLaterCancel|Cancel this|Отменить|Скасувати
+NgramAutoReadStart|Read by itself|Читать автоматически|Читати автоматично
+NgramAutoReadStop|Stop reading by itself|Не читать автоматически|Не читати автоматично
+NgramAutoReadOn|New messages here will be read by themselves|Новые сообщения здесь будут прочитаны сами|Нові повідомлення тут будуть прочитані самі
+NgramAutoReadOff|This chat is no longer read by itself|Этот чат больше не читается сам|Цей чат більше не читається сам
+NgramTidyGroups|Groups|Группы|Групи
+NgramTidyChannels|Channels|Каналы|Канали
+NgramTidyQuiet|Quiet for longer than|Молчат дольше чем|Мовчать довше ніж
+NgramTidyAuto|Auto-archive|Автоархив|Автоархів
+NgramTidyAutoInfo|Chats that have been quiet for so long go to the archive; pinned and unread ones stay.|Чаты, где столько дней тихо, уходят в архив; закреплённые и непрочитанные остаются.|Чати, де стільки днів тихо, йдуть в архів; закріплені й непрочитані лишаються.
+NgramTidyNothing|There are no such chats|Таких чатов нет|Таких чатів немає
+NgramTidyFound|Found: %1$d|Найдено: %1$d|Знайдено: %1$d
+NgramTidyChosen|Chosen: %1$d|Выбрано: %1$d|Вибрано: %1$d
+NgramTidyUnread|unread: %1$d|непрочитанных: %1$d|непрочитаних: %1$d
+NgramTidyInfo|Hold a chat to open it or to leave it out for good. Pinned chats and those where you are an administrator are not shown.|Удерживайте чат, чтобы открыть его или больше не предлагать. Закреплённые чаты и те, где вы администратор, не показываются.|Утримуйте чат, щоб відкрити його або більше не пропонувати. Закріплені чати й ті, де ви адміністратор, не показуються.
+NgramTidyDo|What to do with the chosen|Что сделать с выбранными|Що зробити з вибраними
+NgramTidySpare|Do not propose it again|Больше не предлагать|Більше не пропонувати
+NgramTidyLeave|Leave and delete|Выйти и удалить|Вийти й видалити
+NgramTidyLeaveSure|Leave channels and groups and delete chats with people from your list: %1$d? The other side keeps the messages.|Выйти из каналов и групп и удалить у себя чаты с людьми: %1$d? У собеседников сообщения останутся.|Вийти з каналів і груп та видалити в себе чати з людьми: %1$d? У співрозмовників повідомлення залишаться.
+NgramNumbersHow|How much to count|Сколько посчитать|Скільки порахувати
+NgramNumbersInfo|Ngram reads the messages from Telegram and counts them on the phone. The texts are not kept or sent.|Ngram читает сообщения у Telegram и считает на телефоне. Тексты не сохраняются и никуда не уходят.|Ngram читає повідомлення в Telegram і рахує на телефоні. Тексти не зберігаються й нікуди не йдуть.
+NgramNumbersRead|Read: %1$d|Прочитано: %1$d|Прочитано: %1$d
+NgramNumbersAll|messages|сообщений|повідомлень
+NgramNumbersSince|Counted from|Посчитано с|Пораховано з
+NgramNumbersPerDay|A day on average|В среднем за день|У середньому за день
+NgramNumbersTalk|Voice and round messages|Голосовые и кружки|Голосові й кружечки
+NgramNumbersCard|Share a picture with the numbers|Поделиться картинкой с числами|Поділитися картинкою з числами
+NgramNumbersHours|By hours|По часам|За годинами
+NgramNumbersDays|By days of the week|По дням недели|За днями тижня
+NgramNumbersKinds|What is sent|Что отправляют|Що надсилають
+NgramNumbersPeople|Who writes most|Кто пишет больше всех|Хто пише найбільше
+NgramNumbersBest|The best posts|Лучшие посты|Найкращі дописи
+NgramNumbersOrder|Order|Порядок|Порядок
+NgramNumbersMore|Show more|Показать ещё|Показати ще
+NgramNumbersPremium|Premium emoji|Премиум-эмодзи|Преміум-емодзі
+NgramNumbersByReactions|By reactions|По реакциям|За реакціями
+NgramNumbersByViews|By views|По просмотрам|За переглядами
+NgramNumbersByForwards|By forwards|По пересылкам|За пересиланнями
+NgramNumbersByReplies|By replies|По ответам|За відповідями
+NgramNumbersTexts|Texts|Тексты|Тексти
+NgramNumbersPhotos|Photos|Фото|Фото
+NgramNumbersVideos|Videos|Видео|Відео
+NgramNumbersVoices|Voice messages|Голосовые|Голосові
+NgramNumbersRounds|Round videos|Кружки|Кружечки
+NgramNumbersStickers|Stickers|Стикеры|Стікери
+NgramNumbersGifs|GIFs|GIF|GIF
+NgramNumbersMusic|Music|Музыка|Музика
+NgramNumbersFiles|Files|Файлы|Файли
+FtReshape|Turn into something else|Преобразовать|Перетворити
+FtReshapeInfo|In the menu of a message and of the send button: a video as a round one, a picture as a photo, sticker, PNG, JPEG or WebP.|В меню сообщения и кнопки отправки: видео кружком, картинка как фото, стикер, PNG, JPEG или WebP.|У меню повідомлення й кнопки надсилання: відео кружечком, картинка як фото, стікер, PNG, JPEG або WebP.
+FtSound|Work on the sound|Обработка звука|Обробка звуку
+FtSoundInfo|For music, voices and videos: cut a part, change speed, tone and room, set names and a cover, then send as a voice message or a track.|Для музыки, голосовых и видео: вырезать часть, изменить скорость, тон и эхо, задать названия и обложку, отправить голосовым или треком.|Для музики, голосових і відео: вирізати частину, змінити швидкість, тон і луну, задати назви й обкладинку, надіслати голосовим або треком.
+FtEvenSound|Even loudness|Ровная громкость|Рівна гучність
+FtEvenSoundInfo|The player makes quiet tracks and voices louder and loud ones quieter.|Плеер делает тихие треки и голосовые громче, а громкие тише.|Програвач робить тихі треки й голосові гучнішими, а гучні тихішими.
+NgramReshapeRound|Send as a round video|Отправить кружком|Надіслати кружечком
+NgramReshapeSound|Take the sound|Взять звук|Узяти звук
+NgramReshapePhoto|Send as a photo|Отправить как фото|Надіслати як фото
+NgramReshapeSticker|Send as a sticker|Отправить стикером|Надіслати стікером
+NgramReshapePng|PNG file|Файл PNG|Файл PNG
+NgramReshapeJpg|JPEG file|Файл JPEG|Файл JPEG
+NgramReshapeWebp|WebP file|Файл WebP|Файл WebP
+NgramReshapeLoad|Load the file first|Сначала загрузите файл|Спершу завантажте файл
+NgramReshapeWrong|This file could not be changed|Не получилось изменить этот файл|Не вдалося змінити цей файл
+NgramSoundLoading|Listening to the recording…|Слушаю запись…|Слухаю запис…
+NgramSoundWrong|There is no sound the phone can read here|Здесь нет звука, который телефон может прочитать|Тут немає звуку, який телефон може прочитати
+NgramSoundPart|Which part|Какая часть|Яка частина
+NgramSoundTrim|Cut the silence at the ends|Убрать тишину по краям|Прибрати тишу по краях
+NgramSoundListen|Listen|Послушать|Послухати
+NgramSoundStop|Stop|Остановить|Зупинити
+NgramSoundMood|Ready sound|Готовое звучание|Готове звучання
+NgramSoundOwn|Own|Своё|Своє
+NgramSoundPlain|As it is|Как есть|Як є
+NgramSoundSlowed|Slowed and echo|Медленно и с эхом|Повільно й з луною
+NgramSoundNightcore|Nightcore|Nightcore|Nightcore
+NgramSoundBass|More bass|Больше баса|Більше басів
+NgramSoundHall|Concert hall|Концертный зал|Концертна зала
+NgramSoundAround|Around the head|Вокруг головы|Навколо голови
+NgramSoundClear|Clear voice|Чёткий голос|Чіткий голос
+NgramSoundSpeed|Speed|Скорость|Швидкість
+NgramSoundPitch|Tone|Тон|Тон
+NgramSoundLow|Bass|Низкие|Низькі
+NgramSoundHigh|Treble|Высокие|Високі
+NgramSoundRoom|Echo|Эхо|Луна
+NgramSoundTurn|Sound moves around the head|Звук ходит вокруг головы|Звук ходить навколо голови
+NgramSoundEven|Even the loudness|Выровнять громкость|Вирівняти гучність
+NgramSoundNames|Names of the track|Подписи трека|Підписи треку
+NgramSoundTitle|Title|Название|Назва
+NgramSoundPerformer|Performer|Исполнитель|Виконавець
+NgramSoundWords|Words of the song|Текст песни|Текст пісні
+NgramSoundCover|Cover|Обложка|Обкладинка
+NgramSoundNone|None|Нет|Немає
+NgramSoundThere|Chosen|Есть|Є
+NgramSoundNamesInfo|They are written into the file, so other players show them too.|Они записываются в сам файл, поэтому их покажут и другие плееры.|Вони записуються в сам файл, тому їх покажуть і інші програвачі.
+NgramSoundVoice|Send as a voice message|Отправить голосовым|Надіслати голосовим
+NgramSoundTrack|Send as a track|Отправить треком|Надіслати треком
+NgramSoundSave|Save on the phone|Сохранить на телефон|Зберегти на телефон
+NgramSoundWork|Done: %1$d%%|Готово: %1$d%%|Готово: %1$d%%
+FtAvatarShapes|Shapes of avatars|Формы аватарок|Форми аватарок
+FtAvatarShapesInfo|Clover, cookie, heart, star, pixels and other outlines for avatars everywhere.|Клевер, печенье, сердце, звезда, пиксели и другие контуры аватарок везде.|Конюшина, печиво, серце, зірка, пікселі та інші контури аватарок усюди.
+FtPhotoQuality|Quality of photos|Качество фото|Якість фото
+FtPhotoQualityInfo|How strongly photos are packed before they are sent.|Насколько сильно сжимаются фото перед отправкой.|Наскільки сильно стискаються фото перед надсиланням.
+FtProfilePhotos|My profile photos|Мои фото профиля|Мої фото профілю
+FtProfilePhotosInfo|All photos of your profile in a grid: delete the chosen ones or all at once.|Все фото вашего профиля сеткой: удаляйте выбранные или сразу все.|Усі фото вашого профілю сіткою: видаляйте вибрані або одразу всі.
+FtMessageFacts|More about a message|Больше о сообщении|Більше про повідомлення
+FtMessageFactsInfo|In the details of a message: views, forwards, polls, codec, sound, the client of a round video and more.|В подробностях сообщения: просмотры, пересылки, опросы, кодек, звук, клиент кружка и другое.|У подробицях повідомлення: перегляди, пересилання, опитування, кодек, звук, клієнт кружечка та інше.
+FtChatCard|Card of a chat|Карточка чата|Картка чату
+FtChatCardInfo|In the tools of a chat: when it was created, its rules, files by kind, the first message, who joined and when.|В инструментах чата: когда создан, правила, файлы по видам, первое сообщение, кто и когда вступил.|В інструментах чату: коли створено, правила, файли за видами, перше повідомлення, хто й коли вступив.
+FtFloatingRound|Round video over other apps|Кружок поверх приложений|Кружечок поверх застосунків
+FtFloatingRoundInfo|A playing round video stays on the screen when you leave Ngram. The phone asks for a permission.|Играющий кружок остаётся на экране, когда вы выходите из Ngram. Телефон попросит разрешение.|Кружечок, що грає, лишається на екрані, коли ви виходите з Ngram. Телефон попросить дозвіл.
+NgramShapeUsual|Usual|Обычная|Звичайна
+NgramShapeSquircle|Soft square|Мягкий квадрат|М’який квадрат
+NgramShapeCookie|Cookie|Печенье|Печиво
+NgramShapeClover|Clover|Клевер|Конюшина
+NgramShapeSun|Sun|Солнце|Сонце
+NgramShapePentagon|Pentagon|Пятиугольник|П’ятикутник
+NgramShapeHexagon|Hexagon|Шестиугольник|Шестикутник
+NgramShapeDiamond|Diamond|Ромб|Ромб
+NgramShapeDrop|Drop|Капля|Крапля
+NgramShapeLeaf|Leaf|Лист|Листок
+NgramShapeArch|Arch|Арка|Арка
+NgramShapeHeart|Heart|Сердце|Серце
+NgramShapeStar|Star|Звезда|Зірка
+NgramShapePixels|Pixels|Пиксели|Пікселі
+NgramShapeInfo|Only you see it. The first shape follows the corners chosen in the appearance settings.|Видите только вы. Первая форма следует скруглению из настроек внешнего вида.|Бачите лише ви. Перша форма йде за заокругленням із налаштувань вигляду.
+NgramQualityUsual|As Telegram|Как в Telegram|Як у Telegram
+NgramQualityInfo|More is clearer and heavier. It does not touch photos sent as files.|Больше: чётче и тяжелее. Фото, отправленных файлом, это не касается.|Більше: чіткіше й важче. Фото, надісланих файлом, це не стосується.
+NgramAllow|allow|разрешить|дозволити
+NgramOverlayInfo|Without the permission to draw over other apps the round video stays inside Ngram.|Без разрешения показывать поверх других приложений кружок остаётся внутри Ngram.|Без дозволу показувати поверх інших застосунків кружечок лишається всередині Ngram.
+NgramYes|Yes|Да|Так
+NgramNo|No|Нет|Ні
+NgramProfileNoPhotos|There are no photos in your profile|В вашем профиле нет фото|У вашому профілі немає фото
+NgramPhotosDelete|Delete the chosen: %1$d|Удалить выбранные: %1$d|Видалити вибрані: %1$d
+NgramPhotosInfo|Tap a photo to choose it.|Нажмите на фото, чтобы выбрать.|Натисніть на фото, щоб вибрати.
+NgramPhotosSure|Delete photos from your profile for good: %1$d?|Удалить фото из профиля навсегда: %1$d?|Видалити фото з профілю назавжди: %1$d?
+NgramFactViews|Views|Просмотры|Перегляди
+NgramFactForwards|Forwards|Пересылки|Пересилання
+NgramFactReactions|Reactions|Реакции|Реакції
+NgramFactReplies|Replies|Ответы|Відповіді
+NgramFactAuthor|Author|Автор|Автор
+NgramFactBot|Through a bot|Через бота|Через бота
+NgramFactReply|Answer to the message|Ответ на сообщение|Відповідь на повідомлення
+NgramFactGroup|Number of the album|Номер альбома|Номер альбому
+NgramFactSilent|Without sound|Без звука|Без звуку
+NgramFactGoes|Will be deleted|Удалится|Видалиться
+NgramFactLetters|Letters / words|Символов / слов|Символів / слів
+NgramFactVoters|Voters|Проголосовали|Проголосували
+NgramFactPoll|Poll|Опрос|Опитування
+NgramFactPublic|open|открытый|відкрите
+NgramFactSecret|anonymous|анонимный|анонімне
+NgramFactQuiz|quiz|викторина|вікторина
+NgramFactSeveral|several answers|несколько ответов|кілька відповідей
+NgramFactClosed|closed|закрыт|закрите
+NgramFactCloses|Closes|Закроется|Закриється
+NgramFactEmoji|Emoji of the sticker|Эмодзи стикера|Емодзі стікера
+NgramFactStream|Plays while loading|Играет во время загрузки|Грає під час завантаження
+NgramFactPacked|How it is packed|Как упаковано|Як запаковано
+NgramCardCopy|Tap a line to copy it.|Нажмите на строку, чтобы скопировать.|Натисніть на рядок, щоб скопіювати.
+NgramCardFiles|What is in the chat|Что есть в чате|Що є в чаті
+NgramCardFirst|The first message|Первое сообщение|Перше повідомлення
+NgramCardJoined|Who joined and when|Кто и когда вступил|Хто й коли вступив
+NgramCardJoinedInfo|Up to a thousand members that Telegram lets you see.|До тысячи участников, которых вам показывает Telegram.|До тисячі учасників, яких вам показує Telegram.
+NgramCardNoMembers|Telegram does not show the members here|Telegram не показывает здесь участников|Telegram не показує тут учасників
+NgramCardId|ID|ID|ID
+NgramCardLanguage|Language|Язык|Мова
+NgramCardPhoto|Photo was set|Фото поставлено|Фото встановлено
+NgramCardAccount|Account since|Аккаунт с|Акаунт з
+NgramCardCountry|Country of the number|Страна номера|Країна номера
+NgramCardCommon|Chats in common|Общие чаты|Спільні чати
+NgramCardGifts|Gifts|Подарки|Подарунки
+NgramCardCalls|You may call|Можно звонить|Можна дзвонити
+NgramCardVoices|Takes voice messages|Принимает голосовые|Приймає голосові
+NgramCardTimer|Messages are deleted after|Сообщения удаляются через|Повідомлення видаляються через
+NgramCardKind|Kind|Вид|Вид
+NgramCardCreated|Created|Создан|Створено
+NgramCardEntered|You joined|Вы вступили|Ви вступили
+NgramCardCopying|Copying is allowed|Копирование разрешено|Копіювання дозволено
+NgramCardByRequest|Joining by request|Вступление по заявке|Вступ за заявкою
+NgramCardMembers|Members|Участники|Учасники
+NgramCardOnline|Online|В сети|У мережі
+NgramCardAdmins|Administrators|Администраторы|Адміністратори
+NgramCardLimited|Limited|С ограничениями|З обмеженнями
+NgramCardRemoved|Removed|Удалены|Вилучені
+NgramCardOld|New members see old messages|Новые видят старые сообщения|Нові бачать старі повідомлення
+NgramCardHidden|Members are visible|Участники видны|Учасників видно
+NgramCardLinked|Linked chat|Связанный чат|Пов’язаний чат
+NgramCardUrls|Links|Ссылки|Посилання
+FtProfileTabs|Tabs in profiles|Вкладки в профилях|Вкладки в профілях
+FtProfileTabsInfo|Your own order of media, files, music, gifts and other tabs in every profile; the needless ones can be hidden.|Свой порядок медиа, файлов, музыки, подарков и других вкладок во всех профилях; лишние можно скрыть.|Свій порядок медіа, файлів, музики, подарунків та інших вкладок у всіх профілях; зайві можна сховати.
+FtBottomBar|Bottom bar|Нижняя панель|Нижня панель
+FtBottomBarInfo|Your own order of the tabs at the bottom; the needless ones can be hidden.|Свой порядок вкладок внизу; лишние можно скрыть.|Свій порядок вкладок унизу; зайві можна сховати.
+FtAutoLoad|Automatic loading here|Автозагрузка в этом чате|Автозавантаження в цьому чаті
+FtAutoLoadInfo|In the tools of a chat: photos, videos, files and voice messages load by themselves or never, for this chat alone.|В инструментах чата: фото, видео, файлы и голосовые загружаются сами или никогда, отдельно для этого чата.|В інструментах чату: фото, відео, файли й голосові завантажуються самі або ніколи, окремо для цього чату.
+FtFind|Wide search|Широкий поиск|Широкий пошук
+FtFindInfo|Several words at once, a person, a kind and a period, in one chat or everywhere. Also finds people by ID, phone or @name.|Сразу несколько слов, человек, вид и период, в одном чате или везде. Ещё находит людей по ID, телефону или @имени.|Одразу кілька слів, людина, вид і період, в одному чаті чи всюди. Ще знаходить людей за ID, телефоном або @іменем.
+FtTeams|Call people together|Позвать людей|Покликати людей
+FtTeamsInfo|Your own groups of people: one tap puts all their names into the field of a group chat.|Свои команды людей: одно нажатие ставит все их имена в поле ввода группы.|Свої команди людей: одне натискання ставить усі їхні імена в поле введення групи.
+FtSponsors|Channels a bot asks for|Каналы, которые просит бот|Канали, які просить бот
+FtSponsorsInfo|Join the channels a bot asks for together, keep them quiet in the archive and leave them all with one button.|Вступайте в каналы, которые просит бот, все вместе, держите их без звука в архиве и выходите одной кнопкой.|Вступайте в канали, які просить бот, усі разом, тримайте їх без звуку в архіві й виходьте однією кнопкою.
+FtPhotoFx|Photo effects|Эффекты для фото|Ефекти для фото
+FtPhotoFxInfo|Glitch, neon, pencil, comics, cassette and 19 more, counted on the phone. In the menu of a photo: Convert.|Глитч, неон, карандаш, комикс, кассета и ещё 19, всё считается на телефоне. В меню фото: «Преобразовать».|Глітч, неон, олівець, комікс, касета та ще 19, усе рахується на телефоні. У меню фото: «Перетворити».
+FtTrash|Photos to the bin|Фото в корзину|Фото в кошик
+FtTrashInfo|Chosen photos in the attachment window can go to the bin of the phone, where they stay for 30 days. Android 11 and newer.|Выбранные в окне вложений фото можно отправить в корзину телефона, где они хранятся 30 дней. Android 11 и новее.|Вибрані у вікні вкладень фото можна надіслати до кошика телефона, де вони зберігаються 30 днів. Android 11 і новіші.
+FtTypingPill|Who is typing above the field|Кто печатает над полем ввода|Хто друкує над полем введення
+FtTypingPillInfo|Faces, names and moving dots right above the field.|Лица, имена и живые точки прямо над полем ввода.|Обличчя, імена й живі крапки просто над полем введення.
+FtLetters|Letters in motion|Живой набор текста|Живий набір тексту
+FtLettersInfo|Letters come into the field with a movement, erased ones fall apart into sparks.|Буквы появляются в поле с движением, стёртые рассыпаются искрами.|Літери з’являються в полі з рухом, стерті розсипаються іскрами.
+FtOwed|Who waits for an answer|Кто ждёт ответа|Хто чекає відповіді
+FtOwedInfo|A ring around the picture of a person you have read but not answered: it turns from green to red in a day.|Кольцо вокруг аватарки того, кого вы прочитали, но не ответили: за сутки оно идёт от зелёного к красному.|Кільце навколо аватарки того, кого ви прочитали, але не відповіли: за добу воно йде від зеленого до червоного.
+FtRepeats|Fold repeats|Сворачивать повторы|Згортати повтори
+FtRepeatsInfo|The same words sent by one person in a group within ten minutes are shown once; the rest open from the menu of the message.|Одинаковые сообщения одного человека в группе за десять минут показываются один раз; остальные открываются из меню сообщения.|Однакові повідомлення однієї людини в групі за десять хвилин показуються один раз; решта відкриваються з меню повідомлення.
+NgramTabsOrder|Hold and drag; tap to hide|Зажмите и тяните; нажмите, чтобы скрыть|Затисніть і тягніть; натисніть, щоб сховати
+NgramTabsHidden|Hidden|Скрыта|Сховано
+NgramTabsAlways|This tab is always there|Эта вкладка есть всегда|Ця вкладка є завжди
+NgramTabsProfileInfo|A tab appears in a profile only if it has something in it.|Вкладка появляется в профиле, только если в ней что-то есть.|Вкладка з’являється в профілі, лише якщо в ній щось є.
+NgramTabsBottomInfo|News, feed, contacts and calls appear only when they are switched on in Telegram or in the appearance settings.|Новости, лента, контакты и звонки появляются, только если они включены в Telegram или в настройках внешнего вида.|Новини, стрічка, контакти й дзвінки з’являються, лише якщо їх увімкнено в Telegram або в налаштуваннях вигляду.
+NgramLoadUsual|As everywhere|Как везде|Як усюди
+NgramLoadAlways|Always|Всегда|Завжди
+NgramLoadNever|Never|Никогда|Ніколи
+NgramLoadInfo|Where nothing is chosen, the common settings of Telegram work.|Где ничего не выбрано, работают общие настройки Telegram.|Де нічого не вибрано, працюють загальні налаштування Telegram.
+NgramLoadLimit|The largest file|Самый большой файл|Найбільший файл
+NgramLoadLimitInfo|Files above this size follow the common settings even where "always" is chosen. The limit is one for all chats.|Файлы больше этого размера идут по общим настройкам, даже если выбрано «всегда». Предел один для всех чатов.|Файли, більші за цей розмір, ідуть за загальними налаштуваннями, навіть якщо вибрано «завжди». Межа одна для всіх чатів.
+NgramMegabytes|%1$d MB|%1$d МБ|%1$d МБ
+NgramFindEverywhere|In all chats|Во всех чатах|У всіх чатах
+NgramFindWords|Words|Слова|Слова
+NgramFindWordsInfo|Several searches at once are divided with a vertical line. A number with a plus, an ID or an @name also looks for a person.|Несколько запросов сразу разделяйте вертикальной чертой. Номер с плюсом, ID или @имя ищет ещё и человека.|Кілька запитів одразу розділяйте вертикальною рискою. Номер із плюсом, ID або @ім’я шукає ще й людину.
+NgramFindPerson|From whom|От кого|Від кого
+NgramFindAny|Any|Любой|Будь-який
+NgramFindSince|Since|С даты|З дати
+NgramFindUntil|Until|До даты|До дати
+NgramFindInfo|A second tap on a chosen day takes it away.|Повторное нажатие на выбранный день убирает его.|Повторне натискання на вибраний день прибирає його.
+NgramFindGo|Find|Найти|Знайти
+NgramFindNothing|Nothing was found|Ничего не нашлось|Нічого не знайшлося
+NgramFindPeople|People and chats|Люди и чаты|Люди й чати
+NgramFindFound|Messages found: %1$d|Найдено сообщений: %1$d|Знайдено повідомлень: %1$d
+NgramFindMedia|Without words|Без текста|Без тексту
+NgramTeam|%1$s, people: %2$d|%1$s, людей: %2$d|%1$s, людей: %2$d
+NgramTeamNew|New team|Новая команда|Нова команда
+NgramTeamInfo|Up to 20 people. Their names are put into the field, and you send the message yourself.|До 20 человек. Их имена ставятся в поле ввода, а отправляете вы сами.|До 20 людей. Їхні імена ставляться в поле введення, а надсилаєте ви самі.
+NgramTeamName|Name of the team|Название команды|Назва команди
+NgramTeamSaved|Team "%1$s" is saved, people: %2$d|Команда «%1$s» сохранена, людей: %2$d|Команду «%1$s» збережено, людей: %2$d
+NgramTeamCall|Put the names into the field|Поставить имена в поле ввода|Поставити імена в поле введення
+NgramTeamPeople|Change the people|Изменить состав|Змінити склад
+NgramSponsorsHere|The bot asks for these|Бот просит эти|Бот просить ці
+NgramSponsorsPrivate|private channel|закрытый канал|закритий канал
+NgramSponsorsQuiet|Without sound and into the archive|Без звука и в архив|Без звуку й до архіву
+NgramSponsorsJoin|Join the chosen: %1$d|Вступить в выбранные: %1$d|Вступити у вибрані: %1$d
+NgramSponsorsInfo|Look through the list first: anybody can put any channel into the buttons of a bot. Pauses are made so that Telegram does not limit you.|Сначала просмотрите список: в кнопки бота можно вставить любой канал. Между вступлениями делаются паузы, чтобы Telegram не ограничил вас.|Спершу перегляньте список: у кнопки бота можна вставити будь-який канал. Між вступами робляться паузи, щоб Telegram не обмежив вас.
+NgramSponsorsJoined|Joined this way|Вступили так|Вступили так
+NgramSponsorsLeave|Leave them all|Выйти из всех|Вийти з усіх
+NgramSponsorsSure|Leave all channels joined for bots? Some bots stop working after that.|Выйти из всех каналов, в которые вы вступили ради ботов? Некоторые боты после этого перестают работать.|Вийти з усіх каналів, у які ви вступили заради ботів? Деякі боти після цього перестають працювати.
+NgramSponsorsLeft|Done, the channels are left|Готово, вы вышли из каналов|Готово, ви вийшли з каналів
+NgramSponsorsDone|Joined %1$d of %2$d|Вступили: %1$d из %2$d|Вступили: %1$d з %2$d
+NgramSponsorsNone|When a bot asks to join channels, hold its message and choose "Channels a bot asks for".|Когда бот попросит вступить в каналы, откройте меню его сообщения и выберите «Каналы, которые просит бот».|Коли бот попросить вступити в канали, відкрийте меню його повідомлення й виберіть «Канали, які просить бот».
+NgramFxStrength|Strength|Сила|Сила
+NgramFxAgain|Another variant|Другой вариант|Інший варіант
+NgramFxSend|Send the photo|Отправить фото|Надіслати фото
+NgramFxInfo|The photo is changed on the phone and goes nowhere until you send it.|Фото меняется на телефоне и никуда не уходит, пока вы его не отправите.|Фото змінюється на телефоні й нікуди не йде, доки ви його не надішлете.
+NgramFxNone|Original|Оригинал|Оригінал
+NgramFxGlitch|Glitch|Глитч|Глітч
+NgramFxMelt|Melting|Таяние|Танення
+NgramFxComics|Comics|Комикс|Комікс
+NgramFxPrint|Newspaper|Газета|Газета
+NgramFxConsole|Console|Приставка|Приставка
+NgramFxPixels|Pixels|Пиксели|Пікселі
+NgramFxHexagons|Honeycomb|Соты|Стільники
+NgramFxCassette|Cassette|Кассета|Касета
+NgramFxTube|Old TV|Старый ТВ|Старий ТВ
+NgramFxPrism|Prism|Призма|Призма
+NgramFxSunset|Sunset|Закат|Захід
+NgramFxOcean|Ocean|Океан|Океан
+NgramFxHeat|Heat|Тепловизор|Тепловізор
+NgramFxNight|Night vision|Ночное видение|Нічне бачення
+NgramFxNeon|Neon|Неон|Неон
+NgramFxPencil|Pencil|Карандаш|Олівець
+NgramFxCartoon|Cartoon|Мультфильм|Мультфільм
+NgramFxMetal|Metal|Металл|Метал
+NgramFxOld|Old photo|Старое фото|Старе фото
+NgramFxFilm|Film|Плёнка|Плівка
+NgramFxLights|Lights|Лампочки|Лампочки
+NgramFxWater|Water|Вода|Вода
+NgramFxLens|Lens|Линза|Лінза
+NgramFxMirror|Mirror|Зеркало|Дзеркало
+NgramTrash|To the bin of the phone|В корзину телефона|До кошика телефона
+NgramTypingMany|%1$d people are writing|пишут: %1$d|пишуть: %1$d
+NgramTypingText|writes|печатает|друкує
+NgramTypingVoice|records a voice message|записывает голосовое|записує голосове
+NgramTypingRound|records a round video|записывает кружок|записує кружечок
+NgramTypingPhoto|sends a photo|отправляет фото|надсилає фото
+NgramTypingVideo|sends a video|отправляет видео|надсилає відео
+NgramTypingFile|sends a file|отправляет файл|надсилає файл
+NgramTypingSticker|chooses a sticker|выбирает стикер|вибирає стікер
+NgramTypingGame|plays a game|играет|грає
+NgramLettersWay|Letters appear|Появление букв|Поява літер
+NgramLettersFade|Fade in|Проявляются|Проявляються
+NgramLettersRise|Rise from below|Всплывают снизу|Спливають знизу
+NgramLettersFall|Fall from above|Падают сверху|Падають згори
+NgramLettersWave|Wave|Волной|Хвилею
+NgramLettersSparks|Sparks from erased letters|Искры от стёртых букв|Іскри від стертих літер
+NgramLettersWeak|Also on a weak phone|И на слабом телефоне|І на слабкому телефоні
+NgramOwedAfter|The ring appears after|Кольцо появляется через|Кільце з’являється через
+NgramOwedInfo|Private chats only. In the tools of a chat you can say that no answer is needed.|Только личные чаты. В инструментах чата можно отметить, что ответ не нужен.|Лише особисті чати. В інструментах чату можна позначити, що відповідь не потрібна.
+NgramOwedForgive|No answer is needed|Ответ не нужен|Відповідь не потрібна
+NgramRepeat|The same again|Снова то же самое|Знову те саме
+NgramRepeatShow|Show the repeat|Показать повтор|Показати повтор
+NgramGuardQuiet|Only without sound|Только без звука|Лише без звуку
+NgramGuardLoud|Bring the sound back|Вернуть звук|Повернути звук
+NgramGuardQuietDone|This person will not call for your attention in any chat|Этот человек больше не потревожит вас ни в одном чате|Ця людина більше не потурбує вас у жодному чаті
+NgramGuardLoudDone|The sound is back|Звук возвращён|Звук повернено
+FtDocuments|Documents inside the app|Документы внутри приложения|Документи всередині застосунку
+FtDocumentsInfo|Word, Excel, PowerPoint, LibreOffice, EPUB, FB2, RTF, HTML, saved letters, CSV and lists of archives open as an article, without other apps.|Word, Excel, PowerPoint, LibreOffice, EPUB, FB2, RTF, HTML, сохранённые письма, CSV и списки архивов открываются как статья, без других приложений.|Word, Excel, PowerPoint, LibreOffice, EPUB, FB2, RTF, HTML, збережені листи, CSV та списки архівів відкриваються як стаття, без інших застосунків.
+FtMosaic|Mosaic of stories|Мозаика из историй|Мозаїка з історій
+FtMosaicInfo|One photo is cut into stories that make the whole picture again in your profile. In the menu of a photo: Convert.|Одно фото режется на истории, которые в профиле снова складываются в целую картинку. В меню фото: «Преобразовать».|Одне фото ріжеться на історії, які в профілі знову складаються в цілу картинку. У меню фото: «Перетворити».
+FtMiniAppFacts|About this mini app|О мини-приложении|Про міні-застосунок
+FtMiniAppFactsInfo|In the menu of a mini app: whose site it runs on and a button that clears what it keeps on this phone.|В меню мини-приложения: на чьём сайте оно работает и кнопка, которая стирает его данные на телефоне.|У меню міні-застосунку: на чиєму сайті він працює і кнопка, що стирає його дані на телефоні.
+FtSimilarGifts|Gifts alike on sale|Похожие подарки в продаже|Схожі подарунки в продажу
+FtSimilarGiftsInfo|From the menu of a collectible gift to the list of the same gifts that others sell in Telegram.|Из меню коллекционного подарка в список таких же подарков, которые продают в Telegram.|З меню колекційного подарунка до списку таких самих подарунків, які продають у Telegram.
+FtGiftNote|Remind me about a gift|Напомнить о подарке|Нагадати про подарунок
+FtGiftNoteInfo|In the tools of a private chat: on the chosen day Telegram sends you a note in Saved Messages. Nothing is bought by itself.|В инструментах личного чата: в выбранный день Telegram пришлёт вам напоминание в «Избранное». Само ничего не покупается.|В інструментах особистого чату: у вибраний день Telegram надішле вам нагадування в «Збережене». Само нічого не купується.
+FtSky|Weather over chats|Погода над чатами|Погода над чатами
+FtSkyInfo|Snow, rain, stars or falling leaves over the wallpaper, as you choose or as it is now in your city.|Снег, дождь, звёзды или листопад поверх обоев: на выбор или как сейчас в вашем городе.|Сніг, дощ, зорі або листопад поверх шпалер: на вибір або як зараз у вашому місті.
+NgramDocumentCut|The rest is not shown: the document is too long.|Дальше не показано: документ слишком длинный.|Далі не показано: документ задовгий.
+NgramDocumentRows|Shown: %1$d rows of %2$d|Показано строк: %1$d из %2$d|Показано рядків: %1$d з %2$d
+NgramDocumentFiles|Files: %1$d, unpacked %2$s|Файлов: %1$d, в распакованном виде %2$s|Файлів: %1$d, у розпакованому вигляді %2$s
+NgramDocumentName|Name|Имя|Ім’я
+NgramDocumentSize|Size|Размер|Розмір
+NgramMosaicRows|Rows|Рядов|Рядів
+NgramMosaicInfo|The stories are open to everyone, last 24 hours and stay in the profile. For an even picture there must be no newer stories in it.|Истории видны всем, живут 24 часа и остаются в профиле. Чтобы картинка сложилась ровно, над ней не должно быть более новых историй.|Історії видно всім, вони живуть 24 години й лишаються в профілі. Щоб картинка склалася рівно, над нею не має бути новіших історій.
+NgramMosaicSend|Publish the stories|Опубликовать истории|Опублікувати історії
+NgramMosaicSure|Stories to be published: %1$d. Everyone will see them.|Будет опубликовано историй: %1$d. Их увидят все.|Буде опубліковано історій: %1$d. Їх побачать усі.
+NgramMosaicStarted|The stories are being sent|Истории отправляются|Історії надсилаються
+NgramMosaicLimit|Telegram does not let you publish more stories now|Telegram сейчас не даёт опубликовать больше историй|Telegram зараз не дає опублікувати більше історій
+NgramMiniAppText|Runs on the site **%1$s**, %2$s.\n\nWhat you do in it goes to the owner of this site, not to Telegram.|Работает на сайте **%1$s**, %2$s.\n\nВсё, что вы в нём делаете, получает владелец этого сайта, а не Telegram.|Працює на сайті **%1$s**, %2$s.\n\nУсе, що ви в ньому робите, отримує власник цього сайту, а не Telegram.
+NgramMiniAppSecure|The connection is protected|Соединение защищено|З’єднання захищене
+NgramMiniAppOpen|The connection is NOT protected|Соединение НЕ защищено|З’єднання НЕ захищене
+NgramMiniAppForget|Clear its data|Стереть его данные|Стерти його дані
+NgramGiftsAlike|The same ones on sale|Такие же в продаже|Такі самі в продажу
+NgramGiftNoteText|Time to give a present to %1$s|Пора сделать подарок: %1$s|Час зробити подарунок: %1$s
+NgramGiftNoteDone|The note will come to Saved Messages|Напоминание придёт в «Избранное»|Нагадування прийде у «Збережене»
+NgramSkyKind|What to show|Что показывать|Що показувати
+NgramSkyCity|As in my city|Как в моём городе|Як у моєму місті
+NgramSkySnow|Snow|Снег|Сніг
+NgramSkyRain|Rain|Дождь|Дощ
+NgramSkyStars|Stars|Звёзды|Зорі
+NgramSkyLeaves|Falling leaves|Листопад|Листопад
+NgramSkyCityName|City|Город|Місто
+NgramSkyCityInfo|Only the name of the city is sent, to the free service Open-Meteo. The place of the phone is not used.|Отправляется только название города, в бесплатный сервис Open-Meteo. Местоположение телефона не используется.|Надсилається лише назва міста, до безкоштовного сервісу Open-Meteo. Місцезнаходження телефона не використовується.
+NgramSkyCityWrong|This city was not found|Такой город не найден|Таке місто не знайдено
+FtSmall|Little things|Мелочи|Дрібниці
+FtSmallInfo|A screen of small switches: hide buttons and rows you never use, open covered photos at once, listen before sending|Экран маленьких переключателей: убрать ненужные кнопки и строки, сразу открывать закрытые фото, слушать перед отправкой|Екран маленьких перемикачів: прибрати зайві кнопки й рядки, одразу відкривати закриті фото, слухати перед надсиланням
+NgramSmallChat|In chats|В чатах|У чатах
+NgramSmallMenu|Menu of a chat|Меню чата|Меню чату
+NgramSmallProfile|In profiles|В профилях|У профілях
+NgramSmallApp|Whole app|Всё приложение|Увесь застосунок
+NgramSmallAgain|Screens that are open now change when they are opened again.|Уже открытые экраны изменятся, когда вы откроете их снова.|Уже відкриті екрани зміняться, коли ви відкриєте їх знову.
+NgramSmallHidden|Show hidden text at once|Сразу показывать скрытый текст|Одразу показувати прихований текст
+NgramSmallCovered|Uncover photos and videos|Открывать фото под спойлером|Відкривати фото під спойлером
+NgramSmallPreviews|Links without a preview|Ссылки без предпросмотра|Посилання без перегляду
+NgramSmallHear|Hear a voice before sending|Слушать голосовое до отправки|Слухати голосове до надсилання
+NgramSmallGift|No gift button in the text field|Без кнопки подарка в поле ввода|Без кнопки подарунка в полі введення
+NgramSmallBotMenu|No bot commands button in groups|Без кнопки команд ботов в группах|Без кнопки команд ботів у групах
+NgramSmallHint|Own words in the empty text field|Своя подсказка в пустом поле|Своя підказка в порожньому полі
+NgramSmallBoost|No “Boost”|Без пункта «Голосовать за канал»|Без пункту «Голосувати за канал»
+NgramSmallReport|No “Report”|Без пункта «Пожаловаться»|Без пункту «Поскаржитися»
+NgramSmallClear|No “Clear history”|Без пункта «Очистить историю»|Без пункту «Очистити історію»
+NgramSmallWallpaper|No “Wallpaper”|Без пункта «Обои»|Без пункту «Шпалери»
+NgramSmallColours|Plain header without colours and patterns|Простая шапка без цвета и узоров|Проста шапка без кольору й візерунків
+NgramSmallPinned|No gifts around the photo|Без подарков вокруг фото|Без подарунків навколо фото
+NgramSmallRating|No rating|Без рейтинга|Без рейтингу
+NgramSmallMusic|No music|Без музыки|Без музики
+NgramSmallBusiness|No business hours and address|Без часов работы и адреса|Без годин роботи й адреси
+NgramSmallBirthday|No birthday|Без дня рождения|Без дня народження
+NgramSmallChannel|No personal channel|Без личного канала|Без особистого каналу
+NgramSmallMark|No marks from other companies|Без значков проверки от других компаний|Без позначок перевірки від інших компаній
+NgramSmallLowercase|All interface in small letters|Весь интерфейс маленькими буквами|Увесь інтерфейс малими літерами
+FtMusic|Music|Музыка|Музика
+FtMusicInfo|Own lists of songs from any chats, search for music everywhere and radio from around the world|Свои списки песен из любых чатов, поиск музыки везде и радио со всего мира|Власні списки пісень із будь-яких чатів, пошук музики всюди й радіо з усього світу
+NgramTunesAdd|Add to a music list|Добавить в список музыки|Додати до списку музики
+NgramTunesNew|New list|Новый список|Новий список
+NgramTunesName|Name of the list|Название списка|Назва списку
+NgramTunesAdded|Added to “%1$s”|Добавлено в «%1$s»|Додано до «%1$s»
+NgramTunesEverywhere|Find music in all chats|Найти музыку во всех чатах|Знайти музику в усіх чатах
+NgramTunesLists|My lists|Мои списки|Мої списки
+NgramTunesRemove|Delete this list|Удалить этот список|Видалити цей список
+NgramTunesInfo|To add a song, hold it in a chat. A long press here takes a song out of the list.|Чтобы добавить песню, нажмите на неё в чате и выберите список. Долгое нажатие здесь убирает песню.|Щоб додати пісню, натисніть на неї в чаті й виберіть список. Довге натискання тут прибирає пісню.
+NgramTunesGone|These songs are not in the chats any more|Этих песен уже нет в чатах|Цих пісень уже немає в чатах
+NgramRadio|Radio|Радио|Радіо
+NgramRadioPlays|Stop: %1$s|Остановить: %1$s|Зупинити: %1$s
+NgramRadioWaits|Connecting: %1$s|Подключение: %1$s|Підключення: %1$s
+NgramRadioFind|Find a station|Найти станцию|Знайти станцію
+NgramRadioFindInfo|With an empty field you will see the popular stations of your country.|Если оставить поле пустым, покажем популярные станции вашей страны.|Якщо залишити поле порожнім, покажемо популярні станції вашої країни.
+NgramRadioInfo|Stations come from the open directory Radio Browser. A long press keeps a station or removes it.|Станции берутся из открытого каталога Radio Browser. Долгое нажатие сохраняет станцию или убирает её.|Станції беруться з відкритого каталогу Radio Browser. Довге натискання зберігає станцію або прибирає її.
+NgramRadioWrong|This station does not answer|Эта станция не отвечает|Ця станція не відповідає
+FtSpeak|Text to voice message|Голосовое из текста|Голосове з тексту
+FtSpeakInfo|Your written words become a voice message with the voices of the phone, without the internet|Написанный текст становится голосовым сообщением с помощью голосов телефона, без интернета|Написаний текст стає голосовим повідомленням завдяки голосам телефона, без інтернету
+NgramSpeakText|Text|Текст|Текст
+NgramSpeakVoice|Voice|Голос|Голос
+NgramSpeakSend|Send as a voice message|Отправить голосовым|Надіслати голосовим
+NgramSpeakInfo|The voices are the ones installed in the phone. More of them can be added in its settings of speech.|Используются голоса, установленные в телефоне. Другие можно добавить в его настройках синтеза речи.|Використовуються голоси, встановлені в телефоні. Інші можна додати в його налаштуваннях синтезу мовлення.
+NgramSpeakNone|This phone has no speech engine. Install one from the app store and try again.|На телефоне нет синтеза речи. Установите его из магазина приложений и попробуйте снова.|На телефоні немає синтезу мовлення. Встановіть його з магазину застосунків і спробуйте знову.
+NgramSpeakWrong|The phone could not say this text|Телефон не смог озвучить этот текст|Телефон не зміг озвучити цей текст
+FtDonors|Who gives gifts|Кто дарит подарки|Хто дарує подарунки
+FtDonorsInfo|The most generous people of a profile or channel by the gifts everyone can see|Самые щедрые люди профиля или канала по подаркам, которые видны всем|Найщедріші люди профілю чи каналу за подарунками, які видно всім
+NgramDonorsAll|Gifts: %1$d, people: %2$d|Подарков: %1$d, людей: %2$d|Подарунків: %1$d, людей: %2$d
+NgramDonorsLine|gifts: %1$d, stars: %2$d|подарков: %1$d, звёзд: %2$d|подарунків: %1$d, зірок: %2$d
+NgramDonorsHidden|Hid their names|Скрыли имя|Приховали ім’я
+NgramDonorsInfo|Only the gifts shown in the profile are counted, at the price of the shop.|Считаются только подарки, показанные в профиле, по цене магазина.|Рахуються лише подарунки, показані в профілі, за ціною магазину.
+NgramDonorsKinds|Most frequent gifts|Самые частые подарки|Найчастіші подарунки
+FtDuel|Compare profiles|Сравнить профили|Порівняти профілі
+FtDuelInfo|A playful comparison of two profiles by what both show to everyone|Шуточное сравнение двух профилей по тому, что оба показывают всем|Жартівливе порівняння двох профілів за тим, що обидва показують усім
+NgramDuelMe|Compare with me|Сравнить со мной|Порівняти зі мною
+NgramDuelEven|A draw!|Ничья!|Нічия!
+NgramDuelWon|%1$s wins|Побеждает %1$s|Перемагає %1$s
+NgramDuelGifts|Gifts|Подарки|Подарунки
+NgramDuelLevel|Rating level|Уровень рейтинга|Рівень рейтингу
+NgramDuelPhotos|Photos|Фото|Фото
+NgramDuelAbout|Letters in the bio|Букв в описании|Літер в описі
+NgramDuelPremium|Premium|Premium|Premium
+NgramDuelName|Username|Имя пользователя|Ім’я користувача
+NgramDuelBirthday|Birthday is shown|Показан день рождения|Показано день народження
+NgramDuelChannel|Own channel|Свой канал|Свій канал
+NgramDuelOlder|Older account|Аккаунт старше|Акаунт старший
+FtPackCopy|Copy of a sticker pack|Копия стикерпака|Копія набору стікерів
+FtPackCopyInfo|Makes your own pack out of another one, to rename it, reorder it and add your stickers|Делает из чужого набора ваш собственный: его можно переименовать, пересортировать и дополнить|Робить із чужого набору ваш власний: його можна перейменувати, пересортувати й доповнити
+NgramPackCopy|Make my own copy|Создать свою копию|Створити свою копію
+NgramPackName|Name of the pack|Название набора|Назва набору
+NgramPackInfo|The new pack will belong to you. Stickers in it: %1$d (up to 120, or 200 emoji).|Новый набор будет принадлежать вам. Стикеров: %1$d (не больше 120, а эмодзи — 200).|Новий набір належатиме вам. Стікерів: %1$d (не більше 120, а емодзі — 200).
+NgramPackWrong|Telegram did not accept the pack. Try another name.|Telegram не принял набор. Попробуйте другое название.|Telegram не прийняв набір. Спробуйте іншу назву.
+FtPinHere|Pin from the chat|Закрепить из чата|Закріпити з чату
+FtPinHereInfo|Pins the open chat in the common list or in a folder without leaving it|Закрепляет открытый чат в общем списке или в папке, не выходя из него|Закріплює відкритий чат у загальному списку або в папці, не виходячи з нього
+NgramPinMain|All chats|Все чаты|Усі чати
+NgramPinTake|All chats: unpin|Все чаты: открепить|Усі чати: відкріпити
+NgramPinDone|Chat is pinned|Чат закреплён|Чат закріплено
+NgramPinOff|Chat is unpinned|Чат откреплён|Чат відкріплено
+NgramPinFull|There are too many pinned chats|Закреплено слишком много чатов|Закріплено забагато чатів
+FtSecondWindow|Second chat beside|Второй чат рядом|Другий чат поруч
+FtSecondWindowInfo|Opens the chat in a second window, so that two chats are on the screen at once|Открывает чат во втором окне, чтобы на экране было сразу два чата|Відкриває чат у другому вікні, щоб на екрані було одразу два чати
+FtStrangers|Words from strangers|Слова от незнакомых|Слова від незнайомців
+FtStrangersInfo|Chats of people outside your contacts with the words you choose go to the archive without a sound|Чаты людей не из контактов с выбранными словами уходят в архив без звука|Чати людей не з контактів із вибраними словами йдуть до архіву без звуку
+NgramStrangersWords|Words or phrases, separated by commas|Слова или фразы через запятую|Слова або фрази через кому
+NgramStrangersInfo|If somebody you do not know writes one of these words, the chat goes to the archive and makes no sound. Nobody is blocked and nothing is deleted.|Если незнакомый человек напишет одно из этих слов, чат уйдёт в архив без звука. Никто не блокируется, ничего не удаляется.|Якщо незнайома людина напише одне з цих слів, чат піде до архіву без звуку. Нікого не блокуємо й нічого не видаляємо.
+FtDiscord|Discord in the bio|Discord в описании|Discord в описі
+FtDiscordInfo|Shows in your bio what you play or listen to in Discord, while Ngram is running|Показывает в описании профиля, во что вы играете или что слушаете в Discord, пока Ngram работает|Показує в описі профілю, у що ви граєте або що слухаєте в Discord, поки Ngram працює
+NgramDiscordId|Your Discord ID|Ваш ID в Discord|Ваш ID у Discord
+NgramDiscordWords|What to write|Что писать|Що писати
+NgramDiscordWordsInfo|{activity} is what you are doing, {bio} is your own text.|{activity} — чем вы заняты, {bio} — ваш обычный текст.|{activity} — чим ви зайняті, {bio} — ваш звичайний текст.
+NgramDiscordInfo|The status is read from the open service Lanyard: join its Discord server once, otherwise it cannot see you. Your bio comes back when you stop playing.|Статус берётся из открытого сервиса Lanyard: один раз вступите на его сервер в Discord, иначе он вас не видит. Когда вы закончите, вернётся ваше обычное описание.|Статус береться з відкритого сервісу Lanyard: один раз приєднайтеся до його сервера в Discord, інакше він вас не бачить. Коли ви закінчите, повернеться ваш звичайний опис.
+FtCardLook|Look of the balance card|Вид карты баланса|Вигляд картки балансу
+FtCardLookInfo|Eight colours for the balance card in the wallet and the profile|Восемь цветов для карты баланса в кошельке и профиле|Вісім кольорів для картки балансу в гаманці та профілі
+NgramCardLookInfo|Only you see this colour. Cards of collectible gifts keep their own.|Этот цвет видите только вы. У карт с коллекционными подарками остаётся свой.|Цей колір бачите лише ви. У карток із колекційними подарунками лишається свій.
+NgramCardUsual|As in Telegram|Как в Telegram|Як у Telegram
+NgramCardGraphite|Graphite|Графит|Графіт
+NgramCardGold|Gold|Золото|Золото
+NgramCardEmerald|Emerald|Изумруд|Смарагд
+NgramCardRuby|Ruby|Рубин|Рубін
+NgramCardViolet|Violet|Фиолетовая|Фіолетова
+NgramCardSunset|Sunset|Закат|Захід сонця
+NgramCardIce|Ice|Лёд|Крига
+FtHold|Time of a long press|Время долгого нажатия|Час довгого натискання
+FtHoldInfo|How soon the menu opens when you hold a message or a chat|Как быстро открывается меню, когда вы удерживаете сообщение или чат|Як швидко відкривається меню, коли ви утримуєте повідомлення чи чат
+NgramHoldMs|%1$d ms|%1$d мс|%1$d мс
+NgramHoldInfo|Works in lists and chats after they are opened again.|Действует в списках и чатах после повторного открытия.|Діє в списках і чатах після повторного відкриття.
+NgramProfileTools|Ngram: about the profile|Ngram: о профиле|Ngram: про профіль
+NgramMiniAppJournal|Journal|Журнал|Журнал
+NgramMiniAppSaid|Messages of the page|Сообщения страницы|Повідомлення сторінки
+NgramMiniAppLoaded|Loaded files|Загруженные файлы|Завантажені файли
+FtNewsPlus|News: more control|Новости: больше возможностей|Новини: більше можливостей
+FtNewsPlusInfo|Filters, order, look, reading aloud, posts for later and the main things of the day for the news of Telegram|Фильтры, порядок, вид, чтение вслух, посты на потом и главное за день для ленты новостей Telegram|Фільтри, порядок, вигляд, читання вголос, дописи на потім і головне за день для стрічки новин Telegram
+NgramNewsTune|News settings|Настройка новостей|Налаштування новин
+NgramNewsTuneInfo|Filters, order, look and tools for your news|Фильтры, порядок, вид и инструменты для ваших новостей|Фільтри, порядок, вигляд та інструменти для ваших новин
+NgramNewsMore|More|Ещё|Ще
+NgramNewsToday|Today: posts %1$d, minutes %2$d|Сегодня: постов %1$d, минут %2$d|Сьогодні: дописів %1$d, хвилин %2$d
+NgramNewsAny|No limit|Без лимита|Без ліміту
+NgramNewsRest|Break reminder|Пора отдохнуть|Час відпочити
+NgramNewsRestInfo|After so many minutes of news in a day there will be a short reminder. The time is counted only on this phone.|Через столько минут ленты за день появится короткое напоминание. Время считается только на этом телефоне.|Через стільки хвилин стрічки за день з’явиться коротке нагадування. Час рахується лише на цьому телефоні.
+NgramNewsRestNow|You have been reading news for %1$d min today. Time for a break?|Сегодня вы читаете новости уже %1$d мин. Может, перерыв?|Сьогодні ви читаєте новини вже %1$d хв. Може, перерва?
+NgramNewsWhat|What to show|Что показывать|Що показувати
+NgramNewsAll|Everything|Всё|Усе
+NgramNewsTexts|Only text|Только текст|Лише текст
+NgramNewsLong|Long reads|Большие статьи|Великі статті
+NgramNewsOrder|Order|Порядок|Порядок
+NgramNewsUsual|As in Telegram|Как в Telegram|Як у Telegram
+NgramNewsPopular|Best received first|Сначала популярные|Спочатку популярні
+NgramNewsLoved|Favourite channels first|Сначала любимые каналы|Спочатку улюблені канали
+NgramNewsImportantFirst|Important words first|Сначала с важными словами|Спочатку з важливими словами
+NgramNewsOnly|Only posts with these words|Только посты с этими словами|Лише дописи з цими словами
+NgramNewsImportant|Important words|Важные слова|Важливі слова
+NgramNewsWordsInfo|Important words are lit up in posts. The order works in “Added”: recommendations come in the order of Telegram.|Важные слова подсвечиваются в постах. Порядок действует в «Добавленных»: рекомендации идут в порядке Telegram.|Важливі слова підсвічуються в дописах. Порядок діє в «Доданих»: рекомендації йдуть у порядку Telegram.
+NgramNewsHide|What to hide|Что скрывать|Що приховувати
+NgramNewsNoAds|Advertising posts of channels|Рекламные посты каналов|Рекламні дописи каналів
+NgramNewsNoPolls|Polls and quizzes|Опросы и викторины|Опитування й вікторини
+NgramNewsNoGiveaways|Giveaways and paid posts|Розыгрыши и платные посты|Розіграші й платні дописи
+NgramNewsNoBare|Photos and videos without words|Фото и видео без текста|Фото й відео без тексту
+NgramNewsNoTwins|The same news from other channels|Одну и ту же новость из других каналов|Ту саму новину з інших каналів
+NgramNewsNoSeen|Posts I have already seen|Посты, которые я уже видел|Дописи, які я вже бачив
+NgramNewsShorter|Texts shorter than|Тексты короче|Тексти коротші за
+NgramNewsLetters|%1$d letters|%1$d букв|%1$d літер
+NgramNewsDaily|Posts of a channel a day|Постов канала в день|Дописів каналу на день
+NgramNewsPosts|Up to %1$d|До %1$d|До %1$d
+NgramNewsOlder|Older than|Старше|Старші за
+NgramNewsHoursShort|%1$d h|%1$d ч|%1$d год
+NgramNewsViews|With fewer views than|Просмотров меньше|Переглядів менше
+NgramNewsViewsShort|%1$d|%1$d|%1$d
+NgramNewsLovedList|Favourite channels|Любимые каналы|Улюблені канали
+NgramNewsAwayList|Channels hidden from the news|Каналы, скрытые из новостей|Канали, приховані з новин
+NgramNewsTapToTake|Tap a channel to take it off the list|Нажмите на канал, чтобы убрать его из списка|Натисніть на канал, щоб прибрати його зі списку
+NgramNewsForever|Always|Навсегда|Назавжди
+NgramNewsLooks|Look|Вид|Вигляд
+NgramNewsTextSize|Text size: %1$s|Размер текста: %1$s|Розмір тексту: %1$s
+NgramNewsLines|Lines before “Show more”|Строк до «Показать ещё»|Рядків до «Показати ще»
+NgramNewsWhole|Whole post|Весь пост|Увесь допис
+NgramNewsClock|Exact time of posts|Точное время постов|Точний час дописів
+NgramNewsReading|How long a post takes to read|Сколько минут читать пост|Скільки хвилин читати допис
+NgramNewsMinutes|%1$d min read|%1$d мин чтения|%1$d хв читання
+NgramNewsCounts|Reactions and comments beside views|Реакции и комментарии рядом с просмотрами|Реакції й коментарі поруч із переглядами
+NgramNewsStill|Do not play videos by themselves|Не запускать видео само|Не запускати відео самостійно
+NgramNewsSaving|Load pictures ahead only on Wi-Fi|Загружать картинки заранее только по Wi-Fi|Завантажувати картинки заздалегідь лише через Wi-Fi
+NgramNewsCalm|Renew only by a pull|Обновлять только по свайпу|Оновлювати лише свайпом
+NgramNewsLater|Read later|Прочитать позже|Прочитати пізніше
+NgramNewsLaterAdd|Read later|Прочитать позже|Прочитати пізніше
+NgramNewsLaterDone|The post is put aside|Пост отложен|Допис відкладено
+NgramNewsLaterNone|Nothing here yet. Hold a post in the news and choose “More”, then “Read later”.|Пока пусто. Удержите пост в новостях, нажмите «Ещё» и «Прочитать позже».|Поки порожньо. Утримайте допис у новинах, натисніть «Ще» й «Прочитати пізніше».
+NgramNewsLaterInfo|A long press removes a post from the list. The list is kept only on this phone.|Долгое нажатие убирает пост из списка. Список хранится только на этом телефоне.|Довге натискання прибирає допис зі списку. Список зберігається лише на цьому телефоні.
+NgramNewsDigest|The main things of the day|Главное за день|Головне за день
+NgramNewsDigestNone|There is nothing to choose from yet: scroll the news a little.|Пока не из чего выбирать: пролистайте немного новости.|Поки немає з чого вибирати: погортайте трохи новини.
+NgramNewsDigestInfo|Chosen on the phone from the posts that are loaded, by views, reactions and comments. The same news is shown once.|Выбрано на телефоне из загруженных постов по просмотрам, реакциям и комментариям. Одна новость показана один раз.|Вибрано на телефоні із завантажених дописів за переглядами, реакціями й коментарями. Одна новина показана один раз.
+NgramNewsListen|Read aloud|Прочитать вслух|Прочитати вголос
+NgramNewsListenHere|Read aloud from here|Читать вслух отсюда|Читати вголос звідси
+NgramNewsListening|Reading aloud. To stop, open “More” again.|Читаю вслух. Чтобы остановить, снова откройте «Ещё».|Читаю вголос. Щоб зупинити, знову відкрийте «Ще».
+NgramNewsStop|Stop reading|Остановить чтение|Зупинити читання
+NgramNewsSimilar|Find more about this|Найти ещё об этом|Знайти ще про це
+NgramNewsLove|Favourite channel|В любимые каналы|До улюблених каналів
+NgramNewsUnlove|Not a favourite any more|Убрать из любимых|Прибрати з улюблених
+NgramNewsLoveDone|The channel is now a favourite|Канал теперь среди любимых|Канал тепер серед улюблених
+NgramNewsUnloveDone|The channel is not a favourite any more|Канал больше не среди любимых|Канал більше не серед улюблених
+NgramNewsAwayDay|Hide the channel for a day|Скрыть канал на день|Приховати канал на день
+NgramNewsAwayWeek|Hide the channel for a week|Скрыть канал на неделю|Приховати канал на тиждень
+NgramNewsAwayAlways|Always hide the channel here|Скрыть канал отсюда навсегда|Приховати канал звідси назавжди
+NgramNewsAwayDone|The channel is hidden from the news. You are still subscribed.|Канал скрыт из новостей. Вы остаётесь подписаны.|Канал приховано з новин. Ви лишаєтеся підписані.
+NgramNewsReadAll|Mark everything as read|Отметить всё прочитанным|Позначити все прочитаним
+FtMarks|My mark beside a name|Моя метка у имени|Моя позначка біля імені
+FtMarksInfo|Put a sign beside a person or a chat: colleague, friend, seller. Only you see it, on this phone. It is in the profile menu, “Ngram: about the profile”.|Поставьте знак рядом с именем человека или чата: коллега, друг, продавец. Его видите только вы на этом телефоне. Находится в меню профиля, «Ngram: о профиле».|Поставте знак біля імені людини чи чату: колега, друг, продавець. Його бачите лише ви на цьому телефоні. Розташовано в меню профілю, «Ngram: про профіль».
+NgramMarkChoose|Choose a mark|Выберите метку|Виберіть позначку
+NgramMarkOther|Another|Другая|Інша
+NgramMarkInfo|This mark was put by you. Nobody else sees it.|Эту метку поставили вы. Больше её никто не видит.|Цю позначку поставили ви. Більше її ніхто не бачить.
+FtPostFile|Save the text as a file|Сохранить текст файлом|Зберегти текст файлом
+FtPostFileInfo|A message or a post is saved to downloads as a .md file that keeps bold words, links, quotes and code. It is in the details of a message and in the menu of the news.|Сообщение или пост сохраняется в загрузки файлом .md с жирным текстом, ссылками, цитатами и кодом. Находится в сведениях о сообщении и в меню новостей.|Повідомлення чи допис зберігається в завантаження файлом .md із жирним текстом, посиланнями, цитатами й кодом. Розташовано у відомостях про повідомлення та в меню новин.
+NgramSmallGreeting|No greeting sticker|Без стикера-приветствия|Без наліпки-привітання
+NgramSmallStar|No paid reaction|Без платной реакции|Без платної реакції
+NgramSmallTodo|No checklists among attachments|Без списков задач во вложениях|Без списків завдань у вкладеннях
+NgramSmallStatus|No emoji status and Premium star|Без эмодзи-статуса и звезды Premium|Без емодзі-статусу та зірки Premium
+FtMany|Choose more than 100 messages|Выбирать больше 100 сообщений|Вибирати більше 100 повідомлень
+FtManyInfo|To forward, delete or copy at once. Telegram takes 100 in one request, so Ngram sends them in parts; it may ask to wait after a very large number.|Чтобы сразу переслать, удалить или скопировать. Telegram принимает по 100 за раз, поэтому Ngram отправляет частями; после очень большого числа он может попросить подождать.|Щоб одразу переслати, видалити чи скопіювати. Telegram приймає по 100 за раз, тому Ngram надсилає частинами; після дуже великої кількості він може попросити зачекати.
+FtNet|Network and phone|Сеть и телефон|Мережа й телефон
+FtNetInfo|In the additions: response of Telegram, internet speed, your address, checks of sites and bots, clean links and facts about the phone, with a picture to share.|В дополнениях: ответ Telegram, скорость интернета, ваш адрес, проверка сайтов и ботов, чистые ссылки и данные телефона, с картинкой, которой можно поделиться.|У доповненнях: відповідь Telegram, швидкість інтернету, ваша адреса, перевірка сайтів і ботів, чисті посилання та дані телефону, з картинкою, якою можна поділитися.
+FtChatCopy|Save a chat|Сохранить переписку|Зберегти листування
+FtChatCopyInfo|In the tools of a chat and in the additions: a page for any browser or plain text, with photos and files, of one chat or of all.|В инструментах чата и в дополнениях: страница для любого браузера или простой текст, с фото и файлами, из одного чата или сразу из всех.|В інструментах чату й у доповненнях: сторінка для будь-якого браузера або простий текст, з фото й файлами, з одного чату чи одразу з усіх.
+NgramCopyAll|Save all chats|Сохранить все чаты|Зберегти всі чати
+NgramCopyFormat|Format|Формат|Формат
+NgramCopyPage|A page with search; opens in any browser|Страница с поиском, открывается в любом браузере|Сторінка з пошуком, відкривається в будь-якому браузері
+NgramCopyText|Plain text; takes the least space|Простой текст, занимает меньше всего места|Простий текст, займає найменше місця
+NgramCopyDepth|How many|Сколько|Скільки
+NgramCopyWhere|Where to|Куда|Куди
+NgramCopyDownloads|Downloads|Загрузки|Завантаження
+NgramCopyChats|Which chats|Какие чаты|Які чати
+NgramCopyWhat|What to take along|Что взять с собой|Що взяти із собою
+NgramCopyFaces|Profile photos|Аватарки|Аватарки
+NgramCopyInfo|Files and photos that are larger than this are only named. Secret chats, chats where saving is forbidden and what disappears by itself are not saved. The file stays with you: Ngram sends it nowhere.|Файлы и фото больше этого размера только называются. Секретные чаты, чаты с запретом на сохранение и то, что исчезает само, не сохраняются. Файл остаётся у вас: Ngram никуда его не отправляет.|Файли й фото, більші за цей розмір, лише називаються. Секретні чати, чати із забороною збереження і те, що зникає саме, не зберігаються. Файл лишається у вас: Ngram нікуди його не надсилає.
+NgramCopyDone|Messages saved: %1$d|Сохранено сообщений: %1$d|Збережено повідомлень: %1$d
+NgramCopyChat|Chat %1$d of %2$d|Чат %1$d из %2$d|Чат %1$d з %2$d
+NgramCopySpace|There is not enough free space on the phone|На телефоне мало свободного места|На телефоні мало вільного місця
+NgramCopyWrong|It could not be saved: Telegram does not answer|Не получилось сохранить: Telegram не отвечает|Не вдалося зберегти: Telegram не відповідає
+NgramNetState|State|Состояние|Стан
+NgramNetOnline|Connected|Есть связь|Є зв’язок
+NgramNetOffline|No connection|Нет связи|Немає зв’язку
+NgramNetDelay|Response|Ответ|Відповідь
+NgramNetServer|Data center|Дата-центр|Дата-центр
+NgramNetWay|Network|Сеть|Мережа
+NgramNetProxy|Proxy|Прокси|Проксі
+NgramNetLocal|At home|В домашней сети|У домашній мережі
+NgramNetSpeed|Internet speed|Скорость интернета|Швидкість інтернету
+NgramNetMeasure|Measure|Измерить|Виміряти
+NgramNetMbit|%1$s Mbps|%1$s Мбит/с|%1$s Мбіт/с
+NgramNetDown|Download|Загрузка|Завантаження
+NgramNetUp|Upload|Отдача|Віддача
+NgramNetSpeedInfo|Measured with Cloudflare’s servers. Up to 80 MB of traffic is spent.|Измеряется через серверы Cloudflare. Уходит до 80 МБ трафика.|Вимірюється через сервери Cloudflare. Витрачається до 80 МБ трафіку.
+NgramNetAddress|Address on the internet|Адрес в интернете|Адреса в інтернеті
+NgramNetFind|Find out|Узнать|Дізнатися
+NgramNetOther|Look up another address|Проверить другой адрес|Перевірити іншу адресу
+NgramNetAddressInfo|The free service ipwho.is tells the country, the city and the provider, often roughly. It sees the address but not your Telegram.|Страну, город и провайдера называет бесплатная служба ipwho.is, часто приблизительно. Она видит адрес, но не ваш Telegram.|Країну, місто й провайдера називає безкоштовна служба ipwho.is, часто приблизно. Вона бачить адресу, але не ваш Telegram.
+NgramNetCountry|Country|Страна|Країна
+NgramNetCity|City|Город|Місто
+NgramNetProvider|Provider|Провайдер|Провайдер
+NgramNetZone|Time zone|Часовой пояс|Часовий пояс
+NgramNetNotFound|Nothing is known about it. Check what was entered|Ничего не нашлось. Проверьте, что введено|Нічого не знайшлося. Перевірте, що введено
+NgramNetChecks|Checks|Проверки|Перевірки
+NgramNetSite|Check a site|Проверить сайт|Перевірити сайт
+NgramNetSiteWorks|The site answers: code %1$d, %2$d ms|Сайт отвечает: код %1$d, %2$d мс|Сайт відповідає: код %1$d, %2$d мс
+NgramNetSiteNot|The site does not answer|Сайт не отвечает|Сайт не відповідає
+NgramNetSiteTo|Leads to %1$s|Ведёт на %1$s|Веде на %1$s
+NgramNetSiteCert|The certificate is valid until %1$s|Сертификат действует до %1$s|Сертифікат діє до %1$s
+NgramNetBot|Check a bot|Проверить бота|Перевірити бота
+NgramNetBotThere|There is such a bot. Whether it answers is seen only in a chat with it.|Такой бот есть. Отвечает ли он, видно только в чате с ним.|Такий бот є. Чи відповідає він, видно лише в чаті з ним.
+NgramNetBotPeople|People a month: %1$s|Людей в месяц: %1$s|Людей на місяць: %1$s
+NgramNetBotNot|There is no such bot|Такого бота нет|Такого бота немає
+NgramNetBotPerson|This is a person, not a bot|Это человек, а не бот|Це людина, а не бот
+NgramNetLink|Clean a link|Очистить ссылку|Очистити посилання
+NgramNetLinkDone|The link without marks for following is copied|Ссылка без меток слежки скопирована|Посилання без міток стеження скопійовано
+NgramNetPhone|Phone|Телефон|Телефон
+NgramNetModel|Model|Модель|Модель
+NgramNetSystem|System|Система|Система
+NgramNetChip|Processor|Процессор|Процесор
+NgramNetMemory|Memory|Память|Пам’ять
+NgramNetStorage|Storage|Хранилище|Сховище
+NgramNetFree|%1$s free of %2$s|%1$s из %2$s свободно|%1$s з %2$s вільно
+NgramNetScreen|Screen|Экран|Екран
+NgramNetBattery|Battery|Батарея|Батарея
+NgramNetVersion|App|Приложение|Застосунок
+NgramNetCopyInfo|A tap on a line copies it.|Нажатие на строку копирует её.|Натискання на рядок копіює його.
+NgramNetAsPicture|As a picture|Картинкой|Картинкою
+NgramNetAsText|As text|Текстом|Текстом
+FtChatCount|How many chats|Сколько всего чатов|Скільки всього чатів
+FtChatCountInfo|In the additions: all chats of the account counted by kind — people, bots, groups, channels, deleted accounts, your own ones and the archive.|В дополнениях: все чаты аккаунта по видам — люди, боты, группы, каналы, удалённые аккаунты, ваши собственные и архив.|У доповненнях: усі чати акаунта за видами — люди, боти, групи, канали, видалені акаунти, ваші власні та архів.
+NgramChatsCount|Count|Посчитать|Порахувати
+NgramChatsAgain|Count again|Посчитать заново|Порахувати знову
+NgramChatsRead|Chats found: %1$d|Найдено чатов: %1$d|Знайдено чатів: %1$d
+NgramChatsAll|In all|Всего|Усього
+NgramChatsDeleted|Deleted accounts|Удалённые аккаунты|Видалені акаунти
+NgramChatsSecret|Secret chats on this phone|Секретные на этом телефоне|Секретні на цьому телефоні
+NgramChatsOwn|Created by you|Созданы вами|Створені вами
+NgramChatsAdmin|You are an admin|Вы администратор|Ви адміністратор
+NgramChatsUnread|With unread messages|С непрочитанными|З непрочитаними
+NgramChatsInfo|Saved Messages are in the total only. A tap on a kind opens its chats.|«Избранное» входит только в общее число. Нажатие на вид открывает его чаты.|«Збережене» входить лише до загальної кількості. Натискання на вид відкриває його чати.
+FtGiftId|Gift ID|ID подарка|ID подарунка
+FtGiftIdInfo|In the information about a gift, with a button that copies it.|В информации о подарке, с кнопкой копирования.|В інформації про подарунок, з кнопкою копіювання.
+NgramGiftId|ID|ID|ID
+NgramGiftKindId|Kind ID|ID вида|ID виду
+FtArticleAi|AI for articles|ИИ для статей|ШІ для статей
+FtArticleAiInfo|In the editor of articles you choose who writes: Telegram or your own AI with your key. The choice is in the window that opens with the AI button.|В редакторе статей вы выбираете, кто пишет: Telegram или ваш собственный ИИ со своим ключом. Выбор — в окне, которое открывает кнопка ИИ.|У редакторі статей ви обираєте, хто пише: Telegram чи ваш власний ШІ зі своїм ключем. Вибір — у вікні, яке відкриває кнопка ШІ.
+NgramArticleAiAdd|Connect your own AI|Подключить свой ИИ|Під’єднати свій ШІ
+NgramArticleAiConsent|The text of the article and your request go to %1$s with your key. Photos and videos are not sent.|Текст статьи и ваш запрос уйдут на %1$s с вашим ключом. Фото и видео не отправляются.|Текст статті та ваш запит підуть на %1$s з вашим ключем. Фото й відео не надсилаються.
+NgramAlwaysHere|Always use in this chat|Всегда в этом чате|Завжди в цьому чаті
+NgramAlwaysHereInfo|Every message you send in this chat will be rewritten with these settings.|Каждое ваше сообщение в этом чате будет переписываться с этими настройками.|Кожне ваше повідомлення в цьому чаті буде переписуватися з цими налаштуваннями.
+NgramNothingHeard|Nothing recognised — type here|Речь не распознана — введите текст|Мову не розпізнано — введіть текст
+NgramOwnBackground|Upload your own background for the channel.|Загрузите свой фон для канала.|Завантажте своє тло для каналу.
+NgramTabsMoved|The order of the tabs is changed.|Порядок вкладок изменён.|Порядок вкладок змінено.
+NgramPostsWith|View posts with %1$s|Посты с %1$s|Дописи з %1$s
+NgramClipsKeepFiles|Remove clip files after|Удалять файлы клипов через|Видаляти файли кліпів через
+NgramClipsKeepFilesInfo|Videos and photos loaded by the clips leave the phone by themselves, and no more than 300 MB of them is kept. What was on the phone before is not touched.|Видео и фото, которые загрузили клипы, сами удаляются с телефона, и хранится их не больше 300 МБ. То, что уже было на телефоне, не трогается.|Відео й фото, які завантажили кліпи, самі видаляються з телефону, і зберігається їх не більше 300 МБ. Те, що вже було на телефоні, не чіпається.
+NgramClipsFreeNow|Remove clip files now|Удалить файлы клипов сейчас|Видалити файли кліпів зараз
+NgramClipsFreed|Freed: %1$s|Освобождено: %1$s|Звільнено: %1$s
+NgramJoinWhere|Where to add a channel|Куда добавлять канал|Куди додавати канал
+NgramJoinAsk|Ask|Спрашивать|Питати
+NgramJoinChats|Subscribe|Подписаться|Підписатися
+NgramJoinChatsInfo|The channel is in the list of chats; after that you can move it to News|Канал будет в списке чатов, а потом его можно перенести в новости|Канал буде у списку чатів, а потім його можна перенести в новини
+NgramJoinNews|Add to News|Добавить в новости|Додати в новини
+NgramJoinNewsInfo|The posts are in News, and the channel isn’t among the chats; after that you can subscribe|Посты будут в новостях, а среди чатов канала не будет. Потом можно подписаться|Дописи будуть у новинах, а серед чатів каналу не буде. Потім можна підписатися
+NgramJoinRemember|To stop being asked, choose the answer in Ngram settings → %1$s.|Чтобы больше не спрашивать, выберите ответ в настройках Ngram → %1$s.|Щоб більше не питати, виберіть відповідь у налаштуваннях Ngram → %1$s.
+NgramMoveToNews|Move to News|Перенести в новости|Перенести в новини
+FtSessions|Session theft detector|Детектор кражи сессий|Детектор крадіжки сесій
+FtSessionsInfo|In the additions: tells about new sign-ins, sessions that moved to another country and programs for scripts, and lets you end them at once.|В дополнениях: сообщает о новых входах, сессиях, переехавших в другую страну, и программах для скриптов, и даёт сразу их завершить.|У доповненнях: повідомляє про нові входи, сесії, що переїхали в іншу країну, і програми для скриптів, і дає одразу їх завершити.
+NgramSessionNew|New sign-in|Новый вход|Новий вхід
+NgramSessionUnconfirmed|Telegram asks to confirm this sign-in|Telegram просит подтвердить этот вход|Telegram просить підтвердити цей вхід
+NgramSessionWaits|Someone knows the login code but not the password|Кто-то знает код входа, но не знает пароль|Хтось знає код входу, але не знає пароль
+NgramSessionScript|A program for scripts, not a messenger|Программа для скриптов, а не мессенджер|Програма для скриптів, а не месенджер
+NgramSessionMoved|The session is now in another country|Сессия теперь в другой стране|Сесія тепер в іншій країні
+NgramSessionTwin|This phone’s session may also be used from another place. If you have not turned on a VPN, sign out here and sign in again.|Сессией этого телефона, возможно, пользуются ещё где-то. Если вы не включали VPN, выйдите здесь из аккаунта и войдите заново.|Сесією цього телефону, можливо, користуються ще десь. Якщо ви не вмикали VPN, вийдіть тут з акаунта й увійдіть знову.
+NgramSessionEnded|Ngram ended this sign-in|Ngram завершил этот вход|Ngram завершив цей вхід
+NgramSessionMine|It’s me|Это я|Це я
+NgramSessionFresh|Telegram lets a new session end others only a day after signing in. Do it on a device where you signed in earlier.|Telegram разрешает новой сессии завершать другие только через сутки после входа. Сделайте это на устройстве, где вы вошли раньше.|Telegram дозволяє новій сесії завершувати інші лише через добу після входу. Зробіть це на пристрої, де ви увійшли раніше.
+NgramSessionAfter|The session is ended. Turn on the two-step verification password, or change it if it was on, so that nobody can sign in with the code alone.|Сессия завершена. Включите пароль двухэтапной аутентификации, а если он был, смените его, чтобы по одному коду никто не вошёл.|Сесію завершено. Увімкніть пароль двоетапної перевірки, а якщо він був, змініть його, щоб за одним кодом ніхто не увійшов.
+NgramSessionCheck|Check now|Проверить сейчас|Перевірити зараз
+NgramSessionClear|Nothing suspicious|Подозрительного нет|Підозрілого немає
+NgramSessionLook|Worth a look: %1$d|Стоит проверить: %1$d|Варто перевірити: %1$d
+NgramSessionLimits|Ngram checks the sign-ins when it is opened and every 15 minutes while it works. It asks only Telegram, and what it remembers stays on this phone. A change of country can also mean a VPN or a trip.|Ngram проверяет входы при открытии и каждые 15 минут, пока работает. Он спрашивает только Telegram, а всё запомненное остаётся на этом телефоне. Другая страна может означать и VPN или поездку.|Ngram перевіряє входи при відкритті та кожні 15 хвилин, поки працює. Він питає лише Telegram, а все запам’ятоване лишається на цьому телефоні. Інша країна може означати й VPN або поїздку.
+NgramSessionProtect|Protection|Защита|Захист
+NgramSessionNotices|Notify about suspicious sign-ins|Сообщать о подозрительных входах|Повідомляти про підозрілі входи
+NgramSessionLock|End new sign-ins at once|Сразу завершать новые входы|Одразу завершувати нові входи
+NgramSessionLockInfo|While this is on, Ngram ends every new sign-in to the account without asking, yours too. Switch it off before you sign in on another device.|Пока это включено, Ngram без вопросов завершает каждый новый вход в аккаунт, в том числе ваш. Выключите перед входом на другом устройстве.|Поки це ввімкнено, Ngram без запитань завершує кожен новий вхід в акаунт, зокрема ваш. Вимкніть перед входом на іншому пристрої.
+NgramSessionLog|What was noticed|Что было замечено|Що було помічено
+NgramExteraServer|exteraGram server|Сервер exteraGram|Сервер exteraGram
+NgramExteraBadges|Show the badges of exteraGram|Показывать бейджи exteraGram|Показувати бейджі exteraGram
+NgramExteraInfo|For badges, Ngram takes the whole public list at most twice a day and never asks about separate people. Switching it off removes the list from the phone.|Для бейджей Ngram берёт общий открытый список не чаще двух раз в день и не спрашивает об отдельных людях. При выключении список удаляется с телефона.|Для бейджів Ngram бере загальний відкритий список не частіше ніж двічі на день і не питає про окремих людей. Після вимкнення список видаляється з телефону.
+NgramExteraAsk|The server belongs to the authors of exteraGram, not to Ngram. It will see your IP address and that Ngram is asking, as any site does. Your account, contacts and chats are not sent to it.|Сервер принадлежит авторам exteraGram, а не Ngram. Он увидит ваш IP-адрес и то, что запрос пришёл из Ngram, как любой сайт. Аккаунт, контакты и чаты туда не отправляются.|Сервер належить авторам exteraGram, а не Ngram. Він побачить вашу IP-адресу й те, що запит надійшов із Ngram, як будь-який сайт. Акаунт, контакти й чати туди не надсилаються.
+NgramExteraDone|Badges received: %1$d|Получено бейджей: %1$d|Отримано бейджів: %1$d
+NgramExteraFailed|The server hasn’t answered. Ngram will ask again later.|Сервер не ответил. Ngram спросит позже.|Сервер не відповів. Ngram запитає пізніше.
+NgramExteraMusic|Music in profiles|Музыка в профилях|Музика в профілях
+NgramExteraMusicInfo|From Last.fm and Stats.fm. The server learns whose profile you open.|Из Last.fm и Stats.fm. Сервер узнаёт, чей профиль вы открыли.|З Last.fm і Stats.fm. Сервер дізнається, чий профіль ви відкрили.
+NgramExteraDates|Exact registration date|Точная дата регистрации|Точна дата реєстрації
+NgramExteraDatesInfo|From the bot of exteraGram, only for accounts with its badge. The bot learns your account and whom you ask about.|От бота exteraGram и только для аккаунтов с его бейджем. Бот узнаёт ваш аккаунт и о ком вы спросили.|Від бота exteraGram і лише для акаунтів з його бейджем. Бот дізнається ваш акаунт і про кого ви запитали.
+NgramAiWeb|Internet for the AI|Интернет для ИИ|Інтернет для ШІ
+NgramAiWebFree|Free sources|Бесплатные источники|Безкоштовні джерела
+NgramAiWebKey|Search of the whole web with your own key|Поиск по всему интернету со своим ключом|Пошук по всьому інтернету зі своїм ключем
+NgramAiWebKeyHint|Key of the service|Ключ сервиса|Ключ сервісу
+NgramAiWebInfo|Your own AI can look for facts, news, weather and rates and read links from your text when it follows your request or style. Only the words of the search go to the sources, without phone numbers, mail and usernames. Check the text before you send it.|Свой ИИ сможет искать факты, новости, погоду и курсы и читать ссылки из вашего текста, когда выполняет ваш запрос или стиль. Источникам уходят только слова поиска, без номеров телефонов, почты и имён пользователей. Проверьте текст перед отправкой.|Власний ШІ зможе шукати факти, новини, погоду й курси та читати посилання з вашого тексту, коли виконує ваш запит або стиль. Джерелам надходять лише слова пошуку, без номерів телефонів, пошти та імен користувачів. Перевірте текст перед надсиланням.
+NgramAiWebOwn|Only your own AI can use the internet: Telegram’s AI works on its server and cannot be given it. Choose your own AI for the editor in the settings.|Интернетом может пользоваться только свой ИИ: ИИ Telegram работает на его сервере, и подключить к нему интернет нельзя. Выберите для редактора свой ИИ в настройках.|Інтернетом може користуватися лише власний ШІ: ШІ Telegram працює на його сервері, і під’єднати до нього інтернет не можна. Виберіть для редактора власний ШІ в налаштуваннях.
+NgramAiWebUsed|From the internet: %1$s|Из интернета: %1$s|З інтернету: %1$s
+NgramExteraDonate|Support the authors of exteraGram|Поддержать авторов exteraGram|Підтримати авторів exteraGram
+NgramExteraDonateAsk|The money goes to the authors of exteraGram, not to Ngram, and they give the badge. You pay in their bot in Telegram: it will see your account. Ngram does not take part in the payment and cannot return it.|Деньги получат авторы exteraGram, а не Ngram, и бейдж выдают тоже они. Оплата проходит в их боте в Telegram: он увидит ваш аккаунт. Ngram в оплате не участвует и вернуть её не может.|Гроші отримають автори exteraGram, а не Ngram, і бейдж видають теж вони. Оплата проходить у їхньому боті в Telegram: він побачить ваш акаунт. Ngram в оплаті не бере участі й повернути її не може.
+NgramIosPressInfo|Glass and buttons swell under a finger, stretch after it and swing back|Стекло и кнопки набухают под пальцем, тянутся за ним и пружинят обратно|Скло і кнопки набрякають під пальцем, тягнуться за ним і пружинять назад
+FtReadAloud|Read messages aloud|Озвучка сообщений|Озвучення повідомлень
+FtReadAloudInfo|“Read aloud” in the menu of a message, and the whole chat one message after another. The voices of the phone are used, so nothing is sent anywhere|«Озвучить» в меню сообщения и чтение всего чата подряд. Читают голоса телефона, поэтому ничего никуда не отправляется|«Озвучити» в меню повідомлення та читання всього чату поспіль. Читають голоси телефону, тож нічого нікуди не надсилається
+NgramReadAloud|Read aloud|Озвучить|Озвучити
+NgramReadChat|Read the chat aloud|Читать чат вслух|Читати чат уголос
+NgramReadOn|Read on|Читать дальше|Читати далі
+NgramReadNow|Reading aloud|Читаю вслух|Читаю вголос
+NgramReadPaused|Paused|Пауза|Пауза
+NgramReadDone|Read to the end|Прочитано|Прочитано
+NgramReadWaits|Waiting for new messages|Жду новых сообщений|Чекаю на нові повідомлення
+NgramReadNothing|There is nothing to read aloud on the screen|На экране нет текста для озвучки|На екрані немає тексту для озвучення
+NgramReadOf|Read %1$d of %2$d|Прочитано %1$d из %2$d|Прочитано %1$d із %2$d

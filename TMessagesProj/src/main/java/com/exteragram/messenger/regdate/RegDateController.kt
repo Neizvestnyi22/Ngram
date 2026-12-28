@@ -52,7 +52,8 @@ class RegDateController(val currentAccount: Int) {
             callback.accept(limitByProfilePhotos(userId, cached))
             return
         }
-        if (!BadgesController.hasBadge()) {
+        // Ngram: their bot is asked only when that is switched on; before, any badge was enough
+        if (!org.ngram.extra.ExteraServer.dates || !org.ngram.extra.ExteraServer.mine()) {
             estimateLocally(userId, callback)
             return
         }
@@ -70,7 +71,7 @@ class RegDateController(val currentAccount: Int) {
     }
 
     fun addRegistrationDate(userId: Long, registrationMonth: String, callback: Consumer<String?>) {
-        if (!BadgesController.isDeveloper()) {
+        if (!org.ngram.extra.ExteraServer.dates || !BadgesController.isDeveloper()) {
             callback.accept("прости, но нет")
             return
         }

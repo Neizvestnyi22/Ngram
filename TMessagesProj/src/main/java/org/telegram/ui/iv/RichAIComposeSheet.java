@@ -57,6 +57,11 @@ public class RichAIComposeSheet extends BottomSheetWithRecyclerListView {
     private final FrameLayout promptBox;
     private final EditTextCell promptCell;
     private final ButtonWithCounterView button;
+    /** Ngram: which AI writes, Telegram's or the user's own. */
+    private final FrameLayout aiBox;
+    private final org.telegram.ui.Cells.TextCell aiCell;
+    private final org.telegram.ui.Cells.TextCell webCell;
+    private Runnable stopOwn;
 
     private boolean loading;
     private int reqId;
@@ -115,6 +120,26 @@ public class RichAIComposeSheet extends BottomSheetWithRecyclerListView {
         promptBox.addView(promptCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         promptBox.setPadding(dp(12), 0, dp(12), 0);
 
+        aiBox = new FrameLayout(context);
+        aiCell = new org.telegram.ui.Cells.TextCell(context, resourcesProvider);
+        aiCell.setBackground(Theme.createRadSelectorDrawable(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider), Theme.getColor(Theme.key_listSelector, resourcesProvider), 20, 20));
+        aiCell.setOnClickListener(v -> {
+            if (loading) return;
+            AndroidUtilities.hideKeyboard(promptCell.editText);
+            org.ngram.extra.ArticleAi.choose(context, resourcesProvider, currentAccount, this::updateAi);
+        });
+        aiBox.addView(aiCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 50));
+        webCell = new org.telegram.ui.Cells.TextCell(context, resourcesProvider);
+        webCell.setBackground(Theme.createRadSelectorDrawable(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider), Theme.getColor(Theme.key_listSelector, resourcesProvider), 16, 16));
+        webCell.setOnClickListener(v -> {
+            if (loading) return;
+            AndroidUtilities.hideKeyboard(promptCell.editText);
+            org.ngram.extra.AiWebMenu.show(context, resourcesProvider, org.ngram.extra.ArticleAi.own(currentAccount), this::updateAi);
+        });
+        aiBox.addView(webCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 50, Gravity.TOP, 0, 58, 0, 0));
+        aiBox.setPadding(dp(12), dp(12), dp(12), 0);
+        updateAi();
+
         button = new ButtonWithCounterView(context, resourcesProvider).setRound();
         button.setText(getString(R.string.ArticleAIGenerate), false);
         button.setOnClickListener(v -> onButtonClick());
@@ -157,9 +182,22 @@ public class RichAIComposeSheet extends BottomSheetWithRecyclerListView {
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         items.add(UItem.asCustom(1, topView));
         items.add(UItem.asCustom(3, promptBox));
+        if (org.ngram.extra.ArticleAi.on()) items.add(UItem.asCustom(4, aiBox));
         if (result != null) {
             items.add(UItem.asCustom(2, previewBox));
         }
+    }
+
+    private void updateAi() {
+        aiCell.setTextAndValueAndIcon(getString(R.string.FtArticleAi), org.ngram.extra.ArticleAi.name(currentAccount), R.drawable.msg_bots, false);
+        webCell.setTextAndValueAndIcon(getString(R.string.NgramAiWeb), org.ngram.extra.AiWebMenu.name(), R.drawable.msg_language, false);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // a service may have been added in the settings that were open above
+        if (hasFocus) updateAi();
     }
 
     private void updateButtonEnabled() {
@@ -181,6 +219,24 @@ public class RichAIComposeSheet extends BottomSheetWithRecyclerListView {
         if (TextUtils.isEmpty(prompt)) return;
         loading = true;
         button.setLoading(true);
+
+        if (org.ngram.extra.ArticleAi.own(currentAccount)) {
+            AndroidUtilities.hideKeyboard(promptCell.editText);
+            stopOwn = org.ngram.extra.ArticleAi.write(getContext(), resourcesProvider, currentAccount, prompt, article -> {
+                loading = false;
+                stopOwn = null;
+                button.setLoading(false);
+                showResult(article);
+                org.ngram.extra.AiWebMenu.told(container, resourcesProvider);
+            }, (code, message) -> {
+                loading = false;
+                stopOwn = null;
+                button.setLoading(false);
+                AndroidUtilities.shakeViewSpring(button, 4);
+                if (code != 0) com.exteragram.messenger.ai.AiController.showErrorBulletin(container, resourcesProvider, code, message, null);
+            });
+            return;
+        }
 
         final TLRPC.TL_messages_composeRichMessageWithAI req = new TLRPC.TL_messages_composeRichMessageWithAI();
         final TL_aicompose.inputAiComposeToneSingleUse tone = new TL_aicompose.inputAiComposeToneSingleUse();
@@ -221,6 +277,10 @@ public class RichAIComposeSheet extends BottomSheetWithRecyclerListView {
 
     @Override
     public void dismiss() {
+        if (stopOwn != null) {
+            stopOwn.run();
+            stopOwn = null;
+        }
         if (reqId != 0) {
             ConnectionsManager.getInstance(currentAccount).cancelRequest(reqId, true);
             reqId = 0;

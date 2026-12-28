@@ -45,6 +45,9 @@ class MainPreferencesActivity : BasePreferencesActivity() {
     enum class PreferenceItem {
         HEADER_CELL,
         FEATURES,
+        LOOK,
+        CLUB,
+        FONTS,
         IOS_STYLE,
         SYNC,
         GENERAL_CATEGORY,
@@ -52,6 +55,7 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         CHATS_CATEGORY,
         PLUGINS_CATEGORY,
         OTHER_CATEGORY,
+        OFFICIAL_LINKS,
         SOURCE_CODE,
         BASED_ON;
 
@@ -74,6 +78,9 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asCustomShadow(headerSettingsCell, 198).setId(PreferenceItem.HEADER_CELL.id))
 
         items.add(uButton(PreferenceItem.FEATURES, getString(R.string.NgramFeatures), R.drawable.msg_customize, linkAlias = "features"))
+        items.addIf(Features.on(Feature.LOOKS), uButton(PreferenceItem.LOOK, getString(R.string.NgramLook), R.drawable.menu_premium_effects, linkAlias = "look"))
+        items.addIf(org.ngram.look.Club.there, uButton(PreferenceItem.CLUB, getString(R.string.NgramClub), R.drawable.msg_groups, linkAlias = "club"))
+        items.addIf(Features.on(Feature.FONTS), uButton(PreferenceItem.FONTS, getString(R.string.FtFonts), R.drawable.msg_photo_text_framed, linkAlias = "fonts"))
         items.add(uButton(PreferenceItem.IOS_STYLE, getString(R.string.NgramIos), R.drawable.msg_theme, linkAlias = "iosStyle"))
         items.add(uButton(PreferenceItem.SYNC, getString(R.string.NgramSync), R.drawable.msg_retry, linkAlias = "sync"))
         items.add(UItem.asShadow(getString(R.string.NgramFeaturesInfo)))
@@ -87,6 +94,7 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.Links)))
+        items.add(uButton(PreferenceItem.OFFICIAL_LINKS, getString(R.string.NgramLinks), R.drawable.msg_link2, linkAlias = "officialLinks"))
         items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_link, "Ngram", linkAlias = "sourceCode"))
         items.add(uButton(PreferenceItem.BASED_ON, getString(R.string.NgramBasedOn), R.drawable.msg_info, "GitHub", showDivider = false, linkAlias = "basedOn"))
         items.add(UItem.asShadow())
@@ -103,6 +111,10 @@ class MainPreferencesActivity : BasePreferencesActivity() {
             PreferenceItem.PLUGINS_CATEGORY -> presentFragment(PluginsActivity())
             PreferenceItem.OTHER_CATEGORY -> presentFragment(OtherPreferencesActivity())
             PreferenceItem.FEATURES -> presentFragment(FeaturesActivity())
+            PreferenceItem.LOOK -> presentFragment(org.ngram.look.LookActivity())
+            PreferenceItem.CLUB -> presentFragment(org.ngram.look.ClubActivity())
+            PreferenceItem.OFFICIAL_LINKS -> presentFragment(org.ngram.admin.LinksActivity())
+            PreferenceItem.FONTS -> presentFragment(org.ngram.fonts.FontsActivity())
             PreferenceItem.IOS_STYLE -> presentFragment(org.ngram.glass.IosStyleActivity())
             PreferenceItem.SYNC -> presentFragment(org.ngram.sync.SyncActivity())
             PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, NgramUpdater.REPO_URL)

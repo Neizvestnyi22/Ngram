@@ -909,7 +909,8 @@ public class Emoji {
         if (count == null) {
             count = 0;
         }
-        if (count == 0 && emojiUseHistory.size() >= MAX_RECENT_EMOJI_COUNT) {
+        org.ngram.extra.RecentEmoji.used(code);
+        if (count == 0 && emojiUseHistory.size() >= org.ngram.extra.RecentEmoji.most(MAX_RECENT_EMOJI_COUNT) && !recentEmoji.isEmpty()) {
             String emoji = recentEmoji.get(recentEmoji.size() - 1);
             emojiUseHistory.remove(emoji);
             recentEmoji.set(recentEmoji.size() - 1, code);
@@ -919,6 +920,7 @@ public class Emoji {
 
     public static void removeRecentEmoji(String code) {
         recentEmojiVersion++;
+        org.ngram.extra.RecentEmoji.forget(code);
         emojiUseHistory.remove(code);
         recentEmoji.remove(code);
         if (emojiUseHistory.isEmpty() || recentEmoji.isEmpty()) {
@@ -948,7 +950,8 @@ public class Emoji {
             }
             return 0;
         });
-        while (recentEmoji.size() > MAX_RECENT_EMOJI_COUNT) {
+        org.ngram.extra.RecentEmoji.sort(recentEmoji);
+        while (recentEmoji.size() > org.ngram.extra.RecentEmoji.most(MAX_RECENT_EMOJI_COUNT)) {
             recentEmoji.remove(recentEmoji.size() - 1);
         }
         recentEmojiSortedVersion = recentEmojiVersion;
@@ -976,6 +979,7 @@ public class Emoji {
         recentEmojiVersion++;
         SharedPreferences preferences = MessagesController.getGlobalEmojiSettings();
         preferences.edit().putBoolean("filled_default", true).apply();
+        org.ngram.extra.RecentEmoji.forget(null);
         emojiUseHistory.clear();
         recentEmoji.clear();
         saveRecentEmoji();

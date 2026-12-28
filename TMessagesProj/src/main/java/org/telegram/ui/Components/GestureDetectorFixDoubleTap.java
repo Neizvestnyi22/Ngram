@@ -57,7 +57,7 @@ public class GestureDetectorFixDoubleTap {
         private float mDownFocusY;
 
         private boolean mIsLongpressEnabled;
-        private long mLongpressDuration = ViewConfiguration.getLongPressTimeout();
+        private long mLongpressDuration = org.ngram.extra.Hold.time();
 
         /**
          * Determines speed during touch scrolling

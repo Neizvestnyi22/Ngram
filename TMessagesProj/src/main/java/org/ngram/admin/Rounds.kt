@@ -76,9 +76,16 @@ object Rounds {
         val status = Service.wants(Kind.STATUS) && due("status", DAY / 4, now)
         val clean = Service.keepDays > 0 && due("clean", DAY, now)
         val news = Admin.mine(account) && Service.wants(Kind.ADMIN) && due("news", DAY, now)
+        val events = Admin.mine(account) && Service.wants(Kind.ADMIN) && due("events", DAY / 24, now)
         Vault.queue.postRunnable {
+            if (Admin.mine(account) && due("voices", DAY / 12, now)) {
+                step { org.ngram.clips.Offers.round(account) }
+                step { Admin.carry() }
+            }
+            if (events) step { Admin.events(account).take(12).forEach { Service.write(Kind.ADMIN, it) } }
             if (status) step { status(account) }
             if (clean) step { clean(account) }
+            if (news) step { org.ngram.look.Club.numbersNow(account)?.let { Stats.put(Stats.What.MEMBERS, it.members) } }
             if (news) step { Admin.news()?.let { Service.write(Kind.ADMIN, it) } }
         }
     }
@@ -152,12 +159,12 @@ object Rounds {
         val controller = MessagesController.getInstance(account)
         val mine = listOf(UserConfig.getInstance(account).clientUserId) +
             controller.getDialogs(0).map { it.id }.filter { id -> DialogObject.isChatDialog(id) && controller.getChat(-id)?.creator == true }
-        val now = mine.mapNotNull { id -> Board.badge(id)?.let { "$id:${it.emoji}:${it.name.orEmpty()}" } }.toSet()
+        val now = mine.flatMap { id -> Board.badges(id).map { "$id:${it.emoji}:${it.name.orEmpty()}" } }.toSet()
         val before = swap("badges", now) ?: return
         fun name(one: String) = controller.getUserOrChat(one.substringBefore(':').toLong())?.let { DialogObject.getName(it) } ?: one.substringBefore(':')
         for (one in now - before) {
             val id = one.substringBefore(':').toLong()
-            Service.write(Kind.BADGES, Words(formatString(R.string.NgramServiceBadge, name(one), one.substringAfter(':').substringAfter(':').ifEmpty { "★" })).line(Board.badge(id)?.about.orEmpty()))
+            Service.write(Kind.BADGES, Words(formatString(R.string.NgramServiceBadge, name(one), one.substringAfter(':').substringAfter(':').ifEmpty { "★" })).line(Board.badges(id).firstOrNull { it.emoji.toString() == one.split(':')[1] }?.about.orEmpty()))
         }
         for (one in before - now) {
             if (now.none { it.substringBefore(':') == one.substringBefore(':') }) Service.write(Kind.BADGES, formatString(R.string.NgramServiceBadgeGone, name(one)))
@@ -272,7 +279,7 @@ object Rounds {
         val plugins = PluginsController.getInstance().plugins.values
         if (plugins.isNotEmpty()) words.row(getString(R.string.NgramServicePlugins), "${plugins.count { it.isEnabled() }} / ${plugins.size}")
         words.row(getString(R.string.NgramSync), if (Sync.signedIn && Sync.last > 0) date.format(Sync.last) else "—")
-        words.row(getString(R.string.NgramServiceBadges), Board.badge(UserConfig.getInstance(account).clientUserId)?.name)
+        words.row(getString(R.string.NgramServiceBadges), Board.badges(UserConfig.getInstance(account).clientUserId).mapNotNull { it.name }.joinToString().ifEmpty { null })
         words.row(getString(R.string.NgramServiceCrashes), Usage.faults)
         return words.line(formatString(R.string.NgramStatusRenewed, date.format(System.currentTimeMillis())))
     }

@@ -171,6 +171,8 @@ public class ProfileActionsView extends View {
     public static final int KEY_EDIT_INFO = 16;
     public static final int KEY_SETTINGS = 17;
     public static final int KEY_OPEN_CHANNEL = 18;
+    /** Ngram: badges and functions are given here. */
+    public static final int KEY_NGRAM_GIVE = 19;
 
     private boolean isApplying;
     private boolean isNotificationsEnabled;
@@ -221,6 +223,9 @@ public class ProfileActionsView extends View {
         invalidate();
     }
 
+    private float shineRadius;
+    private final org.ngram.glass.Shine shine = new org.ngram.glass.Shine(() -> shineRadius); // the thin light on the edge
+
     private void drawGlass(Canvas canvas, RectF rect, float[] radii, float alpha) {
         if (glassUsed == glass.size()) {
             glass.add(glassFactory.create(this, ProfileButtonsGlass.NO_COLORS));
@@ -230,6 +235,10 @@ public class ProfileActionsView extends View {
         drawable.setBounds((int) rect.left, (int) rect.top, (int) Math.ceil(rect.right), (int) Math.ceil(rect.bottom));
         drawable.setAlpha((int) (0xFF * alpha));
         drawable.draw(canvas);
+        shineRadius = radii[0];
+        shine.setBounds(drawable.getBounds());
+        shine.setAlpha((int) (0xFF * alpha));
+        shine.draw(canvas);
     }
 
     private void hideUnusedGlass() {
@@ -1041,6 +1050,7 @@ public class ProfileActionsView extends View {
                 out.add(getOrCreate(KEY_STOP));
                 break;
         }
+        insertIfAvailable(out, KEY_NGRAM_GIVE);
 
         AndroidUtilities.runOnUIThread(() -> {
             int oldCount = activeCount;
@@ -1163,6 +1173,9 @@ public class ProfileActionsView extends View {
                 newAction = new Action(ActionButton.STOP);
                 newAction.supportsLoading = true;
                 newAction.stopDelay = 300;
+                break;
+            case KEY_NGRAM_GIVE:
+                newAction = new Action(ActionButton.NGRAM_GIVE);
                 break;
             case KEY_OPEN_CHANNEL:
                 newAction = new Action(ActionButton.OPEN_CHANNEL);
@@ -1578,6 +1591,7 @@ public class ProfileActionsView extends View {
         VOICE_CHAT(R.string.ProfileActionsVoiceChat, R.drawable.live_stream, R.drawable.live_stream),
         STREAM(R.string.ProfileActionsLiveStream, R.drawable.live_stream, R.drawable.live_stream),
         STORY(R.string.Story, R.drawable.filled_profile_story, R.drawable.outline_profile_story),
+        NGRAM_GIVE(R.string.NgramGive, R.drawable.menu_premium_effects, R.drawable.menu_premium_effects),
         OPEN_CHANNEL(R.string.ProfileChannel, R.drawable.msg_channel_filled, R.drawable.msg_channel),
         STOP(R.string.ProfileActionsStop, R.drawable.filled_profile_stop_24, R.drawable.outline_profile_stop_24),
         SET_PHOTO(R.string.ProfileActionsEditPhoto2, R.drawable.filled_profile_photo, R.drawable.outline_profile_photo),

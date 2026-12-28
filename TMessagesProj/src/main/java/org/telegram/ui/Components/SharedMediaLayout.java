@@ -196,6 +196,9 @@ import java.util.Objects;
 
 @SuppressWarnings("unchecked")
 public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, NotificationCenter.NotificationCenterDelegate, DialogCell.DialogCellDelegate, RecyclerListView.SectionContentAboveTop {
+    /** Tabs that would be here if the user had not hidden them: they do not count as a change. */
+    private int ngramHiddenTabs;
+
     public static final int TAB_PHOTOVIDEO = 0;
     public static final int TAB_FILES = 1;
     public static final int TAB_VOICE = 2;
@@ -2258,7 +2261,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                     if (messageObject == null) return false;
                     final int loadIndex = messageObject.getDialogId() == dialog_id ? 0 : 1;
                     if (selectedFiles[loadIndex].indexOfKey(messageObject.getId()) < 0) {
-                        if (selectedFiles[0].size() + selectedFiles[1].size() >= 100) {
+                        if (selectedFiles[0].size() + selectedFiles[1].size() >= org.ngram.extra.Many.most(!messageObject.isStory())) {
                             return false;
                         }
                         selectedFiles[loadIndex].put(messageObject.getId(), messageObject);
@@ -6960,7 +6963,8 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                 changed++;
             }
         }
-        if (changed > 0) {
+        changed -= ngramHiddenTabs;
+        if (changed != 0) {
             if (animated) {
                 final TransitionSet transitionSet = new TransitionSet();
                 transitionSet.setOrdering(TransitionSet.ORDERING_TOGETHER);
@@ -7103,6 +7107,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                     tabs.add(0, tab);
                 }
             }
+            ngramHiddenTabs = isStoriesView() || isSearchingStories() || scrollSlidingTextTabStrip.isReordering() ? 0 : org.ngram.extra.Arrange.profile(tabs);
             if (!tabs.isEmpty()) {
                 firstTab = tabs.get(0).first;
             }
@@ -7847,7 +7852,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                     cantDeleteMessagesCount--;
                 }
             } else {
-                if (selectedFiles[0].size() + selectedFiles[1].size() >= 100) {
+                if (selectedFiles[0].size() + selectedFiles[1].size() >= org.ngram.extra.Many.most(!message.isStory())) {
                     return;
                 }
                 selectedFiles[loadIndex].put(message.getId(), message);

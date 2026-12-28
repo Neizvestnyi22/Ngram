@@ -433,7 +433,7 @@ public class ChatActivityChannelButtonsLayout extends FrameLayout implements Fac
 
             tmpRect.round(AndroidUtilities.rectTmp2);
             containerDrawable.setBounds(AndroidUtilities.rectTmp2);
-            containerDrawable.draw(canvas);
+            org.ngram.glass.LiquidTouch.draw(canvas, this, containerDrawable, dp(6), false); // Ngram: goes with the finger
         }
 
         return super.drawChild(canvas, child, drawingTime);

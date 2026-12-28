@@ -116,6 +116,10 @@ public class ButtonWithCounterView extends FrameLayout implements Loadable, Them
 
         ScaleStateListAnimator.apply(this, .02f, 1.2f);
 
+        if (filled) {
+            setForeground(new org.ngram.glass.Shine(() -> (float) dp(radiusDp)));
+        }
+
         rippleView = new View(context);
         addView(rippleView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
 

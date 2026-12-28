@@ -41,7 +41,7 @@ class ClipsCollectionsActivity : BasePreferencesActivity() {
         items.add(UItem.asHeader(getString(R.string.NgramClipsTopics)))
         val counts = all.flatMap { it.topics }.groupingBy { it }.eachCount()
         val chosen = ClipsConfig.topics
-        for (topic in ClipsTopic.entries.sortedByDescending { it in chosen }) add(R.drawable.msg_topics, ClipsFeed.Focus(getString(topic.title), topic = topic), counts[topic] ?: 0)
+        for (topic in ClipsTopic.sorted.sortedByDescending { it in chosen }) add(R.drawable.msg_topics, ClipsFeed.Focus(getString(topic.title), topic = topic), counts[topic] ?: 0)
         items.add(UItem.asShadow(null))
         this.rows = rows
     }

@@ -448,8 +448,18 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         final float s = bounce.getScale(.02f);
         canvas.scale(s, s, getPivotX(), getHeight() - ActionBar.getCurrentActionBarHeight() / 2f);
         super.dispatchDraw(canvas);
+        final View subtitleView = getSubtitleTextView();
+        if (parentFragment != null && parentFragment.getReadingProgress() != null && subtitleView != null && subtitleView.getVisibility() == VISIBLE) {
+            final float under = subtitleUnderTitle > 0 ? subtitleUnderTitle : subtitleView.getWidth();
+            final float width = Math.min(dp(120), under);
+            // under a title in the middle the line is in the middle too
+            parentFragment.getReadingProgress().draw(canvas, subtitleView.getX() + (subtitleUnderTitle > 0 ? (under - width) / 2f : 0), subtitleView.getY() + subtitleView.getHeight() + dp(1), width, Theme.getColor(Theme.key_chat_status, resourcesProvider), this);
+        }
         canvas.restore();
     }
+
+    /** The width of the subtitle when it is in the middle under the title, otherwise 0. */
+    private float subtitleUnderTitle;
 
     @Override
     protected boolean drawChild(@NonNull Canvas canvas, View child, long drawingTime) {
@@ -1039,7 +1049,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         if (value != null) {
             value = Emoji.replaceEmoji(value, titleTextView.getPaint().getFontMetricsInt(), false);
         }
-        titleTextView.setText(value);
+        titleTextView.setText(parentFragment == null || parentFragment.isTopic ? value : org.ngram.look.Looks.name(value, parentFragment.getDialogId()));
 
         if (titleTextView.getRightDrawable() instanceof AnimatedEmojiDrawable.WrapSizeDrawable wrapSizeDrawable) {
             Drawable innerDrawable = wrapSizeDrawable.getDrawable();
@@ -1076,6 +1086,13 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
             statusIcons.add(scamDrawable);
             rightDrawable2ContentDescription = getString(type == ScamDrawable.TYPE_SPAM ? R.string.SpamBadge : R.string.ScamMessage);
             rightDrawableIsScamOrVerified = true;
+        } else if (parentFragment != null) {
+            final Drawable warning = org.ngram.guard.Guard.drawable(parentFragment.getDialogId(), resourcesProvider);
+            if (warning != null) {
+                statusIcons.add(warning);
+                rightDrawable2ContentDescription = getString(R.string.NgramGuardWarning);
+                rightDrawableIsScamOrVerified = true;
+            }
         }
         if (verified) {
             if (verifiedBackground == null) {
@@ -1371,7 +1388,10 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
                 }
             } else if (chat != null) {
                 TLRPC.ChatFull info = parentFragment.getCurrentChatInfo();
-                newSubtitle = getChatSubtitle(chat, info, onlineCount);
+                newSubtitle = parentFragment.getReadingSubtitle();
+                if (newSubtitle == null) {
+                    newSubtitle = getChatSubtitle(chat, info, onlineCount);
+                }
             } else if (user != null) {
                 TLRPC.User newUser = MessagesController.getInstance(currentAccount).getUser(user.id);
                 if (newUser != null) {
@@ -1691,6 +1711,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        getViewTreeObserver().addOnPreDrawListener(avatarWatch);
         if (parentFragment != null) {
             NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.didUpdateConnectionState);
             NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
@@ -1714,6 +1735,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
     @Override
     protected void onDetachedFromWindow() {
         super.onDetachedFromWindow();
+        getViewTreeObserver().removeOnPreDrawListener(avatarWatch);
         if (parentFragment != null) {
             NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.didUpdateConnectionState);
             NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
@@ -1932,11 +1954,30 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         checkAvatarPlace();
     }
 
+    // The button of the menu comes and goes with the search and the selection, and the topics show the picture of the
+    // header again: whoever does it, the picture is never seen in both places.
+    private final android.view.ViewTreeObserver.OnPreDrawListener avatarWatch = () -> {
+        if (avatarPlace != null && avatarImageView.getVisibility() != getAvatarVisibility()) {
+            checkAvatarPlace();
+            requestLayout();
+            if (getParent() instanceof View) {
+                ((View) getParent()).invalidate();
+            }
+        }
+        return true;
+    };
+
+    private int getAvatarVisibility() {
+        // the search and the selection take the place of the name too: nothing to show the picture for
+        final boolean covered = actionBar != null && (actionBar.isSearchFieldVisible() || actionBar.isActionModeShowed());
+        return covered || avatarPlace.getVisibility() == VISIBLE ? GONE : VISIBLE;
+    }
+
     private void checkAvatarPlace() {
         if (avatarPlace == null) {
             return;
         }
-        final int visibility = avatarPlace.getVisibility() == VISIBLE ? GONE : VISIBLE;
+        final int visibility = getAvatarVisibility();
         if (avatarImageView.getVisibility() != visibility) {
             avatarImageView.setVisibility(visibility);
         }
@@ -1944,6 +1985,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
         final boolean centered = visibility == GONE && subtitle != null && subtitle.getVisibility() == VISIBLE;
         final float title = getTextWidth(titleTextView);
         final float under = subtitleTextView != null ? getTextWidth(subtitleTextView) : animatedSubtitleTextView != null ? animatedSubtitleTextView.getDrawable().getCurrentWidth() : 0;
+        subtitleUnderTitle = centered ? under : 0;
         titleTextView.setTranslationX(centered ? Math.max(0, under - title) / 2f : 0);
         if (subtitle != null) {
             subtitle.setTranslationX(centered ? Math.max(0, title - under) / 2f : 0);

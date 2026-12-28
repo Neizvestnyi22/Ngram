@@ -1165,6 +1165,14 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
             .addIf(getUniqueGift() != null && isMineWithActions(currentAccount, DialogObject.getPeerDialogId(getUniqueGift().owner_id)) && getUniqueGift().resell_amount != null && !OnchainGiftSale.usesOnchainMarket(getUniqueGift()), R.drawable.menu_edit_price, getString(R.string.Gift2ChangePrice), () -> {
                 onUpdatePriceClick(null);
             })
+            .addIf(giftUnique != null && org.ngram.features.Features.on(org.ngram.features.Feature.SIMILAR_GIFTS), R.drawable.msg_gift_premium, getString(R.string.NgramGiftsAlike), () -> {
+                final BaseFragment last = LaunchActivity.getSafeLastFragment();
+                if (last != null && giftUnique != null) {
+                    final ResaleGiftsFragment alike = new ResaleGiftsFragment(UserConfig.getInstance(currentAccount).getClientUserId(), giftUnique.title, giftUnique.gift_id, null);
+                    dismiss();
+                    last.presentFragment(alike);
+                }
+            })
             .addIf(link != null, R.drawable.msg_link, getString(R.string.CopyLink), () -> {
                 AndroidUtilities.addToClipboard(link);
                 getBulletinFactory()
@@ -1599,7 +1607,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                             final long time = Long.parseLong(err.text.substring("STARGIFT_RESELL_TOO_EARLY_".length()));
                             AndroidUtilities.runOnUIThread(() -> {
                                 progress.end();
-                                showTimeoutAlert(getContext(), true, (int) time);
+                                showTimeoutAlertAt(getContext(), true, ConnectionsManager.getInstance(currentAccount).getCurrentTime() + (int) time);
                             });
                         } else if (err != null) {
                             AndroidUtilities.runOnUIThread(() -> {
@@ -1646,7 +1654,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                     } else if (err != null && err.text.startsWith("STARGIFT_RESELL_TOO_EARLY_")) {
                         final long time = Long.parseLong(err.text.substring("STARGIFT_RESELL_TOO_EARLY_".length()));
                         AndroidUtilities.runOnUIThread(() -> {
-                            showTimeoutAlert(getContext(), true, (int) time);
+                            showTimeoutAlertAt(getContext(), true, ConnectionsManager.getInstance(currentAccount).getCurrentTime() + (int) time);
                             if (done != null) {
                                 done.run();
                             }
@@ -1731,9 +1739,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
     }
 
     private void showTimeoutAlertAt(Context context, boolean resell, int availableAt) {
-        showTimeoutAlert(context, resell, availableAt - ConnectionsManager.getInstance(currentAccount).getCurrentTime());
-    }
-    private void showTimeoutAlert(Context context, boolean resell, int timeDiff) {
+        final int timeDiff = availableAt - ConnectionsManager.getInstance(currentAccount).getCurrentTime();
         final LinearLayout layout = new LinearLayout(context);
         layout.setOrientation(LinearLayout.VERTICAL);
 
@@ -1755,13 +1761,15 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
 
         final TextView subtitleView = TextHelper.makeTextView(context, 14, Theme.key_windowBackgroundWhiteGrayText8, false);
         subtitleView.setGravity(Gravity.CENTER);
-        subtitleView.setText(formatString(resell ? R.string.Gift2ResellTimeout : R.string.Gift2TransferTimeout, LocaleController.formatTTLString(Math.max(10, timeDiff))));
+        subtitleView.setText(formatString(resell ? R.string.Gift2ResellTimeout : R.string.Gift2TransferTimeout, LocaleController.formatTTLString(Math.max(10, timeDiff))) + (org.ngram.extra.GiftDates.on() ? "\n\n" + org.ngram.extra.GiftDates.line(availableAt) : ""));
         layout.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, 24, 6, 24, 6));
 
-        new AlertDialog.Builder(context, resourcesProvider)
+        final AlertDialog.Builder builder = new AlertDialog.Builder(context, resourcesProvider)
             .setView(layout)
-            .setPositiveButton(getString(R.string.OK), null)
-            .show();
+            .setPositiveButton(getString(R.string.OK), null);
+        final TL_stars.TL_starGiftUnique ngramGift = getUniqueGift();
+        org.ngram.extra.GiftDates.addReminder(builder, currentAccount, availableAt, resell, getGiftName(), ngramGift == null || ngramGift.slug == null ? null : "https://t.me/nft/" + ngramGift.slug);
+        builder.show();
     }
 
     @Override
@@ -4960,6 +4968,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 });
             }
         }
+        org.ngram.extra.GiftNumber.rows(tableView, gift, () -> getBulletinFactory().createCopyBulletin(getString(R.string.TextCopied)).show());
         final TL_stars.starGiftAttributeOriginalDetails details = findAttribute(gift.attributes, TL_stars.starGiftAttributeOriginalDetails.class);
         if (details != null) {
             SpannableString from = null;
@@ -5429,6 +5438,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 });
             }
             tableView.addRow(getString(R.string.StarsTransactionDate), LocaleController.formatString(R.string.formatDateAtTime, LocaleController.getInstance().getFormatterGiveawayCard().format(new Date(savedStarGift.date * 1000L)), LocaleController.getInstance().getFormatterDay().format(new Date(savedStarGift.date * 1000L))));
+            org.ngram.extra.GiftNumber.rows(tableView, savedStarGift.gift, () -> getBulletinFactory().createCopyBulletin(getString(R.string.TextCopied)).show());
             tableView.addRow(getString(R.string.Gift2Value), replaceStarsWithPlain(TextUtils.concat("⭐️ " + LocaleController.formatNumber(savedStarGift.gift.stars + savedStarGift.upgrade_stars, ','), " ", canConvert() && !refunded ? ButtonSpan.make(formatPluralStringComma("Gift2ButtonSell", (int) savedStarGift.convert_stars), this::convert, resourcesProvider) : ""), .8f));
             if (savedStarGift.gift.limited && !refunded) {
                 addAvailabilityRow(tableView, currentAccount, savedStarGift.gift, resourcesProvider);
@@ -5786,6 +5796,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                 }
             }
             tableView.addRowDateTime(getString(R.string.StarsTransactionDate), date);
+            org.ngram.extra.GiftNumber.rows(tableView, stargift, () -> getBulletinFactory().createCopyBulletin(getString(R.string.TextCopied)).show());
             if (stargift.stars > 0) {
                 tableView.addRow(getString(R.string.Gift2Value), replaceStarsWithPlain(TextUtils.concat("⭐️ " + LocaleController.formatNumber(stargift.stars + upgrade_stars, ','), " ", canConvert() && !refunded ? ButtonSpan.make(formatPluralStringComma("Gift2ButtonSell", (int) convert_stars), this::convert, resourcesProvider) : ""), .8f));
             }

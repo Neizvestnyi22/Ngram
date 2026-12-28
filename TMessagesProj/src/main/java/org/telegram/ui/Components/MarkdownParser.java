@@ -117,6 +117,7 @@ public class MarkdownParser {
     }
 
     public static TLRPC.WebPage fromDocument(MessageObject messageObject) {
+        if (org.ngram.extra.Documents.on(messageObject)) return org.ngram.extra.Documents.page(messageObject, getDocumentFile(messageObject));
         if (isDiff(messageObject)) return fromDiff(messageObject);
         return fromMarkdown(messageObject);
     }

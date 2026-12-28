@@ -259,6 +259,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
     public final static int spoiler = 3;
     public final static int spoiler_update = 10;
     public final static int ngram_scratch = 940;
+    public final static int ngram_trash = 941;
     public final static int open_in = 4;
     public final static int preview_gap = 5;
     public final static int media_gap = 6;
@@ -827,6 +828,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         qualityItem = parentAlert.selectedMenuItem.addSubItem(quality, R.drawable.menu_quality_hd, getString(R.string.SendInHighQuality));
         parentAlert.selectedMenuItem.addSubItem(caption, captionItem);
         starsItem = parentAlert.selectedMenuItem.addSubItem(stars, R.drawable.menu_feature_paid, getString(R.string.PaidMediaButton));
+        parentAlert.selectedMenuItem.addSubItem(ngram_trash, R.drawable.msg_delete, LocaleController.getString(R.string.NgramTrash));
         parentAlert.selectedMenuItem.setFitSubItems(true);
 
         gridView = new RecyclerListView(context, resourcesProvider) {
@@ -3645,6 +3647,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                     parentAlert.delegate.didPressedButton(4, true, true, 0, 0, 0, parentAlert.isCaptionAbove(), false, payStars);
                 });
             }
+        } else if (id == ngram_trash) {
+            if (Build.VERSION.SDK_INT >= 30 && AndroidUtilities.findActivity(getContext()) != null) {
+                org.ngram.extra.GalleryTrash.ask(AndroidUtilities.findActivity(getContext()), selectedPhotos.values());
+                parentAlert.dismiss();
+            }
         } else if (id == ngram_scratch) {
             org.ngram.photos.ScratchCard.choose(getContext(), resourcesProvider, cover -> {
                 boolean covered = false;
@@ -3940,6 +3947,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
             parentAlert.selectedMenuItem.showSubItem(ngram_scratch);
         } else if (parentAlert != null) {
             parentAlert.selectedMenuItem.hideSubItem(ngram_scratch);
+        }
+        if (org.ngram.extra.GalleryTrash.may(selectedPhotos.values())) {
+            parentAlert.selectedMenuItem.showSubItem(ngram_trash);
+        } else {
+            parentAlert.selectedMenuItem.hideSubItem(ngram_trash);
         }
         if ((hasSpoiler || hasCaption) && (hasCompress || hasGroup)) {
             parentAlert.selectedMenuItem.showSubItem(media_gap);

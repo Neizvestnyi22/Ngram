@@ -15,7 +15,9 @@ import android.graphics.drawable.Drawable
 import androidx.core.graphics.PathParser
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.R
+import org.ngram.look.Palette
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -26,7 +28,7 @@ private const val RING = "M12 5.6a6.4 6.4 0 1 1 0 12.8a6.4 6.4 0 1 1 0-12.8z"
  * Badges that come with the app: nothing has to be downloaded for them, and the words under them are in the language of
  * whoever looks. The [number] is what is written on the board and never changes; numbers of emoji are far longer.
  */
-enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, private val bottom: Long, private val sign: String, private val line: Float = 0f) {
+enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, private val bottom: Long, private val sign: String?, private val line: Float = 0f, private val icon: Int = 0) {
     TEAM(1, R.string.NgramBadgeTeam, 0xFF7A6BFF, 0xFF3D7BFF, "M7.2 17V7h2.7l4.4 5.9V7h2.5v10h-2.7L9.7 11.100V17z"),
     FOUNDER(2, R.string.NgramBadgeFounder, 0xFFFFC83D, 0xFFFF8A1F, "M5.800 15.300L4.800 8.300l4 2.900L12 6.300l3.200 4.900l4-2.900l-1 7z M5.900 16.500h12.200v1.700H5.900z"),
     DEVELOPER(3, R.string.NgramBadgeDeveloper, 0xFF3FC1FF, 0xFF1C7FF0, "M8.600 8.300L5 12l3.600 3.700 M15.400 8.300L19 12l-3.600 3.700 M13.300 6.800l-2.600 10.400", 1.7f),
@@ -44,16 +46,136 @@ enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, p
     BLOGGER(15, R.string.NgramBadgeBlogger, 0xFFFF6B6B, 0xFFE0304E, "M9 7.200a.6.600 0 0 1 .9-.5l7.700 4.800a.6.600 0 0 1 0 1l-7.700 4.800a.6.600 0 0 1-.9-.5z"),
     VETERAN(16, R.string.NgramBadgeVeteran, 0xFFB59A7A, 0xFF85674A, "$RING M12 8.700V12l2.500 1.700", 1.7f),
     ACTIVE(17, R.string.NgramBadgeActive, 0xFFFF9A3D, 0xFFF04A23, "M12.500 5c.4 2.700 4.200 4.400 4.200 8.200a4.700 4.700 0 0 1-9.400.2c0-1.800.9-3 1.900-4c.2 1 .7 1.600 1.300 1.900C10.300 9.200 10.900 6.700 12.500 5z"),
-    MUSICIAN(18, R.string.NgramBadgeMusician, 0xFFA77BFF, 0xFF6A3DE8, "M10.200 7.300l6.800-1.600v8.500a2.200 1.900 0 1 1-1.600-1.800V9.100l-3.600.8v6a2.200 1.900 0 1 1-1.600-1.800z");
+    MUSICIAN(18, R.string.NgramBadgeMusician, 0xFFA77BFF, 0xFF6A3DE8, "M10.200 7.300l6.800-1.600v8.500a2.200 1.900 0 1 1-1.600-1.800V9.100l-3.600.8v6a2.200 1.900 0 1 1-1.600-1.800z"),
+
+    // the numbers never change: they are what is written on the board
+    OFFICIAL(19, R.string.NgramBadgeOfficial, 4, R.drawable.menu_factcheck),
+    PARTNER(20, R.string.NgramBadgePartner, 3, R.drawable.menu_feature_links),
+    SPONSOR(21, R.string.NgramBadgeSponsor, 0, R.drawable.menu_feature_paid),
+    AMBASSADOR(22, R.string.NgramBadgeAmbassador, 1, R.drawable.msg_emoji_flags),
+    MANAGER(23, R.string.NgramBadgeManager, 10, R.drawable.msg_jobtitle),
+    EDITOR(24, R.string.NgramBadgeEditor, 3, R.drawable.msg_edit),
+    WRITER(25, R.string.NgramBadgeWriter, 7, R.drawable.nav_edit_attach),
+    ARTIST(26, R.string.NgramBadgeArtist, 8, R.drawable.msg_palette),
+    PHOTOGRAPHER(27, R.string.NgramBadgePhotographer, 5, R.drawable.msg_camera),
+    VIDEO(28, R.string.NgramBadgeVideo, 1, R.drawable.msg_videocall),
+    STREAMER(29, R.string.NgramBadgeStreamer, 6, R.drawable.msg_channel_ny),
+    PODCASTER(30, R.string.NgramBadgePodcaster, 11, R.drawable.msg_voice_headphones),
+    GAMER(31, R.string.NgramBadgeGamer, 6, R.drawable.menu_random),
+    STUDENT(32, R.string.NgramBadgeStudent, 3, R.drawable.msg_emoji_other),
+    TEACHER(33, R.string.NgramBadgeTeacher, 2, R.drawable.menu_browser_bookmarks),
+    ALCHEMIST(34, R.string.NgramBadgeAlchemist, 9, R.drawable.msg_channel_hw),
+    ENGINEER(35, R.string.NgramBadgeEngineer, 10, R.drawable.msg_settings),
+    SECURITY(36, R.string.NgramBadgeSecurity, 4, R.drawable.menu_privacy),
+    ANALYST(37, R.string.NgramBadgeAnalyst, 2, R.drawable.msg_stats),
+    FOODIE(38, R.string.NgramBadgeFoodie, 1, R.drawable.msg_emoji_food),
+    TRAVELLER(39, R.string.NgramBadgeTraveller, 2, R.drawable.msg_map),
+    ATHLETE(40, R.string.NgramBadgeAthlete, 2, R.drawable.msg_emoji_activities),
+    DRIVER(41, R.string.NgramBadgeDriver, 5, R.drawable.msg_emoji_travel),
+    STICKERS(42, R.string.NgramBadgeStickers, 0, R.drawable.msg_sticker),
+    THEMES(43, R.string.NgramBadgeThemes, 8, R.drawable.msg_colors),
+    BOTS(44, R.string.NgramBadgeBots, 3, R.drawable.msg_bot),
+    CHANNEL_AUTHOR(45, R.string.NgramBadgeChannel, 4, R.drawable.msg_channel),
+    ADMINISTRATOR(46, R.string.NgramBadgeAdministrator, 10, R.drawable.msg_admins),
+    FIRST(47, R.string.NgramBadgeFirst, 0, R.drawable.msg_stories_order),
+    MORNING(48, R.string.NgramBadgeMorning, 0, R.drawable.msg_brightness_high),
+    NIGHT(49, R.string.NgramBadgeNight, 9, R.drawable.ev_minus),
+    FAST(50, R.string.NgramBadgeFast, 0, R.drawable.filled_limit_boost),
+    WINNER(51, R.string.NgramBadgeWinner, 0, R.drawable.mini_giveaway),
+    STAR(52, R.string.NgramBadgeStar, 1, R.drawable.menu_feature_premium),
+    HERO(53, R.string.NgramBadgeHero, 6, R.drawable.filled_giveaway_stars),
+    IDEA(54, R.string.NgramBadgeIdea, 0, R.drawable.menu_lightbulb),
+    GENEROUS(55, R.string.NgramBadgeGenerous, 6, R.drawable.msg_input_gift),
+    BIRTHDAY(56, R.string.NgramBadgeBirthday, 8, R.drawable.menu_birthday),
+    COMMENTATOR(57, R.string.NgramBadgeCommentator, 2, R.drawable.msg_discuss),
+    INVITER(58, R.string.NgramBadgeInviter, 4, R.drawable.msg_contact_add),
+    COLLECTOR(59, R.string.NgramBadgeCollector, 7, R.drawable.msg_saved),
+    EXPLORER(60, R.string.NgramBadgeExplorer, 3, R.drawable.msg_search),
+    CAT(61, R.string.NgramBadgeCat, 1, R.drawable.msg_emoji_cat),
+    GHOST(62, R.string.NgramBadgeGhost, 11, R.drawable.ghost),
+    ACTOR(63, R.string.NgramBadgeActor, 6, R.drawable.msg_mask),
+    AGENT(64, R.string.NgramBadgeAgent, 10, R.drawable.large_hidden),
+    GUITARIST(65, R.string.NgramBadgeGuitarist, 1, R.drawable.msg_channel_14),
+    WIZARD(66, R.string.NgramBadgeWizard, 9, R.drawable.media_magic_cut),
+    HOLIDAY(67, R.string.NgramBadgeHoliday, 5, R.drawable.menu_premium_away),
+    SLEEPY(68, R.string.NgramBadgeSleepy, 9, R.drawable.filled_access_sleeping),
+    BOMB(69, R.string.NgramBadgeBomb, 6, R.drawable.msg_mini_bomb),
+    TUNER(70, R.string.NgramBadgeTuner, 10, R.drawable.msg_photo_settings),
+    CLEANER(71, R.string.NgramBadgeCleaner, 2, R.drawable.msg_clear),
+    VOICE(72, R.string.NgramBadgeVoice, 1, R.drawable.msg_voice_unmuted),
+    LISTENER(73, R.string.NgramBadgeListener, 11, R.drawable.msg_tone_on),
+    READER(74, R.string.NgramBadgeReader, 7, R.drawable.msg_log),
+    EYE(75, R.string.NgramBadgeEye, 3, R.drawable.msg_views),
+    FAVOURITE(76, R.string.NgramBadgeFavourite, 8, R.drawable.menu_feature_reactions),
+    WELCOMER(77, R.string.NgramBadgeWelcomer, 2, R.drawable.menu_feature_status),
+    APPROVED(78, R.string.NgramBadgeApproved, 4, R.drawable.msg_rate_up),
+    TRUSTED(79, R.string.NgramBadgeTrusted, 2, R.drawable.menu_feature_reliable),
+    SELLER(80, R.string.NgramBadgeSeller, 1, R.drawable.menu_shop),
+    BUSINESS(81, R.string.NgramBadgeBusiness, 10, R.drawable.msg_work),
+    KEEPER(82, R.string.NgramBadgeKeeper, 0, R.drawable.msg_permissions),
+    TELEGRAMMER(83, R.string.NgramBadgeTelegrammer, 3, R.drawable.msg_send),
+    ANDROID(84, R.string.NgramBadgeAndroid, 2, R.drawable.device_phone_android),
+    PARTY(85, R.string.NgramBadgeParty, 8, R.drawable.menu_premium_effects),
+    UNIQUE(86, R.string.NgramBadgeUnique, 7, R.drawable.filled_access_fingerprint),
+    FOREVER(87, R.string.NgramBadgeForever, 7, R.drawable.filled_location_forever),
+    SHARP(88, R.string.NgramBadgeSharp, 6, R.drawable.msg_current_location),
+    CLIMBER(89, R.string.NgramBadgeClimber, 11, R.drawable.msg_satellite),
+    SUPPORT(90, R.string.NgramBadgeSupport, 4, R.drawable.calls_menu_headset),
+    ACTIVIST(91, R.string.NgramBadgeActivist, 6, R.drawable.msg_pin),
+    SILENT(92, R.string.NgramBadgeSilent, 10, R.drawable.msg_silent),
+    LOCAL(93, R.string.NgramBadgeLocal, 2, R.drawable.msg_home),
+    POET(94, R.string.NgramBadgePoet, 7, R.drawable.filled_reply_quote),
+    TREND(95, R.string.NgramBadgeTrend, 8, R.drawable.menu_hashtag),
+    MEME(96, R.string.NgramBadgeMeme, 1, R.drawable.msg_gif),
+    SOUND(97, R.string.NgramBadgeSound, 11, R.drawable.msg_noise_on),
+    VOTER(98, R.string.NgramBadgeVoter, 4, R.drawable.msg_unvote),
+    CORRESPONDENT(99, R.string.NgramBadgeCorrespondent, 3, R.drawable.msg2_email),
+    ORGANIZER(100, R.string.NgramBadgeOrganizer, 5, R.drawable.msg_calendar),
+    COURIER(101, R.string.NgramBadgeCourier, 1, R.drawable.msg_payment_delivery),
+    WAVE(102, R.string.NgramBadgePuzzle, 9, R.drawable.msg_photo_curve),
+    MEMORY(103, R.string.NgramBadgeMemory, 11, R.drawable.menu_storage_path),
+    DEFENDER(104, R.string.NgramBadgeDefender, 2, R.drawable.msg_policy),
+    SCAM_HUNTER(105, R.string.NgramBadgeScamHunter, 4, R.drawable.msg_report),
+    WATCHFUL(106, R.string.NgramBadgeWatchful, 6, R.drawable.msg_views),
+    HONEST(107, R.string.NgramBadgeHonest, 8, R.drawable.msg_reactions2);
+
+    constructor(number: Long, title: Int, tone: Int, icon: Int) : this(number, title, Palette.entries[tone].top.toLong(), Palette.entries[tone].bottom.toLong(), null, 0f, icon)
 
     val words: String get() = getString(title)
 
-    fun drawable(): Drawable = Seal(this)
+    /** What the badge tells when the author has not written anything of their own. */
+    val story: String get() = getString(
+        when (this) {
+            TEAM, FOUNDER, DEVELOPER, DESIGNER, TRANSLATOR, PLUGINS, MANAGER, ADMINISTRATOR, MODERATOR, SUPPORT, OFFICIAL -> R.string.NgramStoryTeam
+            TESTER, HUNTER, IDEA, TUNER, CLEANER, VOTER -> R.string.NgramStoryTests
+            HELPER, SUPPORTER, SPONSOR, GENEROUS, INVITER, WELCOMER, ORGANIZER, COURIER, ACTIVIST, PARTNER, AMBASSADOR -> R.string.NgramStoryHelps
+            DEFENDER, SCAM_HUNTER, WATCHFUL, HONEST, SECURITY -> R.string.NgramStoryGuards
+            APPROVED, TRUSTED, KEEPER, VIP -> R.string.NgramStoryTrust
+            VETERAN, FIRST, FOREVER, LEGEND -> R.string.NgramStoryEarly
+            BLOGGER, MUSICIAN, EDITOR, WRITER, ARTIST, PHOTOGRAPHER, VIDEO, STREAMER, PODCASTER, STICKERS, THEMES, BOTS,
+            CHANNEL_AUTHOR, ACTOR, GUITARIST, VOICE, POET, MEME, SOUND, CORRESPONDENT -> R.string.NgramStoryMakes
+            STUDENT, TEACHER, ALCHEMIST, ENGINEER, ANALYST, SELLER, BUSINESS, ATHLETE, DRIVER, FOODIE, TRAVELLER, EXPLORER,
+            COLLECTOR, GAMER, ANDROID, TELEGRAMMER, READER, LISTENER, CLIMBER -> R.string.NgramStorySkill
+            WINNER, STAR, HERO, FAST, SHARP, UNIQUE, FAVOURITE, TREND, ACTIVE, COMMENTATOR, EYE, MEMORY -> R.string.NgramStoryWins
+            else -> R.string.NgramStoryMood
+        }
+    )
+
+    /** With a [metal] it is a medal on a ribbon. */
+    fun drawable(metal: Palette? = null): Drawable = Seal(this, metal)
 
     /** A seal with waves on its rim and a white sign; all in a field of 24 by 24. */
-    class Seal internal constructor(val badge: ReadyBadge) : Drawable() {
+    class Seal internal constructor(val badge: ReadyBadge, private val metal: Palette? = null) : Drawable() {
         private val back = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(0f, 1f, 0f, 23f, badge.top.toInt(), badge.bottom.toInt(), Shader.TileMode.CLAMP)
+        }
+        private val disc by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(5f, 7f, 19f, 23f, metal!!.colors, null, Shader.TileMode.CLAMP) } }
+        private val edge by lazy {
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = .7f
+                color = 0x66FFFFFF
+            }
         }
         private val front = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = -1
@@ -64,7 +186,11 @@ enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, p
                 strokeJoin = Paint.Join.ROUND
             }
         }
-        private val sign: Path = PathParser.createPathFromPathData(badge.sign)
+        private val sign: Path? = badge.sign?.let(PathParser::createPathFromPathData)
+        private val icon: Drawable? = if (badge.icon == 0) null else ApplicationLoader.applicationContext.getDrawable(badge.icon)?.mutate()?.apply {
+            setTint(-1)
+            setBounds(0, 0, ICON, ICON)
+        }
 
         override fun draw(canvas: Canvas) {
             val size = minOf(bounds.width(), bounds.height())
@@ -72,8 +198,21 @@ enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, p
             canvas.save()
             canvas.translate(bounds.exactCenterX() - size / 2f, bounds.exactCenterY() - size / 2f)
             canvas.scale(size / 24f, size / 24f)
-            canvas.drawPath(RIM, back)
-            canvas.drawPath(sign, front)
+            if (metal == null) canvas.drawPath(RIM, back) else {
+                canvas.drawPath(RIBBON, back)
+                canvas.drawCircle(12f, 15f, 8f, disc)
+                canvas.drawCircle(12f, 15f, 6.7f, edge)
+                canvas.translate(12f, 15f)
+                canvas.scale(.74f, .74f)
+                canvas.translate(-12f, -12f)
+            }
+            if (sign != null) canvas.drawPath(sign, front)
+            if (icon != null) {
+                // drawn large and made smaller, so that nothing is lost to whole pixels
+                canvas.translate(12 - SIGN / 2, 12 - SIGN / 2)
+                canvas.scale(SIGN / ICON, SIGN / ICON)
+                icon.draw(canvas)
+            }
             canvas.restore()
         }
 
@@ -85,6 +224,7 @@ enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, p
         override fun setAlpha(alpha: Int) {
             back.alpha = alpha
             front.alpha = alpha
+            icon?.alpha = alpha
         }
 
         // the colours say which badge it is, so they do not follow the theme
@@ -95,6 +235,9 @@ enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, p
     }
 
     companion object {
+        private val RIBBON = PathParser.createPathFromPathData("M4.500 .8h5.600l3.900 7.700l-4 3.700z M19.500 .8h-5.600L10 8.500l4 3.700z")
+        private const val ICON = 96
+        private const val SIGN = 14.2f
         private val RIM = Path().apply {
             val steps = 180
             for (i in 0..steps) {

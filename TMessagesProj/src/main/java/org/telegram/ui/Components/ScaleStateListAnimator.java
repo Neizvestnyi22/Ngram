@@ -77,10 +77,14 @@ public class ScaleStateListAnimator {
         }
 
 
+        if (pressedValueUpdater == null && releasedValueUpdater == null) {
+            org.ngram.glass.LiquidTouch.plain(scaleStateListAnimator);
+        }
         view.setStateListAnimator(scaleStateListAnimator);
     }
 
     public static void reset(View view) {
+        org.ngram.glass.LiquidTouch.forget(view.getStateListAnimator());
         view.setStateListAnimator(null);
     }
 }

@@ -44,7 +44,7 @@ public final class Demo {
     private static final long ME = 5550001L;
     static final long ALICE = 5551001L, MARK = 5551002L, EVA = 5551003L, SASHA = 5551004L;
     private static final long TEAM = 5552001L;      // a basic group
-    private static final long NEWS = 5553001L;      // a channel
+    static final long NEWS = 5553001L;      // a channel
     static final long SPACE = 5553002L, CODE = 5553003L, DESIGN = 5553004L;   // more channels, for the feed
     private static final long[] CHANNELS = {NEWS, SPACE, CODE, DESIGN};
 
@@ -66,6 +66,7 @@ public final class Demo {
     }
 
     private static Boolean on;
+    private static boolean looking;
 
     private Demo() {
     }
@@ -83,6 +84,34 @@ public final class Demo {
             on = prefs().getBoolean("demo", false);
         }
         return on;
+    }
+
+    /** "--es screen look": the screens of Ngram without the way to them. */
+    private static org.telegram.ui.ActionBar.BaseFragment screen(String name) {
+        try {
+            for (String place : new String[] {"look", "admin", "fonts", "clips", "features", "sync", "guard", "extra", "feed", "chat", "glass"}) {
+                try {
+                    return (org.telegram.ui.ActionBar.BaseFragment) Class.forName("org.ngram." + place + "." + name).getDeclaredConstructor().newInstance();
+                } catch (ClassNotFoundException | NoSuchMethodException ignore) {
+                }
+            }
+            // "NumbersActivity5551001": a screen about a chat; the screens of media open a file laid beside for them
+            final java.io.File folder = ApplicationLoader.applicationContext.getExternalFilesDir(null);
+            final android.os.Bundle args = new android.os.Bundle();
+            args.putLong("user_id", MARK);
+            if (name.startsWith("NumbersActivity")) return new org.ngram.extra.NumbersActivity(Long.parseLong(name.substring(15)));
+            if (name.startsWith("ChatCardActivity")) return new org.ngram.extra.ChatCardActivity(Long.parseLong(name.substring(16)));
+            if (name.equals("SpeakActivity")) return new org.ngram.extra.SpeakActivity(new org.telegram.ui.ChatActivity(args), "Привет");
+            if (name.equals("SoundActivity")) return new org.ngram.extra.SoundActivity(new java.io.File(folder, "sample.wav"), null, "Sample", "Ngram");
+            if (name.equals("MosaicActivity")) return new org.ngram.extra.MosaicActivity(new java.io.File(folder, "sample.jpg"));
+            if (name.equals("EffectsActivity")) return new org.ngram.extra.EffectsActivity(new java.io.File(folder, "sample.jpg"), new org.telegram.ui.ChatActivity(args));
+            if (name.startsWith("Person")) {
+                return new org.ngram.look.PersonActivity(Long.parseLong(name.substring(6)));
+            }
+        } catch (Exception e) {
+            org.telegram.messenger.FileLog.e(e);
+        }
+        return null;
     }
 
     public static void onLaunch(Intent intent) {
@@ -105,6 +134,10 @@ public final class Demo {
         if (intent != null && intent.hasExtra("glass")) {
             LiteMode.setAllFlags(intent.getBooleanExtra("glass", false) ? LiteMode.PRESET_HIGH : LiteMode.PRESET_LOW);
         }
+        // "--ez news true": the server offers the page of news to this account from the next start on
+        if (intent != null && intent.getBooleanExtra("news", false)) {
+            org.telegram.messenger.MessagesController.getMainSettings(account).edit().putString("news_feed", "enabled").commit();
+        }
         if (intent != null && intent.getBooleanExtra("check", false)) {
             new Thread(Checks::run).start();
         }
@@ -123,6 +156,27 @@ public final class Demo {
         }, 2500);
         if (intent != null && intent.getBooleanExtra("story", false)) {
             org.telegram.messenger.AndroidUtilities.runOnUIThread(DemoClips::story, 6000);
+        }
+        if (on() && !looking) {
+            looking = true;
+            Looker.start();
+        }
+        if (intent != null && intent.hasExtra("screen")) {
+            final String name = intent.getStringExtra("screen");
+            org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> {
+                final org.telegram.ui.ActionBar.BaseFragment last = org.telegram.ui.LaunchActivity.getSafeLastFragment();
+                final org.telegram.ui.ActionBar.BaseFragment next = screen(name);
+                if (last != null && next != null) {
+                    last.presentFragment(next);
+                }
+            }, 4000);
+        }
+        // "--ez accounts true": two more people for the wheel of accounts, forgotten with the process
+        if (intent != null && intent.getBooleanExtra("accounts", false)) {
+            UserConfig.getInstance(1).setCurrentUser(user(ME + 1, "Работа", "", "ngram_demo_1"));
+            MessagesController.getInstance(1).putUser(UserConfig.getInstance(1).getCurrentUser(), false);
+            UserConfig.getInstance(2).setCurrentUser(user(ME + 2, "Канал", "", "ngram_demo_2"));
+            MessagesController.getInstance(2).putUser(UserConfig.getInstance(2).getCurrentUser(), false);
         }
         if (config.isClientActivated()) {
             return;
@@ -152,6 +206,36 @@ public final class Demo {
     }
 
     /** Answers a request with invented data when it is one of those that fill the screens. */
+    private static int asked;
+    private static boolean ended;
+
+    /** This phone and a computer; from the third question on a stranger, and the computer in another country. */
+    private static TLObject sessions() {
+        final org.telegram.tgnet.tl.TL_account.authorizations all = new org.telegram.tgnet.tl.TL_account.authorizations();
+        asked++;
+        all.authorizations.add(session(0, "Demo phone", "Ngram", "Android", "Ukraine", "Kyiv", 40));
+        all.authorizations.add(session(11, "ThinkPad", "Telegram Desktop", "Windows", asked < 3 ? "Ukraine" : "Netherlands", asked < 3 ? "Kyiv" : "Amsterdam", 30));
+        if (asked >= 3 && !ended) all.authorizations.add(session(12, "PC 64bit", "Telethon", "Linux", "Singapore", "", 0));
+        return all;
+    }
+
+    private static TLRPC.TL_authorization session(long hash, String device, String app, String platform, String country, String region, int days) {
+        final TLRPC.TL_authorization one = new TLRPC.TL_authorization();
+        one.current = hash == 0;
+        one.hash = hash;
+        one.device_model = device;
+        one.app_name = app;
+        one.app_version = "1.0";
+        one.platform = platform;
+        one.system_version = "";
+        one.country = country;
+        one.region = region;
+        one.ip = "192.0.2." + (hash + 1);
+        one.date_active = (int) (System.currentTimeMillis() / 1000);
+        one.date_created = one.date_active - days * 86400 - 60;
+        return one;
+    }
+
     public static void answer(TLObject request, Reply reply) {
         final TLObject stored = DemoVault.answer(request);
         if (stored != null) {
@@ -160,8 +244,13 @@ public final class Demo {
         }
         if (request instanceof TLRPC.TL_messages_getDialogs) {
             final TLRPC.TL_messages_getDialogs req = (TLRPC.TL_messages_getDialogs) request;
-            final boolean first = req.offset_id == 0 && req.offset_date == 0 && (req.flags & 2) == 0;
+            final boolean first = req.offset_id == 0 && req.offset_date == 0 && req.folder_id != 1;
             reply.answer(first ? dialogs() : new TLRPC.TL_messages_dialogs());
+        } else if (request instanceof org.telegram.tgnet.tl.TL_account.getAuthorizations) {
+            reply.answer(sessions());
+        } else if (request instanceof org.telegram.tgnet.tl.TL_account.resetAuthorization) {
+            ended = true;
+            reply.answer(new TLRPC.TL_boolTrue());
         } else if (request instanceof TLRPC.TL_messages_getHistory) {
             reply.answer(history((TLRPC.TL_messages_getHistory) request));
         } else if (request instanceof TLRPC.TL_updates_getState) {
@@ -188,7 +277,7 @@ public final class Demo {
         } else if (request instanceof TLRPC.TL_messages_getAvailableReactions) {
             reply.answer(reactions());
         } else {
-            final TLObject clips = DemoClips.answer(request);
+            final TLObject news = DemoNews.answer(request), clips = news != null ? news : DemoClips.answer(request);
             if (clips != null) {
                 reply.answer(clips);
             }
@@ -504,6 +593,21 @@ public final class Demo {
             };
         } else if (dialog == -DESIGN) {
             return new Line[]{
+                l(0, "Заметка 1. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 2. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 3. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 4. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 5. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 6. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 7. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 8. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 9. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 10. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 11. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 12. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 13. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 14. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
+                l(0, "Заметка 15. Хороший экран читается сверху вниз: сначала главное, потом подробности, а всё остальное прячется за одно нажатие. Так человеку не приходится искать нужное среди лишнего."),
                 l(0, "Жидкое стекло — не про прозрачность, а про глубину: фон должен читаться, но не спорить с содержимым."),
                 l(0, "Правило восьми: отступы, кратные восьми точкам, почти всегда выглядят аккуратнее произвольных."),
                 l(0, "Хороший интерфейс не объясняет себя подписями. Если кнопке нужна инструкция, это не кнопка, а загадка."),
@@ -520,7 +624,7 @@ public final class Demo {
     private static final int[] AGE = {2, 9, 47, 130, 190, 300, 420, 900, 1500, 4300};
 
     /** Incoming messages not read yet, in the order above. */
-    private static final int[] UNREAD = {2, 5, 1, 0, 2, 1, 0, 1, 0, 0};
+    private static final int[] UNREAD = {2, 5, 1, 0, 2, 1, 14, 1, 0, 0};
 
     private static int baseId(long dialog) {
         for (int i = 0; i < ORDER.length; i++) {

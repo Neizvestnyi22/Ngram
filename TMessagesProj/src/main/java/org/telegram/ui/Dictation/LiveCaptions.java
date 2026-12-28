@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 public final class LiveCaptions {
 
-    private static final int SAMPLE_RATE = 16000;
+    public static final int SAMPLE_RATE = 16000;
     private static final int POLL_MS = 60;
     private static final int MAX_STREAMS = 4;            // speakers recognized at once
     private static final float VOICE_RMS = 400f;         // PCM16 RMS a chunk needs to count as speech (≈ -38 dBFS)
@@ -69,6 +69,15 @@ public final class LiveCaptions {
         MessagesController.getGlobalMainSettings().edit().putBoolean("asr_live_captions", on).apply();
     }
 
+    /** Ngram: where the sound comes from. Without one it is a group call. */
+    public interface Source {
+        void capture(boolean on);
+
+        /** For every speaker the ssrc, the count of samples and the samples, or null. */
+        byte[] read();
+    }
+
+    private final Source source;
     private final Listener listener;
     private final ConcurrentLinkedQueue<Runnable> lidResults = new ConcurrentLinkedQueue<>(); // to the worker
     private boolean autoDetect;
@@ -77,10 +86,25 @@ public final class LiveCaptions {
     private long nextId = 1;
 
     public LiveCaptions(Listener listener) {
+        this(listener, null);
+    }
+
+    public LiveCaptions(Listener listener, Source source) {
         this.listener = listener;
+        this.source = source;
+    }
+
+    private void capture(boolean on) {
+        if (source != null) source.capture(on);
+        else NativeInstance.setIncomingAudioCapture(on);
     }
 
     public void start(Context context, int currentAccount, long dialogId) {
+        start(context, currentAccount, dialogId, false);
+    }
+
+    /** {@code force}: the user has just asked for it, a missing model is downloaded on any network. */
+    public void start(Context context, int currentAccount, long dialogId, boolean force) {
         if (running) return;
         running = true;
         final DictationAsr.Route route = DictationAsr.route(DictationLanguages.collect(context, currentAccount, dialogId));
@@ -88,14 +112,14 @@ public final class LiveCaptions {
         if (autoDetect) DictationLid.ensureForAsr(context);
         FileLog.d("Dictation: live captions: " + route + (autoDetect ? ", tinylid" : ""));
         listener.onState(STATE_LOADING);
-        DictationAsr.whenReady(route.model, ok -> {
+        DictationAsr.whenReady(route.model, force, ok -> {
             if (!running) return;
             listener.onState(ok ? STATE_READY : STATE_FAILED);
             if (!ok) {
                 running = false;
                 return;
             }
-            NativeInstance.setIncomingAudioCapture(true);
+            capture(true);
             thread = new Thread(() -> run(route), "LiveCaptions");
             thread.start();
         });
@@ -109,7 +133,7 @@ public final class LiveCaptions {
             thread = null;
         }
         try {
-            NativeInstance.setIncomingAudioCapture(false);
+            capture(false);
         } catch (Throwable ignore) {
         }
     }
@@ -312,7 +336,7 @@ public final class LiveCaptions {
         int open = 0;
         try {
             while (running) {
-                final byte[] data = NativeInstance.readIncomingAudio();
+                final byte[] data = source != null ? source.read() : NativeInstance.readIncomingAudio();
                 final long now = System.currentTimeMillis();
                 if (data != null) {
                     final ByteBuffer b = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);

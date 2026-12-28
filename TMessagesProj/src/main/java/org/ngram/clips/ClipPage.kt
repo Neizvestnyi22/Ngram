@@ -30,6 +30,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import org.ngram.voice.CaptionPicker
+import org.ngram.glass.IosStyle
+import org.ngram.glass.Shine
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.ChatObject
@@ -156,6 +158,8 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         // what can be done with it, one under another by the thumb
         column.orientation = LinearLayout.VERTICAL
         column.gravity = Gravity.CENTER_HORIZONTAL
+        column.clipChildren = false // a pressed button grows over the edge
+        controls.clipChildren = false
         val author = FrameLayout(context)
         avatar.setRoundRadius(dp(24f))
         avatar.setOnClickListener { clip?.let(host::openChannel) }
@@ -282,7 +286,7 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         caption.visibility = if (ClipsConfig.captions && !clip.text.isNullOrEmpty()) View.VISIBLE else View.GONE
         caption.showMore()
         chip.text = listOfNotNull(
-            clip.topic?.takeIf { ClipsConfig.showTopic }?.let { getString(it.title) },
+            clip.topics.takeIf { it.isNotEmpty() && ClipsConfig.showTopic }?.take(2)?.joinToString(", ") { getString(it.title) },
             if (ClipsConfig.showWhy && host.explains) ClipsActivity.reason(clip) else null,
         ).joinToString(" · ")
         chip.visibility = if (chip.text.isEmpty()) View.GONE else View.VISIBLE
@@ -366,7 +370,10 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
                 val taste = Taste.of(host.currentAccount)
                 if (played > 1000) taste.markSeen(clip)
                 val length = if (clip.messages.size == 1 && clip.messages[0].isVideo) (clip.messages[0].duration * 1000).toLong() else 0
-                if (played > 300) taste.watched(clip, played, length)
+                if (played > 300) {
+                    val liking = taste.watched(clip, played, length)
+                    host.messagesController.getChat(clip.channel)?.takeIf(Advices::can)?.let { Together.note(org.telegram.messenger.ChatObject.getPublicUsername(it), clip.id, liking) }
+                }
                 if (played > 1000) Watched.of(host.currentAccount).add(clip, host.messagesController.getChat(clip.channel)?.access_hash ?: 0, played, at, length)
             }
         }
@@ -393,7 +400,10 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
             override fun onCaptionsStateChanged() {}
             override fun canTranslateCaptions() = CaptionPicker.translates() && clip?.let(host::isProtected) == false
             override fun onNoSpeech() {
-                if (active) tell(getString(R.string.NgramCaptionsSilent), 2500)
+                val words = words
+                if (!active) return
+                if (words?.canChoose() == true) post { if (active) host.showDialog(CaptionPicker.speech(context, host.resourceProvider, words)) }
+                else tell(getString(R.string.NgramCaptionsLater), 2500)
             }
             override fun onNoTranslation() {
                 if (active) tell(getString(R.string.NgramInterpreterNoTranslation), 2500)
@@ -792,11 +802,11 @@ class ClipPage(private val host: ClipsActivity) : FrameLayout(host.context) {
         const val HEART = 0xFFFF2E46.toInt()
 
         /** Seen on a dark video as well as on a bright one. */
-        fun glass(radius: Float) = GradientDrawable().apply {
+        fun glass(radius: Float) = Shine.over(GradientDrawable().apply {
             setColor(0x73303030)
-            setStroke(maxOf(1, dp(.66f)), 0x33FFFFFF)
+            if (!IosStyle.shines()) setStroke(maxOf(1, dp(.66f)), 0x33FFFFFF)
             cornerRadius = dp(radius).toFloat()
-        }
+        }, dp(radius).toFloat())
 
         /** The colour that the user has given to the app. */
         fun accent() = Theme.getColor(Theme.key_featuredStickers_addButton)

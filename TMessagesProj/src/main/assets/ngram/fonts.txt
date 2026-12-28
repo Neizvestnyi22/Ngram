@@ -1,0 +1,1635 @@
+Roboto|scgv|400|500|700|i
+Google Sans|scgvaint|400|500|700|i
+Inter|scgv|400|500|700|i
+Open Sans|scgvi|400|500|700|i
+Montserrat|scv|400|500|700|i
+Poppins|sn|400|500|700|i
+Noto Sans JP|scvj|400|500|700|
+Lato|s|400||700|i
+Arimo|scgvi|400|500|700|i
+Roboto Condensed|scgv|400|500|700|i
+Roboto Mono|mcgv|400|500|700|i
+Oswald|scv|400|500|700|
+Noto Sans|scgvn|400|500|700|i
+DM Sans|s|400|500|700|i
+Playfair Display|rcv|400|500|700|i
+Nunito|scv|400|500|700|i
+Raleway|scv|400|500|700|i
+Nunito Sans|scv|400|500|700|i
+Manrope|scgv|400|500|700|
+Outfit|s|400|500|700|
+Roboto Slab|rcgv|400|500|700|
+Rubik|scai|400|500|700|i
+Plus Jakarta Sans|sv|400|500|700|i
+JetBrains Mono|mcgv|400|500|700|i
+Figtree|s|400|500|700|i
+Noto Sans KR|scvk|400|500|700|
+Bebas Neue|s|400|||
+Lora|rcv|400|500|700|i
+Kanit|svt|400|500|700|i
+Archivo|sv|400|500|700|i
+Merriweather|rcv|400|500|700|i
+Work Sans|sv|400|500|700|i
+Ubuntu|scg|400|500|700|i
+Noto Sans TC|scv|400|500|700|
+Archivo Black|s|400|||
+Barlow|sv|400|500|700|i
+IBM Plex Sans|scgv|400|500|700|i
+Prompt|svt|400|500|700|i
+Jost|sc|400|500|700|i
+Saira|sv|400|500|700|i
+Cormorant Garamond|rcv|400|500|700|i
+Share Tech|s|400|||
+Mulish|scv|400|500|700|i
+PT Sans|sc|400||700|i
+Black Ops One|dv|400|||
+Space Grotesk|sv|400|500|700|
+Source Sans 3|scgv|400|500|700|i
+Smooch Sans|sv|400|500|700|
+Quicksand|sv|400|500|700|
+Barlow Condensed|sv|400|500|700|i
+IBM Plex Mono|mcv|400|500|700|i
+Bricolage Grotesque|sv|400|500|700|
+Fraunces|rv|400|500|700|i
+Fjalla One|sv|400|||
+Anton|sv|400|||
+PT Serif|rc|400||700|i
+Titillium Web|s|400||700|i
+Karla|s|400|500|700|i
+Google Sans Flex|sv|400|500|700|
+Inter Tight|scgv|400|500|700|i
+Lobster Two|d|400||700|i
+Noto Sans SC|scvz|400|500|700|
+Fira Sans|scgv|400|500|700|i
+Schibsted Grotesk|s|400|500|700|i
+Heebo|si|400|500|700|
+Changa One|d|400|||i
+EB Garamond|rcgv|400|500|700|i
+Noto Serif|rcgv|400|500|700|i
+Geist|scv|400|500|700|i
+Libre Baskerville|r|400|500|700|i
+Roboto Flex|scgv|400|500|700|
+Sora|s|400|500|700|
+Noto Serif JP|rcvj|400|500|700|
+Libre Franklin|scv|400|500|700|i
+Cairo|sa|400|500|700|
+Dancing Script|hv|400|500|700|
+Public Sans|sv|400|500|700|i
+Newsreader|rv|400|500|700|i
+Hind Siliguri|s|400|500|700|
+Inconsolata|mv|400|500|700|
+Josefin Sans|sv|400|500|700|i
+Caveat|hc|400|500|700|
+Assistant|si|400|500|700|
+Source Serif 4|rcgv|400|500|700|i
+Bungee|dv|400|||
+M PLUS Rounded 1c|scgvij|400|500|700|
+Mukta|sn|400|500|700|
+Instrument Sans|s|400|500|700|i
+Urbanist|s|400|500|700|i
+DM Serif Display|r|400|||i
+Alfa Slab One|dv|400|||
+Cinzel|r|400|500|700|
+Lexend|sv|400|500|700|
+Fredoka|si|400|500|700|
+Onest|scv|400|500|700|
+Nanum Gothic|sk|400||700|
+Cabin|sv|400|500|700|i
+Source Code Pro|mcgv|400|500|700|i
+Bitter|rcv|400|500|700|i
+Tajawal|sa|400|500|700|
+Geist Mono|mcv|400|500|700|i
+Dosis|sv|400|500|700|
+Instrument Serif|r|400|||i
+Red Hat Display|s|400|500|700|i
+Barlow Semi Condensed|sv|400|500|700|i
+Hanken Grotesk|sv|400|500|700|i
+Chakra Petch|svt|400|500|700|i
+Exo 2|scv|400|500|700|i
+Rajdhani|sn|400|500|700|
+Hind|sn|400|500|700|
+Noto Sans Arabic|sa|400|500|700|
+Epilogue|sv|400|500|700|i
+Pacifico|hcv|400|||
+Orbitron|s|400|500|700|
+Merriweather Sans|sv|400|500|700|i
+Zen Kaku Gothic New|scj|400|500|700|
+Lobster|dcv|400|||
+Bodoni Moda|r|400|500|700|i
+Oxygen|s|400||700|
+Noto Sans Thai|st|400|500|700|
+Ramabhadra|s|400|||
+Anek Telugu|s|400|500|700|
+DM Mono|m|400|500||i
+Baloo 2|dvn|400|500|700|
+Be Vietnam Pro|sv|400|500|700|i
+Crimson Text|rv|400||700|i
+Teko|sn|400|500|700|
+Zeyada|h|400|||
+Unbounded|scv|400|500|700|
+M PLUS 1p|scgvij|400|500|700|
+Arvo|r|400||700|i
+IBM Plex Sans Arabic|sa|400|500|700|
+Overpass|scv|400|500|700|i
+Space Mono|mv|400||700|i
+Great Vibes|hcv|400|||
+Slabo 27px|r|400|||
+PT Sans Narrow|sc|400||700|
+Lilita One|d|400|||
+Albert Sans|s|400|500|700|i
+Marcellus|r|400|||
+Maven Pro|sv|400|500|700|
+Abel|s|400|||
+Comfortaa|dcgv|400|500|700|
+Gravitas One|d|400|||
+Almarai|sa|400||700|
+Frank Ruhl Libre|ri|400|500|700|
+LINE Seed JP|scj|400||700|
+Noto Serif TC|rcv|400|500|700|
+Geologica|scgv|400|500|700|
+Cormorant|rcv|400|500|700|i
+League Spartan|sv|400|500|700|
+Noto Serif SC|rcvz|400|500|700|
+Noto Sans Devanagari|sn|400|500|700|
+Zilla Slab|r|400|500|700|i
+Shadows Into Light|h|400|||
+Lexend Deca|sv|400|500|700|
+Questrial|sv|400|||
+Kalam|hn|400||700|
+Zen Maru Gothic|scgj|400|500|700|
+Abril Fatface|d|400|||
+Exo|sv|400|500|700|i
+Play|scgv|400||700|
+Saira Condensed|sv|400|500|700|
+Faustina|rv|400|500|700|i
+Archivo Narrow|sv|400|500|700|i
+Luckiest Guy|d|400|||
+Asap|sv|400|500|700|i
+ABeeZee|s|400|||i
+Spectral|rcv|400|500|700|i
+Amiri|ra|400||700|i
+IBM Plex Serif|rcv|400|500|700|i
+Domine|r|400|500|700|
+Syne|sg|400|500|700|
+Noto Serif KR|rcvk|400|500|700|
+Nanum Myeongjo|rk|400||700|
+Permanent Marker|h|400|||
+Nanum Gothic Coding|hk|400||700|
+Noto Naskh Arabic|ra|400|500|700|
+Alegreya Sans|scgv|400|500|700|i
+Atkinson Hyperlegible|s|400||700|i
+Varela Round|svi|400|||
+Sofia Sans|scg|400|500|700|i
+Shippori Mincho|rj|400|500|700|
+Alata|sv|400|||
+Patrick Hand|hv|400|||
+Alexandria|sva|400|500|700|
+Literata|rcgv|400|500|700|i
+Indie Flower|h|400|||
+Courier Prime|m|400||700|i
+Sarabun|svt|400|500|700|i
+Readex Pro|sva|400|500|700|
+Press Start 2P|dcg|400|||
+Fugaz One|d|400|||
+Comic Neue|h|400||700|i
+Baskervville|r|400|500|700|i
+Vollkorn|rcgv|400|500|700|i
+Righteous|d|400|||
+News Cycle|scgv|400||700|
+Yellowtail|h|400|||
+Roboto Serif|rcv|400|500|700|i
+Satisfy|h|400|||
+Playfair|rcv|400|500|700|i
+Red Hat Text|s|400|500|700|i
+Rowdies|dv|400||700|
+Fira Sans Condensed|scgv|400|500|700|i
+DM Serif Text|r|400|||i
+Noto Kufi Arabic|sa|400|500|700|
+Rethink Sans|s|400|500|700|i
+Prata|rcv|400|||
+Noto Nastaliq Urdu|ra|400|500|700|
+Crimson Pro|rv|400|500|700|i
+Hind Madurai|s|400|500|700|
+Patua One|d|400|||
+Golos Text|sc|400|500|700|
+Montserrat Alternates|scv|400|500|700|i
+Special Elite|d|400|||
+Alegreya|rcgv|400|500|700|i
+Hammersmith One|s|400|||
+STIX Two Text|rcgv|400|500|700|i
+Catamaran|s|400|500|700|
+Libre Caslon Text|r|400||700|i
+Bangers|dv|400|||
+Tinos|rcgvi|400||700|i
+Dela Gothic One|dcgvj|400|||
+Gothic A1|scgvk|400|500|700|
+Zen Old Mincho|rcgj|400|500|700|
+Tenor Sans|sc|400|||
+Lexend Giga|sv|400|500|700|
+Acme|s|400|||
+Viga|s|400|||
+Russo One|sc|400|||
+Pinyon Script|hv|400|||
+Crete Round|r|400|||i
+Angkor|d|400|||
+Chivo|sv|400|500|700|i
+Share Tech Mono|m|400|||
+Yanone Kaffeesatz|scv|400|500|700|
+Cardo|rgi|400||700|i
+Khand|sn|400|500|700|
+Aleo|rv|400|500|700|i
+Signika|sv|400|500|700|
+Noto Sans Mono|scgv|400|500|700|
+Google Sans Code|mv|400|500|700|i
+Sawarabi Mincho|rj|400|||
+Yantramanav|sn|400|500|700|
+Bree Serif|r|400|||
+Noto Sans Display|scgv|400|500|700|i
+Commissioner|scgv|400|500|700|
+Amatic SC|hcvi|400||700|
+Annie Use Your Telescope|h|400|||
+Old Standard TT|rcv|400||700|i
+Biryani|sn|400||700|
+Kumbh Sans|s|400|500|700|
+Vazirmatn|sa|400|500|700|
+Knewave|d|400|||
+Gabarito|d|400|500|700|
+Kaushan Script|h|400|||
+Fira Code|mcg|400|500|700|
+IBM Plex Sans Condensed|sv|400|500|700|i
+Cantarell|s|400||700|i
+Atkinson Hyperlegible Next|s|400|500|700|i
+Allura|hv|400|||
+IBM Plex Sans Thai|st|400|500|700|
+Encode Sans|sv|400|500|700|
+Asap Condensed|sv|400|500|700|i
+Antonio|s|400|500|700|
+Rubik Mono One|sc|400|||
+BIZ UDPGothic|scj|400||700|
+Shippori Mincho B1|rj|400|500|700|
+Philosopher|scv|400||700|i
+Antic Slab|r|400|||
+VT323|mv|400|||
+Sawarabi Gothic|scvj|400|||
+Sacramento|h|400|||
+Advent Pro|scg|400|500|700|i
+Courgette|h|400|||
+Oxanium|d|400|500|700|
+Changa|sa|400|500|700|
+Noticia Text|rv|400||700|i
+Playfair Display SC|rcv|400||700|i
+Bai Jamjuree|svt|400|500|700|i
+Black Han Sans|sk|400|||
+Titan One|d|400|||
+Sofia Sans Condensed|scg|400|500|700|i
+Francois One|sv|400|||
+Nanum Pen Script|hk|400|||
+Signika Negative|sv|400|500|700|
+TikTok Sans|scgv|400|500|700|
+Gilda Display|r|400|||
+Jua|sk|400|||
+Kosugi Maru|scj|400|||
+Quantico|s|400||700|i
+Sanchez|r|400|||i
+Josefin Slab|r|400|500|700|i
+Noto Sans Hebrew|si|400|500|700|
+Radio Canada|sv|400|500|700|i
+Passion One|d|400||700|
+League Gothic|sv|400|||
+Host Grotesk|s|400|500|700|i
+Istok Web|sc|400||700|i
+Unna|r|400||700|i
+Rammetto One|d|400|||
+Rokkitt|rv|400|500|700|i
+El Messiri|sca|400|500|700|
+Tangerine|h|400||700|
+M PLUS 1|svj|400|500|700|
+Gruppo|s|400|||
+Oleo Script|d|400||700|
+Forum|dc|400|||
+Martel|rn|400||700|
+Creepster|d|400|||
+Unica One|dv|400|||
+Mona Sans|sv|400|500|700|i
+Noto Sans HK|scv|400|500|700|
+Cormorant Infant|rcv|400|500|700|i
+IBM Plex Sans KR|sk|400|500|700|
+Playball|dv|400|||
+Cinzel Decorative|d|400||700|
+Amaranth|s|400||700|i
+Sen|s|400|500|700|
+Quattrocento|r|400||700|
+PT Sans Caption|sc|400||700|
+Encode Sans Condensed|sv|400|500|700|
+Didact Gothic|scg|400|||
+Quattrocento Sans|s|400||700|i
+Monda|sv|400|500|700|
+Gloria Hallelujah|h|400|||
+Gelasio|rv|400|500|700|i
+Sofia Sans Extra Condensed|scg|400|500|700|i
+PT Mono|mc|400|||
+Poiret One|dc|400|||
+Noto Serif Display|rcgv|400|500|700|i
+Kaisei Decol|rcj|400|500|700|
+Pixelify Sans|dc|400|500|700|
+Homemade Apple|h|400|||
+Yeseva One|dcv|400|||
+Michroma|s|400|||
+Actor|s|400|||
+Fira Sans Extra Condensed|scgv|400|500|700|i
+Audiowide|d|400|||
+Neuton|r|400||700|i
+Staatliches|d|400|||
+GFS Didot|rgv|400|||
+Chelsea Market|d|400|||
+Ubuntu Condensed|scg|400|||
+Gloock|r|400|||
+Funnel Sans|s|400|500|700|i
+Paytone One|sv|400|||
+Abhaya Libre|r|400|500|700|
+Arapey|r|400|||i
+Anek Latin|sv|400|500|700|
+Lalezar|sva|400|||
+Libre Bodoni|rv|400|500|700|i
+Alex Brush|hv|400|||
+Krub|svt|400|500|700|i
+Volkhov|r|400||700|i
+Architects Daughter|h|400|||
+Reenie Beanie|h|400|||
+Martian Mono|mc|400|500|700|
+Concert One|d|400|||
+Lexend Zetta|sv|400|500|700|
+Tektur|dcgv|400|500|700|
+Sorts Mill Goudy|r|400|||i
+Atkinson Hyperlegible Mono|s|400|500|700|i
+Arsenal|scv|400||700|i
+Goldman|dv|400||700|
+Mrs Saint Delafield|h|400|||
+Anek Bangla|s|400|500|700|
+Mitr|svt|400|500|700|
+Familjen Grotesk|sv|400|500|700|i
+IBM Plex Sans JP|scj|400|500|700|
+Belleza|s|400|||
+Averia Serif Libre|d|400||700|i
+Do Hyeon|sk|400|||
+Libre Caslon Display|r|400|||
+Silkscreen|d|400||700|
+Rock Salt|h|400|||
+Young Serif|r|400|||
+Pathway Gothic One|s|400|||
+Caveat Brush|h|400|||
+Alumni Sans|scv|400|500|700|i
+Ubuntu Mono|mcg|400||700|i
+Baloo Bhaijaan 2|dva|400|500|700|
+Merienda|hv|400|500|700|
+Khula|sn|400||700|
+Anuphan|svt|400|500|700|
+Vidaloka|r|400|||
+Tiro Devanagari Hindi|rn|400|||i
+Italiana|s|400|||
+Parisienne|h|400|||
+Chango|d|400|||
+Klee One|hcj|400||600|
+Saira Semi Condensed|sv|400|500|700|
+Azeret Mono|m|400|500|700|i
+Baloo Da 2|dv|400|500|700|
+Mate|r|400|||i
+Racing Sans One|d|400|||
+Gochi Hand|h|400|||
+Gowun Batang|rvk|400||700|
+Rye|d|400|||
+Funnel Display|d|400|500|700|
+Besley|r|400|500|700|i
+Cookie|h|400|||
+Rampart One|dcj|400|||
+Lusitana|r|400||700|
+Murecho|scgj|400|500|700|
+Radio Canada Big|s|400|500|700|i
+Saira Extra Condensed|sv|400|500|700|
+Berkshire Swash|h|400|||
+Bevan|rv|400|||i
+Cousine|mcgvi|400||700|i
+Zen Kaku Gothic Antique|scj|400|500|700|
+Andika|scv|400||700|i
+Wix Madefor Display|scv|400|500|700|
+Gantari|s|400|500|700|i
+Anonymous Pro|mcg|400||700|i
+Mukta Malar|s|400|500|700|
+Varela|s|400|||
+Reem Kufi|sva|400|500|700|
+Amita|hn|400||700|
+Londrina Solid|d|400||900|
+Limelight|d|400|||
+Italianno|hv|400|||
+Fira Mono|mcg|400|500|700|
+Eater|d|400|||
+Nothing You Could Do|h|400|||
+Spline Sans Mono|m|400|500|700|i
+Caprasimo|d|400|||
+Secular One|si|400|||
+Balsamiq Sans|dc|400||700|i
+Lemonada|dva|400|500|700|
+Ultra|r|400|||
+Bad Script|hcv|400|||
+Itim|hvt|400|||
+Calistoga|dv|400|||
+Petrona|rv|400|500|700|i
+Carter One|d|400|||
+Blinker|s|400||700|
+Damion|h|400|||
+Chewy|d|400|||
+Georama|sv|400|500|700|i
+DotGothic16|scj|400|||
+Afacad|sv|400|500|700|i
+Aclonica|s|400|||
+Carlito|scgv|400||700|i
+IM Fell English|r|400|||i
+Kameron|r|400|500|700|
+Julius Sans One|s|400|||
+Ma Shan Zheng|hz|400|||
+Grandstander|dv|400|500|700|i
+Squada One|d|400|||
+Belanosima|s|400||700|
+Pirata One|d|400|||
+Bowlby One|d|400|||
+Marcellus SC|r|400|||
+Bowlby One SC|d|400|||
+Syncopate|s|400||700|
+Monoton|d|400|||
+M PLUS 2|svj|400|500|700|
+Handlee|h|400|||
+Jura|scgv|400|500|700|
+Sofia|h|400|||
+Pangolin|hcv|400|||
+Alice|rc|400|||
+Mr Dafoe|h|400|||
+Grenze Gotisch|dv|400|500|700|
+Hachi Maru Pop|hcj|400|||
+Sriracha|hvt|400|||
+Mochiy Pop One|sj|400|||
+Marck Script|hc|400|||
+Potta One|dvj|400|||
+Mada|sa|400|500|700|
+Big Shoulders|dv|400|500|700|
+Eczar|rgn|400|500|700|
+Zalando Sans|sv|400|500|700|i
+Cuprum|scv|400|500|700|i
+Lateef|ra|400|500|700|
+Jersey 25|d|400|||
+Reddit Sans|sv|400|500|700|i
+Wix Madefor Text|scv|400|500|700|i
+Proza Libre|s|400|500|700|i
+Gowun Dodum|svk|400|||
+Cutive Mono|m|400|||
+Sofia Sans Semi Condensed|scg|400|500|700|i
+Shrikhand|d|400|||
+Dongle|svk|400||700|
+Aboreto|d|400|||
+Ms Madi|hv|400|||
+Basic|s|400|||
+Coda|d|400||800|
+Adamina|r|400|||
+Zalando Sans Expanded|sv|400|500|700|i
+Overpass Mono|mcv|400|500|700|
+Geo|s|400|||i
+Hahmlet|rvk|400|500|700|
+Leckerli One|h|400|||
+Krona One|s|400|||
+Six Caps|s|400|||
+Stardos Stencil|d|400||700|
+Hind Vadodara|s|400|500|700|
+Aref Ruqaa|ra|400||700|
+Baloo Bhai 2|dv|400|500|700|
+Gudea|s|400||700|i
+Pragati Narrow|sn|400||700|
+BIZ UDGothic|scj|400||700|
+Delius|h|400|||
+Economica|s|400||700|i
+UnifrakturMaguntia|d|400|||
+Bentham|r|400|||
+Charm|hvt|400||700|
+Parkinsans|s|400|500|700|
+Fahkwang|svt|400|500|700|i
+Taviraj|rvt|400|500|700|i
+Tomorrow|s|400|500|700|i
+REM|sv|400|500|700|i
+Akshar|sn|400|500|700|
+Tilt Warp|dv|400|||
+Alegreya Sans SC|scgv|400|500|700|i
+Rozha One|rn|400|||
+Martel Sans|sn|400||700|
+Niramit|svt|400|500|700|i
+Special Gothic Expanded One|s|400|||
+Covered By Your Grace|h|400|||
+Fustat|sa|400|500|700|
+Yuji Syuku|rcj|400|||
+Inria Serif|r|400||700|i
+Fragment Mono|m|400|||i
+Doto|s|400|500|700|
+Afacad Flux|sv|400|500|700|
+Palanquin|sn|400|500|700|
+BenchNine|s|400||700|
+Cabin Condensed|sv|400|500|700|
+Kiwi Maru|rcj|400|500||
+Pridi|rvt|400|500|700|
+Chivo Mono|mv|400|500|700|i
+Rufina|r|400||700|
+Fondamento|h|400|||i
+Pontano Sans|s|400|500|700|
+MuseoModerno|dv|400|500|700|i
+Sansita|s|400||700|i
+Alegreya SC|rcgv|400|500|700|i
+Castoro|r|400|500|700|i
+Spinnaker|s|400|||
+Yuji Mai|rcj|400|||
+Spline Sans|s|400|500|700|
+Ropa Sans|s|400|||i
+Darker Grotesque|sv|400|500|700|
+Graduate|r|400|||
+Glory|sv|400|500|700|i
+Suez One|ri|400|||
+Andada Pro|rv|400|500|700|i
+Mountains of Christmas|d|400||700|
+Cormorant SC|rcv|400|500|700|
+Trirong|rvt|400|500|700|i
+Nixie One|d|400|||
+Ovo|r|400|||
+Faster One|d|400|||
+Cal Sans|sv|400|||
+Noto Serif Devanagari|rn|400|500|700|
+Jersey 10|d|400|||
+ZCOOL KuaiLe|sz|400|||
+Sunflower|sk|300|500|700|
+Bellefair|ri|400|||
+Yusei Magic|sj|400|||
+Tiro Bangla|r|400|||i
+Anaheim|sv|400|500|700|
+Oranienbaum|rc|400|||
+Cedarville Cursive|h|400|||
+Karma|rn|400|500|700|
+IM Fell English SC|r|400|||
+Anybody|dv|400|500|700|i
+Ruda|scv|400|500|700|
+Mandali|s|400|||
+Neucha|hc|400|||
+Kreon|r|400|500|700|
+AR One Sans|sv|400|500|700|
+Special Gothic|s|400|500|700|
+Yatra One|dn|400|||
+Radley|r|400|||i
+Oooh Baby|hv|400|||
+Ubuntu Sans|scg|400|500|700|i
+IBM Plex Sans Hebrew|si|400|500|700|
+Palanquin Dark|sn|400|500|700|
+Platypi|rv|400|500|700|i
+K2D|svt|400|500|700|i
+Sintony|s|400||700|
+Boogaloo|d|400|||
+Bona Nova SC|rcgvi|400||700|i
+Vina Sans|dv|400|||
+Pattaya|scvt|400|||
+Metal Mania|d|400|||
+Shantell Sans|dcv|400|500|700|i
+Nova Square|d|400|||
+Anek Devanagari|sn|400|500|700|
+LXGW WenKai TC|hcgv|400||700|
+Electrolize|s|400|||
+Kantumruy Pro|s|400|500|700|i
+Mali|hvt|400|500|700|i
+Cabin Sketch|d|400||700|
+Days One|sc|400|||
+Markazi Text|rva|400|500|700|
+Bagel Fat One|dk|400|||
+Petit Formal Script|h|400|||
+Yuji Boku|rcj|400|||
+Gaegu|hk|400||700|
+Chiron GoRound TC|scv|400|500|700|
+Hind Guntur|s|400|500|700|
+Corinthia|hv|400||700|
+Ysabeau Office|scgv|400|500|700|i
+Bubblegum Sans|d|400|||
+Brygada 1918|rcgv|400|500|700|i
+Red Hat Mono|m|400|500|700|i
+Aldrich|s|400|||
+PT Serif Caption|rc|400|||i
+ZCOOL XiaoWei|sz|400|||
+Livvic|sv|400|500|700|i
+Style Script|hv|400|||
+Nanum Brush Script|hk|400|||
+Barriecito|dv|400|||
+La Belle Aurore|h|400|||
+Fredericka the Great|d|400|||
+RocknRoll One|sj|400|||
+Shadows Into Light Two|h|400|||
+Just Another Hand|h|400|||
+Comic Relief|dcg|400||700|
+Sedgwick Ave Display|hv|400|||
+Yrsa|rv|400|500|700|i
+Zen Antique|rcgj|400|||
+Pathway Extreme|sv|400|500|700|i
+Science Gothic|scv|400|500|700|
+Hina Mincho|rcvj|400|||
+Beth Ellen|h|400|||
+BIZ UDPMincho|rcj|400||700|
+Fjord One|r|400|||
+Averia Libre|d|400||700|i
+Alatsi|sv|400|||
+Sarala|sn|400||700|
+Rakkas|da|400|||
+ADLaM Display|d|400|||
+Cantata One|r|400|||
+Lexend Exa|sv|400|500|700|
+Grenze|rv|400|500|700|i
+Niconne|h|400|||
+Antic Didone|r|400|||
+Chonburi|dvt|400|||
+Share|s|400||700|i
+Kosugi|scj|400|||
+Glegoo|rn|400||700|
+Alef|si|400||700|
+Athiti|svt|400|500|700|
+Caudex|rgv|400||700|i
+Kufam|sva|400|500|700|i
+Shippori Antique|sj|400|||
+Bitcount Grid Double|d|400|500|700|
+Inria Sans|s|400||700|i
+Corben|d|400||700|
+Anton SC|sv|400|||
+Koulen|d|400|||
+DynaPuff|d|400|500|700|
+Zain|sa|400||700|i
+Grand Hotel|h|400|||
+Hepta Slab|rv|400|500|700|
+Playpen Sans|hcgv|400|500|700|
+Aoboshi One|rj|400|||
+Herr Von Muellerhoff|h|400|||
+Monsieur La Doulaise|h|400|||
+Galada|d|400|||
+B612 Mono|m|400||700|i
+Baloo Thambi 2|dv|400|500|700|
+Judson|rv|400||700|i
+Jersey 15|d|400|||
+Cormorant Unicase|rcv|400|500|700|
+KoHo|svt|400|500|700|i
+Trocchi|r|400|||
+Allerta Stencil|s|400|||
+ZCOOL QingKe HuangYou|sz|400|||
+Prosto One|dc|400|||
+Irish Grover|d|400|||
+Rosario|sv|400|500|700|i
+Noto Serif Thai|rt|400|500|700|
+B612|s|400||700|i
+Poller One|d|400|||
+Caladea|r|400||700|i
+Armata|s|400|||
+Montagu Slab|rv|400|500|700|
+Bayon|s|400|||
+Cormorant Upright|rv|400|500|700|
+Podkova|rcv|400|500|700|
+Oxygen Mono|m|400|||
+Mouse Memoirs|s|400|||
+Hedvig Letters Serif|r|400|||
+Halant|rn|400|500|700|
+Huninn|scv|400|||
+Song Myung|rk|400|||
+Trade Winds|d|400|||
+Lexend Peta|sv|400|500|700|
+Kodchasan|svt|400|500|700|i
+Ancizar Serif|rg|400|500|700|i
+Metrophobic|sv|400|||
+Rubik Doodle Shadow|dci|400|||
+Ibarra Real Nova|r|400|500|700|i
+Scheherazade New|ra|400|500|700|
+Marmelad|scv|400|||
+Sniglet|d|400||800|
+Love Ya Like A Sister|d|400|||
+Zen Kurenaido|scgj|400|||
+Lustria|r|400|||
+IBM Plex Sans Thai Looped|st|400|500|700|
+Arbutus Slab|r|400|||
+Zalando Sans SemiExpanded|sv|400|500|700|i
+Candal|s|400|||
+Goudy Bookletter 1911|r|400|||
+Sansita Swashed|dv|400|500|700|
+Special Gothic Condensed One|s|400|||
+Kristi|h|400|||
+Kaisei Opti|rcj|400|500|700|
+Enriqueta|r|400|500|700|
+Sumana|rn|400||700|
+Allison|hv|400|||
+Square Peg|hv|400|||
+Seaweed Script|d|400|||
+Copse|r|400|||
+Carrois Gothic|s|400|||
+Reddit Sans Condensed|sv|400|500|700|
+Noto Sans Thai Looped|st|400|500|700|
+Gabriela|rc|400|||
+Arizonia|hv|400|||
+Akatab|s|400|500|700|
+Schoolbell|h|400|||
+Yesteryear|h|400|||
+Amiko|sn|400||700|
+Turret Road|d|400|500|700|
+Ephesis|hv|400|||
+Kaisei Tokumin|rcj|400|500|700|
+Sigmar One|dv|400|||
+Amiri Quran|ra|400|||
+Charis SIL|rcv|400||700|i
+Allerta|s|400|||
+Hi Melody|hk|400|||
+Overlock|d|400||700|i
+Birthstone|hv|400|||
+Fanwood Text|r|400|||i
+Monomaniac One|sj|400|||
+Norican|h|400|||
+Borel|hv|400|||
+Meow Script|hv|400|||
+Qwitcher Grypen|hv|400||700|
+Calligraffitti|h|400|||
+Red Rose|dv|400|500|700|
+Xanh Mono|mv|400|||i
+Syne Mono|m|400|||
+Hurricane|hv|400|||
+Lily Script One|d|400|||
+Recursive|sv|400|500|700|
+BioRhyme|r|400|500|700|
+Manjari|s|400||700|
+Reggae One|dcj|400|||
+Cherry Bomb One|dvj|400|||
+Yomogi|hcvj|400|||
+Croissant One|d|400|||
+Agbalumo|dv|400|||
+Battambang|d|400||700|
+Coming Soon|h|400|||
+Almendra|r|400||700|i
+Sevillana|d|400|||
+Ruslan Display|dc|400|||
+Spectral SC|rcv|400|500|700|i
+Average Sans|s|400|||
+Marvel|s|400||700|i
+Bungee Inline|dv|400|||
+Finlandica Text|scv|400|500|700|i
+Atma|d|400|500|700|
+Pompiere|d|400|||
+Tiny5|dcgv|400|500|700|i
+Capriola|s|400|||
+Piazzolla|rcgv|400|500|700|i
+Mansalva|hgv|400|||
+Nobile|sc|400|500|700|i
+Asul|r|400||700|
+Inknut Antiqua|rn|400|500|700|
+Telex|s|400|||
+Rouge Script|h|400|||
+Frijole|d|400|||
+Karantina|di|400||700|
+Metamorphous|d|400|||
+Meddon|h|400|||
+UnifrakturCook|d|700|||
+Sekuya|d|400|||
+Inclusive Sans|sv|400|500|700|i
+Bungee Shade|dv|400|||
+MonteCarlo|hv|400|||
+Tenali Ramakrishna|s|400|||
+Sulphur Point|s|400||700|
+Hanuman|r|400|500|700|
+Modak|dn|400|||
+Zen Dots|d|400|||
+Freehand|d|400|||
+Whisper|hv|400|||
+Just Me Again Down Here|h|400|||
+Libertinus Serif|rcgvi|400||700|i
+Phudu|dv|400|500|700|
+Wallpoet|d|400|||
+Miriam Libre|si|400|500|700|
+Amarante|d|400|||
+Quintessential|h|400|||
+Germania One|d|400|||
+Mozilla Text|s|400|500|700|
+Teachers|s|400|500|700|i
+Momo Signature|sv|400|||
+Poltawski Nowy|rv|400|500|700|i
+MedievalSharp|d|400|||
+Quando|r|400|||
+Coiny|dv|400|||
+Cutive|r|400|||
+Noto Serif Hebrew|ri|400|500|700|
+Poetsen One|d|400|||
+Baloo Tamma 2|dv|400|500|700|
+Zen Antique Soft|rcgj|400|||
+Gayathri|s|400||700|
+Mukta Vaani|s|400|500|700|
+Kadwa|rn|400||700|
+David Libre|rvi|400|500|700|
+Major Mono Display|mv|400|||
+Vujahday Script|hv|400|||
+Finger Paint|d|400|||
+Protest Revolution|dv|400|||
+Laila|rn|400|500|700|
+Bellota Text|dcv|400||700|i
+Coustard|r|400||900|
+Encode Sans Expanded|sv|400|500|700|
+Rochester|h|400|||
+Moon Dance|hv|400|||
+Baloo Chettan 2|dv|400|500|700|
+Asta Sans|sk|400|500|700|
+Delicious Handrawn|h|400|||
+Gasoek One|sk|400|||
+Train One|dcj|400|||
+M PLUS 1 Code|mvj|400|500|700|
+Sarina|d|400|||
+Anek Tamil|s|400|500|700|
+Skranji|d|400||700|
+Rancho|h|400|||
+Over the Rainbow|h|400|||
+Stick No Bills|s|400|500|700|
+Scada|sc|400||700|i
+Magra|s|400||700|
+Freeman|dv|400|||
+Aguafina Script|h|400|||
+Numans|s|400|||
+Average|r|400|||
+Dawning of a New Day|h|400|||
+Rubik Glitch|dci|400|||
+Atomic Age|d|400|||
+Noto Serif HK|rcv|400|500|700|
+Mallanna|s|400|||
+Orelega One|dc|400|||
+Alike|r|400|||
+Vollkorn SC|rcv|400||700|
+Uncial Antiqua|d|400|||
+Tilt Neon|dv|400|||
+Mukta Mahee|s|400|500|700|
+Cambay|sn|400||700|i
+Darumadrop One|dj|400|||
+Gluten|dv|400|500|700|
+Vesper Libre|rn|400|500|700|
+IM Fell DW Pica|r|400|||i
+Jockey One|s|400|||
+Gotu|svn|400|||
+Kurale|rcn|400|||
+Anta|s|400|||
+Contrail One|d|400|||
+Gentium Book Plus|rcgv|400||700|i
+Ruwudu|ra|400|500|700|
+Harmattan|sa|400|500|700|
+Mr De Haviland|h|400|||
+Carattere|hv|400|||
+Lekton|m|400||700|i
+Lacquer|d|400|||
+Waiting for the Sunrise|h|400|||
+Protest Strike|dv|400|||
+Rubik Dirt|dci|400|||
+Anek Malayalam|s|400|500|700|
+Fauna One|r|400|||
+Voltaire|sv|400|||
+Oleo Script Swash Caps|d|400||700|
+Maitree|rvt|400|500|700|
+Jaldi|sn|400||700|
+Arima|dgv|400|500|700|
+Aladin|d|400|||
+Abyssinica SIL|r|400|||
+New Rocker|d|400|||
+Bodoni Moda SC|r|400|500|700|i
+Montez|h|400|||
+Imbue|rv|400|500|700|
+Long Cang|hz|400|||
+Rasa|rv|400|500|700|i
+Handjet|dcgvai|400|500|700|
+Nokora|s|400|500|700|
+Balthazar|r|400|||
+SN Pro|scv|400|500|700|i
+Sour Gummy|s|400|500|700|i
+Bona Nova|rcgvi|400||700|i
+Della Respira|r|400|||
+Encode Sans Semi Condensed|sv|400|500|700|
+Mochiy Pop P One|sj|400|||
+Zhi Mang Xing|hz|400|||
+Tienne|r|400||700|
+Arya|sn|400||700|
+Supermercado One|d|400|||
+Clicker Script|h|400|||
+National Park|sv|400|500|700|
+Megrim|d|400|||
+Jomhuria|da|400|||
+Rosarivo|r|400|||i
+Imperial Script|hv|400|||
+Scope One|r|400|||
+Cambo|r|400|||
+Federo|s|400|||
+Stack Sans Headline|s|400|500|700|
+Slackey|d|400|||
+Buenard|r|400|500|700|
+Kelly Slab|dc|400|||
+Reddit Mono|mv|400|500|700|
+Inder|s|400|||
+Gurajada|s|400|||
+Antic|s|400|||
+Rubik Bubbles|dci|400|||
+Kalnia|r|400|500|700|
+Encode Sans Semi Expanded|sv|400|500|700|
+Rambla|s|400||700|i
+BBH Hegarty|s|400|||
+Original Surfer|d|400|||
+Alkatra|dn|400|500|700|
+Bitcount Single|d|400|500|700|
+Padauk|s|400||700|
+Mirza|ra|400|500|700|
+Elsie|d|400||900|
+Fuzzy Bubbles|hv|400||700|
+Gamja Flower|hk|400|||
+Fuggles|hv|400|||
+Imprima|s|400|||
+Edu NSW ACT Cursive|h|400|500|700|
+Dangrek|d|400|||
+Tiro Devanagari Sanskrit|rn|400|||i
+Sail|d|400|||
+Bakbak One|dn|400|||
+Charmonman|hvt|400||700|
+Euphoria Script|h|400|||
+Stack Sans Text|s|400|500|700|
+Oregano|d|400|||i
+Farro|s|400|500|700|
+Qwigley|hv|400|||
+Viaoda Libre|dcv|400|||
+Poly|r|400|||i
+Gulzar|ra|400|||
+Mooli|s|400|||
+Sarpanch|sn|400|500|700|
+Cactus Classical Serif|rcv|400|||
+Mozilla Headline|s|400|500|700|
+Happy Monkey|d|400|||
+Vast Shadow|r|400|||
+Lemon|d|400|||
+Allan|d|400||700|
+Baloo Paaji 2|dv|400|500|700|
+Mina|s|400||700|
+BhuTuka Expanded One|r|400|||
+Fontdiner Swanky|d|400|||
+Sura|rn|400||700|
+Suranna|r|400|||
+SUSE|sv|400|500|700|i
+Sometype Mono|m|400|500|700|i
+Hedvig Letters Sans|s|400|||
+WindSong|hv|400|500||
+Sue Ellen Francisco|h|400|||
+Alan Sans|sa|400|500|700|
+Peralta|r|400|||
+Averia Sans Libre|d|400||700|i
+Alike Angular|r|400|||
+Expletus Sans|d|400|500|700|i
+Cherry Swash|d|400||700|
+Mohave|s|400|500|700|i
+Kode Mono|m|400|500|700|
+TASA Orbiter|s|400|500|700|
+Bokor|d|400|||
+Life Savers|d|400||700|
+Ballet|hv|400|||
+Doppio One|s|400|||
+Patrick Hand SC|hv|400|||
+Meie Script|h|400|||
+Bellota|dcv|400||700|i
+Ranchers|d|400|||
+Cherry Cream Soda|d|400|||
+Qahiri|sa|400|||
+Alkalami|ra|400|||
+Federant|d|400|||
+Luxurious Script|hv|400|||
+Licorice|hv|400|||
+Bilbo Swash Caps|h|400|||
+Nova Round|d|400|||
+Beiruti|sva|400|500|700|
+NTR|s|400|||
+Moul|d|400|||
+Mate SC|r|400|||
+Tourney|dv|400|500|700|i
+Nova Mono|mg|400|||
+Shojumaru|d|400|||
+Nata Sans|scv|400|500|700|
+Chathura|s|400||700|
+Dynalight|d|400|||
+Nosifer|d|400|||
+Waterfall|hv|400|||
+Salsa|d|400|||
+Brawler|r|400||700|
+IM Fell Double Pica|r|400|||i
+Headland One|r|400|||
+Medula One|d|400|||
+Gentium Plus|rcgv|400||700|i
+Amethysta|r|400|||
+Unkempt|d|400||700|
+Protest Riot|dv|400|||
+Solway|r|400|500|700|
+Marhey|da|400|500|700|
+Homenaje|s|400|||
+Sancreek|d|400|||
+Give You Glory|h|400|||
+Ledger|rc|400|||
+East Sea Dokdo|hk|400|||
+League Script|h|400|||
+Vibur|h|400|||
+Redressed|h|400|||
+Codystar|d|400|||
+Ysabeau SC|scgv|400|500|700|
+Libertinus Sans|scgv|400||700|i
+Puritan|s|400||700|i
+Comme|s|400|500|700|
+Henny Penny|d|400|||
+Caesar Dressing|d|400|||
+Genos|sv|400|500|700|i
+Thasadith|svt|400||700|i
+Anek Gujarati|s|400|500|700|
+Momo Trust Display|sv|400|||
+Molengo|s|400|||
+Walter Turncoat|h|400|||
+Boldonse|d|400|||
+Faculty Glyphic|s|400|||
+Mynerve|hgv|400|||
+McLaren|d|400|||
+Gafata|s|400|||
+Dokdo|dk|400|||
+Prociono|r|400|||
+Montaga|r|400|||
+Carme|s|400|||
+Truculenta|sv|400|500|700|
+Fenix|r|400|||
+Edu TAS Beginner|h|400|500|700|
+Baloo Tammudu 2|dv|400|500|700|
+Anek Kannada|s|400|500|700|
+Kranky|d|400|||
+Ysabeau|scgv|400|500|700|i
+Koh Santepheap|r|400||700|
+Denk One|sv|400|||
+Holtwood One SC|r|400|||
+Stick|scj|400|||
+Lavishly Yours|hv|400|||
+Jolly Lodger|d|400|||
+Timmana|s|400|||
+IBM Plex Sans Devanagari|sn|400|500|700|
+Jaro|sv|400|||
+Gugi|dk|400|||
+Yeon Sung|dk|400|||
+Varta|sv|400|500|700|
+Iansui|h|400|||
+Spicy Rice|d|400|||
+Convergence|s|400|||
+Bigshot One|d|400|||
+Bonheur Royale|hv|400|||
+Agdasima|s|400||700|
+Chicle|d|400|||
+Duru Sans|s|400|||
+Slabo 13px|r|400|||
+Sedgwick Ave|hv|400|||
+Castoro Titling|d|400|||
+Delius Swash Caps|h|400|||
+Shippori Antique B1|sj|400|||
+Chau Philomene One|s|400|||i
+Victor Mono|mcgv|400|500|700|i
+Goblin One|d|400|||
+Rubik Wet Paint|dci|400|||
+Kavoon|d|400|||
+Julee|h|400|||
+Risque|d|400|||
+Story Script|sv|400|||
+Baumans|d|400|||
+Road Rage|dv|400|||
+Iceland|d|400|||
+Libre Caslon Condensed|r|400|500|700|i
+Ribeye|d|400|||
+Playpen Sans Arabic|ha|400|500|700|
+BIZ UDMincho|rcj|400||700|
+Mea Culpa|hv|400|||
+Baloo Bhaina 2|dv|400|500|700|
+Miniver|d|400|||
+Chocolate Classical Sans|scv|400|||
+Emilys Candy|d|400|||
+Spirax|d|400|||
+Comforter|hcv|400|||
+Kulim Park|s|400||700|i
+Eagle Lake|h|400|||
+Artifika|r|400|||
+Grape Nuts|hv|400|||
+Mako|s|400|||
+Habibi|r|400|||
+Ceviche One|d|400|||
+Macondo|d|400|||
+Crafty Girls|h|400|||
+Jacquard 24|d|400|||
+Overlock SC|d|400|||
+Freckle Face|d|400|||
+Beau Rivage|hv|400|||
+Baskervville SC|r|400|500|700|
+Lexend Mega|sv|400|500|700|
+Birthstone Bounce|hv|400|500||
+Solitreo|hi|400|||
+Stack Sans Notch|s|400|500|700|
+Orienta|s|400|||
+Esteban|r|400|||
+Climate Crisis|dc|400|||
+Geom|sg|400|500|700|i
+Wendy One|s|400|||
+Wire One|s|400|||
+Kablammo|dcv|400|||
+The Girl Next Door|h|400|||
+Pavanam|s|400|||
+Hubot Sans|sv|400|500|700|i
+Katibeh|da|400|||
+Manuale|rv|400|500|700|i
+Raleway Dots|d|400|||
+Gidugu|s|400|||
+Notable|s|400|||
+IM Fell French Canon|r|400|||i
+Sunshiney|h|400|||
+Delius Unicase|h|400||700|
+Gemunu Libre|s|400|500|700|
+Festive|hv|400|||
+Shanti|s|400|||
+Rubik Moonrocks|dci|400|||
+Fasthand|d|400|||
+Smooch|hv|400|||
+Momo Trust Sans|sv|400|500|700|
+Unlock|d|400|||
+Jersey 20|d|400|||
+Cute Font|dk|400|||
+Geostar Fill|d|400|||
+Elms Sans|sv|400|500|700|i
+Monomakh|dc|400|||
+Dhurjati|s|400|||
+Tiro Devanagari Marathi|rn|400|||i
+Maiden Orange|r|400|||
+Dorsa|s|400|||
+Nova Flat|d|400|||
+Strait|s|400|||
+Macondo Swash Caps|d|400|||
+Ruthie|hv|400|||
+Margarine|d|400|||
+Sansation|scg|400||700|i
+Moderustic|scg|400|500|700|
+Liu Jian Mao Cao|hz|400|||
+Rubik Spray Paint|dci|400|||
+Glass Antiqua|d|400|||
+Asar|rn|400|||
+Bruno Ace SC|d|400|||
+Iceberg|d|400|||
+Smokum|d|400|||
+Monofett|m|400|||
+Asimovian|sv|400|||
+Rationale|s|400|||
+Zen Tokyo Zoo|d|400|||
+Chiron Sung HK|rcgv|400|500|700|i
+Milonga|d|400|||
+Jacquard 12|d|400|||
+Sree Krushnadevaraya|r|400|||
+Loved by the King|h|400|||
+Manufacturing Consent|d|400|||
+Devonshire|h|400|||
+Modern Antiqua|d|400|||
+Pliant|scg|400|500|700|i
+Single Day|dk|400|||
+Short Stack|h|400|||
+IM Fell Great Primer|r|400|||i
+Rum Raisin|s|400|||
+Kaisei HarunoUmi|rcj|400|500|700|
+Poor Story|dk|400|||
+Montserrat Underline|scv|400|500|700|i
+Akaya Kanadaka|d|400|||
+Big Shoulders Stencil|dv|400|500|700|
+Kavivanar|h|400|||
+Stylish|sk|400|||
+Suwannaphum|r|400||700|
+Joan|r|400|||
+Bungee Outline|dv|400|||
+Braah One|sv|400|||
+Mystery Quest|d|400|||
+The Nautigal|hv|400||700|
+Sono|sv|400|500|700|
+Gupter|r|400|500|700|
+Londrina Outline|d|400|||
+Jomolhari|r|400|||
+Cascadia Code|scgvai|400|500|700|i
+Zilla Slab Highlight|r|400||700|
+Lovers Quarrel|hv|400|||
+Voces|s|400|||
+Griffy|d|400|||
+Nova Slim|d|400|||
+Ramaraja|r|400|||
+Chiron Hei HK|scgv|400|500|700|i
+Crushed|d|400|||
+Barrio|d|400|||
+Clarity City|s|400|500|700|i
+IM Fell DW Pica SC|r|400|||
+Passions Conflict|hv|400|||
+Fresca|s|400|||
+Gwendolyn|hv|400||700|
+Srisakdi|dvt|400||700|
+Belgrano|r|400|||
+Cascadia Mono|scgvai|400|500|700|i
+Erica One|d|400|||
+Keania One|d|400|||
+Tillana|dn|400|500|700|
+Stalemate|h|400|||
+Stoke|r|400|||
+Inika|r|400||700|
+Badeen Display|da|400|||
+Akaya Telivigala|d|400|||
+Trispace|sv|400|500|700|
+Alyamama|rga|400|500|700|
+Madimi One|s|400|||
+Galindo|d|400|||
+Junge|r|400|||
+Vend Sans|s|400|500|700|i
+WDXL Lubrifont JP N|scj|400|||
+Gveret Levin|hi|400|||
+Texturina|rv|400|500|700|i
+Metal|d|400|||
+Kdam Thmor Pro|s|400|||
+Stint Ultra Condensed|r|400|||
+Swanky and Moo Moo|h|400|||
+Ysabeau Infant|scgv|400|500|700|i
+Paprika|d|400|||
+Akronim|d|400|||
+Lugrasimo|h|400|||
+Englebert|s|400|||
+Wittgenstein|r|400|500|700|i
+Odibee Sans|d|400|||
+Engagement|h|400|||
+Orbit|sk|400|||
+Kripa|svn|400|500|700|
+Carrois Gothic SC|s|400|||
+Linden Hill|r|400|||i
+Tauri|s|400|||
+Mogra|d|400|||
+Jacques Francois|r|400|||
+Kotta One|r|400|||
+Dekko|hn|400|||
+Nerko One|h|400|||
+Asset|d|400|||
+IM Fell Double Pica SC|r|400|||
+Anek Odia|s|400|500|700|
+Nova Oval|d|400|||
+Liter|sc|400|||
+Elsie Swash Caps|d|400||900|
+Port Lligat Slab|r|400|||
+Cantora One|s|400|||
+Kenia|d|400|||
+Sigmar|dv|400|||
+Winky Sans|s|400|500|700|i
+Playpen Sans Hebrew|hi|400|500|700|
+Miranda Sans|s|400|500|700|i
+Fruktur|dv|400|||i
+Flamenco|d|400|||
+Marko One|r|400|||
+Comforter Brush|hcv|400|||
+Fascinate|d|400|||
+Bilbo|hv|400|||
+Jacques Francois Shadow|d|400|||
+Girassol|d|400|||
+Tiro Tamil|r|400|||i
+BBH Bartle|s|400|||
+IM Fell French Canon SC|r|400|||
+Bruno Ace|d|400|||
+Miltonian|d|400|||
+Water Brush|hv|400|||
+Luxurious Roman|dv|400|||
+Offside|d|400|||
+Tiro Telugu|r|400|||i
+Gideon Roman|dv|400|||
+Akt|scgv|400|500|700|
+LXGW WenKai Mono TC|mcgv|400||700|
+Sonsie One|d|400|||
+IM Fell Great Primer SC|r|400|||
+Chela One|d|400|||
+Tiro Kannada|r|400|||i
+Yaldevi|s|400|500|700|
+SUSE Mono|sv|400|500|700|i
+Romanesco|h|400|||
+Port Lligat Sans|s|400|||
+Kapakana|hj|400|||
+Benne|r|400|||
+Butcherman|d|400|||
+Underdog|dc|400|||
+Anek Gurmukhi|s|400|500|700|
+New Tegomin|rj|400|||
+Tulpen One|d|400|||
+Cagliostro|s|400|||
+Menbere|sv|400|500|700|
+Joti One|d|400|||
+Ewert|d|400|||
+Simonetta|d|400||900|i
+Sirin Stencil|d|400|||
+Purple Purse|d|400|||
+Alumni Sans Pinstripe|scv|400|||i
+Text Me One|s|400|||
+Princess Sofia|h|400|||
+Almendra SC|r|400|||
+Praise|hv|400|||
+Autour One|d|400|||
+Almendra Display|d|400|||
+Island Moments|hv|400|||
+Arbutus|r|400|||
+Estedad|sva|400|500|700|
+Ubuntu Sans Mono|mcg|400|500|700|i
+Averia Gruesa Libre|d|400|||
+Fleur De Leah|hv|400|||
+Shalimar|hv|400|||
+Gorditas|d|400||700|
+Stint Ultra Expanded|r|400|||
+Bitcount Prop Single|d|400|500|700|
+Fascinate Inline|d|400|||
+Edu AU VIC WA NT Hand|h|400|500|700|
+Chilanka|h|400|||
+Ravi Prakash|d|400|||
+Sahitya|rn|400||700|
+Inspiration|hv|400|||
+Astloch|d|400||700|
+Odor Mean Chey|r|400|||
+New Amsterdam|s|400|||
+Black And White Picture|dk|400|||
+Smythe|d|400|||
+Dai Banna SIL|r|400|500|700|i
+Diphylleia|rk|400|||
+Encode Sans SC|sv|400|500|700|
+Epunda Sans|s|400|500|700|i
+Seymour One|sc|400|||
+Tilt Prism|dv|400|||
+Shizuru|dj|400|||
+Sedan SC|r|400|||
+Nuosu SIL|s|400|||
+Sixtyfour|m|400|||
+Kite One|s|400|||
+Neonderthaw|hv|400|||
+TASA Explorer|s|400|500|700|
+Farsan|dv|400|||
+Lexend Tera|sv|400|500|700|
+Grey Qo|hv|400|||
+Donegal One|r|400|||
+Meera Inimai|s|400|||
+Galdeano|s|400|||
+Intel One Mono|mv|400|500|700|i
+Updock|hv|400|||
+Lunasima|scgvi|400||700|
+Hubballi|s|400|||
+Konkhmer Sleokchher|d|400|||
+Emblema One|d|400|||
+WDXL Lubrifont TC|sc|400|||
+Felipa|h|400|||
+Arsenal SC|scv|400||700|i
+Ruluko|s|400|||
+Preahvihear|s|400|||
+Bigelow Rules|d|400|||
+Sofadi One|d|400|||
+Buda|d|300|||
+Babylonica|hv|400|||
+Londrina Shadow|d|400|||
+Jim Nightshade|h|400|||
+Ancizar Sans|sg|400|500|700|i
+Send Flowers|hv|400|||
+Stalinist One|dc|400|||
+Bacasime Antique|r|400|||
+Triodion|dc|400|||
+Bpmf Huninn|s|400|||
+LXGW Marker Gothic|scgv|400|||
+Lakki Reddy|h|400|||
+Cossette Texte|s|400||700|
+Vampiro One|d|400|||
+Cause|h|400|500|700|
+Miltonian Tattoo|d|400|||
+Caramel|hv|400|||
+Ojuju|sv|400|500|700|
+Condiment|h|400|||
+Kolker Brush|hv|400|||
+Trykker|r|400|||
+Tuffy|scg|400||700|i
+Nova Cut|d|400|||
+Iosevka Charon|mcgv|400|500|700|i
+My Soul|hv|400|||
+Iosevka Charon Mono|mcgv|400|500|700|i
+Snippet|s|400|||
+Diplomata SC|d|400|||
+Rubik Distressed|dci|400|||
+Blaka|da|400|||
+Nova Script|d|400|||
+GFS Neohellenic|sgv|400||700|i
+Jacquarda Bastarda 9|d|400|||
+Wellfleet|r|400|||
+Love Light|hv|400|||
+Valley Sans|s|400|500|700|i
+Kirang Haerang|dk|400|||
+Oi|dcgva|400|||
+Hind Mysuru|s|400|500|700|
+Geist Pixel|d|400|||
+Piedra|d|400|||
+Edu NSW ACT Foundation|h|400|500|700|
+Noto Rashi Hebrew|ri|400|500|700|
+Edu VIC WA NT Hand|h|400|500|700|
+UoqMunThenKhung|rc|400|||
+Twinkle Star|hv|400|||
+Ranga|dn|400||700|
+Miss Fajardose|h|400|||
+Alumni Sans Inline One|dv|400|||i
+Uchen|r|400|||
+Kumar One|d|400|||
+Peddana|r|400|||
+Ole|hv|400|||
+Cossette Titre|s|400||700|
+Tsukimi Rounded|sj|400|500|700|
+Bubbler One|s|400|||
+Kings|hv|400|||
+Edu SA Beginner|h|400|500|700|
+Lancelot|d|400|||
+Sedan|r|400|||i
+Ribeye Marrow|d|400|||
+Passero One|d|400|||
+Mrs Sheppards|h|400|||
+BioRhyme Expanded|r|400||700|
+Rubik Iso|dci|400|||
+Kedebideri|s|400|500|700|
+WDXL Lubrifont SC|scz|400|||
+Jaini|dn|400|||
+Rubik Burned|dci|400|||
+Dr Sugiyama|h|400|||
+Mr Bedfort|h|400|||
+Oldenburg|d|400|||
+Are You Serious|hv|400|||
+Micro 5|d|400|||
+Gajraj One|dn|400|||
+Gidole|scgv|400|||
+Rubik Glitch Pop|dci|400|||
+Rubik Storm|dci|400|||
+Ga Maamli|dv|400|||
+Datatype|m|400|500|700|
+Bungee Hairline|dv|400|||
+Bahiana|d|400|||
+Plaster|d|400|||
+Diplomata|d|400|||
+Londrina Sketch|d|400|||
+Tai Heritage Pro|rv|400||700|
+Bonbon|h|400|||
+Slackside One|hj|400|||
+Tiro Gurmukhi|r|400|||i
+Lilex|mcgv|400|500|700|i
+Alumni Sans Collegiate One|scv|400|||i
+Edu SA Hand|h|400|500|700|
+Trochut|d|400||700|i
+Flavors|d|400|||
+Lumanosimo|h|400|||
+Protest Guerrilla|dv|400|||
+Amarna|s|400|500|700|i
+Winky Rough|s|400|500|700|i
+Namdhinggo|r|400|500|700|
+Aubrey|d|400|||
+Langar|d|400|||
+Jaini Purva|dn|400|||
+Hanalei Fill|d|400|||
+Rubik Gemstones|dci|400|||
+Bitcount Grid Single|d|400|500|700|
+Moulpali|s|400|||
+Rubik Puddles|dci|400|||
+Rhodium Libre|rn|400|||
+Explora|hv|400|||
+Savate|s|400|500|700|i
+Alumni Sans SC|scv|400|500|700|i
+Rubik Pixels|dci|400|||
+Annapurna SIL|rn|400||700|
+Rubik Scribble|dci|400|||
+Vibes|da|400|||
+Grechen Fuemen|hv|400|||
+Libertinus Serif Display|dcgv|400|||
+BBH Bogle|s|400|||
+Ponomar|dc|400|||
+Snowburst One|d|400|||
+Workbench|m|400|||
+Noto Serif Dives Akuru|r|400|||
+Suravaram|r|400|||
+Rubik Microbe|dci|400|||
+Edu VIC WA NT Beginner|h|400|500|700|
+Rubik Vinyl|dci|400|||
+Ruge Boogie|hv|400|||
+Epunda Slab|r|400|500|700|i
+Rubik 80s Fade|dci|400|||
+Rubik Beastly|dci|400|||
+Labrada|rv|400|500|700|i
+Libertinus Mono|m|400|||
+Chokokutai|dvj|400|||
+M PLUS U|svj|400|500|700|
+Combo|d|400|||
+Parastoo|rva|400|500|700|
+Revalia|d|400|||
+Grandiflora One|rk|400|||
+Taprom|d|400|||
+Splash|hv|400|||
+Hibur Mono|m|400|||
+Petemoss|hv|400|||
+Narnoor|s|400|500|700|
+Ingrid Darling|hv|400|||
+Firjar|sa|400|500|700|
+Zen Loop|d|400|||i
+Playpen Sans Thai|ht|400|500|700|
+Isometra|r|400|||
+Syne Tactile|d|400|||
+Butterfly Kids|h|400|||
+Tirra|s|400|500|700|
+Playpen Sans Deva|hn|400|500|700|
+Big Shoulders Inline|dv|400|500|700|
+Geomini|s|400|500|700|
+Edu QLD Hand|hv|400|500|700|
+Cherish|hv|400|||
+Noto Sans Cypro Minoan|s|400|||
+Agu Display|dv|400|||
+Bpmf Iansui|h|400|||
+M PLUS Code Latin|sv|400|500|700|
+Matemasie|s|400|||
+Rock 3D|dj|400|||
+Rubik Marker Hatch|dci|400|||
+Kumar One Outline|d|400|||
+Tagesschrift|d|400|||
+Geostar|d|400|||
+Sassy Frass|hv|400|||
+Edu QLD Beginner|h|400|500|700|
+Estonia|hv|400|||
+Bitcount|d|400|500|700|
+Bahianita|dv|400|||
+Noto Sans Indic Siyaq Numbers|s|400|||
+Mingzat|s|400|||
+Tapestry|hv|400|||
+Danfo|rv|400|||
+Shafarik|dc|400|||
+Lisu Bosa|r|400|500|700|i
+Rubik Broken Fax|dci|400|||
+Bytesized|s|400|||
+Palette Mosaic|dj|400|||
+Agrave Pro|h|400|500|700|
+Rubik Maze|dci|400|||
+Blaka Hollow|da|400|||
+Scoutie Sans|sv|400|500|700|i
+Rubik Maps|dci|400|||
+Exile|d|400|||
+Tiny5 Duo|dcgv|400|500|700|i
+Strichpunkt Sans|s|400|500|700|
+Alien Block|d|400|||
+Saira Stencil|dv|400|500|700|i
+Tac One|sv|400|||
+Moirai One|dk|400|||
+Ponnala|d|400|||
+Padyakke Expanded One|r|400|||
+Finlandica Headline|scv|400|500|700|i
+Sirivennela|s|400|||
+Bpmf Zihi Kai Std|s|400|||
+Maname|rv|400|||
+Edu AU VIC WA NT Dots|h|400|500|700|
+Matangi|sn|400|500|700|
+Noto Sans Old Hungarian|s|400|||
+Rubik Lines|dci|400|||
+Sankofa Display|sv|400|||
+Xmind|scg|400|500|700|i
+Bitcount Prop Double|d|400|500|700|
+Noto Serif Ottoman Siyaq|r|400|||
+Rubik Doodle Triangles|dci|400|||
+Yuji Hentaigana Akari|hj|400|||
+Noto Sans Caucasian Albanian|s|400|||
+Noto Sans Mayan Numerals|s|400|||
+Redaction|r|400||700|i
+Pochaevsk|dc|400|||
+Idiqlat|r|400|||
+Puppies Play|hv|400|||
+Moo Lah Lah|dv|400|||
+Redaction 70|d|400||700|i
+Hanalei|d|400|||
+Edu AU VIC WA NT Pre|h|400|500|700|
+Asap Sharp|sv|400|500|700|i
+Montenegrin Gothic One|r|400|||
+Caacupe One|d|400|||
+Yuyu|h|400|||
+Edu AU VIC WA NT Arrows|h|400|500|700|
+Edu NSW ACT Hand Pre|h|400|500|700|
+Warnes|d|400|||
+Redaction 100|d|400||700|i
+BJCree|r|400|500|700|
+Yuji Hentaigana Akebono|hj|400|||
+Kanchenjunga|s|400|500|700|
+Redaction 50|d|400||700|i
+Noto Serif Hentaigana|r|400|500|700|
+Noto Serif Khitan Small Script|r|400|||
+Redaction 20|r|400||700|i
+Libertinus Keyboard|d|400|||
+Jersey 15 Charted|d|400|||
+Yuyu Short|h|400|||
+Jacquard 12 Charted|d|400|||
+Kay Pho Du|r|400|500|700|
+Noto Sans SignWriting|s|400|||
+Micro 5 Charted|d|400|||
+Redaction 35|d|400||700|i
+Noto Sans Nushu|s|400|||
+Jersey 10 Charted|d|400|||
+Jersey 25 Charted|d|400|||
+Jacquard 24 Charted|d|400|||
+Jersey 20 Charted|d|400|||
+Ramsina|r|400|||
+Betania Patmos|h|400|||
+Noto Sans Elymaic|s|400|||
+Edu VIC WA NT Hand Pre|h|400|500|700|
+Jacquarda Bastarda 9 Charted|d|400|||
+Noto Sans Pau Cin Hau|s|400|||
+Redaction 10|r|400||700|i
+Betania Patmos In GDL|h|400|||
+Betania Patmos In|h|400|||
+Betania Patmos GDL|h|400|||

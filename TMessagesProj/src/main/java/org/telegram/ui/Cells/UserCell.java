@@ -724,7 +724,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
 
         if (badge != null) {
             emojiStatus2.set(badge.getDocumentId(), false);
-            emojiStatus2.setParticles(true, false);
+            emojiStatus2.setParticles(false, false);
             emojiStatus2.setColor(Theme.getColor(Theme.key_chats_verifiedBackground, resourcesProvider));
             rightIcons.add(emojiStatus2);
         }
@@ -974,7 +974,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
                 } else {
                     status = getString(R.string.FilterNonContact);
                 }
-                setData(user, null, status, 0, divider);
+                setData(user, null, item.subtext != null ? item.subtext : status, 0, divider);
             }
         } else {
             TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-id);
@@ -999,7 +999,7 @@ public class UserCell extends FrameLayout implements NotificationCenter.Notifica
                         status = getString(R.string.MegaPublic);
                     }
                 }
-                setData(chat, null, status, 0, divider);
+                setData(chat, null, item.subtext != null ? item.subtext : status, 0, divider);
             }
         }
     }

@@ -2462,6 +2462,17 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 }
 
                 @Override
+                public void onNoSpeech() {
+                    if (playerCaptions != null && playerCaptions.canChoose() && parentActivity != null) {
+                        AndroidUtilities.runOnUIThread(() -> {
+                            if (playerCaptions != null && parentActivity != null && isVisible()) org.ngram.voice.CaptionPicker.speech(parentActivity, resourcesProvider, playerCaptions).show();
+                        });
+                    } else {
+                        BulletinFactory.of(containerView, resourcesProvider).createSimpleBulletin(R.raw.error, LocaleController.getString(R.string.NgramCaptionsLater)).show();
+                    }
+                }
+
+                @Override
                 public void onNoTranslation() {
                     BulletinFactory.of(containerView, resourcesProvider).createSimpleBulletin(R.raw.error, LocaleController.getString(R.string.NgramInterpreterNoTranslation)).show();
                 }
@@ -2512,7 +2523,26 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         getPlayerCaptions().setVideo(currentAccount, source);
     }
 
+    /** Ngram: made of the speech, translated, or from a file: one choice for all of them. */
+    private void openCaptionsChoice() {
+        if (parentActivity == null) return;
+        final org.telegram.ui.Components.VideoPlayerCaptions captions = org.ngram.voice.CaptionPicker.offered(currentAccount) ? getPlayerCaptions() : null;
+        final AlertDialog dialog = org.ngram.voice.CaptionPicker.video(parentActivity, resourcesProvider, captions, org.ngram.voice.CaptionPicker.canTranslate(currentMessageObject), currentSubtitleState != null, file -> {
+            if (file) {
+                openSubtitlePicker();
+            } else if (currentSubtitleState != null) {
+                disableExternalSubtitles();
+            }
+        }, () -> BulletinFactory.of(containerView, resourcesProvider).createSimpleBulletin(R.raw.chats_infotip, getString(R.string.NgramCaptionsListening)).show());
+        dialog.setOnDismissListener(d -> {
+            updateLiveCaptionsItem(false);
+            updateExternalSubtitlesMenuItem();
+        });
+        dialog.show();
+    }
+
     private void updateLiveCaptionsItem(boolean animated) {
+        updateExternalSubtitlesMenuItem();
         if (liveCaptionsItem == null) return;
         final boolean available = playerCaptions != null && playerCaptions.isAvailable();
         final boolean on = available && playerCaptions.isActive();
@@ -2520,7 +2550,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         liveCaptionsDrawable.setOn(on, animated);
         liveCaptionsItem.setSubtext(getString(on ? R.string.VideoPlayerLiveCaptionsOn : R.string.VideoPlayerLiveCaptionsOff));
         final boolean translates = available && org.ngram.voice.CaptionPicker.canTranslate(currentMessageObject);
-        menuItem.setSubItemShown(gallery_menu_ngram_captions, translates);
+        menuItem.setSubItemShown(gallery_menu_ngram_captions, false); // it's in the video's own menu now
         captionsLanguageItem.setSubtext(org.ngram.voice.CaptionPicker.state(on, translates));
     }
     private final static int gallery_menu_delete2 = 26;
@@ -2560,6 +2590,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         private Runnable drawRunnable;
         private boolean allowDrawContent;
+        private final org.ngram.extra.BlurBack blurBack = new org.ngram.extra.BlurBack(() -> centerImage);
 
         public BackgroundDrawable(int color) {
             super(color);
@@ -2629,6 +2660,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 }
             } else {
                 super.draw(canvas);
+                if (blurBack.draw(canvas, getBounds(), getAlpha())) {
+                    invalidateSelf();
+                }
             }
             if (getAlpha() != 0) {
                 if (drawRunnable != null) {
@@ -6309,7 +6343,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         subtitlesItem.setColors(0xfffafafa, 0xfffafafa);
         subtitlesItem.setSelectorColor(0x0fffffff);
         subtitlesItem.setOnClickListener(v -> {
-            if (currentSubtitleState == null) {
+            if (org.ngram.voice.CaptionPicker.translates()) {
+                videoItem.closeSubMenu();
+                openCaptionsChoice();
+            } else if (currentSubtitleState == null) {
                 videoItem.closeSubMenu();
                 openSubtitlePicker();
             } else {
@@ -8094,6 +8131,18 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 options.add(translateItem);
             }
 
+            if (isCurrentVideo && !canEdit && !multipleSelected && !captionEdit.hasTimer() && currentIndex >= 0 && currentIndex < imagesArrLocals.size() && imagesArrLocals.get(currentIndex) instanceof MediaController.PhotoEntry && org.ngram.extra.Reshape.canRound(parentChatActivity)) {
+                options.add(R.drawable.msg_videocall, getString(R.string.NgramReshapeRound), () -> {
+                    final ChatActivity chat = parentChatActivity;
+                    final VideoEditedInfo info = getCurrentVideoEditedInfo();
+                    final String path = ((MediaController.PhotoEntry) imagesArrLocals.get(currentIndex)).path;
+                    closePhoto(false, false);
+                    if (chat.chatAttachAlert != null) {
+                        chat.chatAttachAlert.dismiss(true);
+                    }
+                    org.ngram.extra.Reshape.round(chat, path, info, false);
+                });
+            }
             if (showVideoWithoutCompression) {
                 options.add(R.drawable.msg_filehq, getString(R.string.SendWithoutCompression), () -> {
                     bitrate = -2;
@@ -8361,6 +8410,21 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             switchToEditMode(EDIT_MODE_FILTER);
         });
         tuneItem.setContentDescription(getString("AccDescrPhotoAdjust", R.string.AccDescrPhotoAdjust));
+
+        ngramAiItem = new ImageView(parentActivity);
+        ngramAiItem.setScaleType(ImageView.ScaleType.CENTER);
+        ngramAiItem.setImageResource(R.drawable.ngram_ai_photo);
+        ngramAiItem.setBackground(Theme.createInsetRoundRectDrawable(0x10FFFFFF, dp(22), dp(4), dp(6)));
+        ngramAiItem.setContentDescription(getString(R.string.FtStoryAi));
+        ngramAiItem.setVisibility(View.GONE);
+        itemsLayout.addView(ngramAiItem, LayoutHelper.createLinear(48, 48));
+        ngramAiItem.setOnClickListener(v -> {
+            if (v.getAlpha() < .9f || isCaptionOpen()) {
+                return;
+            }
+            cancelStickerClippingMode();
+            openNgramAi();
+        });
 
         editorDoneLayout = new PickerBottomLayoutViewer(activityContext);
         editorDoneLayout.setBackgroundColor(0xcc000000);
@@ -11128,11 +11192,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         final boolean visible = canUseExternalSubtitlesForCurrentItem();
         if (visible) {
             subtitlesItem.setVisibility(View.VISIBLE);
-            subtitlesItem.setSubtext(getString(currentSubtitleState != null ? R.string.PasswordOn : R.string.PasswordOff));
+            final boolean choice = org.ngram.voice.CaptionPicker.translates();
+            subtitlesItem.setSubtext(!choice || currentSubtitleState != null ? getString(currentSubtitleState != null ? R.string.PasswordOn : R.string.PasswordOff)
+                    : org.ngram.voice.CaptionPicker.state(playerCaptions != null && playerCaptions.isActive(), org.ngram.voice.CaptionPicker.canTranslate(currentMessageObject)));
             subtitlesItem.getSubtextView().setTextColor(0x80ffffff);
             if (subtitlesItem.getRightIcon() != null) {
                 subtitlesItem.getRightIcon().setColorFilter(0xfffafafa);
-                subtitlesItem.getRightIcon().setVisibility(currentSubtitleState != null ? View.VISIBLE : View.GONE);
+                subtitlesItem.getRightIcon().setVisibility(!choice && currentSubtitleState != null ? View.VISIBLE : View.GONE);
             }
             if (chooseSubtitlesLayout != null) {
                 chooseSubtitlesLayout.update(currentSubtitleState != null);
@@ -12359,6 +12425,90 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         return entry.isLivePhoto() ? AndroidUtilities.getPhotoSize() : thumbSize;
     }
 
+    private ImageView ngramAiItem;
+    private Bitmap ngramMadeBitmap;
+
+    private MediaController.PhotoEntry ngramAiEntry(int index) {
+        if (sendPhotoType != 0 || index < 0 || index >= imagesArrLocals.size() || !org.ngram.photos.StoryAi.on()) {
+            return null;
+        }
+        final Object object = imagesArrLocals.get(index);
+        if (!(object instanceof MediaController.PhotoEntry)) {
+            return null;
+        }
+        final MediaController.PhotoEntry entry = (MediaController.PhotoEntry) object;
+        return entry.isVideo || entry.isLivePhoto() || TextUtils.isEmpty(entry.path) ? null : entry;
+    }
+
+    private void updateNgramAi(int index) {
+        final MediaController.PhotoEntry entry = ngramAiEntry(index);
+        ngramAiItem.setVisibility(entry != null ? View.VISIBLE : View.GONE);
+        if (entry != null && entry.ngramMadePath != null) {
+            ThemeBind.colorFilter(ngramAiItem, Theme.key_chat_editMediaButton, resourcesProvider, PorterDuff.Mode.MULTIPLY);
+        } else {
+            ngramAiItem.setColorFilter(null);
+        }
+    }
+
+    private void openNgramAi() {
+        final MediaController.PhotoEntry entry = ngramAiEntry(currentIndex);
+        if (entry == null || parentActivity == null || !org.ngram.photos.StoryAi.ready(parentActivity, resourcesProvider, () -> closePhoto(false, false))) {
+            return;
+        }
+        if (entry.ngramMadePath == null) {
+            startNgramAi(entry);
+            return;
+        }
+        new AlertDialog.Builder(parentActivity, resourcesProvider)
+                .setTitle(getString(R.string.FtStoryAi))
+                .setItems(new CharSequence[]{getString(R.string.Edit), getString(R.string.Reset)}, (dialog, which) -> {
+                    if (which == 0) {
+                        startNgramAi(entry);
+                    } else {
+                        applyNgramAi(entry, null);
+                    }
+                })
+                .show();
+    }
+
+    private void startNgramAi(MediaController.PhotoEntry entry) {
+        final boolean edited = !TextUtils.isEmpty(entry.filterPath);
+        org.ngram.photos.StoryAi.show(parentActivity, currentAccount, new File(edited ? entry.filterPath : entry.path),
+                edited ? 0 : entry.orientation, edited ? 0 : entry.invert, resourcesProvider, file -> applyNgramAi(entry, file));
+    }
+
+    // null brings back the photo as it was before the changes made by AI
+    private void applyNgramAi(MediaController.PhotoEntry entry, File made) {
+        if (!isVisible || currentEditMode != EDIT_MODE_NONE || entry != ngramAiEntry(currentIndex)) {
+            if (made != null) {
+                made.delete();
+            }
+            return;
+        }
+        final int side = AndroidUtilities.getPhotoSize(true);
+        Bitmap bitmap = ImageLoader.loadBitmap(made != null ? made.getAbsolutePath() : entry.path, null, side, side, true);
+        if (bitmap == null) {
+            return;
+        }
+        if (made == null && (entry.orientation != 0 || entry.invert != 0)) {
+            final Matrix matrix = new Matrix();
+            matrix.postScale(entry.invert == 1 ? -1 : 1, entry.invert == 2 ? -1 : 1);
+            matrix.postRotate(entry.orientation);
+            bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+        }
+        ngramMadeBitmap = bitmap;
+        try {
+            applyCurrentEditMode();
+        } finally {
+            ngramMadeBitmap = null;
+        }
+        if (entry.ngramMadePath != null) {
+            new File(entry.ngramMadePath).delete();
+        }
+        entry.ngramMadePath = made != null ? made.getAbsolutePath() : null;
+        updateNgramAi(currentIndex);
+    }
+
     private void applyCurrentEditMode() {
         if (currentIndex < 0 || currentIndex >= imagesArrLocals.size()) {
             return;
@@ -12375,7 +12525,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         int[] orientation = null;
         boolean hasChanged = false;
         MediaController.MediaEditState entry = (MediaController.MediaEditState) imagesArrLocals.get(currentIndex);
-        if (currentEditMode == EDIT_MODE_CROP || currentEditMode == EDIT_MODE_NONE && sendPhotoType == SELECT_TYPE_AVATAR) {
+        final boolean ngramMade = ngramMadeBitmap != null;
+        if (ngramMade) {
+            bitmap = ngramMadeBitmap;
+        } else if (currentEditMode == EDIT_MODE_CROP || currentEditMode == EDIT_MODE_NONE && sendPhotoType == SELECT_TYPE_AVATAR) {
             photoCropView.makeCrop(entry);
             if (entry.cropState == null && currentEditMode != EDIT_MODE_CROP) {
                 return;
@@ -12491,7 +12644,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     bitmap = croppedBitmap;
                 }
             }
-        } else if (currentEditMode == EDIT_MODE_FILTER) {
+        } else if (currentEditMode == EDIT_MODE_FILTER || ngramMade) {
             if (entry.filterPath != null) {
                 new File(entry.filterPath).delete();
             }
@@ -12685,6 +12838,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             } else {
                 cropItem.setColorFilter(null);
             }
+        } else if (ngramMade) {
+            entry.savedFilterState = editState.savedFilterState = null;
+            entry.isFiltered = false;
+            tuneItem.setColorFilter(null);
         } else if (currentEditMode == EDIT_MODE_FILTER) {
             entry.isFiltered = true;
             ThemeBind.colorFilter(tuneItem, Theme.key_chat_editMediaButton, resourcesProvider, PorterDuff.Mode.MULTIPLY);
@@ -12720,7 +12877,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         if (isCurrentVideo) {
             setImage = currentEditMode == EDIT_MODE_CROP || currentEditMode == EDIT_MODE_NONE && sendPhotoType == SELECT_TYPE_AVATAR || currentEditMode == EDIT_MODE_FILTER && centerImageIsLivePhoto && isUnalivePhoto();
         } else {
-            setImage = currentEditMode == EDIT_MODE_FILTER;
+            setImage = currentEditMode == EDIT_MODE_FILTER || ngramMade;
         }
         if (setImage) {
             centerImage.setImageBitmap(bitmap);
@@ -13465,7 +13622,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     }
                     MediaController.MediaEditState editState = (MediaController.MediaEditState) object;
                     state = editState.savedFilterState;
-                    originalPath = editState.getPath();
+                    originalPath = editState.ngramMadePath != null ? editState.ngramMadePath : editState.getPath();
+                    if (editState.ngramMadePath != null) {
+                        orientation = 0;
+                    }
                 }
                 if (filterVideo) {
                     bitmap = null;
@@ -15123,6 +15283,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         cropItem.setVisibility(View.GONE);
         tuneItem.setVisibility(View.GONE);
         tuneItem.setTag(null);
+        ngramAiItem.setVisibility(View.GONE);
         captionEdit.setTimerVisible(false, false);
         captionEdit.setShowMoveButtonVisible(false, false);
         topCaptionEdit.setTimerVisible(false, false);
@@ -15489,6 +15650,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 paintItem.setVisibility(View.GONE);
                 tuneItem.setVisibility(View.GONE);
             }
+            updateNgramAi(currentIndex);
             updateSelectedCount();
         } else {
             setImageIndex(index);
@@ -16345,6 +16507,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             paintItem.setColorFilter(isPainted ? filter : null);
             cropItem.setColorFilter(isCropped ? filter : null);
             tuneItem.setColorFilter(isFiltered ? filter : null);
+            updateNgramAi(switchingToIndex);
             if (fromCamera) {
                 mirrorItem.setColorFilter(cropState != null && (isCurrentVideo && !cropState.mirrored || !isCurrentVideo && cropState.mirrored) ? filter : null);
             } else {
@@ -25608,6 +25771,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
 
         @Override
         public boolean dispatchTouchEvent(MotionEvent ev) {
+            org.ngram.glass.LiquidTouch.touch(this, ev);
             if (videoPlayerControlVisible && isPlaying) {
                 switch (ev.getActionMasked()) {
                     case MotionEvent.ACTION_DOWN:

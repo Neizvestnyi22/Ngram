@@ -403,7 +403,7 @@ public class UserInfoActivity extends UniversalFragment implements NotificationC
         }
         items.add(UItem.asShadow(birthdayInfo));
 
-        if (BadgesController.INSTANCE.hasBadge() && nowPlayingService != null) {
+        if (org.ngram.extra.ExteraServer.getMusic() && org.ngram.extra.ExteraServer.mine()) {
             items.add(SettingsActivity.SettingCell.Factory.of(BUTTON_NOW_PLAYING, IconBackgroundColors.CYAN.top, IconBackgroundColors.CYAN.bottom, R.drawable.msg_filled_data_music, getString(R.string.ScrobblingService), null, nowPlayingService.getDisplayName()));
         }
         channelRow = items.size();

@@ -16,9 +16,10 @@ object PostFilter {
 
     /** Grows with every change: a list made with an older one is out of date. */
     @JvmStatic
+    val version get() = changes + News.changes + org.ngram.guard.Guard.version
+
     @Volatile
-    var version = 0
-        private set
+    private var changes = 0
 
     @Volatile
     private var ready: Rules? = null
@@ -36,7 +37,7 @@ object PostFilter {
         store.edit().apply(edit).apply()
         ready = null
         albums.clear()
-        version++
+        changes++
     }
 
     var words: List<String>
@@ -53,10 +54,11 @@ object PostFilter {
 
     @JvmStatic
     fun hides(message: TLRPC.Message?): Boolean {
+        if (message == null) return false
+        if (org.ngram.guard.Guard.hides(org.telegram.messenger.UserConfig.selectedAccount, org.telegram.messenger.MessageObject.getDialogId(message))) return true
         val rules = rules()
-        if (rules.empty || message == null) return false
         if (message.grouped_id != 0L && message.grouped_id in albums) return true
-        val hidden = rules.reposts && message.fwd_from != null ||
+        val hidden = News.hides(message) || rules.reposts && message.fwd_from != null ||
             rules.textOnly && (message.media == null || message.media is TLRPC.TL_messageMediaEmpty || message.media is TLRPC.TL_messageMediaWebPage) ||
             !message.message.isNullOrEmpty() && rules.words.isNotEmpty() && message.message.lowercase().let { text -> rules.words.any { it in text } }
         if (hidden && message.grouped_id != 0L) albums.add(message.grouped_id)
@@ -66,7 +68,6 @@ object PostFilter {
     /** The caption of an album may come after its pictures, so the whole page is looked through once more. */
     @JvmStatic
     fun clean(messages: MutableList<TLRPC.Message>) {
-        if (rules().empty) return
         messages.forEach { hides(it) }
         messages.removeAll { hides(it) }
     }

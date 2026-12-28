@@ -28,6 +28,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -80,6 +81,9 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
     private lateinit var top: View
     private lateinit var comments: ClipComments
     private val tabs = ArrayList<TextView>()
+
+    /** The posts that the pages know about. */
+    private var drawn: List<Clip> = emptyList()
     private val dots = ArrayList<View>()
     private var shown = false
     private var keyboard = 0
@@ -161,6 +165,7 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
         manager = LinearLayoutManager(context)
         pages.layoutManager = manager
         pages.adapter = Pages()
+        drawn = feed.clips.toList()
         pages.itemAnimator = null
         pages.overScrollMode = View.OVER_SCROLL_NEVER
         pages.setItemViewCacheSize(1)
@@ -204,6 +209,8 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
     private fun header(context: Context): View {
         val top = FrameLayout(context)
         top.setPadding(0, AndroidUtilities.statusBarHeight + dp(4f), 0, dp(12f))
+        top.clipToPadding = false // a pressed button grows over the edge
+        top.clipChildren = false
         top.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x66000000, 0))
         top.addView(button(R.drawable.ic_ab_back, getString(R.string.AccDescrGoBack)) { finishFragment() }.apply { background = ClipPage.glass(20f) },
             LayoutHelper.createFrame(40, 40f, Gravity.LEFT, 10f, 0f, 0f, 0f))
@@ -238,6 +245,10 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
             title.setPadding(dp(14f), 0, dp(14f), 0)
             title.setTextColor(Color.WHITE)
             box.setOnClickListener { if (i == tab) refresh() else open(i) }
+            box.setOnLongClickListener {
+                orders(i, box)
+                true
+            }
             ScaleStateListAnimator.apply(box)
             box.addView(title, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT.toFloat()))
             val dot = View(context)
@@ -250,6 +261,19 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
         }
         top.addView(row, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 40, Gravity.CENTER_HORIZONTAL or Gravity.TOP))
         return top
+    }
+
+    /** In what order the posts of the tab go, at hand. */
+    private fun orders(at: Int, anchor: View) {
+        val choice = ClipsFiltersActivity.ORDERS[at]
+        val options = ItemOptions.makeOptions(this, anchor, true)
+        for (value in choice.values) options.addChecked(choice.option.get() == value, choice.name(value)) {
+            choice.option.set(value)
+            if (at == tab) refresh() else open(at)
+        }
+        options.addGap()
+        options.add(R.drawable.msg_customize, getString(R.string.NgramFilters)) { presentFragment(ClipsFiltersActivity()) }
+        options.show()
     }
 
     fun button(icon: Int, name: String, press: (View) -> Unit) = ImageView(context).apply {
@@ -296,8 +320,19 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
             pages.scrollToPosition(start.coerceIn(0, maxOf(0, feed.clips.size - 1)))
             start = -1
         } else {
-            pages.adapter?.notifyDataSetChanged()
+            // what is on the screen goes on playing: only what has changed is drawn anew
+            val before = drawn
+            val now = feed.clips
+            pages.adapter?.let { adapter ->
+                DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+                    override fun getOldListSize() = before.size
+                    override fun getNewListSize() = now.size
+                    override fun areItemsTheSame(old: Int, new: Int) = before[old] === now[new]
+                    override fun areContentsTheSame(old: Int, new: Int) = true
+                }, false).dispatchUpdatesTo(adapter)
+            }
         }
+        drawn = feed.clips.toList()
         showState()
         pages.post { if (fragmentView != null) select() }
     }
@@ -335,7 +370,10 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
         if (!shown) return
         val position = feed.clips.indexOf(clip)
         val from = feed.adapt(position)
-        if (from >= 0) pages.adapter?.notifyItemRangeChanged(from, feed.clips.size - from)
+        if (from >= 0) {
+            pages.adapter?.notifyItemRangeChanged(from, feed.clips.size - from)
+            drawn = feed.clips.toList()
+        }
         if (position >= feed.clips.size - 4) feed.load()
         clip.messages.forEach { messagesController.addToViewsQueue(it) }
         if (loadedChats.add(clip.channel)) messagesController.loadFullChat(clip.channel, classGuid, false)
@@ -345,6 +383,7 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
         if (ClipsConfig.preload && (!ClipsConfig.wifiPreload || ApplicationLoader.isConnectedToWiFi())) {
             // the beginnings of the next videos
             for (next in 1..ClipsConfig.ahead.coerceIn(1, 3)) feed.clips.getOrNull(position + next)?.messages?.firstOrNull()?.takeIf { it.isVideo }?.let {
+                ClipFiles.ahead(currentAccount, it)
                 FileLoader.getInstance(currentAccount).loadFile(it.document, it, FileLoader.PRIORITY_LOW, 10)
             }
         }
@@ -631,6 +670,7 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
             find.add(R.drawable.msg_fave, getString(R.string.NgramClipsSimilar)) { options.dismiss(); show(ClipsFeed.Focus(formatString(R.string.NgramClipsSimilarTo, chat.title), chat, similar = true)) }
         }
         clip.topic?.let { topic -> find.add(R.drawable.msg_topics, formatString(R.string.NgramClipsAbout, getString(topic.title))) { options.dismiss(); show(about(topic)) } }
+        for (topic in clip.topics.drop(1)) find.add(R.drawable.msg_topics, formatString(R.string.NgramClipsAbout, getString(topic.title))) { options.dismiss(); show(about(topic)) }
         find.add(R.drawable.msg_search, getString(R.string.NgramClipsSearch)) { options.dismiss(); search() }
         for (old in ClipsConfig.searches.take(3)) find.add(R.drawable.msg_recent, old) { options.dismiss(); search(old) }
         find.addGap()
@@ -693,10 +733,13 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
                 back()
             }.show()
         }
+        options.add(R.drawable.msg_edit, getString(if (clip.topic == null) R.string.NgramTopicSet else R.string.NgramTopicWrong)) { correct(clip) }
+        options.addIf(Advices.can(chat), R.drawable.msg_channel, getString(R.string.NgramRecommendChannel)) { Advices.ask(this, chat) }
         options.add(R.drawable.msg_mute_period, getString(R.string.NgramClipsSnooze)) { snooze(clip, chat) }
         options.add(R.drawable.msg_cancel, getString(R.string.NgramClipsHide)) { hide(clip, chat) }
         options.addIf(chat?.creator != true, R.drawable.msg_report, getString(R.string.ReportChat), true) { ReportBottomSheet.openMessage(this, clip.main) }
         options.addGap()
+        options.add(R.drawable.msg_customize, getString(R.string.NgramFilters) + ClipsConfig.filters.let { if (it > 0) " · $it" else "" }) { presentFragment(ClipsFiltersActivity()) }
         options.add(R.drawable.msg_settings, getString(R.string.NgramClipsSettings)) { presentFragment(ClipsSettingsActivity(feeds[0])) }
         options.show()
     }
@@ -722,11 +765,16 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
         return true
     }
 
+    private fun correct(clip: Clip) = Corrections.ask(this, clip) { topics, whole ->
+        feeds.forEach { it?.corrected(clip, topics, whole) }
+        refreshPages()
+    }
+
     /** What the user can say about the topic of the [clip]. */
     fun showTopic(clip: Clip, anchor: View) {
         val topic = clip.topic
         if (topic == null) {
-            BulletinFactory.of(this).createSimpleBulletin(R.raw.info, reason(clip)).show()
+            correct(clip)
             return
         }
         val name = getString(topic.title)
@@ -741,6 +789,7 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
             taste.prefer(topic, false)
             BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.NgramClipsLessLikeDone)).show()
         }
+        options.add(R.drawable.msg_edit, getString(R.string.NgramTopicWrong)) { correct(clip) }
         if (explains) options.add(R.drawable.msg_help, getString(R.string.NgramClipsWhy)) { BulletinFactory.of(this).createSimpleBulletin(R.raw.info, reason(clip)).show() }
         options.show()
     }
@@ -928,6 +977,7 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
         // the settings may ask for another feed
         if (feed.clips.isNotEmpty() && feed.outdated) refresh()
         select()
+        AndroidUtilities.runOnUIThread({ if (shown && !isPaused) offerTogether() }, 900)
     }
 
     override fun onPause() {
@@ -940,6 +990,9 @@ class ClipsActivity @JvmOverloads constructor(private val focus: ClipsFeed.Focus
         }
         parentActivity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         if (fragmentView != null) forPages { it.activate(false) }
+        // everything that has gathered goes in one letter, when the clips are left
+        Offers.flush(currentAccount)
+        Together.flush(currentAccount)
     }
 
     override fun onBackPressed(invoked: Boolean): Boolean {

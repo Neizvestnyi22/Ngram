@@ -73,7 +73,7 @@ public final class RoundVideoPip implements PipContent {
 
     @Override
     public boolean isOverlayAllowed() {
-        return false;
+        return org.ngram.features.Features.on(org.ngram.features.Feature.FLOATING_ROUND);
     }
 
     @Override

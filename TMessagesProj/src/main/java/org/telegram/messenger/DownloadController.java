@@ -702,6 +702,10 @@ public class DownloadController extends BaseController implements NotificationCe
         } else {
             return 0;
         }
+        final int own = org.ngram.extra.AutoLoad.rule(currentAccount, msg, type);
+        if (own >= 0) {
+            return own;
+        }
         int index;
         TLRPC.Peer peer = msg.peer_id;
         if (peer != null) {
@@ -792,6 +796,10 @@ public class DownloadController extends BaseController implements NotificationCe
         } else {
             return 0;
         }
+        final int own = org.ngram.extra.AutoLoad.rule(currentAccount, msg, type);
+        if (own >= 0) {
+            return own;
+        }
         int index;
         TLRPC.Peer peer = msg.peer_id;
         if (peer != null) {
@@ -872,6 +880,10 @@ public class DownloadController extends BaseController implements NotificationCe
             type = AUTODOWNLOAD_TYPE_DOCUMENT;
         } else {
             return 0;
+        }
+        final int own = org.ngram.extra.AutoLoad.rule(currentAccount, message, type);
+        if (own >= 0) {
+            return own;
         }
         int index;
         TLRPC.Peer peer = message.peer_id;
@@ -954,6 +966,10 @@ public class DownloadController extends BaseController implements NotificationCe
             type = AUTODOWNLOAD_TYPE_DOCUMENT;
         } else {
             return 0;
+        }
+        final int own = org.ngram.extra.AutoLoad.rule(currentAccount, message, type);
+        if (own >= 0) {
+            return own;
         }
         int index;
         TLRPC.Peer peer = message.peer_id;

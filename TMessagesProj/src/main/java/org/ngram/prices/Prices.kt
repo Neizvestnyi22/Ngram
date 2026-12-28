@@ -29,7 +29,7 @@ import java.text.NumberFormat
 import java.util.Currency
 import kotlin.math.abs
 
-/** Prices written in messages, in the currency of the user. The words are found by ngram-core, on the device. */
+/** Prices written in messages, in the currency of the user, and other measures and times. The words are found by ngram-core, on the device. */
 object Prices {
 
     private const val REVEAL = 420f
@@ -91,18 +91,19 @@ object Prices {
     @JvmStatic
     fun mark(text: CharSequence?) {
         if (text !is Spannable) return
-        val on = Features.on(Feature.PRICES)
         if (used) for (old in text.getSpans(0, text.length, Span::class.java)) text.removeSpan(old)
-        if (!on) return
-        val found = NgramCore.prices(text.toString())
-        if (found.isEmpty()) return
-        val own = rates.localCurrency() ?: return
-        for (price in found) {
+        val own = rates.localCurrency()
+        if (own != null && Features.on(Feature.PRICES)) for (price in NgramCore.prices(text.toString())) {
             val code = InlineRates.normalize(price.code)
-            if (code == own || price.end > text.length || !rates.supports(code) || taken(text, price.start, price.end)) continue
-            text.setSpan(Span(price.amount, code, text.substring(price.start, price.end)), price.start, price.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            used = true
+            if (code != own && rates.supports(code)) mark(text, price, code)
         }
+        if (Features.on(Feature.CONVERT)) for (measure in Measures.find(text.toString())) mark(text, measure, measure.code)
+    }
+
+    private fun mark(text: Spannable, found: NgramCore.Price, code: String) {
+        if (found.end > text.length || taken(text, found.start, found.end)) return
+        text.setSpan(Span(found.amount, code, text.substring(found.start, found.end)), found.start, found.end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        used = true
     }
 
     /** Links keep opening, code stays code, and what is under a spoiler stays hidden. */
@@ -129,6 +130,7 @@ object Prices {
     /** "≈ $265", or null while the rates are on their way: [loaded] is called once when they come. */
     @JvmStatic
     fun convert(span: Span, loaded: Runnable?): String? {
+        if (Measures.knows(span.code)) return Measures.convert(span.amount, span.code)
         val own = rates.localCurrency() ?: return null
         val rate = rates.rate(span.code, own)
         if (rate == null) {

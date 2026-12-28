@@ -68,6 +68,8 @@ object ExteraFileHandler {
             }
             name.endsWith(".icons") -> IconManager.handleIconPack(fragment, path)
             CustomPillIO.isPillFile(name) -> CustomPillIO.handleFile(fragment, path)
+            org.ngram.features.Features.on(org.ngram.features.Feature.FONTS) && org.ngram.fonts.FontsActivity.isFont(name) ->
+                org.ngram.fonts.Fonts.add({ file.inputStream() }) { org.ngram.fonts.FontsActivity.added(fragment, it) }
             else -> return false
         }
         return true

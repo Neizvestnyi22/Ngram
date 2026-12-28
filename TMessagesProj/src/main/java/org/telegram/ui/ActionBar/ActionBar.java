@@ -2038,6 +2038,12 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                 }
 
                 if (titleTextView[i] != null && titleTextView[i].getVisibility() != GONE) {
+                    // the long names of the screens of Ngram get smaller letters rather than lose their end
+                    if (parentFragment != null && titleTextView[i].getText() != null && parentFragment.getClass().getName().startsWith("org.ngram.")) {
+                        final TextPaint titlePaint = titleTextView[i].getTextPaint();
+                        final float needed = titlePaint.measureText(titleTextView[i].getText(), 0, titleTextView[i].getText().length());
+                        if (needed > availableWidth && availableWidth > 0) titleTextView[i].setTextSizePx((int) Math.max(dp(14), titlePaint.getTextSize() * availableWidth / needed));
+                    }
                     titleTextView[i].measure(MeasureSpec.makeMeasureSpec(availableWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(24) + titleTextView[i].getPaddingTop() + titleTextView[i].getPaddingBottom(), MeasureSpec.AT_MOST));
                     if (centerScale) {
                         CharSequence text = titleTextView[i].getText();
@@ -2512,6 +2518,11 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
     private final android.graphics.Matrix liquidMatrix = new android.graphics.Matrix();
     private final RectF liquidBounds = new RectF();
 
+    /** Ngram: whether the pieces of glass here answer to a finger themselves. */
+    public boolean isLiquid() {
+        return glassMode;
+    }
+
     private void touchLiquid(MotionEvent ev) {
         if (!glassMode) {
             return;
@@ -2558,6 +2569,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
         final boolean shaped = shapeLiquid(canvas, part);
         glass.draw(canvas);
         if (shaped) {
+            liquidPress.glow(canvas, liquidBounds.left, liquidBounds.top, liquidBounds.right, liquidBounds.bottom, liquidBounds.height() / 2f, 0, 0);
             canvas.restore();
         }
     }

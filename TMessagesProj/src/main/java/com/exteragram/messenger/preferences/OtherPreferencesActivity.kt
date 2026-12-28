@@ -57,6 +57,9 @@ import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.IconBackgroundColors
+import com.exteragram.messenger.components.supporter.SupporterTransfer
+import org.ngram.extra.ExteraServer
+import org.telegram.messenger.LocaleController.formatString
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -92,7 +95,12 @@ class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.N
         RESET_SETTINGS,
         DELETE_ACCOUNT,
         SUPPORT_BANNER,
-        DONATE;
+        DONATE,
+        SERVER,
+        MUSIC,
+        DATES,
+        SUPPORT,
+        TRANSFER;
 
         val id: Int = ordinal + 1
     }
@@ -140,6 +148,20 @@ class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.N
 
     override fun getTitle(): String = getString(R.string.LocalOther)
 
+    /** What the server will know is told before the first request. */
+    private fun connect(item: UItem) {
+        fun turn(on: Boolean) = toggleBooleanSettingAndRefresh(item) {
+            ExteraServer.switch(on) { count ->
+                if (!on || parentActivity == null) return@switch
+                val text = if (count == null) getString(R.string.NgramExteraFailed) else formatString(R.string.NgramExteraDone, count)
+                BulletinFactory.of(this).createSimpleBulletin(if (count == null) R.raw.error else R.raw.contact_check, text).show()
+            }
+        }
+        if (ExteraServer.on) return turn(false)
+        AlertDialog.Builder(context, resourceProvider).setTitle(getString(R.string.NgramExteraServer)).setMessage(getString(R.string.NgramExteraAsk))
+            .setPositiveButton(getString(R.string.Enable)) { _, _ -> turn(true) }.setNegativeButton(getString(R.string.Cancel), null).create().let(::showDialog)
+    }
+
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         donates = emptyList()
         val isDarkTheme = Theme.isCurrentThemeDark()
@@ -155,6 +177,15 @@ class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.N
         }
         addDonateSection(items, donates, donateIcons)
 
+        items.add(UItem.asHeader(getString(R.string.NgramExteraServer)))
+        items.add(uCheck(OtherItem.SERVER, getString(R.string.NgramExteraBadges), ExteraServer.on))
+        if (ExteraServer.on) {
+            items.add(uCheck(OtherItem.MUSIC, getString(R.string.NgramExteraMusic), ExteraServer.music, getString(R.string.NgramExteraMusicInfo)))
+            items.add(uCheck(OtherItem.DATES, getString(R.string.NgramExteraDates), ExteraServer.dates, getString(R.string.NgramExteraDatesInfo)))
+            items.add(uButton(OtherItem.SUPPORT, getString(R.string.NgramExteraDonate), R.drawable.msg_input_like))
+            if (SupporterTransfer.canTransfer(currentAccount)) items.add(uButton(OtherItem.TRANSFER, getString(R.string.SupporterTransfer), R.drawable.msg_forward))
+        }
+        items.add(UItem.asShadow(getString(R.string.NgramExteraInfo)))
         items.add(uButton(OtherItem.EXPORT_DATA, getString(R.string.ExportData), R.drawable.msg_archive, linkAlias = "exportData"))
         items.add(uButton(OtherItem.EXPORT_SETTINGS, getString(R.string.ExportSettings), R.drawable.msg_settings, linkAlias = "exportSettings"))
         items.add(uButton(OtherItem.RESET_SETTINGS, getString(R.string.ResetSettings), R.drawable.msg_reset, linkAlias = "resetSettings"))
@@ -176,9 +207,14 @@ class OtherPreferencesActivity : BasePreferencesActivity(), NotificationCenter.N
             return
         }
 
-        if (id <= 0 || id >= OtherItem.DONATE.id) return
+        if (id <= 0 || id > OtherItem.entries.size) return
         val clickedItem = OtherItem.entries[id - 1]
         when (clickedItem) {
+            OtherItem.SERVER -> connect(item)
+            OtherItem.SUPPORT -> DonationLauncher.open(this, false)
+            OtherItem.TRANSFER -> SupporterTransfer.start(this, layoutContainer, view, resourceProvider) {}
+            OtherItem.MUSIC -> toggleBooleanSettingAndRefresh(item) { ExteraServer.music = it }
+            OtherItem.DATES -> toggleBooleanSettingAndRefresh(item) { ExteraServer.dates = it }
             OtherItem.RESET_SETTINGS -> handleResetSettingsClick()
             OtherItem.DELETE_ACCOUNT -> handleDeleteAccountClick()
             OtherItem.EXPORT_SETTINGS -> PreferencesUtils.getInstance().exportSettings(this)

@@ -81,6 +81,7 @@ class ClipEars(private val account: Int, private val heard: (Clip) -> Unit) : No
             NotificationCenter.getInstance(account).addObserver(this, NotificationCenter.fileLoaded)
             NotificationCenter.getInstance(account).addObserver(this, NotificationCenter.fileLoadFailed)
             // what is being watched goes first
+            ClipFiles.ahead(account, message)
             FileLoader.getInstance(account).loadFile(document, message, FileLoader.PRIORITY_LOW, 0)
             return
         }

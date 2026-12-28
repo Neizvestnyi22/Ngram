@@ -23,6 +23,7 @@ import org.telegram.messenger.Utilities
 import org.telegram.messenger.browser.Browser
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.EditTextBoldCursor
 import org.telegram.ui.Components.LayoutHelper
@@ -39,17 +40,18 @@ class SyncActivity : BasePreferencesActivity() {
     override fun getTitle(): String = getString(R.string.NgramSync)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
-        if (Build.VERSION.SDK_INT < 26) {
-            items.add(UItem.asShadow(getString(R.string.NgramSyncOld)))
-            return
-        }
+        val old = Build.VERSION.SDK_INT < 26
         when {
             !Sync.signedIn -> {
+                items.add(UItem.asButton(TELEGRAM, R.drawable.msg_retry, getString(R.string.NgramSyncTelegram)).accent())
+                items.add(UItem.asShadow(getString(R.string.NgramSyncTelegramInfo)))
+                if (old) return
+                items.add(UItem.asHeader(getString(R.string.NgramSyncGithub)))
                 if (Hub.client.isNotEmpty()) items.add(UItem.asButton(SIGN_IN, R.drawable.msg_openin, getString(R.string.NgramSyncSignIn)))
                 items.add(UItem.asButton(TOKEN, R.drawable.msg_permissions, getString(R.string.NgramSyncToken)))
                 items.add(UItem.asShadow(getString(R.string.NgramSyncInfo)))
             }
-            !Sync.hasPassword -> {
+            !Sync.ready -> {
                 items.add(UItem.asButton(PASSWORD, R.drawable.msg_permissions, getString(R.string.NgramSyncPassword)))
                 items.add(UItem.asShadow(getString(R.string.NgramSyncPasswordInfo)))
                 items.add(UItem.asButton(SIGN_OUT, R.drawable.msg_leave, formatString(R.string.NgramSyncSignOut, Sync.name)).red())
@@ -59,6 +61,17 @@ class SyncActivity : BasePreferencesActivity() {
                 items.add(UItem.asButton(NOW, R.drawable.msg_retry, getString(R.string.NgramSyncNow), if (last == 0L) "" else LocaleController.formatDateTime(last / 1000, true)))
                 items.add(UItem.asCheck(ITSELF, getString(R.string.NgramSyncItself)).setChecked(Sync.itself))
                 items.add(UItem.asShadow(getString(R.string.NgramSyncWhat)))
+                if (Sync.inTelegram) {
+                    if (!old) {
+                        items.add(UItem.asButton(PASSWORD, R.drawable.msg_permissions, getString(R.string.NgramSyncLock), if (Sync.hasPassword) "✓" else ""))
+                        items.add(UItem.asShadow(getString(R.string.NgramSyncLockInfo)))
+                    }
+                    if (Sync.channel != null) items.add(UItem.asButton(SHOW, R.drawable.msg_channel, getString(R.string.NgramSyncShowChannel)))
+                    items.add(UItem.asButton(WIPE, R.drawable.msg_delete, getString(R.string.NgramSyncWipeChannel)).red())
+                    items.add(UItem.asButton(SIGN_OUT, R.drawable.msg_cancel, getString(R.string.NgramSyncOff)))
+                    items.add(UItem.asShadow(getString(R.string.NgramSyncOffInfo)))
+                    return
+                }
                 items.add(UItem.asButton(SHOW, R.drawable.msg_link2, getString(R.string.NgramSyncShow)))
                 items.add(UItem.asButton(WIPE, R.drawable.msg_delete, getString(R.string.NgramSyncWipe)).red())
                 items.add(UItem.asButton(SIGN_OUT, R.drawable.msg_leave, formatString(R.string.NgramSyncSignOut, Sync.name)).red())
@@ -69,6 +82,10 @@ class SyncActivity : BasePreferencesActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
+            TELEGRAM -> {
+                val wait = wait()
+                Sync.begin(currentAccount) { wait.dismiss(); told(it) }
+            }
             SIGN_IN -> signIn()
             TOKEN -> TokenSheet(this, getString(R.string.NgramSyncToken), TokenSheet.Kind.SYNC, { token, answer ->
                 Sync.signIn(token) { done ->
@@ -82,8 +99,10 @@ class SyncActivity : BasePreferencesActivity() {
                 Sync.now { wait.dismiss(); told(it) }
             }
             ITSELF -> toggleBooleanSettingAndRefresh(item) { Sync.itself = it }
-            SHOW -> Browser.openUrl(context, "https://gist.github.com/" + Sync.name)
-            WIPE -> sure(R.string.NgramSyncWipe, R.string.NgramSyncWipeInfo) {
+            SHOW -> if (Sync.inTelegram) Sync.channel?.let { (account, id) ->
+                if (account == currentAccount) presentFragment(ChatActivity.of(-id)) else BulletinFactory.of(this).createErrorBulletin(getString(R.string.NgramSyncOther)).show()
+            } else Browser.openUrl(context, "https://gist.github.com/" + Sync.name)
+            WIPE -> sure(if (Sync.inTelegram) R.string.NgramSyncWipeChannel else R.string.NgramSyncWipe, if (Sync.inTelegram) R.string.NgramSyncWipeChannelInfo else R.string.NgramSyncWipeInfo) {
                 val wait = wait()
                 Sync.wipe { wait.dismiss(); told(it) }
             }
@@ -107,11 +126,13 @@ class SyncActivity : BasePreferencesActivity() {
         if (!alive) return
         listView?.adapter?.update(true)
         val factory = BulletinFactory.of(this)
+        val telegram = Sync.inTelegram
+        if (telegram && result == Sync.Result.WRONG_PASSWORD) return password()
         when (result) {
             Sync.Result.DONE -> factory.createSimpleBulletin(R.raw.done, getString(R.string.NgramSyncDone)).show()
             Sync.Result.WRONG_PASSWORD -> factory.createErrorBulletin(getString(R.string.NgramSyncWrong)).show()
-            Sync.Result.NO_NETWORK -> factory.createErrorBulletin(getString(R.string.NgramSyncNoNetwork)).show()
-            Sync.Result.SIGNED_OUT -> factory.createErrorBulletin(getString(R.string.NgramSyncAgain)).show()
+            Sync.Result.NO_NETWORK -> factory.createErrorBulletin(getString(if (telegram) R.string.NgramSyncFailed else R.string.NgramSyncNoNetwork)).show()
+            Sync.Result.SIGNED_OUT -> factory.createErrorBulletin(getString(if (telegram) R.string.NgramSyncTelegramAgain else R.string.NgramSyncAgain)).show()
             Sync.Result.FAILED -> factory.createErrorBulletin(getString(R.string.NgramSyncFailed)).show()
         }
     }
@@ -222,7 +243,7 @@ class SyncActivity : BasePreferencesActivity() {
         if (!Sync.hasPassword) password()
     }
 
-    private fun password() = ask(getString(R.string.NgramSyncPassword), getString(R.string.NgramSyncPasswordInfo), 8) { password ->
+    private fun password() = ask(getString(R.string.NgramSyncPassword), getString(if (Sync.inTelegram) R.string.NgramSyncLocked else R.string.NgramSyncPasswordInfo), 8) { password ->
         val wait = wait()
         Sync.setPassword(password) { wait.dismiss(); told(it) }
     }
@@ -242,5 +263,6 @@ class SyncActivity : BasePreferencesActivity() {
         const val SHOW = 6
         const val WIPE = 7
         const val SIGN_OUT = 8
+        const val TELEGRAM = 9
     }
 }

@@ -50,7 +50,10 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
     var hasNew = false
     private var version = 0
 
-    private class Source(val chat: TLRPC.Chat, var offset: Int = 0, var failures: Int = 0)
+    private class Source(val chat: TLRPC.Chat, var offset: Int = 0, var failures: Int = 0) {
+        /** Its posts before this date have not come yet. */
+        var until = 0
+    }
 
     /** The search by a tag through all public channels. */
     private class Tag(val text: String, val topic: ClipsTopic? = null) {
@@ -89,7 +92,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
     private var elsewhere = ArrayDeque<Tag>()
 
     /** What the channels found by a tag are about, and how many views their posts get as a rule. */
-    private val about = HashMap<Long, ClipsTopic>()
+    private val about = HashMap<Long, List<ClipsTopic>>()
     private val usual = HashMap<Long, Float>()
 
     /** For a channel the ones that it is similar to, and the channels that people have put on the open list. */
@@ -112,7 +115,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         pool.removeAll { refused(it) }
         // the posts that come next compete again, now with what the AI thinks of them
         learned = -1
-        all.firstOrNull { it.topic in ClipsConfig.topics && it in pool }?.let(::recognised)
+        all.firstOrNull { isChosen(it) && it in pool }?.let(::recognised)
     }
 
     /** The AI says that it is an advertisement or just what the user does not want. */
@@ -120,7 +123,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
 
     private fun recognised(clip: Clip) {
         // it has been waiting for this at the end of the feed
-        if (ended && !loading && clip.topic in ClipsConfig.topics && clip in pool) {
+        if (ended && !loading && isChosen(clip) && clip in pool) {
             ended = false
             load()
         }
@@ -142,7 +145,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         answers = 0
         failures = 0
         if (focus != null) loadFocus(focus)
-        else if (added) loadAdded { finish(if (ClipsConfig.smartAdded) rank(it) else it) } else loadForYou()
+        else if (added) loadAdded { finish(arranged(it)) } else loadForYou()
     }
 
     /** Starts again from the newest posts; the old ones stay on the screen until the new ones come. */
@@ -157,6 +160,11 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         rate = 0
         last = null
         ownEnded = false
+        searched = false
+        late = 0
+        missed = null
+        held.clear()
+        aside.clear()
         sources = null
         around = null
         only = null
@@ -208,6 +216,8 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
     fun hideChannel(channel: Long) {
         clips.removeAll { it.channel == channel }
         pool.removeAll { it.channel == channel }
+        aside.removeAll { it.channel == channel }
+        held.removeAll { it.channel == channel }
         sources?.removeAll { it.chat.id == channel }
         changed(false)
     }
@@ -261,7 +271,24 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
     private fun filter(): TLRPC.MessagesFilter =
         if (ClipsConfig.photos) TLRPC.TL_inputMessagesFilterPhotoVideo() else TLRPC.TL_inputMessagesFilterVideo()
 
+    /** The search through all the user's channels at once has come to its end. */
+    private var searched = false
+
+    /**
+     * That search leaves some channels out. Each of those is asked by itself, so that all of them are shown, and what is older
+     * than the posts on the screen is [held] until its time comes: the feed goes strictly from the newest to the oldest.
+     */
+    private var missed: ArrayDeque<Source>? = null
+    private val held = ArrayList<Clip>()
+
+    /** Requests of the kind that have not been answered yet. */
+    private var late = 0
+
     private fun loadAdded(done: (List<Clip>) -> Unit) {
+        if (searched && focus == null) {
+            askMissed(emptyList(), 0, done)
+            return
+        }
         val request = TLRPC.TL_messages_searchGlobal()
         request.broadcasts_only = true
         request.q = focus?.query ?: ""
@@ -280,11 +307,85 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
                 last = all.lastOrNull() ?: last
                 rate = (response as? TLRPC.messages_Messages)?.next_rate ?: 0
                 // without a connection there is no end either
-                ownEnded = response != null && all.size < 20
+                searched = response != null && all.size < 20
+                if (focus == null) {
+                    missed?.let { rest -> all.mapTo(HashSet()) { -it.dialogId }.let { here -> rest.removeAll { it.offset == 0 && it.chat.id in here } } }
+                    askMissed(all, if (searched) 0 else all.lastOrNull()?.messageOwner?.date ?: 0, done)
+                    return@read
+                }
+                ownEnded = searched
                 if (added) ended = ownEnded
                 done(posts(all))
             }
         }
+    }
+
+    /** Adds to the page that has been [found] the posts of the channels that are not on it, down to the date [low]. */
+    private fun askMissed(found: List<MessageObject>, low: Int, done: (List<Clip>) -> Unit) {
+        val rest = missed ?: ArrayDeque<Source>().also { all ->
+            val here = found.mapTo(HashSet()) { -it.dialogId }
+            // the ones that have written lately come first
+            controller.dialogsChannelsOnly.sortedByDescending { it.last_message_date }.mapNotNull { controller.getChat(-it.id) }
+                .filter { ChatObject.isChannelAndNotMegaGroup(it) && !ChatObject.isNotInChat(it) && it.id !in here }.mapTo(all) { Source(it) }
+            missed = all
+        }
+        val hidden = ClipsConfig.away
+        rest.removeAll { it.chat.id in hidden }
+        // a channel that has been silent for longer than this page reaches back can wait
+        val now = rest.filter { low == 0 || (if (it.until > 0) it.until else controller.dialogs_dict.get(-it.chat.id)?.last_message_date ?: 0) >= low }.take(if (added) 5 else 2)
+        rest.removeAll(now.toSet())
+        val more = ArrayList<MessageObject>()
+        var left = now.size
+        var shown = false
+        fun ready() {
+            if (shown) return
+            shown = true
+            held.addAll(posts(found + more).filter { clip -> held.none { key(it) == key(clip) } })
+            // a channel that has more to say may have something newer than what others hold ready
+            val from = maxOf(low, rest.maxOfOrNull { it.until } ?: 0)
+            val out = held.filter { it.date >= from }.sortedByDescending { it.date }
+            held.removeAll(out.toSet())
+            ownEnded = searched && rest.isEmpty() && late == 0 && held.isEmpty()
+            if (added) ended = ownEnded && !failed
+            done(out)
+        }
+        if (left == 0) {
+            // nobody else to ask, but some have not answered yet
+            if (late > 0 && held.isEmpty()) generation.let { AndroidUtilities.runOnUIThread({ if (!closed && it == generation) ready() }, SLOW) } else ready()
+            return
+        }
+        late += left
+        // one channel that is slow to answer does not hold the others back: its posts come with the next page
+        val current = generation
+        AndroidUtilities.runOnUIThread({ if (!closed && current == generation) ready() }, SLOW)
+        for (source in now) {
+            val request = TLRPC.TL_messages_search()
+            request.peer = MessagesController.getInputPeer(source.chat)
+            request.q = ""
+            request.filter = filter()
+            request.limit = 20
+            request.offset_id = source.offset
+            request.saved_reaction = null
+            send(request) { response ->
+                read(response) { all ->
+                    if (shown) held.addAll(posts(all).filter { clip -> held.none { key(it) == key(clip) } && clips.none { key(it) == key(clip) } }) else more.addAll(all)
+                    all.lastOrNull()?.let {
+                        source.offset = it.id
+                        source.until = it.messageOwner.date
+                    }
+                    if (all.size >= 20 || response == null && ++source.failures < 3) rest.addLast(source)
+                    late--
+                    if (--left == 0) ready()
+                }
+            }
+        }
+    }
+
+    /** The posts of the user's own channels in the order that they have chosen. */
+    private fun arranged(posts: List<Clip>): List<Clip> = when (ClipsConfig.addedOrder) {
+        ClipsConfig.BY_INTEREST -> rank(posts)
+        ClipsConfig.IN_TURN -> posts.groupBy { it.channel }.values.let { all -> (0 until (all.maxOfOrNull { it.size } ?: 0)).flatMap { i -> all.mapNotNull { it.getOrNull(i) } } }
+        else -> posts
     }
 
     // a feed about one thing
@@ -353,7 +454,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
             if (--left > 0) return
             ended = !failed && waiting.isEmpty() && (focus.query == null || ownEnded)
             // a channel may write about other things too
-            if (focus.topic != null) found.retainAll { it.topic == null || it.topic == focus.topic }
+            if (focus.topic != null) found.retainAll { it.topic == null || isAbout(it, setOf(focus.topic)) }
             finish(if (ClipsConfig.smart) rank(found) else found.sortedByDescending { it.date })
         }
         if (own) loadAdded(::ready)
@@ -437,7 +538,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         if (waiting.size < 4 && (met.isNotEmpty() || about.isNotEmpty()) && expansions < MOST_STEPS) {
             expansions++
             val topics = ClipsConfig.topics
-            val like = (met + about.keys).filter { topics.isEmpty() || about[it] in topics }.shuffled().sortedByDescending { taste.channel(it) }.take(6).shuffled().take(2).mapNotNull(controller::getChat)
+            val like = (met + about.keys).filter { topics.isEmpty() || about[it].orEmpty().any { topic -> topic in topics } }.shuffled().sortedByDescending { taste.channel(it) }.take(6).shuffled().take(2).mapNotNull(controller::getChat)
             if (like.isNotEmpty()) {
                 recommend(like) { found ->
                     waiting.addAll(found.map { Source(it) })
@@ -449,7 +550,38 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         loadPage(waiting)
     }
 
+    /** Posts that several people have watched to the end, by the names of their channels. */
+    private var best = ArrayDeque<Pair<String, List<Int>>>()
+
+    /** The captions of what has been found: the same post goes through many channels, often as another file. */
+    private val captions = HashMap<Int, String>()
+
+    private fun repeated(clip: Clip): Boolean {
+        val letters = clip.text?.lowercase()?.filter { it.isLetter() } ?: return false
+        if (letters.length < 40) return false
+        val key = key(clip)
+        return captions.getOrPut(letters.take(120).hashCode()) { key } != key
+    }
+
+    private fun loadBest(name: String, ids: List<Int>, done: (List<Clip>) -> Unit) {
+        fun ask(chat: TLRPC.Chat?) {
+            if (chat == null || !ChatObject.isChannelAndNotMegaGroup(chat) || chat.id in ClipsConfig.away) return done(emptyList())
+            val request = TLRPC.TL_channels_getMessages()
+            request.channel = MessagesController.getInputChannel(chat)
+            request.id.addAll(ids)
+            send(request) { response -> read(response) { all -> done(posts(all)) } }
+        }
+        val known = controller.getUserOrChat(name) as? TLRPC.Chat
+        if (known != null) ask(known)
+        else if (!Catalogue.mayAsk()) done(emptyList())
+        else {
+            val current = generation
+            controller.userNameResolver.resolve(name) { id -> if (!closed && current == generation) ask(if (id == null || id >= 0) null else controller.getChat(-id)) }
+        }
+    }
+
     private fun loadPage(waiting: ArrayDeque<Source>) {
+        waiting.removeAll { taste.resting(it.chat.id) && ChatObject.isNotInChat(it.chat) }
         meetListed(waiting)
         val some = List(minOf(if (ClipsConfig.byTags) 4 else 7, waiting.size)) { waiting.removeFirst() }
         // the first page tries more topics: that is how the taste is found out
@@ -458,15 +590,16 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         if (asked.isNotEmpty() || some.isNotEmpty()) repeat((ClipsConfig.others + 1) / 2) { elsewhere.removeFirstOrNull()?.let(asked::add) }
         // with few channels at hand names help to find more of them
         val byName = List(if (some.size < 4) minOf(3, doors.size) else 0) { doors.removeFirst() }
+        val liked = List(minOf(if (clips.isEmpty() || replacing) 3 else 2, best.size)) { best.removeFirst() }
         val own = ClipsConfig.own > 0 && !ownEnded
-        var left = some.size + asked.size + byName.size + (if (own) 1 else 0) + if (official) 1 else 0
+        var left = some.size + asked.size + byName.size + liked.size + (if (own) 1 else 0) + if (official) 1 else 0
         val total = left
         var shown = false
         var late = false
         if (left == 0) {
             ended = true
             // everything has been watched: better the same again than an empty screen
-            val rest = mix(rank(pool)).ifEmpty { if (clips.isEmpty() || replacing) mix(rank(skipped)) else emptyList() }
+            val rest = mix(rank(pool)).ifEmpty { mix(rank(aside.filter { key(it) !in known }.distinctBy(::key))).also { aside.clear() } }.ifEmpty { if (clips.isEmpty() || replacing) mix(rank(skipped)) else emptyList() }
             // the covers of the others may still be looked at
             pool.removeAll(rest.toSet())
             finish(rest)
@@ -476,8 +609,13 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
             for (clip in found) {
                 val mine = joined(clip)
                 if (ClipsConfig.own == 0 && mine) continue
+                if (!mine && (taste.resting(clip.channel) || repeated(clip))) continue
                 // known to be about something else and never to be shown; without a topic it waits until its cover is looked at
                 if (!mine && ClipsConfig.others == 0 && clip.topic != null && !wanted(clip)) continue
+                if (!mine && clip.tags > 0 && ClipsConfig.tagged >= ClipsConfig.TAGS_HIDE && !asksFor(clip)) {
+                    if (ClipsConfig.tagged == ClipsConfig.TAGS_LAST && !taste.wasSeen(clip)) aside.add(clip)
+                    continue
+                }
                 if (ClipsConfig.hideSeen && taste.wasSeen(clip)) skipped.add(clip)
                 else if (key(clip) !in known && pool.none { key(it) == key(clip) || clip.file != 0L && it.file == clip.file } && clips.none { !replacing && clip.file != 0L && it.file == clip.file }) {
                     pool.add(clip)
@@ -496,7 +634,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
             val order = rank(pool)
             // the best third goes on the screen, the others wait and compete with the next ones
             val last = left == 0 && !failed && waiting.isEmpty() && noTags && !official && !(ClipsConfig.own > 0 && !ownEnded)
-            val take = mix(order).let { if (last) it else it.take(maxOf(8, it.size / 3)) }
+            val take = mix(order).let { if (last) it else thin(it).take(maxOf(8, it.size / 3)) }
             pool.removeAll(take.toSet())
             order.sortedBy { if (wanted(it)) 0 else 1 }.drop(MOST).let { pool.removeAll(it.toSet()) }
             finish(take)
@@ -514,6 +652,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         if (official) loadOfficial(::ready)
         for (tag in asked) loadTag(tag) { ready(it) }
         for (name in byName) loadByName(name, waiting, ::ready)
+        for ((name, ids) in liked) loadBest(name, ids, ::ready)
         for (source in some) loadSource(source, waiting, ::ready)
     }
 
@@ -539,8 +678,8 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
                 val old = ConnectionsManager.getInstance(account).currentTime - 86_400
                 val views = all.filter { it.messageOwner.date < old && it.messageOwner.views > 0 }.map { it.messageOwner.views }.sorted()
                 if (views.size >= 3) usual[source.chat.id] = views[views.size / 2].toFloat()
-                // the newest ones or the ones most passed on, as the sliders ask
-                done((if (ClipsConfig.popular > ClipsConfig.fresh) posts.sortedByDescending { it.views + 20 * it.forwards } else posts).take(6))
+                // the newest ones or the ones most passed on, as the character of the feed asks
+                done((if (ClipsConfig.order == ClipsConfig.BY_TIME) posts.sortedByDescending { it.date } else if (ClipsConfig.order == ClipsConfig.BY_VIEWS || ClipsMode.current.let { it.popular > it.fresh }) posts.sortedByDescending { it.views + 20 * it.forwards } else posts).take(6))
             }
         }
     }
@@ -645,7 +784,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
                 // a channel that uses the tag again and again is about it: its other posts will do as well
                 if (tag.topic != null) for ((channel, some) in found.groupBy { it.channel }) {
                     if (some.size < 2 || channel in about) continue
-                    about[channel] = tag.topic
+                    about[channel] = listOf(tag.topic)
                     if (met.add(channel)) controller.getChat(channel)?.let { sources?.addLast(Source(it)) }
                 }
                 // nor does one channel get everything by putting it under all of its posts
@@ -685,10 +824,31 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
 
     private fun kind(clip: Clip) = if (joined(clip)) OWN else if (wanted(clip)) ABOUT else OTHER
 
+    /** Posts with hashtags that the user would rather not see: they are for the time when nothing else is left. */
+    private val aside = ArrayList<Clip>()
+
+    /** One post with hashtags out of ten at most, when the user wants few of them; the others wait. */
+    private fun thin(order: List<Clip>): List<Clip> {
+        if (ClipsConfig.tagged != ClipsConfig.TAGS_FEW) return order
+        var since = if (replacing) 10 else clips.takeLast(9).reversed().indexOfFirst { it.tags > 0 && !joined(it) }.let { if (it < 0) 10 else it }
+        val out = order.filter { clip ->
+            if (clip.tags == 0 || joined(clip)) { since++; true } else (since >= 9).also { if (it) since = 0 }
+        }
+        return out.ifEmpty { order }
+    }
+
+    /** "Other" is a post that is about none of the topics, as far as can be told. */
+    private fun isAbout(clip: Clip, topics: Set<ClipsTopic>) = clip.topics.any { it in topics || it.wider in topics } || clip.topics.isEmpty() && ClipsTopic.OTHER in topics
+
+    private fun isChosen(clip: Clip) = isAbout(clip, ClipsConfig.topics)
+
+    /** The user has asked for one of its words. */
+    private fun asksFor(clip: Clip) = ClipsConfig.loved.let { loved -> loved.isNotEmpty() && clip.text?.lowercase()?.let { text -> loved.any { it in text } } == true }
+
     /** About one of the chosen topics. What the user has asked for by a word is as good as a topic. */
     private fun wanted(clip: Clip): Boolean {
         val topics = ClipsConfig.topics
-        return topics.isEmpty() || clip.topic in topics || (clip.fit ?: 0) >= 8 || clip.text?.lowercase()?.let { text -> ClipsConfig.loved.any { it in text } } == true
+        return topics.isEmpty() || isAbout(clip, topics) || (clip.fit ?: 0) >= 8 || asksFor(clip)
     }
 
     private fun joined(clip: Clip) = controller.getChat(clip.channel).let { it != null && !ChatObject.isNotInChat(it) }
@@ -712,8 +872,22 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         // what the user already reads says a lot, even though it is not shown again
         val read = controller.dialogsChannelsOnly.mapNotNull { controller.getChat(-it.id) }.filter { ChatObject.isPublic(it) && it.id !in ClipsConfig.away }
         val kinds = NgramCore.topics(Array(read.size) { "" }, Array(read.size) { read[it].title.orEmpty() })
-        val near = read.filterIndexed { i, _ -> ClipsConfig.topics.isEmpty() || kinds?.get(i)?.let(ClipsTopic::at) in ClipsConfig.topics }.shuffled().take(if (liked.isEmpty()) 4 else 2)
-        names = ArrayDeque(Catalogue.channels(ClipsConfig.topics).let { all -> if (ClipsConfig.smart) Picks.order(all, likes(), taste::topic, ClipsConfig.explore / 10f, java.util.Random()) else all.shuffled() })
+        val near = read.filterIndexed { i, _ -> ClipsConfig.topics.isEmpty() || kinds?.get(i)?.let(ClipsTopic::at)?.let { it in ClipsConfig.topics || it.wider in ClipsConfig.topics } == true }.shuffled().take(if (liked.isEmpty()) 4 else 2)
+        val listed = Catalogue.channels(ClipsConfig.topics).let { all -> if (ClipsConfig.smart) Picks.order(all, likes(), taste::topic, ClipsMode.current.explore / 10f, java.util.Random()) else all.shuffled() }
+        val visited = Catalogue.visited()
+        val (old, new) = listed.partition { it.key in visited }
+        // all of them have had their turn: from the beginning
+        if (new.isEmpty() && old.isNotEmpty()) Catalogue.newRound()
+        // two that have not been shown yet, then one of the best known
+        names = ArrayDeque<Catalogue.Channel>(listed.size).also { out ->
+            val a = new.iterator()
+            val b = old.iterator()
+            while (a.hasNext() || b.hasNext()) {
+                repeat(2) { if (a.hasNext()) out.add(a.next()) }
+                if (b.hasNext()) out.add(b.next())
+            }
+        }
+        best = ArrayDeque(if (ClipsConfig.smart) Catalogue.best().shuffled() else emptyList())
         Catalogue.update()
         // the topics do not wait for the channels
         val waiting = ArrayDeque<Source>()
@@ -734,9 +908,10 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
             fun meet(chat: TLRPC.Chat?) {
                 if (chat == null || !ChatObject.isChannelAndNotMegaGroup(chat) || chat.id in ClipsConfig.away) return
                 listed[chat.id] = next.score
+                Catalogue.visit(next.key)
                 // the user knows some of the channels that the same people recommend
                 next.near.keys.mapNotNull(ids::get).let { if (it.isNotEmpty()) kin.getOrPut(chat.id) { HashSet() }.addAll(it) }
-                about.putIfAbsent(chat.id, next.topics.first())
+                about.putIfAbsent(chat.id, next.topics)
                 if (met.add(chat.id)) waiting.addFirst(Source(chat))
             }
             if (known != null) meet(known)
@@ -753,7 +928,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         val out = ArrayList<Tag>()
         asked.removeFirstOrNull()?.let(out::add)
         val left = topics.filterValues { it.isNotEmpty() }.keys.toList()
-        val order = if (ClipsConfig.smart) taste.order(left, ClipsConfig.explore / 10f) else left.shuffled()
+        val order = if (ClipsConfig.smart) taste.order(left, ClipsMode.current.explore / 10f) else left.shuffled()
         // with few topics chosen, more tags of each
         do {
             val before = out.size
@@ -813,7 +988,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
                 val hidden = ClipsConfig.away
                 val fresh = found.values.filter { it.id !in hidden && met.add(it.id) }.shuffled()
                 // the liked ones come sooner, but chance has its say as well
-                done(if (ClipsConfig.smart) fresh.map { it to taste.channel(it.id) + Math.random() * (2 + ClipsConfig.explore) }.sortedByDescending { it.second }.map { it.first } else fresh)
+                done(if (ClipsConfig.smart) fresh.map { it to taste.channel(it.id) + Math.random() * (2 + ClipsMode.current.explore) }.sortedByDescending { it.second }.map { it.first } else fresh)
             }
         }
     }
@@ -843,7 +1018,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         val blocked = ClipsConfig.blocked + Catalogue.filtered()
         val hidden = ClipsConfig.away
         return Clip.of(all.filter(::fits)).filter { added || seenEnough(it) }.let(::sort).filter { clip ->
-            clip.channel !in hidden && (blocked.isEmpty() || clip.text?.lowercase()?.let { text -> blocked.none { it in text } } != false)
+            clip.channel !in hidden && (focus?.plain == true || !(ClipsConfig.noReposts && clip.forwarded || ClipsConfig.noCalls && clip.calls)) && (blocked.isEmpty() || clip.text?.lowercase()?.let { text -> blocked.none { it in text } } != false)
         }
     }
 
@@ -854,13 +1029,13 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
         val age = ClipsConfig.AGES[ClipsConfig.age.coerceIn(ClipsConfig.AGES.indices)]
         if (age > 0 && ConnectionsManager.getInstance(account).currentTime - clip.date > age * 86_400) return false
         if (!ClipsLanguagesActivity.fits(clip.language)) return false
-        return clip.views >= ClipsConfig.leastViews && (chat?.participants_count ?: 0).let { it == 0 || it >= ClipsConfig.leastFollowers }
+        return clip.views >= ClipsConfig.leastViews && (chat?.participants_count ?: 0).let { it == 0 || it >= ClipsConfig.leastFollowers && (ClipsConfig.mostFollowers == 0 || it <= ClipsConfig.mostFollowers) }
     }
 
     /** Finds out what the posts are about: by their words, by the name of the channel, then by its other posts. Advertisements go. */
     private fun sort(posts: List<Clip>): List<Clip> {
         if (posts.isEmpty()) return posts
-        val found = NgramCore.topics(
+        val found = NgramCore.about(
             Array(posts.size) { posts[it].text ?: "" },
             Array(posts.size) { at ->
                 val message = posts[at].messages.first()
@@ -869,15 +1044,38 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
             },
         )
         posts.forEachIndexed { i, clip ->
-            clip.topic = found?.get(i)?.let(ClipsTopic::at) ?: ClipsTopic.of(clip.text)
-            clip.topic?.let { votes.getOrPut(clip.channel) { IntArray(ClipsTopic.entries.size) }[it.ordinal]++ }
+            val name = publicName(clip.channel)
+            val told = Corrections.video(clip, name)
+            if (told != null) clip.fix(told) else {
+                val own = (if (found == null) emptyList() else (0 until NgramCore.MOST_TOPICS).mapNotNull { ClipsTopic.at(found[i * NgramCore.MOST_TOPICS + it]) }).ifEmpty { listOfNotNull(ClipsTopic.of(clip.text)) }
+                // of what the words seem to say only that counts which the channel really is about
+                val whole = Corrections.channel(clip.channel, name)
+                clip.about(if (whole == null) own else own.filter { it in whole || it.wider in whole }.ifEmpty { whole })
+            }
+            for (topic in clip.topics) votes.getOrPut(clip.channel) { IntArray(ClipsTopic.entries.size) }[topic.ordinal]++
         }
         for (clip in posts) if (clip.topic == null) {
             val all = votes[clip.channel]
-            val best = all?.indices?.maxByOrNull { all[it] }
-            clip.topic = if (all != null && best != null && all[best] >= 2 && all[best] * 10 >= all.sum() * 6) ClipsTopic.at(best) else about[clip.channel].also { clip.guessed = it != null }
+            val sum = all?.sum() ?: 0
+            // a channel may be about several things: all that it writes about again and again count
+            val often = all?.indices?.filter { all[it] >= 2 && all[it] * 4 >= sum }?.sortedByDescending { all[it] }.orEmpty().take(NgramCore.MOST_TOPICS).mapNotNull(ClipsTopic::at)
+            clip.about(often.ifEmpty { about[clip.channel].orEmpty() })
+            // with one topic that is most of the channel there is nothing to doubt, otherwise the cover is looked at
+            clip.guessed = clip.topic != null && !(often.isNotEmpty() && all!![often[0].ordinal] * 10 >= sum * 6)
         }
-        return posts.filterIndexed { i, clip -> found?.get(i) != ClipsTopic.SPAM || joined(clip) }
+        return posts.filterIndexed { i, clip -> found?.get(i * NgramCore.MOST_TOPICS) != ClipsTopic.SPAM || clip.fixed || joined(clip) }
+    }
+
+    private fun publicName(channel: Long): String? = controller.getChat(channel)?.let { ChatObject.getPublicUsername(it) }?.ifEmpty { null }
+
+    /** The user has said what the [clip], or everything of its channel, is about. */
+    fun corrected(clip: Clip, topics: List<ClipsTopic>, whole: Boolean) {
+        if (whole) {
+            votes.remove(clip.channel)
+            about[clip.channel] = topics
+        }
+        for (one in clips + pool) if (one === clip || whole && one.channel == clip.channel && !one.fixed) one.fix(topics)
+        learned = -1
     }
 
     /** The length and the shape that the user has asked for. */
@@ -901,7 +1099,12 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
 
     private fun rank(posts: List<Clip>, seed: Long = System.nanoTime(), recent: List<Clip> = if (replacing) emptyList() else clips.takeLast(6)): List<Clip> {
         if (posts.isEmpty()) return posts
-        if (!ClipsConfig.smart) return if (added) posts else posts.shuffled()
+        // the user's own channels have an order of their own, see [arranged]
+        if (!added) when (ClipsConfig.order) {
+            ClipsConfig.BY_TIME -> return posts.sortedByDescending { it.date }
+            ClipsConfig.BY_VIEWS -> return posts.sortedByDescending { it.views + 20L * it.forwards + 5L * it.reactions }
+        }
+        val few = ClipsConfig.tagged == ClipsConfig.TAGS_FEW
         val now = ConnectionsManager.getInstance(account).currentTime
         val loved = ClipsConfig.loved
         val numbers = FloatArray(posts.size * FEATURES)
@@ -910,7 +1113,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
             val text = clip.text?.lowercase()
             var at = i * FEATURES
             numbers[at++] = taste.channel(clip.channel)
-            numbers[at++] = taste.text(clip) + taste.topic(clip.topic)
+            numbers[at++] = taste.text(clip) + taste.topics(clip)
             numbers[at++] = (now - clip.date) / 3600f
             numbers[at++] = clip.views.toFloat()
             numbers[at++] = clip.reactions.toFloat()
@@ -921,22 +1124,24 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
             numbers[at++] = if (text == null) 0f else loved.count { it in text }.toFloat()
             numbers[at++] = if (chat != null && !ChatObject.isNotInChat(chat)) 1f else 0f
             numbers[at++] = clip.fit?.let { (it - 5) / 5f } ?: 0f
-            numbers[at++] = taste.mood(clip.topic)
+            numbers[at++] = taste.mood(clip)
             numbers[at++] = taste.length(clip)
             numbers[at++] = taste.language(clip)
-            numbers[at++] = listed[clip.channel] ?: .5f
+            numbers[at++] = (listed[clip.channel] ?: .5f).let { before -> Catalogue.rated(publicName(clip.channel))?.over(before) ?: before }
             // how much the user likes the channels that Telegram calls similar to this one
-            numbers[at] = kin[clip.channel]?.maxOf { taste.channel(it) }?.let { (it / 3f).coerceIn(0f, 1f) } ?: 0f
+            numbers[at++] = kin[clip.channel]?.maxOf { taste.channel(it) }?.let { (it / 3f).coerceIn(0f, 1f) } ?: 0f
+            numbers[at++] = if (few && !joined(clip)) clip.tags.toFloat() else 0f
+            numbers[at] = taste.waited(clip.channel)
         }
         val order = NgramCore.rankClips(numbers, posts.map { it.channel }.toLongArray(), (posts + recent).map { it.topic?.ordinal ?: -1 }.toIntArray(), ClipsConfig.weights(), seed, recent.map { it.channel }.toLongArray())
             ?: return posts.sortedByDescending { it.date }
         return List(posts.size) { at -> posts[order[at]].also { it.reason = order[posts.size + at] } }
     }
 
-    /** What the sliders would put first out of the posts found so far. Empty when there is nothing to choose from yet. */
+    /** What would come first with the chosen character out of the posts found so far. Empty when there is nothing to choose from yet. */
     fun preview(count: Int): List<Clip> {
         val topics = ClipsConfig.topics
-        val posts = (clips + pool).filter { it.channel !in ClipsConfig.away && (topics.isEmpty() || it.topic == null || it.topic in topics) }.takeLast(120)
+        val posts = (clips + pool).filter { it.channel !in ClipsConfig.away && (topics.isEmpty() || it.topic == null || isAbout(it, topics)) }.takeLast(120)
         if (posts.size < 4 || !ClipsConfig.smart) return emptyList()
         return mix(rank(posts, 1, emptyList()), emptyList()).take(count)
     }
@@ -967,7 +1172,7 @@ class ClipsFeed(private val account: Int, private val added: Boolean, private va
 
     private companion object {
         /** How many numbers clips.rs takes for every clip. */
-        const val FEATURES = 16
+        const val FEATURES = 18
 
         /** How long the first screen waits for all the answers, in milliseconds. */
         const val SLOW = 3500L

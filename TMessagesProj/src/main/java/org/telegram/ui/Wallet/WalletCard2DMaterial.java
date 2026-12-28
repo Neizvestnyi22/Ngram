@@ -242,6 +242,10 @@ final class WalletCard2DMaterial {
                 }
             }
             boolean gift = style != null && style.length >= 18 && style[10 + pass * 4] >= 0;
+            if (!gift) {
+                d = org.ngram.extra.CardLook.dark(d);
+                l = org.ngram.extra.CardLook.light(l);
+            }
             if (faceColors[pass] == null || darks[pass] != d || lights[pass] != l || surfaceGifts[pass] != gift) {
                 darks[pass] = d; lights[pass] = l; surfaceGifts[pass] = gift;
                 faceColors[pass] = faceStops(d, l, gift);

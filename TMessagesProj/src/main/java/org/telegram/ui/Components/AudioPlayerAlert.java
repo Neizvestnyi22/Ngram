@@ -1729,6 +1729,18 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             forward(messageObject, false);
         } else if (id == 9) {
             forward(messageObject, true);
+        } else if (id == 10) {
+            String path = messageObject.messageOwner.attachPath;
+            if (TextUtils.isEmpty(path) || !new File(path).exists()) {
+                path = FileLoader.getInstance(currentAccount).getPathToMessage(messageObject.messageOwner).toString();
+            }
+            final org.telegram.ui.ActionBar.BaseFragment last = org.telegram.ui.LaunchActivity.getSafeLastFragment();
+            if (last != null && new File(path).exists()) {
+                dismiss();
+                last.presentFragment(new org.ngram.extra.SoundActivity(new File(path), last instanceof ChatActivity ? (ChatActivity) last : null, messageObject.getMusicTitle(), messageObject.getMusicAuthor()));
+            } else {
+                org.telegram.ui.Components.BulletinFactory.of(container, resourcesProvider).createSimpleBulletin(R.raw.info, LocaleController.getString(R.string.NgramReshapeLoad)).show();
+            }
         } else if (id == 2) {
             share(messageObject);
         } else if (id == 4) {
@@ -2914,6 +2926,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         o.addIf(isMyList() && !noforwards, R.drawable.menu_download_round, getString(R.string.SaveToMusic), () -> {
             o.dismiss();
             onSubItemClick(5);
+        });
+        o.addIf(!noforwards && org.ngram.extra.SoundActivity.on(), R.drawable.msg_customize, getString(R.string.FtSound), () -> {
+            o.dismiss();
+            onSubItemClick(10);
         });
         o.addIf(messageObject.getId() > 0, R.drawable.msg_message, getString(R.string.ShowInChat), () -> {
             o.dismiss();

@@ -31,12 +31,35 @@ object NgramCore {
     fun prices(text: String): List<Price> {
         // most messages have no digits: spare them the call
         if (!available || text.none { it in '0'..'9' }) return emptyList()
-        val found = nativePrices(text)
-        if (found.isNullOrEmpty()) return emptyList()
-        return found.split('\n').map { line ->
-            val (start, end, amount, code) = line.split(' ')
-            Price(start.toInt(), end.toInt(), amount.toDouble(), code)
-        }
+        return amounts(nativePrices(text))
+    }
+
+    /** Measures ("8 miles", "72°F") and times with a zone ("3 PM EST"): these have "@" and the zone for a code and are minutes. */
+    @JvmStatic
+    fun measures(text: String): List<Price> {
+        if (!available || text.none { it in '0'..'9' }) return emptyList()
+        return amounts(nativeMeasures(text))
+    }
+
+    class Link(@JvmField val host: String, @JvmField val domain: String, @JvmField val signs: Int, @JvmField val like: String, @JvmField val clean: String)
+
+    /** Where a web address leads, what is suspicious about it (see link.rs) and how it is without marks for following; null when it is not a web address. */
+    fun link(address: String): Link? {
+        val (host, domain, signs, like, clean) = (if (available) nativeLink(address) else null)?.split('\n')?.takeIf { it.size == 5 } ?: return null
+        return Link(host, domain, signs.toInt(), like, clean)
+    }
+
+    class FontFile(@JvmField val family: String, @JvmField val weight: Int, @JvmField val italic: Boolean, @JvmField val cyrillic: Boolean, @JvmField val latin: Boolean)
+
+    /** What a font file holds, or null when it is broken or is no font. Reads the file: not on the main thread. */
+    fun font(path: String): FontFile? {
+        val (family, weight, italic, cyrillic, latin) = (if (available) nativeFont(path) else null)?.split('|')?.takeIf { it.size == 5 } ?: return null
+        return FontFile(family, weight.toInt(), italic == "true", cyrillic == "true", latin == "true")
+    }
+
+    private fun amounts(found: String?) = if (found.isNullOrEmpty()) emptyList() else found.split('\n').map { line ->
+        val (start, end, amount, code) = line.split(' ')
+        Price(start.toInt(), end.toInt(), amount.toDouble(), code)
     }
 
     /** Positions of the messages that answer [question], best first; the messages go from the oldest to the newest. */
@@ -67,6 +90,15 @@ object NgramCore {
 
     /** Which topics to ask for, the best first. */
     fun topics(texts: Array<String>, titles: Array<String>): IntArray? = if (available) nativeTopics(texts, titles)?.takeIf { it.size == texts.size } else null
+
+    /** How many numbers [about] gives for a post. */
+    const val MOST_TOPICS = 3
+
+    /** All the topics of the posts, [MOST_TOPICS] numbers for each: the main one first, then -1; -2 is an advertisement. */
+    fun about(texts: Array<String>, titles: Array<String>): IntArray? = if (available) nativeAbout(texts, titles)?.takeIf { it.size == texts.size * MOST_TOPICS } else null
+
+    /** What a channel is about by its name, by what it says of itself and by its [posts]: how sure it is in percent, then pairs of a topic and its share in percent. */
+    fun channelTopics(title: String, description: String, posts: Array<String>): IntArray? = if (available) nativeChannelTopics(title, description, posts)?.takeIf { it.size % 2 == 1 } else null
 
     /** What a picture is about by the names of the things on it; -1: they do not tell. */
     fun seenTopic(names: Array<String>, sure: FloatArray): Int = if (available) nativeSeenTopic(names, sure) else -1
@@ -181,12 +213,59 @@ object NgramCore {
         }
     }
 
+    /** Work on whole recordings, see studio.rs. Used by one thread at a time. */
+    class Ear private constructor(private var handle: Long) {
+        @Synchronized
+        fun pass(samples: ShortArray): ShortArray = if (handle == 0L) EMPTY else nativePass(handle, samples, samples.size) ?: EMPTY
+
+        /** For a meter: gain in thousandths, start and end in milliseconds, then [points] heights up to 255. */
+        @Synchronized
+        fun learnt(points: Int): IntArray? = if (handle == 0L) null else nativeLearnt(handle, points)
+
+        /** The rest of the sound. The object can not be used after it. */
+        @Synchronized
+        fun last(): ShortArray {
+            val now = handle
+            handle = 0L
+            return if (now == 0L) EMPTY else nativeLast(now) ?: EMPTY
+        }
+
+        companion object {
+            private val EMPTY = ShortArray(0)
+            fun meter(rate: Int, channels: Int) = Ear(if (available) nativeMeter(rate, channels) else 0L)
+            fun level(rate: Int, channels: Int) = Ear(if (available) nativeLevel(rate, channels) else 0L)
+
+            /** [wishes]: speed, half tones, bass, treble, room, around, gain. */
+            fun studio(rate: Int, channels: Int, rateTo: Int, channelsTo: Int, wishes: FloatArray) = Ear(if (available) nativeStudio(rate, channels, rateTo, channelsTo, wishes) else 0L)
+        }
+    }
+
+    /** Copies an mp3 or m4a with new tags; the sound is not touched. */
+    fun tag(source: String, target: String, title: String, performer: String, words: String, cover: ByteArray): Boolean =
+        available && nativeTag(arrayOf(source, target, title, performer, words), cover)
+
+    /** Draws an effect over the dots of a picture, see fx.rs. */
+    fun fx(dots: IntArray, width: Int, height: Int, kind: Int, strength: Float, seed: Int): Boolean = available && nativeFx(dots, width, height, kind, strength, seed)
+
+    @JvmStatic private external fun nativeFx(dots: IntArray, width: Int, height: Int, kind: Int, strength: Float, seed: Int): Boolean
+    @JvmStatic private external fun nativeMeter(rate: Int, channels: Int): Long
+    @JvmStatic private external fun nativeLevel(rate: Int, channels: Int): Long
+    @JvmStatic private external fun nativeStudio(rate: Int, channels: Int, rateTo: Int, channelsTo: Int, wishes: FloatArray): Long
+    @JvmStatic private external fun nativePass(handle: Long, samples: ShortArray, count: Int): ShortArray?
+    @JvmStatic private external fun nativeLearnt(handle: Long, count: Int): IntArray?
+    @JvmStatic private external fun nativeLast(handle: Long): ShortArray?
+    @JvmStatic private external fun nativeTag(texts: Array<String>, cover: ByteArray): Boolean
+
     @JvmStatic private external fun nativeBan(text: String, words: Array<String>, similar: Boolean): IntArray?
     @JvmStatic private external fun nativePrices(text: String): String?
+    @JvmStatic private external fun nativeMeasures(text: String): String?
+    @JvmStatic private external fun nativeFont(path: String): String?
     @JvmStatic private external fun nativeAnswers(question: String, texts: Array<String>, from: LongArray, replyTo: IntArray, limit: Int): IntArray?
     @JvmStatic private external fun nativeVerdict(watched: Float, length: Float, usual: Float): Float
     @JvmStatic private external fun nativeUsual(before: Float, watched: Float, length: Float): Float
     @JvmStatic private external fun nativeTopics(texts: Array<String>, titles: Array<String>): IntArray?
+    @JvmStatic private external fun nativeAbout(texts: Array<String>, titles: Array<String>): IntArray?
+    @JvmStatic private external fun nativeChannelTopics(title: String, description: String, posts: Array<String>): IntArray?
     @JvmStatic private external fun nativeHear(sound: FloatArray, most: Int, kind: IntArray): FloatArray?
     @JvmStatic private external fun nativeHeardTopic(text: String): Int
     @JvmStatic private external fun nativeSeenTopic(names: Array<String>, sure: FloatArray): Int
@@ -210,6 +289,7 @@ object NgramCore {
     @JvmStatic private external fun nativeReplyLine(bitmap: Bitmap, first: Int, second: Int, third: Int, bar: Int, hasThird: Boolean): Boolean
     @JvmStatic private external fun nativeQrBackdrop(bitmap: Bitmap, ring: Bitmap?, cell: Float, count: Int, shapes: FloatArray, colors: IntArray, wave: FloatArray?): Boolean
     @JvmStatic private external fun nativeEnhance(hsv: ByteBuffer, width: Int, height: Int, out: ByteBuffer): Boolean
+    @JvmStatic private external fun nativeLink(address: String): String?
     @JvmStatic private external fun nativeVoiceCreate(effect: Int, rate: Int): Long
     @JvmStatic private external fun nativeVoicePush(handle: Long, samples: ShortArray, count: Int): ShortArray?
     @JvmStatic private external fun nativeVoiceFinish(handle: Long): ShortArray?

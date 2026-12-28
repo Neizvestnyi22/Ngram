@@ -326,8 +326,8 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
             items.add(UItem.asShadow(getString(R.string.NewsSettingsFoldersInfo)));
         }
 
-        items.add(UItem.asSettingsCell(ID_FILTER, getString(R.string.NgramPostFilter), null));
-        items.add(UItem.asShadow(getString(R.string.NgramPostFilterInfo)));
+        items.add(UItem.asSettingsCell(ID_FILTER, getString(R.string.NgramNewsTune), null));
+        items.add(UItem.asShadow(getString(R.string.NgramNewsTuneInfo)));
 
         // shown only while something is hidden
         if (hiddenCount > 0) {
@@ -394,7 +394,7 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
     protected void onClick(UItem item, View view, int position, float x, float y) {
         final int id = item.id;
         if (id == ID_FILTER) {
-            presentFragment(new org.ngram.feed.PostFilterActivity());
+            presentFragment(org.ngram.features.Features.on(org.ngram.features.Feature.NEWS_PLUS) ? new org.ngram.feed.NewsTuneActivity() : new org.ngram.feed.PostFilterActivity());
             return;
         }
         if (id == ID_HIDDEN_PAGE) {

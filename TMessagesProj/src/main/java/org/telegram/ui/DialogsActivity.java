@@ -7413,9 +7413,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         listViews.moved();
     }
 
+    private int ngramMarks = org.ngram.extra.Marks.changes;
+
     @Override
     public void onResume() {
         super.onResume();
+        if (ngramMarks != org.ngram.extra.Marks.changes) {    // a mark was put while the list was out of sight
+            ngramMarks = org.ngram.extra.Marks.changes;
+            updateVisibleRows(MessagesController.UPDATE_MASK_NAME | MessagesController.UPDATE_MASK_EMOJI_STATUS, false);
+        }
         mainTabsHiddenByScroll = false;
         hideOnScrollTracker.reset();
         checkUi_mainTabsVisible();

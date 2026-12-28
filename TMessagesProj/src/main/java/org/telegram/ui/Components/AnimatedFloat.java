@@ -163,9 +163,9 @@ public class AnimatedFloat {
 
     public float getValue() {
         if (transition) {
-            final long now = SystemClock.elapsedRealtime();
-            final float t = MathUtils.clamp((now - transitionStart - transitionDelay) / (float) transitionDuration, 0, 1);
-            if (now - transitionStart >= transitionDelay) {
+            final float passed = (SystemClock.elapsedRealtime() - transitionStart) * org.ngram.extra.AnimationSpeed.factor;
+            final float t = MathUtils.clamp((passed - transitionDelay) / transitionDuration, 0, 1);
+            if (passed >= transitionDelay) {
                 if (transitionInterpolator == null) {
                     value = AndroidUtilities.lerp(startValue, targetValue, t);
                 } else {

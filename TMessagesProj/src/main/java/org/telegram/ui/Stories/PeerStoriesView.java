@@ -6063,7 +6063,14 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
 
                 @Override
                 public void onNoSpeech() {
-                    if (isActive) BulletinFactory.of(storyContainer, resourcesProvider).createSimpleBulletin(R.raw.error, getString(R.string.NgramCaptionsSilent)).show();
+                    if (!isActive) return;
+                    if (videoCaptions != null && videoCaptions.canChoose() && delegate != null) {
+                        AndroidUtilities.runOnUIThread(() -> {
+                            if (isActive && videoCaptions != null) delegate.showDialog(org.ngram.voice.CaptionPicker.speech(getContext(), resourcesProvider, videoCaptions));
+                        });
+                    } else {
+                        BulletinFactory.of(storyContainer, resourcesProvider).createSimpleBulletin(R.raw.error, getString(R.string.NgramCaptionsLater)).show();
+                    }
                 }
 
                 @Override

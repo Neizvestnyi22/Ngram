@@ -321,6 +321,17 @@ public class JavaAudioDeviceModule implements AudioDeviceModule {
     }
   }
 
+  /** Ngram: gets what a call plays, on the thread that plays it. */
+  public interface PlayedSamplesCallback {
+    void onPlayed(java.nio.ByteBuffer data, int bytes, int sampleRate, int channels);
+  }
+
+  static volatile PlayedSamplesCallback playedSamplesCallback;
+
+  public static void setPlayedSamplesCallback(PlayedSamplesCallback callback) {
+    playedSamplesCallback = callback;
+  }
+
   /** Called when new audio samples are ready. This should only be set for debug purposes */
   public static interface SamplesReadyCallback {
     void onWebRtcAudioRecordSamplesReady(AudioSamples samples);

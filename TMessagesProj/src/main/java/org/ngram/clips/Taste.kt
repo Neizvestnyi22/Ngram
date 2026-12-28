@@ -33,6 +33,21 @@ class Taste private constructor(account: Int) {
     /** How the clips about each topic were received in the last minutes: this fades with every next clip and is not kept. */
     private val moods = HashMap<ClipsTopic, Float>()
 
+    /** When a clip of each channel was last on the screen, in milliseconds: every channel gets its turn. */
+    private val turns = HashMap<Long, Long>()
+
+    /** How many times in a row the clips of a channel were left at once. */
+    private val skips = HashMap<Long, Int>()
+
+    /** After three of them the channel does not come for three days, after five for two weeks: then it may have changed. */
+    fun resting(channel: Long): Boolean {
+        val times = skips[channel] ?: return false
+        return times >= 3 && System.currentTimeMillis() - (turns[channel] ?: 0) < (if (times >= 5) 14 else 3) * 86_400_000L
+    }
+
+    /** From 0, just been, to 1: not seen for three days or never. */
+    fun waited(channel: Long) = turns[channel]?.let { ((System.currentTimeMillis() - it) / 259_200_000f).coerceIn(0f, 1f) } ?: 1f
+
     /** How much the user likes short, middling and long clips, and the languages of the captions. */
     private val lengths = FloatArray(LENGTHS.size + 1)
     private val languages = HashMap<String, Float>()
@@ -64,6 +79,8 @@ class Taste private constructor(account: Int) {
             }
             saved.optJSONArray("lengths")?.let { all -> for (i in lengths.indices) lengths[i] = all.optDouble(i, 0.0).toFloat() }
             saved.optJSONObject("languages")?.let { all -> all.keys().forEach { languages[it] = all.getDouble(it).toFloat() } }
+            saved.optJSONObject("skips")?.let { all -> all.keys().forEach { skips[it.toLong()] = all.getInt(it) } }
+            saved.optJSONObject("turns")?.let { all -> all.keys().forEach { turns[it.toLong()] = all.getLong(it) } }
             saved.optJSONArray("seen")?.let { all -> for (i in 0 until all.length()) seen.add(all.getLong(i)) }
         } catch (e: Exception) {
             FileLog.e(e)
@@ -87,6 +104,7 @@ class Taste private constructor(account: Int) {
 
     fun preferChannel(id: Long, more: Boolean) {
         channels[id] = liking(channels[id] ?: 0f, if (more) 1.5f else -1.5f)
+        if (more) skips.remove(id)
         changes++
         save()
     }
@@ -117,7 +135,7 @@ class Taste private constructor(account: Int) {
     }
 
     /** From -1 to 1, like the two below. */
-    fun mood(topic: ClipsTopic?) = if (ClipsConfig.mood) moods[topic] ?: 0f else 0f
+    fun mood(topic: ClipsTopic?) = moods[topic] ?: 0f
 
     fun length(clip: Clip) = lengths[lengthOf(clip)]
 
@@ -145,6 +163,15 @@ class Taste private constructor(account: Int) {
     /** A word that is in every eighth post says nothing about any of them. A tag does. */
     private fun common(stem: String) = posts >= 60 && stem[0] != '#' && (counts[stem] ?: 0) * 8 > posts
 
+    /** Of everything the [clip] is about: the main topic counts twice as much as the others. */
+    fun topics(clip: Clip): Float {
+        val all = clip.topics
+        if (all.isEmpty()) return 0f
+        return (2 * topic(all[0]) + all.drop(1).sumOf { topic(it).toDouble() }.toFloat()) / (all.size + 1)
+    }
+
+    fun mood(clip: Clip) = clip.topics.map(::mood).maxByOrNull { kotlin.math.abs(it) } ?: 0f
+
     fun topic(topic: ClipsTopic?) = topics[topic]?.let { (score, tries) -> 4 * score / (tries + 3) } ?: 0f
 
     /** What to look for next: what the user likes, and from time to time what is not known yet. */
@@ -164,6 +191,7 @@ class Taste private constructor(account: Int) {
 
     fun markSeen(clip: Clip) {
         if (ClipsConfig.incognito) return
+        turns[clip.channel] = System.currentTimeMillis()
         val new = seen.add(key(clip))
         if (!(clip.file.let { it != 0L && seen.add(it) } || new)) return
         while (seen.size > MAX_SEEN) seen.iterator().let { it.next(); it.remove() }
@@ -174,7 +202,10 @@ class Taste private constructor(account: Int) {
     fun learn(clip: Clip, amount: Float, asked: Boolean = false) {
         if (amount == 0f || ClipsConfig.incognito && !asked) return
         changes++
-        clip.topic?.let { topics.getOrPut(it) { FloatArray(2) }[0] += amount }
+        if (amount > 0) skips.remove(clip.channel)
+        // what is only thought about the channel says half as much as what the clip itself has told
+        val sure = if (clip.guessed) amount / 2 else amount
+        clip.topics.forEachIndexed { i, topic -> topics.getOrPut(topic) { FloatArray(2) }[0] += if (i == 0) sure else sure / 2 }
         channels[clip.channel] = liking(channels[clip.channel] ?: 0f, amount)
         val stems = stems(clip.text ?: clip.speech)
         // a long text says less with each of its words
@@ -185,21 +216,26 @@ class Taste private constructor(account: Int) {
     }
 
     /** The user has left the clip after [watched] milliseconds; [length] is zero for a photo. */
-    fun watched(clip: Clip, watched: Long, length: Long) {
-        if (ClipsConfig.incognito) return
+    fun watched(clip: Clip, watched: Long, length: Long): Float {
+        if (ClipsConfig.incognito) return 0f
         val amount = NgramCore.verdict(watched.toFloat(), length.toFloat(), usual)
+        if (amount <= -.4f) {
+            skips[clip.channel] = (skips[clip.channel] ?: 0) + 1
+            turns[clip.channel] = System.currentTimeMillis()
+        } else if (amount > 0) skips.remove(clip.channel)
         moods.entries.forEach { it.setValue(it.value * FADE) }
-        clip.topic?.let { moods[it] = ((moods[it] ?: 0f) + .7f * amount).coerceIn(-1f, 1f) }
+        clip.topics.forEachIndexed { i, topic -> moods[topic] = ((moods[topic] ?: 0f) + (if (i == 0) .7f else .35f) * amount).coerceIn(-1f, 1f) }
         lengthOf(clip).let { lengths[it] = fit(lengths[it], amount) }
         clip.language?.let { languages[it] = fit(languages[it] ?: 0f, amount) }
         usual = NgramCore.usual(usual, watched.toFloat(), length.toFloat())
         // about the last twenty clips of a topic count
-        clip.topic?.let { topic ->
+        clip.topics.forEachIndexed { i, topic ->
             val all = topics.getOrPut(topic) { FloatArray(2) }
             all[0] *= KEPT
-            all[1] = all[1] * KEPT + 1f
+            all[1] = all[1] * KEPT + if (i == 0) 1f else .5f
         }
         learn(clip, amount)
+        return amount
     }
 
     /** What goes against the old liking weighs more than what confirms it: tastes change. See taste.rs. */
@@ -225,6 +261,8 @@ class Taste private constructor(account: Int) {
         words.clear()
         topics.clear()
         moods.clear()
+        turns.clear()
+        skips.clear()
         lengths.fill(0f)
         languages.clear()
         usual = .5f
@@ -240,6 +278,8 @@ class Taste private constructor(account: Int) {
         }
         cut(channels, 400) { kotlin.math.abs(it) }
         cut(words, 500) { kotlin.math.abs(it.score) }
+        cut(turns, 500) { it.toFloat() }
+        skips.keys.retainAll(turns.keys)
     }
 
     private fun save() {
@@ -252,6 +292,8 @@ class Taste private constructor(account: Int) {
             val words = words.mapValues { it.value.sample to it.value.score }
             val seen = seen.toLongArray()
             val topics = topics.mapValues { it.value.clone() }
+            val turns = HashMap(turns)
+            val skips = HashMap(skips)
             val usual = usual
             val lengths = lengths.clone()
             val languages = HashMap(languages)
@@ -265,6 +307,8 @@ class Taste private constructor(account: Int) {
                     all.put("lengths", JSONArray().apply { lengths.forEach { put(it.toDouble()) } })
                     all.put("languages", JSONObject().apply { languages.forEach { (name, value) -> put(name, value.toDouble()) } })
                     all.put("topics", JSONObject().apply { topics.forEach { (topic, value) -> put(topic.name, JSONArray().put(value[0].toDouble()).put(value[1].toDouble())) } })
+                    all.put("skips", JSONObject().apply { skips.forEach { (id, times) -> put(id.toString(), times) } })
+                    all.put("turns", JSONObject().apply { turns.forEach { (id, time) -> put(id.toString(), time) } })
                     all.put("seen", JSONArray().apply { seen.forEach { put(it) } })
                     preferences.edit().putString("taste", all.toString()).apply()
                 } catch (e: Exception) {

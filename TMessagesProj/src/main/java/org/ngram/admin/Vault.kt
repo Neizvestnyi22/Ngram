@@ -37,6 +37,7 @@ internal object Vault {
     }
 
     class Refused(val text: String) : IOException(text)
+    class Left : IOException()
 
     private const val MARK = "ngram"
     private const val PIECE = 3600
@@ -56,7 +57,8 @@ internal object Vault {
 
     val NAME = Regex("[A-Za-z][A-Za-z0-9_]{4,31}")
 
-    fun ask(account: Int, request: TLObject): TLObject {
+    /** [stopped] is asked while the answer is on its way, so that nobody waits for an answer that is not needed any more. */
+    fun ask(account: Int, request: TLObject, stopped: () -> Boolean = { false }): TLObject {
         val latch = CountDownLatch(1)
         var answer: TLObject? = null
         var error: String? = null
@@ -65,11 +67,19 @@ internal object Vault {
             error = problem?.text
             latch.countDown()
         }, ConnectionsManager.RequestFlagFailOnServerErrors)
-        if (!latch.await(WAIT, TimeUnit.SECONDS)) throw IOException("No answer")
+        val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT)
+        while (!latch.await(200, TimeUnit.MILLISECONDS)) {
+            if (stopped()) throw Left()
+            if (System.nanoTime() > end) throw IOException("No answer")
+        }
         return answer ?: throw Refused(error ?: "EMPTY")
     }
 
     private fun input(id: Long, hash: Long) = TLRPC.TL_inputChannel().apply { channel_id = id; access_hash = hash }
+
+    internal fun peer(account: Int, place: Place) = peer(place.id, hash(account, place))
+
+    internal fun channel(account: Int, place: Place) = input(place.id, hash(account, place))
 
     private fun peer(id: Long, hash: Long) = TLRPC.TL_inputPeerChannel().apply { channel_id = id; access_hash = hash }
 
@@ -93,8 +103,8 @@ internal object Vault {
         store.edit().putLong("hash_${UserConfig.getInstance(account).clientUserId}_${chat.id}", chat.access_hash).apply()
 
     /** Creates the channel: under the [name] chosen by the admin, or a private one. */
-    fun create(account: Int, name: String?, title: String, about: String): Place {
-        val updates = ask(account, TLRPC.TL_channels_createChannel().apply { broadcast = true; this.title = title; this.about = about }) as TLRPC.Updates
+    fun create(account: Int, name: String?, title: String, about: String, group: Boolean = false): Place {
+        val updates = ask(account, TLRPC.TL_channels_createChannel().apply { broadcast = !group; megagroup = group; this.title = title; this.about = about }) as TLRPC.Updates
         apply(account, updates)
         val chat = updates.chats.first()
         remember(account, chat)
@@ -109,7 +119,7 @@ internal object Vault {
         return Place(name, chat.id)
     }
 
-    private fun apply(account: Int, updates: TLRPC.Updates) {
+    internal fun apply(account: Int, updates: TLRPC.Updates) {
         MessagesController.getInstance(account).processUpdates(updates, false)
         AndroidUtilities.runOnUIThread {
             MessagesController.getInstance(account).putUsers(updates.users, false)

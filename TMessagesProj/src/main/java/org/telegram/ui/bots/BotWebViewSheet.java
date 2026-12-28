@@ -1455,6 +1455,10 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
         this.buttonText = props.buttonText;
         this.currentWebApp = props.app;
 
+        if (org.ngram.guard.Guard.stops(getContext(), props.botId, () -> requestWebView(fragment, props), this::dismiss)) {
+            return;
+        }
+
         final boolean fakeWebView = props.type == TYPE_FAKE_WEB_VIEW;
         final TLRPC.User userbot = fakeWebView ? null : MessagesController.getInstance(currentAccount).getUser(botId);
         CharSequence title = fakeWebView ? props.buttonText : UserObject.getUserName(userbot);
@@ -1852,6 +1856,11 @@ public class BotWebViewSheet extends Dialog implements NotificationCenter.Notifi
                         webViewContainer.loadFlickerAndSettingsItem(currentAccount, botId, null);
                     }
                     webViewContainer.reload();
+                })
+                .addIf(!fakeWebView && webViewContainer.getWebView() != null && org.ngram.extra.MiniApps.on(webViewContainer.getWebView().getUrl()), R.drawable.msg_info, LocaleController.getString(R.string.FtMiniAppFacts), () -> {
+                    if (webViewContainer.getWebView() != null) {
+                        org.ngram.extra.MiniApps.open(getContext(), webViewContainer.getWebView(), UserObject.getUserName(userbot), resourcesProvider, webViewContainer::reload);
+                    }
                 })
                 .addIf(onVerifiedAge == null && userbot != null && userbot.bot_has_main_app, R.drawable.msg_home, LocaleController.getString(R.string.AddShortcut), () -> {
                     MediaDataController.getInstance(currentAccount).installShortcut(botId, MediaDataController.SHORTCUT_TYPE_ATTACHED_BOT);

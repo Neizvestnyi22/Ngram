@@ -271,7 +271,7 @@ final class DemoClips {
     }
 
     /** Bold, code, links, mentions and tags, as the server marks them. */
-    private static void format(TLRPC.Message m, String text) {
+    static void format(TLRPC.Message m, String text) {
         final java.util.regex.Matcher marks = java.util.regex.Pattern.compile("\\*\\*(.+?)\\*\\*|`(.+?)`").matcher(text);
         final StringBuilder out = new StringBuilder();
         int from = 0;
@@ -483,7 +483,7 @@ final class DemoClips {
         } else if (request instanceof TLRPC.TL_messages_search) {
             final TLRPC.TL_messages_search search = (TLRPC.TL_messages_search) request;
             final long channel = search.peer == null ? 0 : search.peer.channel_id;
-            return channel == WAVES || channel == CITY || isPublic(channel) ? list(posts(channel, search.offset_id), POSTS) : null;
+            return list(channel == WAVES || channel == CITY || isPublic(channel) ? posts(channel, search.offset_id) : new ArrayList<>(), POSTS);
         } else if (request instanceof TLRPC.TL_channels_getMessages) {
             final TLRPC.TL_channels_getMessages get = (TLRPC.TL_channels_getMessages) request;
             final ArrayList<TLRPC.Message> found = new ArrayList<>();

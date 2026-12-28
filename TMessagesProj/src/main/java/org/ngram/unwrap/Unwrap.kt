@@ -88,9 +88,9 @@ object Unwrap {
         return message.dialogId >= 0 || !MessagesController.getInstance(message.currentAccount).isChatNoForwards(-message.dialogId)
     }
 
-    private fun state(message: MessageObject): State = states.getOrPut(message.currentAccount.toString() + ":" + key(message)) {
+    private fun state(message: MessageObject): State = message.ngramUnwrapped as? State ?: states.getOrPut(message.currentAccount.toString() + ":" + key(message)) {
         State().also { state -> store(message.currentAccount).getString(key(message), null)?.let { restore(state, it) } }
-    }
+    }.also { message.ngramUnwrapped = it }
 
     // kept on the phone
 

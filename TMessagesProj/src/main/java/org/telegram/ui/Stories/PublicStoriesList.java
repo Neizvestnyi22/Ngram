@@ -266,15 +266,15 @@ public class PublicStoriesList extends FrameLayout {
                 hashtag = hashtag.substring(0, index);
             }
             if (username != null) {
-                SpannableStringBuilder title = new SpannableStringBuilder(searchResult.count + " messages in ");
+                SpannableStringBuilder title = new SpannableStringBuilder(org.telegram.messenger.LocaleController.formatPluralString("messages", searchResult.count) + " · ");
                 int start = title.length();
                 title.append("@").append(username);
                 title.setSpan(new ForegroundColorSpanThemable(Theme.key_featuredStickers_addButton, resourcesProvider), start, title.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 topTitleView.setText(title);
             } else {
-                topTitleView.setText(searchResult.count + " messages");
+                topTitleView.setText(org.telegram.messenger.LocaleController.formatPluralString("messages", searchResult.count));
             }
-            textTitleView.setText("View posts with " + hashtag);
+            textTitleView.setText(org.telegram.messenger.LocaleController.formatString(org.telegram.messenger.R.string.NgramPostsWith, hashtag));
         }
     }
 

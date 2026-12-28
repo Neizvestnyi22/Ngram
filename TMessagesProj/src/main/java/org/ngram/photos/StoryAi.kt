@@ -5,6 +5,7 @@
 package org.ngram.photos
 
 import android.annotation.SuppressLint
+import android.app.Dialog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -17,6 +18,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.graphics.RectF
 import android.net.Uri
 import android.os.SystemClock
@@ -25,24 +27,22 @@ import android.util.Base64
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
-import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.exteragram.messenger.ai.AiController
 import com.exteragram.messenger.ai.data.Service
 import com.exteragram.messenger.ai.network.ProxyDns
 import com.exteragram.messenger.utils.network.ExteraHttpClient
 import okhttp3.Call
 import okhttp3.Callback
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
 import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import org.json.JSONObject
 import org.ngram.features.Feature
 import org.ngram.features.Features
 import org.telegram.messenger.AndroidUtilities
@@ -68,7 +68,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Changes one part of a story photo: circle the place, say what should be there.
+ * Changes one part of a photo: circle the place, say what should be there.
  * The picture goes to the service that the user set up, and only the circled part is taken from the answer.
  */
 @SuppressLint("ViewConstructor")
@@ -87,6 +87,7 @@ class StoryAi private constructor(
     private var lastX = 0f
     private var lastY = 0f
     private var call: Call? = null
+    private var dialog: Dialog? = null
     private val hint = TextView(context)
     private val field = EditTextBoldCursor(context)
     private val send = ImageView(context)
@@ -122,7 +123,11 @@ class StoryAi private constructor(
         settings.setColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN)
         settings.scaleType = ImageView.ScaleType.CENTER
         settings.contentDescription = getString(R.string.NgramStoryAiModel)
-        settings.setOnClickListener { askModel(null) }
+        settings.setOnClickListener {
+            val service = AiController.getInstance().selected
+            val pictures = if (service.isOnDevice) null else PictureService.of(service.url)
+            if (pictures == null) tell(getString(R.string.NgramStoryAiNoService)) else askModel(pictures, false)
+        }
         addView(settings, LayoutHelper.createFrame(48, 48f, Gravity.TOP or Gravity.RIGHT, 0f, 4f, 4f, 0f))
 
         bar.background = Theme.createRoundRectDrawable(dp(24f), 0xFF1F1F1F.toInt())
@@ -255,37 +260,37 @@ class StoryAi private constructor(
         if (wish.isEmpty() || !circled || call != null) return
         AndroidUtilities.hideKeyboard(field)
         val service = AiController.getInstance().selected
-        val address = service.url?.trimEnd('/')?.removeSuffix("/chat/completions")?.removeSuffix("/responses")?.let { "$it/images/edits".toHttpUrlOrNull() }
-        if (service.isOnDevice || address == null || !address.isHttps) {
+        val pictures = if (service.isOnDevice) null else PictureService.of(service.url)
+        if (pictures == null) {
             tell(getString(R.string.NgramStoryAiNoService))
             return
         }
-        if (preferences().getBoolean(address.host, false)) {
-            request(service, address, wish)
+        if (preferences().getBoolean(pictures.host, false)) {
+            request(service, pictures, wish)
         } else {
-            askModel(address.host) { request(service, address, wish) }
+            askModel(pictures, true) { request(service, pictures, wish) }
         }
     }
 
     /** The model for pictures, and, before the first picture goes to a service, the consent to send it there. */
-    private fun askModel(host: String?, next: (() -> Unit)? = null) {
+    private fun askModel(pictures: PictureService, consent: Boolean, next: (() -> Unit)? = null) {
         val name = EditTextBoldCursor(context)
         name.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16f)
         name.setTextColor(Theme.getColor(Theme.key_dialogTextBlack, resources))
         name.setCursorColor(Theme.getColor(Theme.key_windowBackgroundWhiteInputFieldActivated, resources))
         name.setSingleLine()
         name.background = null
-        name.setText(model())
+        name.setText(model(pictures))
         val box = FrameLayout(context)
         box.addView(name, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 40f, Gravity.TOP, 24f, 0f, 24f, 0f))
         val text = getString(R.string.NgramStoryAiModelInfo)
         AlertDialog.Builder(context, resources)
             .setTitle(getString(R.string.NgramStoryAiModel))
-            .setMessage(if (host == null) text else formatString(R.string.NgramStoryAiConsent, host) + "\n\n" + text)
+            .setMessage(if (!consent) text else formatString(R.string.NgramStoryAiConsent, pictures.host) + "\n\n" + text)
             .setView(box)
-            .setPositiveButton(getString(if (host == null) R.string.Save else R.string.Continue)) { _, _ ->
-                val edit = preferences().edit().putString("model", name.text.toString().trim().ifEmpty { MODEL })
-                if (host != null) edit.putBoolean(host, true)
+            .setPositiveButton(getString(if (!consent) R.string.Save else R.string.Continue)) { _, _ ->
+                val edit = preferences().edit().putString("model:" + pictures.host, name.text.toString().trim().ifEmpty { pictures.model })
+                if (consent) edit.putBoolean(pictures.host, true)
                 edit.apply()
                 next?.invoke()
             }
@@ -293,35 +298,36 @@ class StoryAi private constructor(
             .show()
     }
 
-    private fun model() = preferences().getString("model", null) ?: MODEL
+    private fun model(pictures: PictureService) = preferences().getString("model:" + pictures.host, null)
+        ?: preferences().getString("model", null)?.takeIf { pictures.keeps(it) } ?: pictures.model
 
     /** The circled part in the pixels of the photo. */
     private fun mask(photo: Bitmap): Path = Path(line).apply {
         transform(Matrix().apply { setRectToRect(place, RectF(0f, 0f, photo.width.toFloat(), photo.height.toFloat()), Matrix.ScaleToFit.FILL) })
     }
 
-    private fun request(service: Service, address: okhttp3.HttpUrl, wish: String) {
+    private fun request(service: Service, pictures: PictureService, wish: String) {
         val photo = photo ?: return
         val part = mask(photo)
+        val square = square(photo.width, photo.height, RectF().also { part.computeBounds(it, true) })
         val client = ExteraHttpClient.client.newBuilder().dns(ProxyDns.INSTANCE)
             .connectTimeout(30, TimeUnit.SECONDS).readTimeout(4, TimeUnit.MINUTES).build()
-        val image = model()
+        val model = model(pictures)
         working(true)
         val waiting = object : Callback {
             override fun onFailure(call: Call, e: IOException) = finish(null, e.localizedMessage)
 
             override fun onResponse(call: Call, response: Response) = response.use {
                 try {
-                    val body = it.body.byteStream().use { stream -> read(stream) }
-                    val json = JSONObject(String(body))
+                    val answer = PictureService.read(String(it.body.byteStream().use(::read)))
                     if (!it.isSuccessful) {
-                        finish(null, json.optJSONObject("error")?.optString("message")?.take(300) ?: "HTTP ${it.code}")
+                        finish(null, answer.problem?.take(300) ?: "HTTP ${it.code}")
                         return
                     }
-                    val answer = json.getJSONArray("data").getJSONObject(0)
-                    val bytes = answer.optString("b64_json").takeIf { text -> text.isNotEmpty() }?.let { text -> Base64.decode(text, Base64.DEFAULT) }
-                        ?: client.newCall(Request.Builder().url(answer.getString("url")).build()).execute().use { file -> file.body.byteStream().use(::read) }
-                    finish(blend(photo, part, bytes), null)
+                    val bytes = answer.bytes ?: answer.url?.let { url ->
+                        client.newCall(Request.Builder().url(url).build()).execute().use { file -> file.body.byteStream().use(::read) }
+                    }
+                    if (bytes == null) finish(null, answer.problem?.take(300)) else finish(save(blend(photo, part, square, bytes)), null)
                 } catch (e: Throwable) {
                     FileLog.e(e)
                     finish(null, if (it.isSuccessful) null else "HTTP ${it.code}")
@@ -330,20 +336,11 @@ class StoryAi private constructor(
         }
         Utilities.globalQueue.postRunnable {
             try {
-                val hole = Bitmap.createBitmap(photo.width, photo.height, Bitmap.Config.ARGB_8888)
-                val canvas = Canvas(hole)
-                canvas.drawBitmap(photo, 0f, 0f, null)
-                canvas.drawPath(part, Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) })
-                val png = "image/png".toMediaType()
-                val form = MultipartBody.Builder().setType(MultipartBody.FORM)
-                    .addFormDataPart("model", image)
-                    .addFormDataPart("prompt", wish)
-                    .addFormDataPart("n", "1")
-                    .addFormDataPart("image", "photo.png", png(photo).toRequestBody(png))
-                    .addFormDataPart("mask", "mask.png", png(hole).toRequestBody(png))
-                    .build()
-                hole.recycle()
-                val made = client.newCall(Request.Builder().url(address).addHeader("Authorization", "Bearer " + service.key).post(form).build())
+                val sent = piece(photo, square)
+                val made = client.newCall(
+                    pictures.request(service.key, model, wish, png(sent), { png(marked(sent, part, square, true)) }, { png(marked(sent, part, square, false)) })
+                )
+                sent.recycle()
                 AndroidUtilities.runOnUIThread {
                     if (!isAttachedToWindow) return@runOnUIThread
                     call = made
@@ -369,20 +366,7 @@ class StoryAi private constructor(
 
     private fun png(bitmap: Bitmap) = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
 
-    /** The answer covers only the circled part, with a soft edge; everything else stays as it was. */
-    private fun blend(photo: Bitmap, part: Path, answer: ByteArray): File {
-        val made = BitmapFactory.decodeByteArray(answer, 0, answer.size) ?: throw IOException("Not a picture")
-        val all = RectF(0f, 0f, photo.width.toFloat(), photo.height.toFloat())
-        val layer = Bitmap.createBitmap(photo.width, photo.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(layer)
-        canvas.drawPath(part, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            maskFilter = BlurMaskFilter(max(2f, photo.width / 240f), BlurMaskFilter.Blur.NORMAL)
-        })
-        canvas.drawBitmap(made, null, all, Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN) })
-        made.recycle()
-        val result = photo.copy(Bitmap.Config.ARGB_8888, true)
-        Canvas(result).drawBitmap(layer, 0f, 0f, null)
-        layer.recycle()
+    private fun save(result: Bitmap): File {
         val file = StoryEntry.makeCacheFile(account, false)
         FileOutputStream(file).use { result.compress(Bitmap.CompressFormat.JPEG, 93, it) }
         result.recycle()
@@ -418,15 +402,121 @@ class StoryAi private constructor(
         call = null
         AndroidUtilities.hideKeyboard(field)
         AndroidUtilities.removeFromParent(this)
+        dialog?.dismiss()
+        dialog = null
     }
 
     companion object {
-        private const val SIDE = 1536
+        private const val SIDE = 2048
+
+        /** The side of the square that goes to the service. */
+        const val SENT = 1024
         private const val LIMIT = 48 * 1024 * 1024
-        private const val MODEL = "gpt-image-1"
+
+        /**
+         * The square of the photo around the circled part, with some surroundings so that the service sees what it belongs to.
+         * It lies outside the photo in part only when the circled part does not fit into a square inside it.
+         */
+        @JvmStatic
+        fun square(width: Int, height: Int, part: RectF): RectF {
+            val inside = min(width, height).toFloat()
+            val need = max(part.width(), part.height()) * 1.1f
+            if (need > inside) {
+                val side = max(width, height).toFloat()
+                return RectF((width - side) / 2, (height - side) / 2, (width + side) / 2, (height + side) / 2)
+            }
+            val side = (need * 2).coerceIn(min(inside, SENT / 2f), inside)
+            val left = (part.centerX() - side / 2).coerceIn(0f, width - side)
+            val top = (part.centerY() - side / 2).coerceIn(0f, height - side)
+            return RectF(left, top, left + side, top + side)
+        }
+
+        private fun into(square: RectF) = Matrix().apply { setRectToRect(square, RectF(0f, 0f, SENT.toFloat(), SENT.toFloat()), Matrix.ScaleToFit.FILL) }
+
+        /** The square as a picture of its own. */
+        @JvmStatic
+        fun piece(photo: Bitmap, square: RectF): Bitmap {
+            val made = Bitmap.createBitmap(SENT, SENT, Bitmap.Config.ARGB_8888)
+            made.eraseColor(0xFF808080.toInt())
+            Canvas(made).drawBitmap(photo, into(square), Paint(Paint.FILTER_BITMAP_FLAG))
+            return made
+        }
+
+        /** The same picture with the circled part cut out, or painted over for the services that take no masks. */
+        @JvmStatic
+        fun marked(piece: Bitmap, part: Path, square: RectF, cut: Boolean): Bitmap {
+            val made = piece.copy(Bitmap.Config.ARGB_8888, true)
+            made.setHasAlpha(true)
+            Canvas(made).drawPath(Path(part).apply { transform(into(square)) }, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                if (cut) xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) else color = Color.MAGENTA
+            })
+            return made
+        }
+
+        /** The answer covers only the circled part, with a soft edge; everything else stays as it was. */
+        @JvmStatic
+        fun blend(photo: Bitmap, part: Path, square: RectF, answer: ByteArray): Bitmap {
+            val made = BitmapFactory.decodeByteArray(answer, 0, answer.size) ?: throw IOException("Not a picture")
+            val layer = Bitmap.createBitmap(photo.width, photo.height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(layer)
+            canvas.drawPath(part, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                maskFilter = BlurMaskFilter(max(2f, square.width() / 160f), BlurMaskFilter.Blur.NORMAL)
+            })
+            // a service may still answer with a picture that is not square: its middle is what was asked for
+            val side = min(made.width, made.height)
+            val middle = Rect((made.width - side) / 2, (made.height - side) / 2, (made.width + side) / 2, (made.height + side) / 2)
+            canvas.drawBitmap(made, middle, square, Paint(Paint.FILTER_BITMAP_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP) })
+            made.recycle()
+            val result = photo.copy(Bitmap.Config.ARGB_8888, true)
+            Canvas(result).drawBitmap(layer, 0f, 0f, null)
+            layer.recycle()
+            return result
+        }
+
+        /** Whether photos in the editor of chats can be changed. */
+        @JvmStatic
+        fun on(): Boolean = Features.on(Feature.STORY_AI)
+
+        /** Without a service of the user's own there is nobody to draw: says what is missing and, where it can, [leave]s for the settings. */
+        @JvmStatic
+        fun ready(context: Context, resources: Theme.ResourcesProvider?, leave: Runnable?): Boolean {
+            if (AiController.canUseAI()) return true
+            val asked = AlertDialog.Builder(context, resources).setTitle(getString(R.string.FtStoryAi)).setMessage(getString(R.string.NgramStoryAiNoKey))
+            if (leave == null) asked.setPositiveButton(getString(R.string.OK), null) else asked.setPositiveButton(getString(R.string.NgramClipsAiSetup)) { _, _ ->
+                leave.run()
+                AndroidUtilities.runOnUIThread({ org.telegram.ui.LaunchActivity.getSafeLastFragment()?.presentFragment(com.exteragram.messenger.ai.ui.activities.AiPreferencesActivity()) }, 350)
+            }.setNegativeButton(getString(R.string.Cancel), null)
+            asked.show()
+            return false
+        }
+
+        /** The same editor above another window, for a photo that is about to be sent. */
+        @JvmStatic
+        fun show(context: Context, account: Int, photo: File, orientation: Int, invert: Int, resources: Theme.ResourcesProvider?, done: Utilities.Callback<File>) {
+            val view = StoryAi(context, account, resources, done)
+            val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar)
+            view.dialog = dialog
+            val box = FrameLayout(context)
+            box.setBackgroundColor(Color.BLACK)
+            box.addView(view, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
+            ViewCompat.setOnApplyWindowInsetsListener(box) { v, insets ->
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+                WindowInsetsCompat.CONSUMED
+            }
+            dialog.setContentView(box)
+            dialog.window?.let {
+                it.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+                it.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                WindowCompat.setDecorFitsSystemWindows(it, false)
+            }
+            dialog.setOnDismissListener { view.call?.cancel() }
+            dialog.show()
+            view.load(photo, orientation, invert)
+        }
 
         @JvmStatic
-        fun fits(entry: StoryEntry?): Boolean = Features.on(Feature.STORY_AI) && AiController.canUseAI() && entry != null && !entry.isVideo &&
+        fun fits(entry: StoryEntry?): Boolean = Features.on(Feature.STORY_AI) && entry != null && !entry.isVideo &&
             entry.file != null && entry.filterFile == null && !entry.isCollage && !entry.isRepost && !entry.isRepostMessage && entry.botId == 0L
 
         @JvmStatic

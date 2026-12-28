@@ -500,6 +500,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         if (BuildConfig.NGRAM_DEMO) {
             org.ngram.debug.Demo.onLaunch(getIntent());
         }
+        org.ngram.guard.SessionWatch.open(getIntent());
         currentAccount = UserConfig.selectedAccount;
         if (!DialogsActivity.dialogsLoaded[currentAccount]) {
             DialogsActivity.setFirstCreate(true);
@@ -6516,8 +6517,15 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     }
 
     @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        org.ngram.glass.LiquidTouch.touch(getWindow() == null ? null : getWindow().getDecorView(), ev); // Ngram: buttons answer as the back arrow does
+        return super.dispatchTouchEvent(ev);
+    }
+
+    @Override
     public void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (org.ngram.guard.SessionWatch.open(intent)) return;
         // a fold / unfold in the background may already have switched isTablet() (the application gets the new
         // configuration first) while this activity's layouts are still the old ones: switch them before opening anything
         invalidateTabletMode();
@@ -7464,6 +7472,14 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     protected void onResume() {
         super.onResume();
+        org.ngram.extra.AnimationSpeed.apply();
+        org.ngram.extra.LivingStatus.start();
+        org.ngram.extra.DiscordBio.start();
+        org.ngram.extra.Later.start();
+        org.ngram.clips.ClipFiles.INSTANCE.start();
+        org.ngram.guard.SessionWatch.start();
+        com.exteragram.messenger.api.ApiController.init();
+        org.ngram.extra.Tidy.INSTANCE.archive();
         org.ngram.sync.Sync.maybe(false);
         org.ngram.admin.Board.maybe();
         org.ngram.admin.Service.report();

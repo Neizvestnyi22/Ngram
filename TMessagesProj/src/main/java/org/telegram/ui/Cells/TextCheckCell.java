@@ -204,11 +204,19 @@ public class TextCheckCell extends FrameLayout {
         setWillNotDraw(!divider);
     }
 
+    /** Ngram: a label that is too long for one line goes on in a second one instead of being cut. */
+    private void ngramLines(int lines) {
+        if (textView.getMaxLines() == lines) return;
+        textView.setSingleLine(lines == 1);
+        textView.setMaxLines(lines);
+    }
+
     public void setTextAndCheck(CharSequence text, boolean checked, boolean divider) {
         if (imageView != null) {
             imageView.setVisibility(GONE);
         }
         AvatarSpan.checkSpansParent(text, this);
+        ngramLines(2);
         textView.setText(text);
         isMultiline = false;
         checkBox.setVisibility(View.VISIBLE);
@@ -292,6 +300,7 @@ public class TextCheckCell extends FrameLayout {
     public void setTextAndValueAndCheck(CharSequence text, String value, boolean checked, boolean multiline, boolean divider) {
         valueTextView.setText(value != null && value.contains("->") ? LocaleUtils.replaceArrows(getContext(), value, R.drawable.search_arrow) : value);
         AvatarSpan.checkSpansParent(text, this);
+        ngramLines(1);
         textView.setText(text);
         checkBox.setVisibility(View.VISIBLE);
         checkBox.setChecked(checked, false);
@@ -320,6 +329,7 @@ public class TextCheckCell extends FrameLayout {
 
     public void setTextAndValue(String text, String value, boolean multiline, boolean divider) {
         AvatarSpan.checkSpansParent(text, this);
+        ngramLines(1);
         textView.setText(text);
         valueTextView.setText(value);
         checkBox.setVisibility(View.GONE);

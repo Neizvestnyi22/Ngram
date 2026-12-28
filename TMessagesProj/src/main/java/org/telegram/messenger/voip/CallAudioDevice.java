@@ -61,7 +61,9 @@ public final class CallAudioDevice {
     public static int getMode(int account) {
         final String name = getModeName(account);
         final int mode;
-        if (NAME_OPENSLES.equals(name)) {
+        if (org.telegram.ui.Dictation.LiveCaptions.isEnabled() && org.ngram.voice.CaptionPicker.inCalls()) {
+            mode = MODE_JAVA; // Ngram: only this one lets the captions hear what is played
+        } else if (NAME_OPENSLES.equals(name)) {
             mode = MODE_OPENSLES;
         } else if (NAME_AUTO.equals(name)) {
             mode = hasLowLatencyAudio() ? MODE_OPENSLES : MODE_JAVA;

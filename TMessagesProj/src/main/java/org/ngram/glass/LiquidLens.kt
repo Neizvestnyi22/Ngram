@@ -23,8 +23,8 @@ class LiquidLens {
     fun optics(width: Float, height: Float, scale: Float, power: Float) {
         val half = min(width, height) / 2f
         val depth = min(half * 0.62f, dpf2(20f))
-        shader.setFloatUniform("optics", depth * scale, depth * IosStyle.bend * 0.28f * power * scale, IosStyle.rainbow * 0.03f, 1f)
-        shader.setFloatUniform("light", maxOf(dpf2(1.2f) * scale, 1f), IosStyle.light * 0.09f * power, dpf2(7f) * scale, 0f)
+        shader.setFloatUniform("optics", depth * scale, depth * IosStyle.bend * 0.28f * power * scale, IosStyle.rainbow * 0.03f, 1.03f)
+        shader.setFloatUniform("light", maxOf(dpf2(1.2f) * scale, 1f), IosStyle.light * 0.09f * power, dpf2(8f) * scale, IosStyle.light * 0.012f * power)
     }
 
     fun shape(centerX: Float, centerY: Float, width: Float, height: Float, radius: Float, tint: Int) {

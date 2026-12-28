@@ -8,7 +8,7 @@ pub const NONE: i32 = -1;
 pub const SPAM: i32 = -2;
 
 /// Beginnings of words; with `=` the whole word only; with `~` too, but it needs another one; with `!` it means the topic almost by itself.
-const TOPICS: [&str; 32] = [
+const TOPICS: [&str; 57] = [
     // news
     "!новост =новини =новина =новину =новин =новинах !breaking =news событи =подія =події =подій главно головн суд полици поліц протест кризис криз \
      заяви заявл сообщи повідом источник джерел происшеств дтп пожар пожеж !землетряс !землетрус мэр мер police court reported \
@@ -105,7 +105,87 @@ const TOPICS: [&str; 32] = [
      лаборатор laborator имплант імплант implant протез prosthe долголет довголіт longevity старени старінн фармацевт pharma клонир клонуван",
     // inspiration
     "!вдохнов !натхн !inspir !мотивац !мотивую !motivat мечт =мрія =мрії =мрію dream успех успеш успіх успіш success ~цель ~цели ~цілі ~goals сдавай здавай верь ~верить ~вірити believe дисциплин discipline силь ~сила ~сили strength преодол подола упорств наполеглив",
+    // programming
+    "!программист !програміст !programmer !coding !javascript !python !kotlin !typescript !github !devops !frontend !backend !фронтенд !бэкенд !бекенд разработчик розробник developer код кода коду =code алгоритм algorithm верстк \
+     компилятор debug баги =баг framework фреймворк database sql linux docker api хакатон hackathon ",
+    // space
+    "!космос !космич !косміч !астроном !astronom !nasa !spacex !телескоп !telescope !космонавт !астронавт !astronaut !mars =марс =марса =марсі планет галакт ракет planet galaxy rocket орбит орбіт orbit метеор комет comet затмен затемн \
+     eclipse луна =луны =місяць спутник супутник satellite starship вселенн всесвіт universe =space",
+    // football
+    "!футбол !football !soccer !fifa !uefa !уефа !фифа !фіфа =гол =голы =голов =гола =голи =голів =goal =goals вратар воротар пенальти пенальті penalty полузащит півзахис нападающ нападник striker goalkeeper лига ліга league =реал барселон barcelona \
+     ronaldo роналду месси мессі messi арсенал arsenal ливерпул ліверпул liverpool дерби дербі derby",
+    // fitness
+    "!fitness !фитнес !фітнес !workout !бодибилд !бодібілд !bodybuild !йог !yoga !кроссфит !кросфіт !crossfit !пилатес !пілатес тренировк тренуван =gym упражнен вправ exercise =пресс штанг присед присід squat мышц м'яз muscle растяжк розтяжк stretch \
+     похуд схуд протеин протеїн отжиман віджиман бицепс біцепс",
+    // photography
+    "!фотограф !photograph !фотосес !photoshoot !фотоаппарат !фотоапарат !lightroom !фотошоп !photoshop объектив об'єктив =lens кадр кадра снимок снимк знімок знімк портрет portrait экспозиц експозиц canon nikon sony плёнк ретуш retouch композиц",
+    // architecture
+    "!архитект !архітект !architect !небоскреб !небоскрёб !хмарочос !skyscraper здани будівл building фасад facade собор cathedral урбанист урбаніст urban замок замк castle реставрац реконструкц чертеж чертёж проект моста brutalis баухаус bauhaus",
+    // beauty
+    "!макияж !макіяж !makeup !маникюр !манікюр !manicure !косметик !cosmetic !beauty !skincare !beautician !визаж !візаж причёск прическ зачіск hairstyle помад lipstick ресниц =вії бров ногт нігт ~nails парфюм парфум perfume крем сыворотк сироватк serum волос",
+    // garden
+    "!садовод !садівни !огород !gardening !дачник !дачни !рассад !розсад !теплиц !greenhouse =дача =дачу =даче =дачі ~garden =сад =саду грядк урожай врожай семена насінн seeds помидор помідор томат огурц огірк роз розы троянд удобрен добрив \
+     саженц саджанц газон lawn клумб",
+    // motorcycles
+    "!мотоцикл !motorcycle !motorbike !мотокросс !мотокрос !motocross !motogp !байкер !biker =мото =moto =байк =байки =байка =bike скутер scooter harley ducati kawasaki yamaha ktm эндуро ендуро enduro шлем шолом",
+    // planes, trains and ships
+    "!авиац !авіац !aviation !самолёт !самолет !літак !aircraft !airplane !вертолёт !вертолет !гелікоптер !helicopter !поезд !потяг !локомотив !locomotive !railway =метро metro аэропорт аеропорт airport пилот пілот pilot boeing боинг боїнг airbus \
+     посадк посадка взлёт взлет зліт кабин cockpit корабл ship судн теплоход трамва tram троллейбус тролейбус железнодорож залізни",
+    // weather
+    "!погод !weather !ураган !hurricane !торнадо !tornado !синоптик !meteorolog !метеоролог !наводнен !повін !flood ливен злив гроз thunder шторм storm снегопад снігопад snowfall град метель хуртовин blizzard жара спека heatwave мороз \
+     похолодан потеплен туман прогноз forecast",
+    // law and rights
+    "!юрист !адвокат !lawyer !attorney !юридич !правозахис !правозащит =суд =суда =суде =суді =судом court суддя судья judge иск =иски позов lawsuit статья стаття =ук кодекс нотариус нотаріус договор договір contract штраф =права =прав закон law legal",
+    // jobs and careers
+    "!вакансі !ваканси !резюме !resume !собеседован !співбесід !фриланс !фріланс !freelanc !рекрут !recruit !hiring карьер кар'єр career зарплат salary =работа =работу =робота =роботу jobs =job офис офіс office удалённ удаленн віддален remote начальник \
+     коллег колег стажиров стажуван internship работодател роботодав employer",
+    // shopping
+    "!распаковк !розпаковк !unboxing !aliexpress !алиэкспресс !аліекспрес !wildberries !вайлдберриз !ozon !озон !amazon !rozetka !шопинг !шопінг !shopping !haul находк знахідк finds товар product магазин store маркетплейс marketplace покупк купівл \
+     посылк посилк отзыв відгук review распродаж розпродаж ~sale обзор огляд",
+    // languages
+    "!английск !англійськ !немецк !німецьк !испанск !іспанськ !французск !французьк !китайск !китайськ !полиглот !поліглот !polyglot !ielts !toefl !vocabulary =english =deutsch =español =français произношен вимов pronunciation грамматик граматик grammar \
+     перевод переклад слова слово =words =word акцент accent идиом ідіом idiom phrasal",
+    // theatre
+    "!театр !theatre !theater !спектакл !вистав !опера !оперн !opera !мюзикл !мюзікл !musical !broadway !бродве сцен stage премьер прем'єр актёр актер актор режиссёр режиссер режисер пьеса п'єса антракт балет ballet аплодисмент оплески",
+    // comics and drawn films
+    "!комикс !комікс !comics !мультфильм !мультфільм !мультик !cartoon !анимац !анімац !animation !pixar !disney !дисней !дісней !marvel !марвел !dreamworks superhero супергеро =dc batman бэтмен бетмен spiderman шрек shrek мульт персонаж",
+    // calming and satisfying
+    "!asmr !асмр !satisfying !relaxing !релакс !антистресс !антистрес !слайм !slime !залипательн !заспокійлив успокаивающ расслаб розслаб =relax =calm шум дожд потріскуван треск мыла мила soap hydraulic гидравличес кинетическ",
+    // fishing and hunting
+    "!рыбал !риболов !рибал !рыбак !fishing !fisherman !охотник !мисливе !hunting =охота =охоту =полювання щук карп карась окун pike carp bass trout форел клёв клев =крючок спиннинг спінінг удочк вудк наживк приманк =lure лодк човен улов =catch",
+    // extreme sports
+    "!паркур !parkour !скейт !skate !сноуборд !snowboard !сёрф !серф !surf !параплан !paraglid !парашют !parachute !skydiv !бейсджамп !wingsuit !bungee !extreme !экстрем !екстрем !bmx !альпинизм !альпінізм !скалолаз !climbing каскадёр каскадер stunt трюк трюки \
+     freestyle фристайл фрістайл горнолыж гірськолиж скайдайв ролик rollerblad",
+    // marketing
+    "!маркетинг !marketing !smm !таргет !target !реклам !advertis !бренд !brand !seo !копирайт !копірайт !copywrit креатив creative контент content аудитор audience воронк лийк funnel трафик трафік traffic продвижен просуван promotion охват охоплен конверс convers",
+    // mysteries and crimes
+    "!мистик !містик !mystery !mysterious !паранормал !paranormal !привиден !привид !ghost !нло !ufo !детектив !detective !маньяк !маніяк !serial-killer !truecrime !преступлен !злочин !crime загадк загадоч загадков тайна тайны таємниц расследован розслідуван \
+     исчезновен зникнен =жуткий жутк моторошн creepy scary страшн убийств вбивств murder легенд",
+    // made by hand
+    "!рукодел !рукоділ !handmade !hand-made !вязан !в'язан !crochet !knitting !вышив !вишив !embroider !бисер !бісер !оригам !origami !керамик !кераміка !pottery !гончар !шитьё !шитье !шиття !sewing !эпоксид !епоксид !resin !макраме крючк спиц спиц нитк пряж yarn \
+     своимирук своїмирук глин clay мыловар миловар свеч свічк candle выкройк викрійк декупаж столяр резьб різьб woodwork",
+    // talks and interviews
+    "!подкаст !podcast !интервью !інтерв'ю !interview !ted-talk !tedx !монолог !monologue !дебат !debate !ток-шоу беседа беседу розмова розмову conversation гость гостя гості guest ведущ ведуч =host выпуск випуск episode разговор студи мнени думк opinion",
+    // anything else; no words lead here, people choose it for a channel themselves
+    "",
 ];
+
+/// The wider topic that a narrow one belongs to: a post about football is about sport as well.
+/// The topics that came later live beside the first ones and take no words away from them.
+const FIRST_NARROW: usize = 32;
+
+const WIDER: &[(usize, usize)] = &[
+    (32, 2), (33, 3), (34, 7), (35, 7), (36, 11), (37, 11), (38, 18), (39, 24), (40, 12), (44, 15), (46, 19), (50, 24), (51, 7), (52, 15), (54, 13),
+];
+
+fn wider(topic: usize) -> Option<usize> {
+    WIDER.iter().find(|w| w.0 == topic).map(|w| w.1)
+}
+
+fn related(a: usize, b: usize) -> bool {
+    a == b || wider(a) == Some(b) || wider(b) == Some(a) || wider(a).is_some() && wider(a) == wider(b)
+}
+
 
 /// Common in advertisements, and nothing out of place in a post about money.
 const MONEY: &str = "инвестиц інвестиц крипт crypto кредит доход дохід прибыл прибут трейдинг трейдінг trading";
@@ -139,14 +219,70 @@ fn lexicon() -> &'static Lexicon {
     })
 }
 
-/// The best topic of one word and how much it says.
-fn word_topic(word: &str) -> Option<(usize, f32)> {
-    let first = word.chars().next()?;
-    lexicon().starts.get(&first)?.iter()
-        .filter(|(start, _, _, whole)| if *whole { word == *start } else { word.starts_with(start) })
-        // the longest beginning knows best
-        .max_by_key(|(start, ..)| start.len())
-        .map(|(_, topic, weight, _)| (*topic, *weight))
+/// The topics of one word and how much it says about each.
+fn word_topics(word: &str) -> Vec<(usize, f32)> {
+    let Some(all) = word.chars().next().and_then(|first| lexicon().starts.get(&first)) else { return vec![] };
+    let fits = || all.iter().filter(|(start, _, _, whole)| if *whole { word == *start } else { word.starts_with(start) });
+    let mut found: Vec<(usize, f32)> = vec![];
+    let mut add = |topic: usize, weight: f32| match found.iter_mut().find(|f| f.0 == topic) {
+        Some(old) => old.1 = old.1.max(weight),
+        None => found.push((topic, weight)),
+    };
+    // the longest beginning knows best: among the wide topics and, apart from them, among the narrow ones
+    for narrow in [false, true] {
+        let of_kind = || fits().filter(|(_, topic, ..)| (*topic >= FIRST_NARROW) == narrow);
+        let Some(longest) = of_kind().map(|(start, ..)| start.len()).max() else { continue };
+        for (_, topic, weight, _) in of_kind().filter(|(start, ..)| start.len() == longest) {
+            add(*topic, *weight);
+            if let Some(wide) = wider(*topic) { add(wide, *weight) }
+        }
+    }
+    found
+}
+
+/// How many topics one post may have.
+pub const MOST_TOPICS: usize = 3;
+
+/// Every topic of a post with its share, the main one first; empty when its words do not tell. `None` is an advertisement.
+pub fn about(text: &str, title: &str) -> Option<Vec<(i32, f32)>> {
+    let first = classify(text, title);
+    if first == SPAM { return None }
+    let (scores, ..) = count(text, title);
+    let best = scores.iter().copied().fold(0., f32::max);
+    let mut all: Vec<(usize, f32)> = scores.iter().copied().enumerate().filter(|(i, score)| {
+        // two topics that are equally strong are both right, but a word in passing makes none
+        *i as i32 == first || *score >= if first == NONE { 2.2 } else { 1.6 } && *score >= 0.45 * best
+    }).collect();
+    all.sort_by(|a, b| (b.0 as i32 == first).cmp(&(a.0 as i32 == first)).then(b.1.total_cmp(&a.1)).then(a.0.cmp(&b.0)));
+    all.truncate(MOST_TOPICS);
+    let sum: f32 = all.iter().map(|a| a.1).sum();
+    Some(all.into_iter().map(|(topic, score)| (topic as i32, score / sum)).collect())
+}
+
+/// What a channel is about by its name, by what it says of itself and by its last posts: the topics with their shares, the
+/// main one first. A channel that writes about cooking and journeys gets both. The second number says how sure it is.
+pub fn channel(title: &str, description: &str, posts: &[String]) -> (Vec<(i32, f32)>, f32) {
+    let mut votes = [0f32; TOPICS.len()];
+    // the name is worth three posts and the description two: they are written with care
+    let mut told = 0f32;
+    for (text, weight) in [(title, 3f32), (description, 2.)].into_iter().chain(posts.iter().map(|p| (p.as_str(), 1f32))) {
+        let Some(all) = about(text, "") else { continue };
+        if !all.is_empty() { told += weight }
+        for (topic, share) in all { votes[topic as usize] += weight * share }
+    }
+    let sum: f32 = votes.iter().sum();
+    if sum <= 0. { return (vec![], 0.) }
+    let best = votes.iter().copied().fold(0., f32::max);
+    let mut all: Vec<(usize, f32)> = votes.iter().copied().enumerate()// one post in passing makes no topic when there are others to tell by
+        .filter(|(_, v)| *v >= if told > 5. { 1.4 } else { 0.9 } && *v >= 0.22 * best && *v >= 0.08 * sum).collect();
+    // a wide topic next to its narrow one says nothing new unless there is much more of it
+    let kept = all.clone();
+    all.retain(|(topic, votes)| !kept.iter().any(|(other, more)| wider(*other) == Some(*topic) && *votes < 1.6 * more));
+    all.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+    all.truncate(5);
+    let kept: f32 = all.iter().map(|a| a.1).sum();
+    let sure = (told / (told + 4.)) * (kept / sum);
+    (all.into_iter().map(|(topic, votes)| (topic as i32, votes / kept)).collect(), sure)
 }
 
 /// The topic of a post, [NONE] when its words do not tell, or [SPAM].
@@ -160,7 +296,8 @@ pub fn by_speech(text: &str) -> i32 {
     judge(text, "", true)
 }
 
-fn judge(text: &str, title: &str, speech: bool) -> i32 {
+/// The scores of the topics, those that have been met as a tag, and the words of advertisements in the text and in all of it.
+fn count(text: &str, title: &str) -> ([f32; TOPICS.len()], [bool; TOPICS.len()], i32) {
     let mut scores = [0f32; TOPICS.len()];
     let mut tags = [false; TOPICS.len()];
     // three words of advertisements are enough, or two of them and one about money
@@ -176,7 +313,7 @@ fn judge(text: &str, title: &str, speech: bool) -> i32 {
                 // the same word again adds nothing
                 if word.chars().count() < 2 || seen.contains(&word) { continue }
                 if lexicon().ads.iter().any(|ad| word.starts_with(ad)) { *ads += 20 } else if lexicon().money.iter().any(|ad| word.starts_with(ad)) { *ads += 1 }
-                if let Some((topic, weight)) = word_topic(&word) {
+                for (topic, weight) in word_topics(&word) {
                     scores[topic] += weight * factor * if tag { 1.3 } else { 1. };
                     if tag { tags[topic] = true }
                 }
@@ -187,12 +324,31 @@ fn judge(text: &str, title: &str, speech: bool) -> i32 {
     add(text, 1., &mut ads, &mut tags);
     let ads_in_text = ads;
     add(title, 1.2, &mut ads, &mut tags);
-    if !speech && (ads_in_text >= 60 || ads_in_text > 40) || tags.iter().filter(|t| **t).count() >= 5 {
+    (scores, tags, ads_in_text)
+}
+
+fn judge(text: &str, title: &str, speech: bool) -> i32 {
+    let (scores, tags, ads) = count(text, title);
+    // a tag of a narrow topic is the same tag as that of the wide one
+    if !speech && ads > 40 || tags.iter().enumerate().filter(|(i, t)| **t && *i < FIRST_NARROW).count() >= 5 {
         return SPAM;
     }
-    let best = (0..scores.len()).max_by(|a, b| scores[*a].total_cmp(&scores[*b])).unwrap();
-    let second = (0..scores.len()).filter(|i| *i != best).map(|i| scores[i]).fold(0., f32::max);
-    if scores[best] >= if speech { 2.6 } else { 1.6 } && scores[best] >= second * if speech { 1.4 } else { 1.25 } { best as i32 } else { NONE }
+    let top = |fits: &dyn Fn(usize) -> bool| (0..scores.len()).filter(|i| fits(*i)).max_by(|a, b| scores[*a].total_cmp(&scores[*b]));
+    let least = if speech { 2.6 } else { 1.6 };
+    let ahead = if speech { 1.4 } else { 1.25 };
+    // the first topics decide among themselves; a later one is asked when none of them is sure, or when it says it closer
+    let wide = top(&|i| i < FIRST_NARROW).unwrap();
+    let second = (0..FIRST_NARROW).filter(|i| *i != wide).map(|i| scores[i]).fold(0., f32::max);
+    let sure = scores[wide] >= least && scores[wide] >= second * ahead;
+    let narrow = top(&|i| i >= FIRST_NARROW).unwrap();
+    let rival = (FIRST_NARROW..scores.len()).filter(|i| *i != narrow).map(|i| scores[i]).fold(0., f32::max);
+    if scores[narrow] >= least.max(2.) && scores[narrow] >= rival * 1.1 {
+        let closer = sure && wider(narrow) == Some(wide) && scores[narrow] >= 0.6 * scores[wide];
+        let alone = !sure && scores[narrow] >= 1.25 * (0..FIRST_NARROW).filter(|i| !related(*i, narrow)).map(|i| scores[i]).fold(0., f32::max);
+        let stronger = sure && wider(narrow).is_none() && scores[narrow] >= 1.5 * scores[wide];
+        if closer || alone || stronger { return narrow as i32 }
+    }
+    if sure { wide as i32 } else { NONE }
 }
 
 /// What the recogniser of pictures calls the things that tell the topic, with how much they tell.
@@ -249,6 +405,11 @@ mod tests {
     const POLITICS: i32 = 14; const BUSINESS: i32 = 15; const CRYPTO: i32 = 16; const HEALTH: i32 = 17; const FASHION: i32 = 18; const EDUCATION: i32 = 19;
     const BOOKS: i32 = 20; const PSYCHOLOGY: i32 = 21; const HISTORY: i32 = 22; const FAMILY: i32 = 23; const NATURE: i32 = 24; const ANIME: i32 = 25;
     const STARS: i32 = 26; const HOME: i32 = 27; const DANCE: i32 = 28; const AI: i32 = 29; const BIOTECH: i32 = 30; const INSPIRATION: i32 = 31;
+
+    /// A narrower topic is as good.
+    fn right(got: i32, wanted: i32) -> bool {
+        got == wanted || got >= 0 && wanted >= 0 && wider(got as usize) == Some(wanted as usize)
+    }
 
     const POSTS: &[(i32, &str, &str)] = &[
         (POLITICS, "Президент подписал закон о бюджете. Парламент поддержал его вчера вечером", "Главное за день"),
@@ -322,7 +483,7 @@ mod tests {
 
     #[test]
     fn tells_what_a_post_is_about() {
-        let wrong: Vec<_> = POSTS.iter().map(|p| (classify(p.1, p.2), p)).filter(|(got, p)| *got != p.0).collect();
+        let wrong: Vec<_> = POSTS.iter().map(|p| (classify(p.1, p.2), p)).filter(|(got, p)| !right(*got, p.0)).collect();
         for (got, p) in &wrong { println!("{got} instead of {}: {} | {}", p.0, p.1, p.2) }
         println!("{} of {} right", POSTS.len() - wrong.len(), POSTS.len());
         assert!(wrong.len() * 20 <= POSTS.len(), "{} wrong", wrong.len());
@@ -341,7 +502,7 @@ mod tests {
             (NONE, "Ну и вот, вышла я из магазина, там кот сидит, а я опаздываю на встречу"),
             (NONE, "купить можно по промокоду, скидка до конца недели, розыгрыш завтра"),
         ] {
-            assert_eq!(by_speech(text), topic, "{text}");
+            assert!(right(by_speech(text), topic), "{text}: {}", by_speech(text));
         }
     }
 
@@ -398,7 +559,7 @@ mod tests {
 
     #[test]
     fn is_not_led_astray() {
-        let wrong: Vec<_> = HARD.iter().map(|p| (classify(p.1, p.2), p)).filter(|(got, p)| *got != p.0).collect();
+        let wrong: Vec<_> = HARD.iter().map(|p| (classify(p.1, p.2), p)).filter(|(got, p)| !right(*got, p.0)).collect();
         for (got, p) in &wrong { println!("{got} instead of {}: {} | {}", p.0, p.1, p.2) }
         println!("hard: {} of {} right", HARD.len() - wrong.len(), HARD.len());
         assert!(wrong.iter().filter(|w| w.0 != NONE).count() <= 3 && wrong.len() * 6 <= HARD.len());
@@ -406,11 +567,53 @@ mod tests {
 
     #[test]
     fn tells_the_later_topics() {
-        let wrong: Vec<_> = LATER.iter().map(|p| (classify(p.1, p.2), p)).filter(|(got, p)| *got != p.0).collect();
+        let wrong: Vec<_> = LATER.iter().map(|p| (classify(p.1, p.2), p)).filter(|(got, p)| !right(*got, p.0)).collect();
         for (got, p) in &wrong { println!("{got} instead of {}: {} | {}", p.0, p.1, p.2) }
         println!("later: {} of {} right", LATER.len() - wrong.len(), LATER.len());
         // not sure is better than wrong
         assert!(wrong.iter().filter(|w| w.0 != NONE).count() <= 2 && wrong.len() * 10 <= LATER.len());
+    }
+
+    #[test]
+    fn tells_the_narrow_topics() {
+        let all: &[(i32, &str, &str)] = &[
+            (32, "Пять ошибок в Python, которые делает каждый программист", ""), (32, "Frontend developer roadmap: learn JavaScript first", ""), (33, "SpaceX запустила ракету Starship на орбиту", ""), (33, "Астронавт показав Землю з орбіти", ""),
+            (34, "Гол на 90-й минуте! Матч закончился 3:2", "Футбол"), (34, "Messi scores a penalty in the derby", ""), (35, "Тренировка на пресс дома: 5 упражнений", "Фитнес с Аней"), (36, "Как фотограф ставит свет: портрет одним объективом", ""),
+            (37, "Архитектор показал фасад нового небоскрёба", ""), (38, "Макияж за пять минут: помада и ресницы", ""), (39, "Когда сеять рассаду томатов: советы дачника", ""), (40, "Байкер проехал на мотоцикле через всю страну", ""),
+            (41, "Посадка Боинга глазами пилота", "Авиация"), (41, "Новий потяг вийшов на залізницю", ""), (42, "Ураган и ливень: прогноз погоды на выходные", ""), (43, "Адвокат объяснил, как подать иск в суд", ""),
+            (44, "Как пройти собеседование и написать резюме", ""), (45, "Распаковка посылки с Aliexpress: пять находок", ""), (46, "Английский за минуту: произношение и идиомы", ""), (47, "Премьера спектакля в театре: кадры со сцены", ""),
+            (48, "Новый мультфильм Pixar: первые кадры", ""), (49, "Satisfying slime ASMR", ""), (50, "Рыбалка на щуку: спиннинг и приманка", ""), (51, "Паркур на крышах и трюки на скейте", ""),
+            (52, "Таргет и SMM: как бренду получить охваты", ""), (53, "Паранормальное: привидение попало на камеру", ""), (54, "Вязание крючком для начинающих, пряжа и нитки", ""), (55, "Новый выпуск подкаста: гость рассказал о беседе", ""),
+        ];
+        let wrong: Vec<_> = all.iter().filter(|p| about(p.1, p.2).is_none_or(|found| !found.iter().any(|f| f.0 == p.0))).collect();
+        for p in &wrong { println!("{:?} instead of {}: {} | {}", about(p.1, p.2), p.0, p.1, p.2) }
+        assert!(wrong.is_empty(), "{} wrong", wrong.len());
+    }
+
+    #[test]
+    fn a_post_may_have_several_topics() {
+        let names = |text: &str| about(text, "").unwrap().iter().map(|a| a.0).collect::<Vec<_>>();
+        let both = names("Рецепт пиццы прямо из путешествия: кухня Италии, отель у моря и лучший пляж");
+        assert!(both.contains(&FOOD) && both.contains(&TRAVEL), "{both:?}");
+        assert_eq!(names("Доброе утро всем"), Vec::<i32>::new());
+        assert!(about("Смотри #мемы #кино #спорт #игры #музыка #авто #рецепты", "").is_none());
+        let shares = about("Рецепт сырников без муки за 10 минут", "").unwrap();
+        assert!((shares.iter().map(|s| s.1).sum::<f32>() - 1.).abs() < 1e-3 && shares.len() <= MOST_TOPICS);
+    }
+
+    #[test]
+    fn a_channel_may_have_several_topics() {
+        let posts = |all: &[&str]| all.iter().map(|p| p.to_string()).collect::<Vec<_>>();
+        let (both, sure) = channel("Лена в пути", "Рецепты и путешествия", &posts(&["Рецепт пасты за 15 минут", "Готовим ужин: курица и соус", "Лучший пляж острова", "Маршрут по горам на три дня", "Доброе утро!", "Торт без выпечки", "Отель у моря"]));
+        let names: Vec<i32> = both.iter().map(|b| b.0).collect();
+        assert!(names.contains(&FOOD) && names.contains(&TRAVEL), "{both:?}");
+        assert!(sure > 0.5, "{sure}");
+        let (one, _) = channel("Футбол сегодня", "", &posts(&["Гол на последней минуте матча", "Вратарь отбил пенальти", "Лига чемпионов: обзор матча", "Кот на поле остановил матч"]));
+        assert_eq!(one[0].0, 34, "{one:?}");
+        assert!(!one.iter().any(|o| o.0 == ANIMALS), "{one:?}");
+        assert_eq!(channel("Привет", "", &[]), (vec![], 0.));
+        // advertisements do not vote
+        assert_eq!(channel("Привет", "", &posts(&["Казино онлайн, бонус по промокоду, ставки на спорт"])).0, vec![]);
     }
 
     const OTHERS: &[(i32, &str, &str)] = &[
@@ -456,7 +659,7 @@ mod tests {
 
     #[test]
     fn tells_what_other_posts_are_about() {
-        let wrong: Vec<_> = OTHERS.iter().map(|p| (classify(p.1, p.2), p)).filter(|(got, p)| *got != p.0).collect();
+        let wrong: Vec<_> = OTHERS.iter().map(|p| (classify(p.1, p.2), p)).filter(|(got, p)| !right(*got, p.0)).collect();
         for (got, p) in &wrong { println!("{got} instead of {}: {} | {}", p.0, p.1, p.2) }
         println!("others: {} of {} right", OTHERS.len() - wrong.len(), OTHERS.len());
         // not knowing is better than a mistake

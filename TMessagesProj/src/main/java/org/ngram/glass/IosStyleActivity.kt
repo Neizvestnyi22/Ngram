@@ -6,11 +6,10 @@ package org.ngram.glass
 
 import android.view.View
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import org.ngram.ui.named
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
-import org.telegram.messenger.Utilities
 import org.telegram.messenger.browser.Browser
-import org.telegram.ui.Cells.SlideIntChooseView
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -51,7 +50,7 @@ class IosStyleActivity : BasePreferencesActivity() {
             }
 
             items.add(UItem.asHeader(getString(R.string.NgramIosMotion)))
-            check(Row.MOTION, R.string.NgramIosSprings, IosStyle.motion, R.string.NgramIosSpringsInfo)
+            check(Row.MOTION, R.string.NgramIosSprings, IosStyle.motion, R.string.NgramIosPressInfo)
             if (IosStyle.motion) slider(items, R.string.NgramIosStrength, IosStyle.strength) { IosStyle.strength = it }
             check(Row.DROP, R.string.NgramIosDrop, IosStyle.drop, R.string.NgramIosDropInfo)
             items.add(UItem.asShadow(null))
@@ -75,8 +74,7 @@ class IosStyleActivity : BasePreferencesActivity() {
             change(it)
             preview.invalidate()
         }
-        (item.`object` as SlideIntChooseView.Options).toString = Utilities.Callback2Return { place, number -> if (place == 0) "${getString(title)}: ${show(number)}" else show(number) }
-        items.add(item)
+        items.add(item.named { "${getString(title)}: $it" })
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {

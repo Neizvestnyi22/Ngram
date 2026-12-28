@@ -50,7 +50,7 @@ public class BotInlineKeyboard {
         @NonNull
         @Override
         public BackgroundColor getColor() {
-            if (button.style != null) {
+            if (button.style != null && !org.ngram.features.Features.on(org.ngram.features.Feature.PLAIN_BUTTONS)) {
                 if (button.style.bg_success) {
                     return BackgroundColor.SUCCESS;
                 } else if (button.style.bg_danger) {

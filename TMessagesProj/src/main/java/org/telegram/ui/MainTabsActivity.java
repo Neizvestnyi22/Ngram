@@ -135,7 +135,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
             }
             order[count++] = index;
         }
-        return Arrays.copyOf(order, count);
+        return org.ngram.extra.Arrange.bottom(Arrays.copyOf(order, count));
     }
 
     public int getTabsCount() {
@@ -483,6 +483,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabs[INDEX_PROFILE] = GlassTabView.createMainNavigationAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
         tabs[INDEX_CALLS].setOnLongClickListener(this::openCallsSelector);
         tabs[INDEX_PROFILE].setOnLongClickListener(this::openAccountSelector);
+        tabsView.setAccountSwipe(tabs[INDEX_PROFILE], currentAccount);
         tabs[INDEX_FEED] = GlassTabView.createMainNavigationTab(context, resourceProvider, GlassTabView.TabAnimation.FEED, R.string.Feed);
         tabs[INDEX_FEED].setOnLongClickListener(v -> {
             ItemOptions.makeOptions(this, v)

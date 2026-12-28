@@ -54,6 +54,8 @@ object IosStyle {
     val canRefract = Build.VERSION.SDK_INT >= 33
 
     @JvmStatic fun refracts() = canRefract && on && glass
+    /** The light on buttons that are not seen through. */
+    @JvmStatic fun shines() = on && glass && light > 0
     @JvmStatic fun moves() = on && motion && strength > 0 && animated()
     @JvmStatic fun dropMoves() = on && drop && animated()
     /** The titles in the middle: here or in the settings of exteraGram. */

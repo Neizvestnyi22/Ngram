@@ -41,7 +41,8 @@ object DatabaseHelper {
 
     suspend fun deleteProfiles(ids: List<Long>): Boolean {
         return try {
-            ExteraDatabase.getInstance().profileDao().deleteProfiles(ids)
+            // Ngram: the whole list at once is more than one query takes
+            ids.chunked(500).forEach { ExteraDatabase.getInstance().profileDao().deleteProfiles(it) }
             true
         } catch (e: CancellationException) {
             throw e

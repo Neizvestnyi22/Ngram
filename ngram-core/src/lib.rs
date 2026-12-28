@@ -3,20 +3,26 @@
 pub mod answers;
 pub mod ban;
 pub mod clips;
+pub mod font;
+pub mod fx;
 pub mod guess;
 pub mod hearing;
 pub mod image;
+pub mod link;
+pub mod measures;
 pub mod money;
 pub mod pixels;
 pub mod plugmeta;
 pub mod sound;
+pub mod studio;
+pub mod tags;
 pub mod taste;
 pub mod topics;
 pub mod voice;
 pub mod words;
 
-use jni::objects::{JClass, JFloatArray, JIntArray, JLongArray, JObject, JObjectArray, JShortArray, JString};
-use jni::sys::{jboolean, jint, jlong};
+use jni::objects::{JByteArray, JClass, JFloatArray, JIntArray, JLongArray, JObject, JObjectArray, JShortArray, JString};
+use jni::sys::{jboolean, jfloat, jint, jlong};
 use jni::JNIEnv;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -68,6 +74,45 @@ pub extern "system" fn Java_org_ngram_core_NgramCore_nativePrices<'a>(mut env: J
     safe(|| {
         let text = string(&mut env, &text)?;
         let lines: Vec<String> = money::find(&text).iter().map(|p| format!("{} {} {} {}", p.start, p.end, p.amount, p.code)).collect();
+        env.new_string(lines.join("\n")).ok()
+    })
+    .unwrap_or_default()
+}
+
+/// Host, domain, signs, the site it looks like and the clean address, a line each.
+#[no_mangle]
+pub extern "system" fn Java_org_ngram_core_NgramCore_nativeLink<'a>(mut env: JNIEnv<'a>, _: JClass<'a>, address: JString<'a>) -> JString<'a> {
+    safe(|| {
+        let address = string(&mut env, &address)?;
+        if address.contains('\n') {
+            return None;
+        }
+        let l = link::look(&address)?;
+        env.new_string(format!("{}\n{}\n{}\n{}\n{}", l.host, l.domain, l.signs, l.like, l.clean)).ok()
+    })
+    .unwrap_or_default()
+}
+
+/// "family|weight|italic|cyrillic|latin", or null when the file is not a whole font.
+#[no_mangle]
+pub extern "system" fn Java_org_ngram_core_NgramCore_nativeFont<'a>(mut env: JNIEnv<'a>, _: JClass<'a>, path: JString<'a>) -> JString<'a> {
+    safe(|| {
+        let path = string(&mut env, &path)?;
+        if std::fs::metadata(&path).ok()?.len() > 40 << 20 {
+            return None;
+        }
+        let f = font::look(&std::fs::read(&path).ok()?)?;
+        env.new_string(format!("{}|{}|{}|{}|{}", f.family, f.weight, f.italic, f.cyrillic, f.latin)).ok()
+    })
+    .unwrap_or_default()
+}
+
+/// One line per measure or time: start, end, amount, unit.
+#[no_mangle]
+pub extern "system" fn Java_org_ngram_core_NgramCore_nativeMeasures<'a>(mut env: JNIEnv<'a>, _: JClass<'a>, text: JString<'a>) -> JString<'a> {
+    safe(|| {
+        let text = string(&mut env, &text)?;
+        let lines: Vec<String> = measures::find(&text).iter().map(|f| format!("{} {} {} {}", f.start, f.end, f.amount, f.unit)).collect();
         env.new_string(lines.join("\n")).ok()
     })
     .unwrap_or_default()
@@ -128,6 +173,123 @@ pub unsafe extern "system" fn Java_org_ngram_core_NgramCore_nativeVoiceFinish<'a
     .unwrap_or_default()
 }
 
+/// One thing that hears a recording: the first pass over it, the work on it, or the even loudness of the player.
+enum Ear {
+    Meter(studio::Meter),
+    Studio(Box<studio::Studio>),
+    Level(studio::Level, usize, usize),
+}
+
+fn ear(ear: Ear) -> jlong {
+    Box::into_raw(Box::new(ear)) as jlong
+}
+
+fn sound(rate: jint, channels: jint) -> Option<(usize, usize)> {
+    let rate = usize::try_from(rate).ok().filter(|r| (4000..=192000).contains(r))?;
+    Some((rate, usize::try_from(channels).ok().filter(|c| (1..=8).contains(c))?))
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_ngram_core_NgramCore_nativeMeter(_: JNIEnv, _: JClass, rate: jint, channels: jint) -> jlong {
+    safe(|| sound(rate, channels).map(|(r, c)| ear(Ear::Meter(studio::Meter::new(r, c))))).unwrap_or(0)
+}
+
+#[no_mangle]
+pub extern "system" fn Java_org_ngram_core_NgramCore_nativeLevel(_: JNIEnv, _: JClass, rate: jint, channels: jint) -> jlong {
+    safe(|| sound(rate, channels).map(|(r, c)| ear(Ear::Level(studio::Level::new(), r, c)))).unwrap_or(0)
+}
+
+/// `wishes`: speed, half tones, bass, treble, room, around, gain.
+#[no_mangle]
+pub extern "system" fn Java_org_ngram_core_NgramCore_nativeStudio<'a>(env: JNIEnv<'a>, _: JClass<'a>, rate: jint, channels: jint, rate_to: jint, channels_to: jint, wishes: JFloatArray<'a>) -> jlong {
+    safe(|| {
+        let ((r, c), (rt, ct)) = (sound(rate, channels)?, sound(rate_to, channels_to)?);
+        let mut w = [0f32; 7];
+        env.get_float_array_region(&wishes, 0, &mut w).ok()?;
+        let wishes = studio::Wishes { speed: w[0], pitch: w[1], bass: w[2], treble: w[3], room: w[4], around: w[5] > 0.5, gain: w[6] };
+        Some(ear(Ear::Studio(Box::new(studio::Studio::new(r, c, rt, ct, &wishes)))))
+    })
+    .unwrap_or(0)
+}
+
+/// A meter only listens; the others give the changed sound.
+///
+/// # Safety
+/// `handle` comes from one of the three functions above, is not freed yet and is used by one thread at a time; the Java wrapper guarantees it.
+#[no_mangle]
+pub unsafe extern "system" fn Java_org_ngram_core_NgramCore_nativePass<'a>(mut env: JNIEnv<'a>, _: JClass<'a>, handle: jlong, samples: JShortArray<'a>, count: jint) -> JShortArray<'a> {
+    safe(|| {
+        let ear = (handle as *mut Ear).as_mut()?;
+        let mut input = vec![0i16; usize::try_from(count).ok()?];
+        env.get_short_array_region(&samples, 0, &mut input).ok()?;
+        match ear {
+            Ear::Meter(m) => {
+                m.push(&input);
+                None
+            }
+            Ear::Studio(s) => {
+                let out = s.push(&input);
+                shorts(&mut env, &out)
+            }
+            Ear::Level(l, rate, channels) => {
+                l.run(&mut input, *rate, *channels);
+                shorts(&mut env, &input)
+            }
+        }
+    })
+    .unwrap_or_default()
+}
+
+/// What a meter has learnt: gain in thousandths, start and end in milliseconds, then `count` heights.
+///
+/// # Safety
+/// As for `nativePass`.
+#[no_mangle]
+pub unsafe extern "system" fn Java_org_ngram_core_NgramCore_nativeLearnt<'a>(mut env: JNIEnv<'a>, _: JClass<'a>, handle: jlong, count: jint) -> JIntArray<'a> {
+    safe(|| {
+        let Ear::Meter(m) = (handle as *mut Ear).as_ref()? else { return None };
+        let (from, to) = m.bounds();
+        let mut out = vec![(m.gain() * 1000.0) as jint, from as jint, to as jint];
+        out.extend(m.wave(count.clamp(0, 1000) as usize).into_iter().map(jint::from));
+        ints(&mut env, &out)
+    })
+    .unwrap_or_default()
+}
+
+/// Gives the last sound and frees the handle.
+///
+/// # Safety
+/// As for `nativePass`; the handle must not be used afterwards.
+#[no_mangle]
+pub unsafe extern "system" fn Java_org_ngram_core_NgramCore_nativeLast<'a>(mut env: JNIEnv<'a>, _: JClass<'a>, handle: jlong) -> JShortArray<'a> {
+    safe(|| {
+        if handle == 0 {
+            return None;
+        }
+        match *Box::from_raw(handle as *mut Ear) {
+            Ear::Studio(mut s) => {
+                let out = s.finish();
+                shorts(&mut env, &out)
+            }
+            _ => None,
+        }
+    })
+    .unwrap_or_default()
+}
+
+/// Writes tags into a copy of the file. `texts`: source, target, title, performer, words.
+#[no_mangle]
+pub extern "system" fn Java_org_ngram_core_NgramCore_nativeTag<'a>(mut env: JNIEnv<'a>, _: JClass<'a>, texts: JObjectArray<'a>, cover: JByteArray<'a>) -> jboolean {
+    safe(|| {
+        let texts = strings(&mut env, &texts)?;
+        let [source, target, title, performer, words] = texts.as_slice() else { return None };
+        let cover = env.convert_byte_array(&cover).ok()?;
+        let file = tags::write(&std::fs::read(source).ok()?, &tags::Tags { title, performer, words, cover: &cover })?;
+        std::fs::write(target, file).ok()
+    })
+    .is_some() as jboolean
+}
+
 /// From dislike to liking, see taste.rs.
 #[no_mangle]
 pub extern "system" fn Java_org_ngram_core_NgramCore_nativeVerdict(_: JNIEnv, _: JClass, watched: f32, length: f32, usual: f32) -> f32 {
@@ -146,6 +308,43 @@ pub extern "system" fn Java_org_ngram_core_NgramCore_nativeTopics<'a>(mut env: J
         let texts = strings(&mut env, &texts)?;
         let titles = strings(&mut env, &titles)?;
         let all: Vec<i32> = texts.iter().zip(&titles).map(|(text, title)| topics::classify(text, title)).collect();
+        let out = env.new_int_array(all.len() as i32).ok()?;
+        env.set_int_array_region(&out, 0, &all).ok()?;
+        Some(out)
+    })
+    .unwrap_or_default()
+}
+
+/// All the topics of the posts: for each of them [topics::MOST_TOPICS] numbers, the main one first, then [topics::NONE]; or [topics::SPAM].
+#[no_mangle]
+pub extern "system" fn Java_org_ngram_core_NgramCore_nativeAbout<'a>(mut env: JNIEnv<'a>, _: JClass<'a>, texts: JObjectArray<'a>, titles: JObjectArray<'a>) -> JIntArray<'a> {
+    safe(|| {
+        let texts = strings(&mut env, &texts)?;
+        let titles = strings(&mut env, &titles)?;
+        let mut all = Vec::with_capacity(texts.len() * topics::MOST_TOPICS);
+        for (text, title) in texts.iter().zip(&titles) {
+            let found = topics::about(text, title);
+            for i in 0..topics::MOST_TOPICS {
+                all.push(match &found { None => topics::SPAM, Some(f) => f.get(i).map_or(topics::NONE, |f| f.0) });
+            }
+        }
+        let out = env.new_int_array(all.len() as i32).ok()?;
+        env.set_int_array_region(&out, 0, &all).ok()?;
+        Some(out)
+    })
+    .unwrap_or_default()
+}
+
+/// What a channel is about: how sure it is in percent, then pairs of a topic and its share in percent.
+#[no_mangle]
+pub extern "system" fn Java_org_ngram_core_NgramCore_nativeChannelTopics<'a>(mut env: JNIEnv<'a>, _: JClass<'a>, title: JString<'a>, description: JString<'a>, posts: JObjectArray<'a>) -> JIntArray<'a> {
+    safe(|| {
+        let title = string(&mut env, &title)?;
+        let description = string(&mut env, &description)?;
+        let posts = strings(&mut env, &posts)?;
+        let (found, sure) = topics::channel(&title, &description, &posts);
+        let mut all = vec![(sure * 100.) as i32];
+        for (topic, share) in found { all.extend([topic, (share * 100.).round() as i32]) }
         let out = env.new_int_array(all.len() as i32).ok()?;
         env.set_int_array_region(&out, 0, &all).ok()?;
         Some(out)
@@ -440,4 +639,20 @@ mod bitmaps {
         });
         if done.is_some() { JNI_TRUE } else { JNI_FALSE }
     }
+}
+
+/// The picture is changed in place; false when nothing was done.
+#[no_mangle]
+pub extern "system" fn Java_org_ngram_core_NgramCore_nativeFx<'a>(env: JNIEnv<'a>, _: JClass<'a>, pixels: JIntArray<'a>, w: jint, h: jint, kind: jint, strength: jfloat, seed: jint) -> jboolean {
+    safe(|| {
+        let mut own = vec![0i32; env.get_array_length(&pixels).ok()? as usize];
+        env.get_int_array_region(&pixels, 0, &mut own).ok()?;
+        // SAFETY: the two whole-number types have the same size and any value fits either of them
+        let dots = unsafe { std::slice::from_raw_parts_mut(own.as_mut_ptr() as *mut u32, own.len()) };
+        if !fx::apply(dots, usize::try_from(w).ok()?, usize::try_from(h).ok()?, kind, strength, seed as u32) {
+            return None;
+        }
+        env.set_int_array_region(&pixels, 0, &own).ok()
+    })
+    .is_some() as jboolean
 }

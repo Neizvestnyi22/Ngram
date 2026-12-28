@@ -10137,7 +10137,7 @@ public class Theme {
         }
 
         public static IvButtonColors of(TL_keyboard.RichButtonStyle style) {
-            if (style != null) {
+            if (style != null && !org.ngram.features.Features.on(org.ngram.features.Feature.PLAIN_BUTTONS)) {
                 if (style.bg_primary) {
                     return PRIMARY;
                 } else if (style.bg_danger) {

@@ -708,6 +708,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private static final int DRAW_SCAM_SPAM = 3;
 
     private static ScamDrawable getScamDrawable(int drawScam) {
+        if (drawScam >= ScamDrawable.TYPE_NGRAM) {
+            return org.ngram.guard.Guard.listLabel(drawScam);
+        }
         switch (drawScam) {
             case 1:
                 return Theme.dialogs_scamDrawable;
@@ -1590,6 +1593,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         } else if (chat.fake) {
                             drawScam = 2;
                             Theme.dialogs_fakeDrawable.checkText();
+                        } else if ((drawScam = org.ngram.guard.Guard.label(-chat.id)) != 0) {
+                            org.ngram.guard.Guard.listLabel(drawScam);
                         } else if (DialogObject.getEmojiStatusDocumentId(chat.emoji_status) != 0) {
                             drawPremium = true;
                             nameLayoutEllipsizeByGradient = true;
@@ -1601,7 +1606,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.center = LocaleController.isRTL;
                             emojiStatus.set(badge.getDocumentId(), false);
-                            emojiStatus.setParticles(true, false);
+                            emojiStatus.setParticles(false, false); // Ngram: one sparkling badge kept the whole list redrawing
                         } else {
                             drawVerified = !forbidVerified && chat.verified;
                             drawBotVerified = !forbidVerified && chat.bot_verification_icon != 0;
@@ -1614,6 +1619,8 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         } else if (user.fake) {
                             drawScam = 2;
                             Theme.dialogs_fakeDrawable.checkText();
+                        } else if ((drawScam = org.ngram.guard.Guard.label(user.id)) != 0) {
+                            org.ngram.guard.Guard.listLabel(drawScam);
                         } else if (encryptedChat == null && !DialogObject.isEncryptedDialog(currentDialogId) && MessagesController.getInstance(currentAccount).isDialogSpam(user.id)) {
                             drawScam = DRAW_SCAM_SPAM;
                             Theme.dialogs_spamDrawable.checkText();
@@ -1623,10 +1630,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         }
                         var badge = BadgesController.INSTANCE.getBadge(user);
                         var secondaryBadge = BadgesController.INSTANCE.getSecondaryBadge(user);
-                        boolean canShowBadge = badge != null && user != null && !UserObject.isUserSelf(user);
+                        // Ngram: a warning is more important than a star or a badge
+                        final boolean ngramWarned = drawScam >= org.telegram.ui.Components.ScamDrawable.TYPE_NGRAM;
+                        boolean canShowBadge = !ngramWarned && badge != null && user != null && !UserObject.isUserSelf(user);
                         boolean rightStatusOccupied = drawScam != 0 || drawVerified;
                         drawBadge = false;
-                        drawPremium = drawScam != DRAW_SCAM_SPAM && MessagesController.getInstance(currentAccount).isPremiumUser(user) && UserConfig.getInstance(currentAccount).clientUserId != user.id && user.id != 0;
+                        drawPremium = !ngramWarned && drawScam != DRAW_SCAM_SPAM && MessagesController.getInstance(currentAccount).isPremiumUser(user) && UserConfig.getInstance(currentAccount).clientUserId != user.id && user.id != 0;
                         if (drawPremium) {
                             Long emojiStatusId = UserObject.getEmojiStatusDocumentId(user);
                             emojiStatus.center = LocaleController.isRTL;
@@ -1639,7 +1648,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                                 if (canShowBadge) {
                                     drawBadge = true;
                                     emojiStatus.set(badge.getDocumentId(), false);
-                                    emojiStatus.setParticles(true, false);
+                                    emojiStatus.setParticles(false, false); // Ngram: one sparkling badge kept the whole list redrawing
                                 } else {
                                     nameLayoutEllipsizeByGradient = true;
                                     emojiStatus.set(PremiumGradient.getInstance().premiumStarDrawableMini, false);
@@ -1649,7 +1658,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         } else if (canShowBadge) {
                             drawBadge = true;
                             emojiStatus.set(badge.getDocumentId(), false);
-                            emojiStatus.setParticles(true, false);
+                            emojiStatus.setParticles(false, false); // Ngram: one sparkling badge kept the whole list redrawing
                         }
                         if (secondaryBadge != null && canShowBadge && rightStatusOccupied) {
                             dialogBotVerificationIcon = secondaryBadge.getDocumentId();
@@ -1657,7 +1666,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             drawBotVerified = true;
                         }
                     }
-                    botVerification.setParticles(dialogBotVerificationIsBadge, false, 5);
+                    botVerification.setParticles(false, false, 5);
                     if (dialogBotVerificationIcon != 0 && drawBotVerified) {
                         botVerification.set(dialogBotVerificationIcon, false);
                     } else {
@@ -2586,7 +2595,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             if (nameString instanceof String) {
                 nameString = ((String) nameString).replace('\n', ' ');
             }
-            CharSequence nameStringFinal = nameString;
+            CharSequence nameStringFinal = org.ngram.look.Looks.name(nameString, currentDialogId);
             if (nameLayoutEllipsizeByGradient) {
                 nameLayoutFits = nameStringFinal.length() == TextUtils.ellipsize(nameStringFinal, Theme.dialogs_namePaint[paintIndex], ellipsizeWidth, TextUtils.TruncateAt.END).length();
                 ellipsizeWidth += dp(48);
@@ -3661,7 +3670,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                                 rightStatusOccupied = true;
                             } else if (badge != null && canShowBadge) {
                                 emojiStatus.set(badge.getDocumentId(), animated);
-                                emojiStatus.setParticles(true, animated);
+                                emojiStatus.setParticles(false, animated); // Ngram: one sparkling badge kept the whole list redrawing
                             }
                             if (secondaryBadge != null && canShowBadge && rightStatusOccupied) {
                                 dialogBotVerificationIcon = secondaryBadge.getDocumentId();
@@ -3686,7 +3695,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         } else if (badge != null && !isTopic) {
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.set(badge.getDocumentId(), animated);
-                            emojiStatus.setParticles(true, animated);
+                            emojiStatus.setParticles(false, animated); // Ngram: one sparkling badge kept the whole list redrawing
                         } else {
                             nameLayoutEllipsizeByGradient = true;
                             emojiStatus.set(PremiumGradient.getInstance().premiumStarDrawableMini, animated);
@@ -3695,7 +3704,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         dialogBotVerificationIcon = DialogObject.getBotVerificationIcon(chat);
                         invalidate = true;
                     }
-                    botVerification.setParticles(dialogBotVerificationIsBadge, animated, 5);
+                    botVerification.setParticles(false, animated, 5);
                     if (dialogBotVerificationIcon != 0) {
                         if (!drawBotVerified) {
                             continueUpdate = true;
@@ -4338,6 +4347,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
         canvas.save();
         canvas.translate(0, -rightFragmentOffset * rightFragmentOpenedProgress);
+        org.ngram.look.LookHooks.row(canvas, getMeasuredWidth(), getMeasuredHeight(), currentDialogId);
         if (currentDialogFolderId != 0 && (!SharedConfig.archiveHidden || archiveBackgroundProgress != 0)) {
             Theme.dialogs_pinnedPaint.setColor(AndroidUtilities.getOffsetColor(0, Theme.getColor(Theme.key_chats_pinnedOverlay, resourcesProvider), archiveBackgroundProgress, 1.0f));
             Theme.dialogs_pinnedPaint.setAlpha((int) (Theme.dialogs_pinnedPaint.getAlpha() * (1f - rightFragmentOpenedProgress)));
@@ -5077,10 +5087,15 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     storyParams.forceState = StoriesUtilities.STATE_HAS_UNREAD;
                 }
                 StoriesUtilities.drawAvatarWithStory(currentDialogId, canvas, avatarImage, storyParams);
+                final int owed = isShareToStoryCell || currentDialogFolderId != 0 || storyParams.currentState != StoriesUtilities.STATE_EMPTY ? 0 : org.ngram.extra.OwedRing.since(currentAccount, message, unreadCount);
+                if (owed > 0) {
+                    org.ngram.extra.OwedRing.draw(canvas, storyParams.originalAvatarRect, owed);
+                }
                 if (storyParams.drawnLive) {
                     checkTtl();
                 }
                 storyParams.forceState = s;
+                org.ngram.look.LookHooks.picture(canvas, storyParams.originalAvatarRect, avatarImage.getRoundRadius()[0], currentDialogId, 1f);
             }
 
             if (!insideCommunityList && (chat != null && chat.linked_community_id != 0 || user != null && user.linked_community_id != 0) && !drawCommunityAvatar && isDialogCell && !isDialogFolder()) {
@@ -6025,7 +6040,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             Collections.sort(groupMessages, Comparator.comparingInt(MessageObject::getId));
             for (int i = 0; i < Math.min(3, groupMessages.size()); ++i) {
                 MessageObject message = groupMessages.get(i);
-                if (message != null && !message.needDrawBluredPreview() && (message.isPhoto() || message.isNewGif() || message.isVideo() || message.isRoundVideo() || message.isStoryMedia())) {
+                if (message != null && !message.needDrawBluredPreview() && (message.isPhoto() || message.isNewGif() || message.isVideo() || message.isRoundVideo() || message.isStoryMedia() || org.ngram.extra.StickerThumbs.shows(message))) {
                     String type = message.isWebpage() ? message.messageOwner.media.webpage.type : null;
                     if (!("app".equals(type) || "profile".equals(type) || "article".equals(type) || type != null && type.startsWith("telegram_"))) {
                         setThumb(i, message);
@@ -6035,7 +6050,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         } else if (message != null && currentDialogFolderId == 0) {
             thumbsCount = 0;
             hasVideoThumb = false;
-            if (!message.needDrawBluredPreview() && (message.isPhoto() || message.isNewGif() || message.isVideo() || message.isRoundVideo() || message.isStoryMedia())) {
+            if (!message.needDrawBluredPreview() && (message.isPhoto() || message.isNewGif() || message.isVideo() || message.isRoundVideo() || message.isStoryMedia() || org.ngram.extra.StickerThumbs.shows(message))) {
                 String type = message.isWebpage() ? message.messageOwner.media.webpage.type : null;
                 if (!("app".equals(type) || "profile".equals(type) || "article".equals(type) || type != null && type.startsWith("telegram_"))) {
                     setThumb(0, message);

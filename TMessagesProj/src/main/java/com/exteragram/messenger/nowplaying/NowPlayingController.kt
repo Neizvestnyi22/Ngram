@@ -91,10 +91,10 @@ object NowPlayingController {
             val startTime = System.currentTimeMillis()
 
             val liveTrackDeferred = async(Dispatchers.IO) {
-                if (!checkApi || !ApiClient.requestsEnabled) return@async null
+                if (!checkApi || !org.ngram.extra.ExteraServer.music) return@async null
                 try {
                     val response = ApiClient.apiService.getCurrentPlayingTrack(userId)
-                    if (response.isSuccessful) response.body() else null
+                    if (response.isSuccessful) response.body()?.let(org.ngram.extra.ExteraServer::safe) else null
                 } catch (t: Throwable) {
                     FileLog.e(t)
                     null
@@ -235,7 +235,7 @@ object NowPlayingController {
     }
 
     private suspend fun fetchProfileNowPlayingInfo(userId: Long): NowPlayingInfoDTO? = withContext(Dispatchers.IO) {
-        if (!ApiClient.requestsEnabled) return@withContext null
+        return@withContext null // Ngram: the server is not asked about separate people
 
         try {
             val response = ApiClient.apiService.getProfile(userId)
