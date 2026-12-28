@@ -23,7 +23,29 @@
           "at": 1798458107,
           "about": "Просто так❤️"
         }
-      ]
+      ],
+      "photo": "*",
+      "backdrop": "*",
+      "pattern": "*",
+      "frame": "*",
+      "decor": "*",
+      "name": "*",
+      "sign": "*",
+      "title": "*",
+      "status": "*",
+      "quote": "*",
+      "links": "*",
+      "tags": "*",
+      "ask": "*",
+      "day": "*",
+      "zone": "*",
+      "greeting": "*",
+      "effect": "*",
+      "chat": "*",
+      "row": "*",
+      "card": "*",
+      "turning": "*",
+      "guests": "*"
     }
   }
 }
