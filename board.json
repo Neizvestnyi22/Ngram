@@ -64,7 +64,8 @@
       "row": "FOREST",
       "card": "STEEL",
       "level": "9999",
-      "guests": "*"
+      "guests": "*",
+      "points": "999"
     }
   },
   "marks": {
