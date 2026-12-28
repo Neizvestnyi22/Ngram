@@ -57,7 +57,8 @@
       "frame": "STEEL.DOUBLE",
       "decor": "LETTER",
       "pattern": "🧐",
-      "ask": "Тест"
+      "ask": "Тест",
+      "zone": "Europe/Kiev"
     }
   },
   "marks": {
