@@ -51,6 +51,16 @@
       "card": "*",
       "turning": "*",
       "guests": "*"
+    },
+    "8498002281": {
+      "medals": [
+        {
+          "id": "tqs1te12",
+          "sign": "12",
+          "metal": "GOLD",
+          "at": 1798497842
+        }
+      ]
     }
   },
   "marks": {
