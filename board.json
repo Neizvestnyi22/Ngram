@@ -67,7 +67,8 @@
       "guests": "*",
       "points": "999",
       "number": "999",
-      "checked": "1"
+      "checked": "1",
+      "letter": "."
     }
   },
   "marks": {
