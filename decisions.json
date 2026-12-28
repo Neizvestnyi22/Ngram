@@ -1,0 +1,14 @@
+{
+  "v": 1,
+  "auto": true,
+  "channels": {},
+  "videos": {
+    "edprogramming/1595": "ART AI NEWS CODE TECH",
+    "mykolaivpolice/8177": "NEWS TALKS POLITICS"
+  },
+  "settled": {
+    "~edprogramming/1595": 1798461565,
+    "~mykolaivpolice/8177": 1798461565
+  },
+  "blocked": []
+}
