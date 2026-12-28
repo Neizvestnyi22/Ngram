@@ -813,10 +813,20 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
         return user != null && encryptedChat == null && !savedMessages && MessagesController.getInstance(currentAccount).isDialogSpam(user.id);
     }
 
+    /** Ngram: the status, the tick and every badge that an admin has given. */
+    private long ngramRow(boolean verified, TLRPC.User user, TLRPC.Chat chat) {
+        final long status = !allowEmojiStatus ? 0 : user != null ? DialogObject.getEmojiStatusDocumentId(user.emoji_status) : chat != null ? DialogObject.getEmojiStatusDocumentId(chat.emoji_status) : 0;
+        return org.ngram.look.Several.row(status, allowEmojiStatus && verified, user != null ? user.id : chat != null ? -chat.id : 0);
+    }
+
     public void updateStatus(boolean verified, BadgeDTO badge, TLRPC.User user, TLRPC.Chat chat, boolean animated) {
         statusDrawable.center = LocaleController.isRTL;
         if (isSpamMarked(user)) {
             statusDrawable.set((Drawable) null, animated);
+            statusDrawable.setColor(Theme.getColor(Theme.key_chats_verifiedBackground, resourcesProvider));
+        } else if (!savedMessages && ngramRow(verified, user, chat) != 0) {
+            statusDrawable.set(ngramRow(verified, user, chat), animated);
+            statusDrawable.setParticles(false, false);
             statusDrawable.setColor(Theme.getColor(Theme.key_chats_verifiedBackground, resourcesProvider));
         } else if (allowEmojiStatus && user != null && !savedMessages && DialogObject.getEmojiStatusDocumentId(user.emoji_status) != 0) {
             statusDrawable.set(DialogObject.getEmojiStatusDocumentId(user.emoji_status), animated);

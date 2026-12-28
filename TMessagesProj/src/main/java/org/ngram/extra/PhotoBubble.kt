@@ -27,7 +27,7 @@ class PhotoBubble {
 
     /** What to paint over the bubble, or null when it is to stay as it is. */
     fun over(message: MessageObject?, image: ImageReceiver, bounds: Rect, alpha: Float): Paint? {
-        if (message == null || !(message.isPhoto || message.isVideo) || message.isSponsored || !Features.on(Feature.PHOTO_BUBBLES)) return null
+        if (message == null || message.ngramOriginal != null || !(message.isPhoto || message.isVideo) || message.isSponsored || !Features.on(Feature.PHOTO_BUBBLES)) return null
         val now = image.bitmap?.takeIf { !it.isRecycled && it.width > 8 && it.height > 8 } ?: return null
         val night = Theme.isCurrentThemeDark()
         if (now !== bitmap || night != dark) {

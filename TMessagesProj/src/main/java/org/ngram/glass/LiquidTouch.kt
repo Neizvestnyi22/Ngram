@@ -103,6 +103,8 @@ object LiquidTouch {
     fun busy() = held.isNotEmpty()
 
     private val place = IntArray(2)
+    private var middleX = 0f
+    private var middleY = 0f
 
     /** The press of a button that stands on the piece of glass at [bounds] of [host]: the glass goes with it. */
     fun on(host: View, bounds: Rect, field: Boolean = false): LiquidPress? {
@@ -124,7 +126,11 @@ object LiquidTouch {
                 y -= parent.scrollY
                 view = parent
             }
-            if (bounds.contains((x - left).toInt(), (y - top).toInt())) return one.press
+            if (bounds.contains((x - left).toInt(), (y - top).toInt())) {
+                middleX = x - left
+                middleY = y - top
+                return one.press
+            }
         }
         return null
     }
@@ -170,8 +176,9 @@ object LiquidTouch {
         val bounds = glass.bounds
         val press = on(host, bounds, field)
         if (press == null || press.still) return glass.draw(canvas)
-        val x = bounds.exactCenterX()
-        val y = bounds.exactCenterY()
+        // around the middle of the button and not of its glass: otherwise the words and the glass below them part
+        val x = middleX
+        val y = middleY
         press.matrix(shape, x, y)
         canvas.save()
         canvas.concat(shape)

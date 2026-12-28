@@ -33,6 +33,9 @@ object Sealed {
         text
     }
 
+    /** For a key to somebody's account: it is not kept at all rather than kept open. */
+    fun lock(text: String): String = seal(text).also { if (!isSealed(it)) throw java.io.IOException("no keystore") }
+
     /** Null when it was sealed on another phone. */
     @Synchronized
     fun open(text: String): String? = if (!isSealed(text)) text else try {

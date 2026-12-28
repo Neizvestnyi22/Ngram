@@ -42,13 +42,13 @@ class ClubActivity(private val part: Part = Part.MAIN, private var words: String
         loading = false
         failed = found == null
         found?.let(take)
-        listView?.adapter?.update(true)
+        if (fragmentView != null) listView?.adapter?.update(true)
     }
 
     private fun load() {
         loading = part != Part.MAIN
         when (part) {
-            Part.MAIN -> {}
+            Part.MAIN -> Wall.load(currentAccount, Wall.COMMON, false) { if (it && fragmentView != null) listView?.adapter?.update(true) }
             Part.PEOPLE -> Club.people(currentAccount, words) { got(it) { people = it } }
             Part.IDEAS -> Club.ideas(currentAccount) { got(it) { ideas = it } }
             Part.BEST -> Club.best(currentAccount) { got(it) { best = it } }
@@ -61,8 +61,13 @@ class ClubActivity(private val part: Part = Part.MAIN, private var words: String
         when (part) {
             Part.MAIN -> {
                 items.add(UItem.asButton(LOOK, R.drawable.msg_theme, getString(R.string.NgramLook)).accent())
+                if (Wall.isOpen(Wall.COMMON)) {
+                    val fresh = Wall.fresh(currentAccount, Wall.COMMON)
+                    items.add(UItem.asButton(COMMON, R.drawable.msg_message, getString(R.string.NgramCommon), if (fresh > 0) "+$fresh" else ""))
+                }
                 if (Club.there) {
                     for (one in Part.entries.drop(1)) items.add(UItem.asButton(OPEN + one.ordinal, one.icon, getString(one.title)))
+                    if (Wish.there(currentAccount)) items.add(UItem.asButton(WISH, R.drawable.msg_premium_badge, getString(R.string.NgramWish)))
                     items.add(UItem.asButton(REPORT, R.drawable.msg_report, getString(R.string.NgramClubReport)))
                     items.add(UItem.asButton(GROUP, R.drawable.msg_groups, getString(R.string.NgramClubOpen)))
                 }
@@ -87,13 +92,15 @@ class ClubActivity(private val part: Part = Part.MAIN, private var words: String
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             LOOK -> presentFragment(LookActivity())
+            WISH -> Wish.open(this)
+            COMMON -> presentFragment(WallActivity(Wall.COMMON))
             GROUP -> Club.place?.let { messagesController.openByUserName(it.name, this, 1) }
             REPORT -> write(R.string.NgramClubReport, R.string.NgramClubReportInfo, Club.Tag.REPORT) { "Ngram ${BuildConfig.NGRAM_VERSION}, Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.MODEL}\n$it" }
             ADD -> write(R.string.NgramClubIdeaAdd, R.string.NgramClubPublic, Club.Tag.IDEA) { it }
             FIND -> fields(getString(R.string.Search), null, listOf(Field(getString(R.string.NgramLookTags), 40, needed = false)), start = listOf(words)) { (text) ->
                 words = text.replace("#", "")
                 load()
-                listView?.adapter?.update(true)
+                if (fragmentView != null) listView?.adapter?.update(true)
             }
             in OPEN until OPEN + 10 -> presentFragment(ClubActivity(Part.entries[item.id - OPEN]))
             else -> when (val one = item.object2) {
@@ -125,6 +132,8 @@ class ClubActivity(private val part: Part = Part.MAIN, private var words: String
         const val REPORT = 3
         const val ADD = 4
         const val FIND = 5
+        const val WISH = 6
+        const val COMMON = 7
         const val OPEN = 20
         const val ONE = 1000
     }

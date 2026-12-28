@@ -11,8 +11,10 @@ import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
+import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
+import com.google.zxing.MultiFormatReader
 import com.google.zxing.NotFoundException
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.ReaderException
@@ -29,12 +31,14 @@ internal object Reader {
 
     private val texts by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
-    fun read(file: File): Found? {
-        val bitmap = open(file) ?: return null
+    fun read(file: File): List<Found> {
+        val bitmap = open(file) ?: return emptyList()
         try {
             var place: RectF? = null
             val code = code(bitmap) { place = it }
-            return Reading.find(lines(bitmap), code, place)
+            val other = if (code == null) other(bitmap) else null
+            val digits = other?.takeIf { it.barcodeFormat in GOODS }?.text
+            return Reading.all(lines(bitmap), code ?: if (digits == null) other?.text else null, place, digits)
         } finally {
             bitmap.recycle()
         }
@@ -63,6 +67,22 @@ internal object Reader {
         return text.textBlocks.flatMap { it.lines }.mapNotNull { line ->
             line.boundingBox?.let { Line(line.text, RectF(it.left / w, it.top / h, it.right / w, it.bottom / h)) }
         }.sortedWith(compareBy({ (it.place.top * 200).toInt() }, { it.place.left }))
+    }
+
+    private val GOODS = setOf(BarcodeFormat.EAN_13, BarcodeFormat.UPC_A)
+
+    /** The codes of goods and tickets. */
+    private fun other(bitmap: Bitmap): com.google.zxing.Result? {
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        return try {
+            MultiFormatReader().decode(
+                BinaryBitmap(HybridBinarizer(RGBLuminanceSource(bitmap.width, bitmap.height, pixels))),
+                mapOf(DecodeHintType.POSSIBLE_FORMATS to GOODS + BarcodeFormat.AZTEC + BarcodeFormat.DATA_MATRIX + BarcodeFormat.PDF_417)
+            )
+        } catch (_: ReaderException) {
+            null
+        }
     }
 
     private fun code(bitmap: Bitmap, at: (RectF) -> Unit): String? {

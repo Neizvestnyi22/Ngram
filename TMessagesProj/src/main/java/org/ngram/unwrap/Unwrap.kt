@@ -55,6 +55,13 @@ object Unwrap {
     private class State {
         var asked = false
         var found: Found? = null
+
+        /** Everything the photo shows, once it has been read. */
+        var all: List<Found>? = null
+
+        /** What came inside the message, and the link it came in. */
+        var mark: String? = null
+        var carried: Carried? = null
         var media: TLRPC.MessageMedia? = null
         var kind: Found.Kind? = null
         var first = ""
@@ -62,8 +69,13 @@ object Unwrap {
         var third = ""
         var open = false
         var busy = false
+        var then: ((Found) -> Unit)? = null
         var since = 0L
         var opened = 0L
+
+        /** When the badge came up, and whether it told about itself. */
+        var came = 0L
+        var tells = false
 
         /** What is shown instead of the photo, and the message that it was made of. */
         var card: MessageObject? = null
@@ -73,6 +85,7 @@ object Unwrap {
     private const val PULSE = 750L
     private const val REVEAL = 520L
     private const val SEPARATOR = "\u001f"
+    private const val FOLDED = "-"
 
     private val states = HashMap<String, State>()
     private val stores = HashMap<Int, SharedPreferences>()
@@ -88,9 +101,63 @@ object Unwrap {
         return message.dialogId >= 0 || !MessagesController.getInstance(message.currentAccount).isChatNoForwards(-message.dialogId)
     }
 
-    private fun state(message: MessageObject): State = message.ngramUnwrapped as? State ?: states.getOrPut(message.currentAccount.toString() + ":" + key(message)) {
-        State().also { state -> store(message.currentAccount).getString(key(message), null)?.let { restore(state, it) } }
-    }.also { message.ngramUnwrapped = it }
+    /** A message without a photo that carries a card. */
+    private fun written(message: MessageObject?) = message != null && message.type == MessageObject.TYPE_TEXT && message.ngramOriginal == null && Carried.mark(message) != null &&
+        Features.on(Feature.UNWRAP) && !DialogObject.isEncryptedDialog(message.dialogId)
+
+    private fun state(message: MessageObject): State {
+        (message.ngramUnwrapped as? State)?.let { return it }
+        val name = message.currentAccount.toString() + ":" + key(message)
+        val mark = Carried.mark(message)
+        // an edited message may carry another card or none
+        val state = states[name]?.takeIf { it.mark == mark } ?: State().also {
+            it.mark = mark
+            states[name] = it
+            begin(message, it)
+        }
+        message.ngramUnwrapped = state
+        return state
+    }
+
+    private fun begin(message: MessageObject, state: State) {
+        val saved = store(message.currentAccount).getString(key(message), null)
+        val mark = state.mark ?: return saved?.let { restore(state, it) } ?: Unit
+        val carried = Carried.of(mark) ?: return
+        // a card without the words has them in the message
+        val known = Found(carried.kind, carried.first, carried.second, carried.third, RectF(0f, 0f, 1f, 1f))
+        state.carried = carried
+        state.found = known
+        state.asked = true
+        if (saved == FOLDED) return
+        if (saved != null) {
+            restore(state, saved)
+            if (state.open && state.kind == known.kind && state.first == known.first && state.second == known.second && state.third == known.third) return
+            state.open = false
+        }
+        val media = try {
+            Cards.media(known)
+        } catch (e: Exception) {
+            FileLog.e(e)
+            null
+        }
+        if (media != null) return set(state, known, media)
+        Finder(message.currentAccount, ApplicationLoader.applicationContext).show(known) {
+            if (it == null || state.open) return@show
+            set(state, known, it)
+            save(message, state)
+            (LaunchActivity.getLastFragment() as? ChatActivity)?.takeIf { chat -> chat.dialogId == message.dialogId && chat.currentAccount == message.currentAccount }?.updateNgramRow(message)
+        }
+    }
+
+    private fun set(state: State, found: Found, media: TLRPC.MessageMedia) {
+        state.kind = found.kind
+        state.first = found.first
+        state.second = found.second
+        state.third = found.third
+        state.media = media
+        state.card = null
+        state.open = true
+    }
 
     // kept on the phone
 
@@ -98,7 +165,8 @@ object Unwrap {
         store(message.currentAccount).edit {
             val media = state.media
             if (!state.open || media == null) {
-                remove(key(message))
+                // a card that everybody sees stays a photo here when the person wants so
+                if (state.carried != null) putString(key(message), FOLDED) else remove(key(message))
                 return@edit
             }
             val data = SerializedData(media.objectSize)
@@ -131,12 +199,12 @@ object Unwrap {
     /** The card instead of the photo when it is unwrapped; otherwise the same message. */
     @JvmStatic
     fun shown(message: MessageObject?): MessageObject? {
-        if (message == null || !possible(message)) return message
+        if (message == null || !possible(message) && !written(message)) return message
         val state = state(message)
         if (!state.open) return message
-        if (state.card == null || state.made !== message || state.card?.messageOwner?.reactions !== message.messageOwner.reactions) {
+        if (state.card == null || state.made !== message || state.card?.id != message.id || state.card?.messageOwner?.send_state != message.messageOwner.send_state || state.card?.messageOwner?.reactions !== message.messageOwner.reactions) {
             state.card = try {
-                card(message, state.media ?: return message)
+                card(message, state.media ?: return message, state.carried?.own == true)
             } catch (e: Exception) {
                 FileLog.e(e)
                 state.open = false
@@ -151,10 +219,11 @@ object Unwrap {
     fun original(message: MessageObject?): MessageObject? = message?.ngramOriginal ?: message
 
     @JvmStatic
-    fun isCard(message: MessageObject?) = message?.ngramOriginal != null
+    fun isCard(message: MessageObject?) = message?.ngramOriginal?.isPhoto == true
 
-    private fun card(message: MessageObject, media: TLRPC.MessageMedia): MessageObject {
+    private fun card(message: MessageObject, media: TLRPC.MessageMedia, bare: Boolean): MessageObject {
         val from = message.messageOwner
+        val photo = message.isPhoto
         val data = SerializedData(from.objectSize)
         from.serializeToStream(data)
         val again = SerializedData(data.toByteArray())
@@ -166,18 +235,23 @@ object Unwrap {
         copy.unread = from.unread
         copy.media = media
         copy.flags = copy.flags or 512
-        copy.message = from.message.orEmpty()
+        // the words that say the same for those without Ngram are not needed next to the card
+        copy.message = if (bare) "" else from.message.orEmpty()
+        if (bare) copy.entities = ArrayList()
         copy.reactions = from.reactions
         copy.send_state = from.send_state
-        copy.reply_to = TLRPC.TL_messageReplyHeader().apply {
-            flags = 16
-            reply_to_msg_id = message.id
+        if (photo) {
+            copy.reply_to = TLRPC.TL_messageReplyHeader().apply {
+                flags = 16
+                reply_to_msg_id = message.id
+            }
+            copy.flags = copy.flags or 8
         }
-        copy.flags = copy.flags or 8
-        return MessageObject(message.currentAccount, copy, message, true, true).apply {
+        val above = if (photo) message else message.replyMessageObject
+        return MessageObject(message.currentAccount, copy, above, true, true).apply {
             ngramOriginal = message
             stableId = message.stableId
-            replyMessageObject = message
+            replyMessageObject = above
         }
     }
 
@@ -195,19 +269,33 @@ object Unwrap {
         typeface = AndroidUtilities.bold()
     }
     private val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val sheen = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Path()
     private val sign = Path()
     private var pressed: ChatMessageCell? = null
 
-    private const val RADIUS = 31f
+    private const val SMALL = 13.5f
+    private const val LARGE = 38f
+    private const val TELLS = 3000f
 
-    private fun badge(cell: ChatMessageCell, into: RectF): Boolean {
+    /** Only the first badge since the app was started grows for a moment and says what it is for. */
+    private var told = false
+
+    /** From 0, a small sign, to 1, a large one with words round it. */
+    private fun size(state: State): Float {
+        if (!state.tells || state.came == 0L) return 0f
+        val time = SystemClock.elapsedRealtime() - state.came
+        val t = minOf((time - 350) / 320f, (TELLS - time) / 320f).coerceIn(0f, 1f)
+        return t * t * (3 - 2 * t)
+    }
+
+    private fun badge(cell: ChatMessageCell, state: State, into: RectF): Boolean {
         val photo = cell.photoImage
         if (photo.imageWidth < dpf2(110f) || photo.imageHeight < dpf2(110f)) return false
-        val r = dpf2(RADIUS)
+        val r = dpf2(AndroidUtilities.lerp(SMALL, LARGE, size(state)))
         // over the corner, but never out of the cell
         val x = minOf(photo.imageX2 - dpf2(20f), cell.measuredWidth - r - dpf2(4f))
-        val y = maxOf(photo.imageY + dpf2(22f), r + dpf2(2f))
+        val y = maxOf(photo.imageY + dpf2(20f), r + dpf2(2f))
         into.set(x - r, y - r, x + r, y + r)
         return true
     }
@@ -224,27 +312,44 @@ object Unwrap {
         if (state.busy) {
             pulse(canvas, cell, found, state)
             cell.invalidate()
-            return
         }
-        if (!badge(cell, place)) return
-        canvas.save()
+        if (!found.kind.shown) return
+        if (state.came == 0L) {
+            state.came = SystemClock.elapsedRealtime()
+            state.tells = !told
+            told = true
+        }
+        if (!badge(cell, state, place)) return
+        val since = SystemClock.elapsedRealtime() - state.came
+        if (since < (if (state.tells) TELLS else 250f)) cell.invalidate()
+        val large = size(state)
+        val seen = (since / 220f).coerceIn(0f, 1f)
+        if (seen < 1f) canvas.saveLayerAlpha(place, (255 * seen).toInt()) else canvas.save()
         val scale = if (pressed === cell) .93f else 1f
         canvas.scale(scale, scale, place.centerX(), place.centerY())
         canvas.drawOval(place, dark)
         val r = place.width() / 2f
+        if (large > .35f) words(canvas, r, (large - .35f) / .65f, since * .03f)
+        icon(canvas, place.centerX(), place.centerY(), dpf2(AndroidUtilities.lerp(6f, 9f, large)))
+        canvas.restore()
+    }
+
+    private fun words(canvas: Canvas, r: Float, light: Float, turn: Float) {
         val text = getString(R.string.NgramUnwrapBadge)
         ring.rewind()
-        val inner = r - dpf2(11.5f)
+        val inner = r - dpf2(12f)
         ring.addArc(place.centerX() - inner, place.centerY() - inner, place.centerX() + inner, place.centerY() + inner, -90f, 359.9f)
         // the text goes all the way round, whatever its length is
         val length = (2 * Math.PI * inner).toFloat()
-        round.textSize = dpf2(8f)
+        round.alpha = (255 * light).toInt()
+        round.textSize = dpf2(8.5f)
         round.letterSpacing = 0f
         val full = "$text · "
         val own = round.measureText(full)
         if (own > length) round.textSize *= length / own else round.letterSpacing = (length - own) / full.length / round.textSize
+        canvas.save()
+        canvas.rotate(turn, place.centerX(), place.centerY())
         canvas.drawTextOnPath(full, ring, 0f, 0f, round)
-        icon(canvas, place.centerX(), place.centerY(), dpf2(9f))
         canvas.restore()
     }
 
@@ -282,8 +387,13 @@ object Unwrap {
         )
         place.intersect(photo.imageX, photo.imageY, photo.imageX2, photo.imageY2)
         glow.color = 0x3340A7E3
-        glow.alpha = (40 + 60 * light).toInt()
+        glow.alpha = (45 + 35 * light).toInt()
         canvas.drawRoundRect(place, dpf2(8f), dpf2(8f), glow)
+        // a light goes over what was found, from one side to the other
+        val wide = place.width() * .7f
+        val at = place.left - wide + (place.width() + wide * 2) * (time % 1f)
+        sheen.shader = LinearGradient(at - wide / 2, 0f, at + wide / 2, 0f, intArrayOf(0x00FFFFFF, 0x66FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(place, dpf2(8f), dpf2(8f), sheen)
         line.strokeWidth = dpf2(2f)
         line.alpha = (130 + 125 * light).toInt()
         canvas.drawRoundRect(place, dpf2(8f), dpf2(8f), line)
@@ -306,7 +416,8 @@ object Unwrap {
                 null
             } ?: return@execute
             AndroidUtilities.runOnUIThread {
-                state.found = found
+                state.all = found
+                if (state.found == null) state.found = found.firstOrNull { it.kind.shown }
                 if (cell.messageObject === message) cell.invalidate()
             }
         }
@@ -319,8 +430,8 @@ object Unwrap {
             val message = cell.messageObject
             if (!possible(message)) return false
             val state = state(message)
-            if (state.found == null || state.busy || !badge(cell, place)) return false
-            if (hypot(event.x - place.centerX(), event.y - place.centerY()) > place.width() / 2f) return false
+            if (state.found?.kind?.shown != true || state.busy || !badge(cell, state, place)) return false
+            if (hypot(event.x - place.centerX(), event.y - place.centerY()) > maxOf(place.width() / 2f, dpf2(22f))) return false
             pressed = cell
             cell.invalidate()
             return true
@@ -336,17 +447,77 @@ object Unwrap {
 
     // there and back
 
+    /** For the menu of a message: a photo, unless it is a card for everybody already. */
+    @JvmStatic
+    fun can(message: MessageObject?) = possible(message) && state(message!!).let { it.carried == null || !it.open }
+
+    /** For the menu of the author: the photo can come back for everybody. */
+    @JvmStatic
+    fun returns(chat: ChatActivity, message: MessageObject?) = possible(message) && Carried.mark(message) != null && message!!.isOut && message.canEditMessage(chat.currentChat)
+
+    @JvmStatic
+    fun back(chat: ChatActivity, message: MessageObject?) {
+        if (message != null) Sending.back(chat, message)
+    }
+
+    /** From the menu: the photo is read now if it has not been yet, and is loaded before that when it has to. */
+    @JvmStatic
+    fun convert(chat: ChatActivity, message: MessageObject?) {
+        if (message == null || !can(message)) return
+        val state = state(message)
+        if (state.carried != null) return go(chat, message, state.found ?: return, null)
+        val kind = state.kind
+        if (state.open && kind != null) return Sending.ways(chat, message, Found(kind, state.first, state.second, state.third), true)
+        org.ngram.extra.Reshape.bring(chat, message) { file ->
+            val more = if (Asked.ready()) ({ Asked.read(chat, file) { Sending.choose(chat, message, it, null) } }) else null
+            state.all?.let { return@bring Sending.choose(chat, message, it, more) }
+            state.asked = true
+            reading.execute {
+                val found = try {
+                    Reader.read(file)
+                } catch (e: Throwable) {
+                    FileLog.e(e)
+                    emptyList()
+                }
+                AndroidUtilities.runOnUIThread {
+                    state.all = found
+                    if (chat.parentActivity != null) Sending.choose(chat, message, found, more)
+                }
+            }
+        }
+    }
+
+    /** Turns the photo into the card of [found] on this phone; [then] gets it with its final texts. */
+    internal fun go(chat: ChatActivity, message: MessageObject, found: Found, then: ((Found) -> Unit)?) {
+        // the menu closes first
+        AndroidUtilities.runOnUIThread({
+            val cell = chat.findNgramCell(message.id) ?: return@runOnUIThread
+            val state = state(message)
+            if (state.busy || state.open) return@runOnUIThread
+            state.found = found
+            state.then = then
+            unwrap(cell)
+        }, 180)
+    }
+
+    /** How much is asked for may stand in the words under the picture. */
+    internal fun whole(found: Found, message: MessageObject): Found =
+        if (found.kind != Found.Kind.TON || found.second.isNotEmpty()) found else Found(found.kind, found.first, Reading.amount(message.messageOwner.message), found.third, found.place)
+
     private fun unwrap(cell: ChatMessageCell) {
         val chat = LaunchActivity.getLastFragment() as? ChatActivity ?: return
         if (chat.actionBar?.isActionModeShowed == true) return
         val message = cell.messageObject
         val state = state(message)
-        val found = state.found ?: return
+        val read = state.found ?: return
+        val found = whole(read, message)
+        val then = state.then
+        state.then = null
         cell.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         state.busy = true
         state.since = SystemClock.elapsedRealtime()
         cell.invalidate()
-        Finder(message.currentAccount, chat.context).find(found) { media, first, second, third ->
+        val come = { media: TLRPC.MessageMedia?, first: String, second: String, third: String ->
             val left = PULSE - (SystemClock.elapsedRealtime() - state.since)
             AndroidUtilities.runOnUIThread({
                 state.busy = false
@@ -365,14 +536,19 @@ object Unwrap {
                 state.opened = SystemClock.elapsedRealtime()
                 save(message, state)
                 fly(chat, cell, message, true)
+                then?.invoke(Found(found.kind, first, second, third))
             }, maxOf(0L, left))
+            Unit
         }
+        val finder = Finder(message.currentAccount, chat.context)
+        // what came inside the message is known in full
+        if (state.carried != null) finder.show(found) { come(it, found.first, found.second, found.third) } else finder.find(found, come)
     }
 
     /** A tap on the header of a card: the photo comes back. */
     @JvmStatic
     fun fold(chat: ChatActivity, cell: ChatMessageCell): Boolean {
-        val message = cell.messageObject?.ngramOriginal ?: return false
+        val message = cell.messageObject?.ngramOriginal?.takeIf { it.isPhoto } ?: return false
         val state = state(message)
         state.open = false
         state.card = null
@@ -456,12 +632,7 @@ object Unwrap {
     fun buttonText(message: MessageObject?): CharSequence? {
         val from = message?.ngramOriginal ?: return null
         val state = state(from)
-        return when (state.kind) {
-            Found.Kind.WIFI -> getString(R.string.NgramUnwrapJoin)
-            Found.Kind.TON -> getString(R.string.NgramUnwrapWallet)
-            Found.Kind.PLACE -> getString(R.string.NgramUnwrapMap)
-            else -> null
-        }
+        return Cards.button(state.kind)
     }
 
     @JvmStatic

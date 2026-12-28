@@ -1924,6 +1924,23 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
         });
     }
 
+    /** What was just taken is sent in a way of its own: closing the viewer and this sheet must not delete its file. */
+    public void keepTaken(Object entry) {
+        if (!cameraPhotos.remove(entry)) return;
+        closeCamera(false);    // an open camera would keep the sheet
+        final Object key = ((MediaController.PhotoEntry) entry).imageId;
+        selectedPhotos.remove(key);
+        selectedPhotosOrder.remove(key);
+        adapter.notifyDataSetChanged();
+        cameraAttachAdapter.notifyDataSetChanged();
+        counterTextView.setVisibility(View.INVISIBLE);
+        cameraPhotoRecyclerView.setVisibility(View.GONE);
+        parentAlert.updateCountButton(0);
+        if (!(parentAlert.baseFragment instanceof ChatActivity) || !((ChatActivity) parentAlert.baseFragment).isSecretChat()) {
+            AndroidUtilities.addMediaToGallery(((MediaController.PhotoEntry) entry).path);
+        }
+    }
+
     public void clearSelectedPhotos() {
         spoilerItem.setText(LocaleController.getString(R.string.EnablePhotoSpoiler));
         spoilerItem.setAnimatedIcon(R.raw.photo_spoiler);

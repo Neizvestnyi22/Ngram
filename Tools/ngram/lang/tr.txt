@@ -554,8 +554,8 @@ NgramClipsProgress|Süre çizgisi
 NgramPrompter|Video prompter
 FtPrompter|Video prompter
 FtPrompterInfo|Metin yazıp gönder düğmesini basılı tutun: yuvarlak video çekerken metin kameranın altında akar.
-FtUnwrap|Ekran görüntüsünü aç
-FtUnwrapInfo|Gönderi, TON adresi, Wi-Fi ağı, telefon numarası veya yer gösteren fotoğrafta bir düğme. Fotoğrafı yalnızca sizin için gösterdiği şeye çevirir. Fotoğraf telefonda okunur; yalnızca Latin harfleri.
+FtUnwrap|Ekran görüntülerini iletiye çevir
+FtUnwrapInfo|Fotoğraf menüsündeki “Dönüştür”; gönderi, yer, numara, Wi-Fi, cüzdan, etkinlik, e-posta, kargo, kod, toplam, bağlantı veya metni bulup herkes için karta, normal iletiye ya da yalnızca size özel karta çevirir.
 NgramUnwrapBadge|EKRAN GÖRÜNTÜSÜ · AÇ
 NgramUnwrapHeader|Ekran görüntüsü
 NgramUnwrapOriginal|Özgün hâlini gör
@@ -1012,7 +1012,7 @@ NgramLookHide|Göstermeyi bırak
 NgramLookHideSure|Görünümün Ngram grubundan silinecek ve onu senden başka kimse görmeyecek.
 NgramLookInfo|“Herkese göster”e basana kadar değişiklikleri yalnızca sen görürsün. Sonra senin mesajın olarak açık Ngram grubuna gider ve herkes görebilir.
 NgramLookNoClub|Henüz Ngram grubu yok, bu yüzden görünümünü yalnızca sen görüyorsun.
-NgramLookLocked|Kilitli olanları Ngram’ın yazarı verir.
+NgramLookLocked|Geri kalanını yalnızca Ngram yazarının izin verdikleri kullanabilir. Bunu bakan herkesin telefonu denetler, bu yüzden aşılamaz.
 NgramLookPhotoOther|Fotoğraf seç
 NgramLookPhotoWrong|Bu fotoğraf kullanılamadı
 NgramLookBackground|Arka plan
@@ -1465,7 +1465,7 @@ NgramNumbersRounds|Yuvarlak videolar
 NgramNumbersStickers|Çıkartmalar
 NgramNumbersGifs|GIF’ler
 NgramNumbersFiles|Dosyalar
-FtReshape|Başka bir şeye dönüştür
+FtReshape|Farklı gönder…
 FtReshapeInfo|Mesaj ve gönder düğmesi menüsünde: video yuvarlak, resim ise fotoğraf, çıkartma, PNG, JPEG veya WebP olarak.
 FtSound|Ses düzenleme
 FtSoundInfo|Müzik, ses ve videolar için: bölüm kesin, hız, ton ve mekânı değiştirin, ad ve kapak koyun, sonra sesli mesaj veya parça olarak gönderin.
@@ -1475,11 +1475,11 @@ NgramReshapeRound|Yuvarlak video olarak gönder
 NgramReshapeSound|Sesi al
 NgramReshapePhoto|Fotoğraf olarak gönder
 NgramReshapeSticker|Çıkartma olarak gönder
-NgramReshapePng|PNG dosyası
-NgramReshapeJpg|JPEG dosyası
-NgramReshapeWebp|WebP dosyası
-NgramReshapeLoad|Önce dosyayı indirin
-NgramReshapeWrong|Bu dosya dönüştürülemedi
+NgramReshapePng|PNG olarak gönder
+NgramReshapeJpg|JPEG olarak gönder
+NgramReshapeWebp|WebP olarak gönder
+NgramReshapeLoad|Yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.
+NgramReshapeWrong|Dönüştürülemedi
 NgramSoundLoading|Kayıt dinleniyor…
 NgramSoundWrong|Burada telefonun okuyabileceği ses yok
 NgramSoundPart|Hangi bölüm
@@ -1603,7 +1603,7 @@ FtFindInfo|Birkaç sözcük birden, kişi, tür ve dönem; bir sohbette veya her
 FtTeams|Kişileri birlikte çağır
 FtTeamsInfo|Kendi kişi gruplarınız: tek dokunuş hepsinin adını grup sohbeti alanına koyar.
 FtSponsors|Botun istediği kanallar
-FtSponsorsInfo|Botun istediği kanallara birlikte katılın, arşivde sessiz tutun ve tek düğmeyle hepsinden ayrılın.
+FtSponsorsInfo|Botun istediği kanallara topluca veya otomatik katıl, arşivde sessiz tut ve sonra ayrıl.
 FtPhotoFx|Fotoğraf efektleri
 FtPhotoFxInfo|Bozulma, neon, kurşun kalem, çizgi roman, kaset ve 19 efekt daha, telefonda hesaplanır. Fotoğraf menüsünde: Dönüştür.
 FtTrash|Fotoğraflar çöpe
@@ -1681,7 +1681,7 @@ NgramFxWater|Su
 NgramFxLens|Mercek
 NgramFxMirror|Ayna
 NgramTrash|Telefonun çöp kutusuna
-NgramTypingMany|%1$d kişi yazıyor
+NgramTypingMany|%1$s · yazıyor
 NgramTypingText|yazıyor
 NgramTypingVoice|sesli mesaj kaydediyor
 NgramTypingRound|yuvarlak video kaydediyor
@@ -1841,7 +1841,7 @@ NgramDiscordWordsInfo|{activity} ne yaptığınız, {bio} kendi metninizdir.
 NgramDiscordInfo|Durum açık Lanyard hizmetinden okunur: bir kez Discord sunucusuna katılın, yoksa sizi göremez. Oyun bitince metniniz geri gelir.
 FtCardLook|Bakiye kartı
 FtCardLookInfo|Cüzdan ve profildeki bakiye kartı için sekiz renk
-NgramCardLookInfo|Bu rengi yalnızca siz görürsünüz. Koleksiyon hediyesi kartları kendi rengini korur.
+NgramCardLookInfo|Rengi ve fotoğrafı yalnızca sen görürsün; fotoğraf bu telefonda kalır. Koleksiyon hediyesi kartları kendi görünümünü korur.
 NgramCardUsual|Telegram’daki gibi
 NgramCardGraphite|Grafit
 NgramCardViolet|Mor
@@ -2153,3 +2153,553 @@ NgramReadDone|Okundu
 NgramReadWaits|Yeni mesajlar bekleniyor
 NgramReadNothing|Ekranda okunacak bir şey yok
 NgramReadOf|%1$d / %2$d okundu
+FtBirthdays|Doğum günleri
+FtBirthdaysInfo|Yakında kimin doğum günü var; hediye ve kutlama önceden planlanabilir
+FtGiftLater|Zamanlanmış hediyeler
+FtGiftLaterInfo|Seçtiğiniz günde hediye gönderir ve tükendiyse uyarır
+FtGiftWatch|Yeni hediyeler
+FtGiftWatchInfo|Mağazaya sınırlı hediye geldiğinde haber verir
+FtOpenMusic|Özgür müzik
+FtOpenMusicInfo|Açık lisanslı şarkıları bulur; dinleyip indirebilirsiniz
+FtQuickTexts|Hızlı metinler
+FtQuickTextsInfo|Hazır metinleriniz sohbet menüsünden mesaj alanına eklenir
+FtQuietHours|Sessiz saatler
+FtQuietHoursInfo|Seçtiğiniz saatlerde bildirimler sessiz gelir, seçtiğiniz kişiler hariç
+FtTogether|Birlikte
+FtTogetherInfo|Sohbetten başkalarıyla aynı anda video izleyin veya müzik dinleyin
+NgramAtOnce|Hepsi birden
+NgramAtOnceInfo|Aynı türden her şeyi kapatır. Her işlev için seçiminiz korunur.
+NgramBirthdayDate|Gün ve ay, biliyorsanız yıl: 31.12 veya 31.12.2000
+NgramBirthdayGift|Hediye gönder veya planla
+NgramBirthdayGreet|Kutlama planla
+NgramBirthdayIn|%1$s sonra
+NgramBirthdayPast|Bu zaman geçti
+NgramBirthdayPlanned|%1$s için planlandı. Telefon kapalı olsa da gönderilir.
+NgramBirthdayRemind|Bir gün önce hatırlat
+NgramBirthdayText|Kutlama metni
+NgramBirthdayToday|bugün
+NgramBirthdayTomorrow|Yarın %1$s doğum günü
+NgramBirthdayWish|Doğum günün kutlu olsun! 🎉
+NgramBirthdayWrong|Böyle bir tarih yok
+NgramBirthdaysAdd|Elle ekle
+NgramBirthdaysCollect|Kişilerden topla
+NgramBirthdaysFound|%2$s kişiden %1$s doğum günü bulundu
+NgramBirthdaysInfo|Tarihini size gösterenler için görünür. Tarihler bu telefonda kalır.
+NgramGiftAgree|“%1$s”, %2$s kişisine gönderilecek: %3$s. Fiyat: %4$s yıldız.
+NgramGiftAgreeLimited|Yalnızca %1$s kaldı, o zamana kadar tükenebilir.
+NgramGiftAgreeOn|Yıldızlar yalnızca gönderim anında alınır. Hediye tükenmişse, pahalandıysa veya yıldız yetmiyorsa hiçbir şey alınmaz ve uyarı gelir. Telefon açık ve çevrimiçi olmalıdır; Android saati birkaç dakika kaydırabilir.
+NgramGiftAgreePoor|Şu an %1$s yıldızınız var: o günden önce yükleyin.
+NgramGiftDearer|Artık %2$s yerine %1$s yıldız. Hiçbir şey alınmadı.
+NgramGiftEnough|Kişi başı izin verilen sayıya ulaştınız
+NgramGiftFew|“%1$s” tükeniyor: %2$s kaldı. Planlanan günden önce bitebilir.
+NgramGiftGiven|“%1$s”, %2$s kişisine %3$s yıldıza hediye edildi
+NgramGiftGone|Tükendi. Hiçbir şey alınmadı.
+NgramGiftLate|Telefon, zamandan sonra bir günden uzun süre kapalı veya çevrimdışıydı. Hiçbir şey alınmadı.
+NgramGiftLaterInfo|Hediye seçtiğiniz günde kendiliğinden gider. Yıldızlar o zaman alınır, şimdi değil.
+NgramGiftNow|Şimdi gönder
+NgramGiftOther|Başka hediye seç
+NgramGiftPaying|Gönderiliyor…
+NgramGiftPlan|Planla
+NgramGiftPlanned|Hediye planlandı: %1$s
+NgramGiftPoor|Yıldız yetersiz. Hiçbir şey alınmadı.
+NgramGiftRefused|Telegram hediyeyi kabul etmedi. Hiçbir şey alınmadı.
+NgramGiftStopped|%2$s için “%1$s” gönderilmedi
+NgramGiftSure|“%1$s” şimdi %2$s kişisine gönderilsin mi? %3$s yıldız alınacak.
+NgramGiftTake|Yeni fiyatı kabul et
+NgramGiftUnsure|Yanıt gelmedi. Gönderilip gönderilmediğine sohbetten ve yıldız geçmişinden bakın; kendiliğinden tekrarlanmaz.
+NgramGiftWhen|Ne zaman verilsin
+NgramGiftsNew|Mağazada yeni: %1$s
+NgramMusicKeep|Telegram’a kaydet
+NgramMusicKept|Kayıtlı Mesajlar’a kaydedildi
+NgramMusicLicence|Lisans
+NgramMusicLink|Bağlantıyla indir
+NgramMusicLinkInfo|Sahibinin herkese indirme izni verdiği ses dosyasının doğrudan bağlantısı.
+NgramMusicLinkWrong|Bu bağlantıda ses dosyası yok
+NgramMusicListen|Dinle
+NgramMusicLoad|İndir
+NgramMusicLoading|İndiriliyor…
+NgramMusicMore|Daha fazla göster
+NgramMusicPage|Sayfasını aç
+NgramMusicSaved|İndirildi: %1$s / %2$s
+NgramMusicStyles|Türler
+NgramMusicWrong|Şarkı indirilemedi
+NgramTunesSave|Tümünü indir
+NgramOf|%1$s / %2$s
+NgramPresetCalm|Sakin
+NgramPresetClear|Saydam
+NgramPresetCrystal|Kristal
+NgramPresetEasy|Zayıf telefon için
+NgramPresetForget|Bu ön ayar silinsin mi?
+NgramPresetFrosted|Buzlu
+NgramPresetName|Ön ayar adı
+NgramPresetSave|Ön ayar olarak kaydet
+NgramPresetSaveInfo|Bu sayfadaki geçerli ayarlar bir adla saklanır.
+NgramPresetUsual|Normal
+NgramPresetWater|Su
+NgramPresets|Ön ayarlar
+NgramPresetsInfo|Tek dokunuş camı, ışığı ve hareketi birlikte ayarlar. Kendi ön ayarınızı silmek için basılı tutun.
+NgramQuick|Hızlı erişim
+NgramQuickAdd|Metin ekle
+NgramQuickChange|Burada ne olacağını seç
+NgramQuickInfo|Sohbet menüsünde metne dokunun; mesaj alanında düzenlemeye hazır belirir.
+NgramQuickMarks|{name} kişinin adı, {date} ve {time} geçerli tarih ve saat olur.
+NgramQuickName|Kısa ad
+NgramQuickOrder|İşlevlerin en üstünde tek dokunuşla sayfalarınız.
+NgramQuickSetUp|Metinleri ayarla
+NgramQuickText|Metin
+NgramQuickUp|Yukarı taşı
+NgramQuietDays|Günler
+NgramQuietFrom|Başlangıç
+NgramQuietUntil|Bitiş
+NgramQuietInfo|Bildirimler sessiz ve titreşimsiz gelir. Aramalar her zamanki gibi çalar.
+NgramQuietLoud|Her zaman sesli
+NgramQuietLoudAdd|Sohbet ekle
+NgramQuietLoudInfo|Sessiz saatler bu sohbetleri etkilemez.
+NgramStyleCalm|Sakin
+NgramStyleClassical|Klasik
+NgramStyleElectronic|Elektronik
+NgramStyleFilm|Video için
+NgramStyleFolk|Halk müziği
+NgramStyleHipHop|Hip-hop
+NgramStyleJazz|Caz
+NgramStylePop|Pop
+NgramStyleRock|Rock
+NgramTogetherAlone|Henüz kimse katılmadı
+NgramTogetherBack|10 saniye geri
+NgramTogetherForth|10 saniye ileri
+NgramTogetherCatching|Yetişiliyor…
+NgramTogetherExact|Eş zamanlı, fark %1$s ms
+NgramTogetherGone|Bu oturum bitti veya açılamıyor
+NgramTogetherHere|Buradayım
+NgramTogetherHostOnly|Oynatmayı yalnızca başlatan yönetir
+NgramTogetherJoin|Katıl
+NgramTogetherLeave|Ayrıl
+NgramTogetherListen|Birlikte dinle
+NgramTogetherWatch|Birlikte izle
+NgramTogetherNoClock|Kesin saat henüz bilinmiyor, eşleşme yaklaşık
+NgramTogetherNow|Şimdi birlikte: %1$s
+NgramTogetherWas|Birlikteydik: %1$s
+NgramTogetherOver|Başlatan oturumu bitirdi
+NgramTogetherShift|Ses kayması
+NgramTogetherShiftInfo|Bluetooth kulaklık geç çalar. Burada kaç milisaniye erken çalacağını seçin.
+NgramTogetherSpeed|Hız
+NgramTogetherStarts|%1$s sn sonra başlar
+NgramTogetherWrong|Bu dosya veya video burada oynatılamıyor
+NgramTopicChats|Sohbetler ve mesajlar
+NgramTopicMedia|Fotoğraf ve video
+NgramTopicSound|Ses, müzik ve aramalar
+NgramTopicPeople|Kişiler ve profiller
+NgramTopicGifts|Hediyeler ve yıldızlar
+NgramTopicSafety|Güvenlik ve sessizlik
+NgramTopicLook|Görünüm ve hareketler
+NgramTopicOrder|Düzen ve bellek
+NgramTopicTools|Araçlar
+NgramTopicInfo|Ayarlamak için ada dokunun; anahtar açıp kapatır.
+NgramAboutPerson|Profil hakkında
+NgramAboutChannel|Kanal hakkında
+NgramAboutGroup|Grup hakkında
+NgramAboutChat|Bu sohbet hakkında
+NgramCardAll|Tümünü kopyala
+NgramCardAllows|İzin verilenler
+NgramCardBirthday|Doğum günü
+NgramCardBirthdayKept|Doğum günlerine eklendi
+NgramCardKeepBirthday|Doğum günlerine ekle
+NgramCardBlocked|engellediniz
+NgramCardContact|kişilerinizde
+NgramCardMutual|karşılıklı kişi
+NgramCardPremium|Premium
+NgramCardPremiumOnly|Yalnızca Premium ve kişiler
+NgramCardVerified|doğrulanmış
+NgramCardScam|dolandırıcı olarak işaretli
+NgramCardFake|sahte olarak işaretli
+NgramCardForum|konulu
+NgramCardSigned|imzalı gönderiler
+NgramCardSigns|İşaretler
+NgramCardReason|Telegram tarafından kısıtlı
+NgramCardNames|Diğer kullanıcı adları
+NgramCardLife|Geçmiş
+NgramCardSeen|Son görülme
+NgramCardRenamed|Adını değiştirdi
+NgramCardRephoto|Fotoğrafını değiştirdi
+NgramCardRating|Yıldız derecesi
+NgramCardWrites|Kimler yazabilir
+NgramCardVideoCalls|Görüntülü aramalar
+NgramCardReadTime|Okuma zamanını gösterir
+NgramCardBot|Bot
+NgramCardBotUsers|Aylık kullanıcı
+NgramCardBotGroups|Gruplara eklenebilir
+NgramCardBotReads|Gruplarda her şeyi okur
+NgramCardBotInline|Her sohbette çalışır
+NgramCardBotCommands|Komutlar
+NgramCardChannel|Kişisel kanal
+NgramCardLevel|Takviye seviyesi
+NgramCardReactions|Tepkiler
+NgramCardReactionsAll|Tümü
+NgramCardReactionsSome|Bazıları
+NgramCardReactionsNone|Kapalı
+NgramAuthor|Ngram geliştiricisi
+NgramToneLavender|Lavanta
+NgramToneMint|Nane
+NgramTonePeach|Şeftali
+NgramToneCoral|Mercan
+NgramToneLime|Misket limonu
+NgramToneLemon|Limon
+NgramToneCherry|Kiraz
+NgramToneWine|Şarap
+NgramTonePlum|Erik
+NgramToneIndigo|Çivit
+NgramToneTurquoise|Turkuaz
+NgramToneOlive|Zeytin
+NgramToneChocolate|Çikolata
+NgramToneCoffee|Kahve
+NgramToneSand|Kum
+NgramToneGraphite|Grafit
+NgramToneCoal|Kömür
+NgramTonePearl|İnci
+NgramToneAurora|Kuzey ışıkları
+NgramToneCosmos|Kozmos
+NgramToneTropic|Tropik
+NgramToneDawn|Şafak
+NgramToneAutumn|Sonbahar
+NgramToneSpring|İlkbahar
+NgramEmojiPlain|Normal
+NgramEmojiPremium|Premium
+NgramEmojiPickHint|En fazla %1$d emoji. Kaldırmak için seçilene dokunun.
+FtListening|Ne dinliyorum
+FtListeningInfo|Profilin, Ngram kullanan herkese çalan şarkıyı ve kaçıncı dakikada olduğunu gösterir. Şarkı senin adınla açık Ngram grubuna yazılır.
+NgramListens|Dinliyor
+NgramListenPause|Duraklatıldı
+NgramBarAdd|Düğme ekle
+NgramBarAddInfo|Eklenen düğme kendi sayfasını açar. Gizlemek veya kaldırmak için yukarıdaki listede dokun, taşımak için basılı tut.
+NgramBarMost|En fazla %1$d düğme sığar
+NgramBarFunctions|Ngram
+NgramBarLater|Sonra
+NgramBarLook|Görünümüm
+NgramBarMemory|Depolama
+NgramBarNight|Tema
+NgramBarProxy|Proxy
+NgramBarTogether|Birlikte
+NgramBarWrite|Yaz
+NgramTabsOff|Telegram’da kapalı
+NgramCardBalance|Bakiye
+NgramCardColor|Kart rengi
+NgramCardOwn|Galeriden fotoğraf
+NgramCardOwnClear|Fotoğrafı kaldır
+NgramFrameThin|İnce
+NgramFrameWide|Geniş
+NgramFrameTriple|Üçlü
+NgramFrameArcs|Yaylar
+NgramFrameMorse|Mors
+NgramFrameFade|Solan
+NgramFrameWave|Dalga
+NgramFrameScallop|Dantel
+NgramFrameBeads|Boncuk
+NgramFrameOwn|Renklerim
+NgramFrameEmoji|Emoji
+NgramFramePicture|Resim
+NgramFrameNone|Çerçeveyi kaldır
+NgramFramePickEmoji|Emoji seç
+NgramFramePickPicture|Resim seç
+NgramFrameOwnHint|Değiştirmek için renge dokun, kaldırmak için basılı tut. En fazla dört renk.
+NgramFrameEmojiHint|Emojiler fotoğrafının çevresine dizilir. Birden fazlaysa sırayla.
+NgramFramePictureHint|En iyisi ortası saydam kare bir resimdir. Saydam yer yoksa yalnızca kenarı kullanılır.
+NgramToneOwn|Kendi renklerim
+NgramToneAmber|Kehribar
+NgramToneLilac|Leylak
+NgramToneMagenta|Macenta
+NgramToneAzure|Gök mavisi
+NgramToneSapphire|Safir
+NgramToneJade|Yeşim
+NgramToneMoss|Yosun
+NgramToneBrick|Tuğla
+NgramToneCaramel|Karamel
+NgramToneCream|Krem
+NgramToneStorm|Fırtına
+NgramToneMidnight|Gece yarısı
+NgramToneGrape|Üzüm
+NgramToneBerry|Böğürtlen
+NgramTonePeacock|Tavus
+NgramToneCitrus|Narenciye
+NgramToneLagoon|Lagün
+NgramToneSakura|Sakura
+NgramToneTwilight|Alacakaranlık
+NgramToneVolcano|Yanardağ
+NgramToneIceberg|Buzdağı
+NgramToneNebula|Bulutsu
+NgramToneFlamingo|Flamingo
+NgramToneOpal|Opal
+NgramLookLive|Hareket
+NgramLookScene|Canlı arka plan
+NgramLookTint|Renkleri
+NgramLookPace|Hızı
+NgramLookFlow|Arka plan renkleri akar
+NgramLookShine|Renkler adın üzerinde akar
+NgramLookJump|Adın harfleri zıplar
+NgramLookBreath|Çerçeve nefes alır
+NgramLookOrbit|Fotoğrafın çevresinde ışık döner
+NgramLookSpark|Fotoğraftan kıvılcımlar uçar
+NgramLookSway|Süs sallanır
+NgramLookMaker|Profilini süsleyebilir
+NgramLookWrite|Yazara yaz
+NgramLookFont|Ad yazı tipi
+NgramLookSecond|Arka planın ikinci rengi
+NgramLookPour|Renk geçişi
+NgramLookSize|Emoji boyutu
+NgramLookLay|Emoji düzeni
+NgramLookShows|Emoji belirginliği
+NgramLookMove|Emojiler süzülür
+NgramLookDim|Fotoğrafı karart
+NgramLookBlur|Fotoğrafı bulanıklaştır
+NgramLookFacts|Hakkımda
+NgramLookCalled|Bana nasıl hitap edilir
+NgramLookWork|İş
+NgramLookCity|Şehir
+NgramLookDoing|Şu an yaptığı
+NgramLookSpeaks|Diller
+NgramLookHours|Ne zaman yazmalı
+NgramLookRule|Kurallar
+NgramLookFaq|Sorular ve yanıtlar
+NgramLookStart|Nereden başlamalı
+NgramLookTeam|Ekip
+NgramLookAds|Reklam
+NgramLookSpare|Yedek kanal
+NgramLookPosts|Gönderi zamanı
+NgramLookAge|Yaş sınırı
+NgramLookSince|Ne zamandan beri
+NgramLookSinceIs|%1$s tarihinden beri
+NgramLookPlace|Ngram’daki görünümü
+NgramLookPlaces|Kanallar, gruplar ve botlar
+NgramLookPlacesInfo|Yönettiklerini süsleyebilirsin. Ngram kullanan herkes görür.
+NgramLookPlacesNone|Henüz yönettiğin kanal, grup veya bot yok.
+NgramLookPlaceChannels|Kanallar
+NgramLookPlaceGroups|Gruplar
+NgramLookPlaceBots|Botlar
+NgramLookSample|Yarın görüşürüz!
+NgramLookSynced|Bu görünümü Ngram kullanan herkes görür. Değişiklikler birkaç saniyede kendiliğinden gider.
+NgramLookTooLong|Çok fazla metin. Bir şeyi kısaltıp yeniden dene.
+NgramLookWaits|Gönderildi. Ngram yazarı bunun senin olduğunu bir kez onaylar, sonra herkes görür.
+NgramOptSide|Yandan yana
+NgramOptSlant|Çapraz
+NgramOptMiddle|Ortadan
+NgramOptSmall|Küçük
+NgramOptLarge|Büyük
+NgramOptGrid|Sıralı
+NgramOptLoose|Dağınık
+NgramOptFaint|Hafif
+NgramOptStrong|Güçlü
+NgramOptSlow|Yavaş
+NgramOptFast|Hızlı
+NgramOptSerif|Serifli
+NgramOptMono|Eş aralıklı
+NgramOptItalic|İtalik
+NgramOptNarrow|Dar
+NgramOptHand|El yazısı
+NgramOptLight|Açık
+NgramOptBook|Kitap
+NgramOptLeanBook|Kitap italik
+NgramOptRound|Yuvarlak
+NgramOptPoster|Afiş
+NgramOptBlack|Ekstra kalın
+NgramOptThin|İnce
+NgramOptTyped|Daktilo
+NgramOptWide|Geniş
+NgramOptSpaced|Aralıklı
+NgramOptOutline|Dış hat
+NgramOptBack|Geriye eğik
+NgramSceneWaves|Dalgalar
+NgramSceneAurora|Kuzey ışıkları
+NgramSceneStars|Yıldızlı gök
+NgramSceneShooting|Kayan yıldızlar
+NgramSceneSnow|Kar
+NgramSceneRain|Yağmur
+NgramSceneFireflies|Ateş böcekleri
+NgramSceneBubbles|Baloncuklar
+NgramSceneRings|Su halkaları
+NgramSceneStripes|Çizgiler
+NgramSceneClouds|Bulutlar
+NgramScenePetals|Taç yapraklar
+NgramSceneLeaves|Düşen yapraklar
+NgramSceneNet|Takımyıldızlar
+NgramSceneRays|Işınlar
+NgramScenePixels|Pikseller
+NgramSceneHorizon|Ufuk
+NgramSceneHearts|Kalpler
+NgramSceneConfetti|Konfeti
+NgramSceneLanterns|Fenerler
+NgramSceneWarp|Uzay uçuşu
+NgramSceneGalaxy|Galaksi
+NgramSceneCode|Akan kod
+NgramSceneNotes|Notalar
+NgramSceneLights|Işık zinciri
+NgramSee|Başkalarında gördüklerim
+NgramSeeAll|Başkalarının görünümünü göster
+NgramSeeWhat|Profillerde ve sohbetlerde göster
+NgramSeeInfo|Bu yalnızca senin gördüğünü değiştirir. Ngram yazarının rozetleri ve uyarıları kalır.
+NgramSeePlain|Bunlarda gizli
+NgramSeePlainInfo|Bir kişinin veya kanalın görünümünü gizlemek için profili aç ve Ngram menüsünden “Görünümü gizle”yi seç.
+NgramSeeHide|Görünümü gizle
+NgramSeeAgain|Görünümü yeniden göster
+NgramSeeBack|Arka planlar
+NgramSeeMotion|Hareket
+NgramSeeName|Ad renkleri ve yazı tipleri
+NgramSeePicture|Fotoğraf çerçeveleri
+NgramSeeLine|Sohbet listesi satırları
+NgramSeeEffect|Açılış efektleri
+NgramSeeWords|Kendileri hakkında yazılar
+NgramSeeSong|Dinledikleri
+NgramSeeWall|Duvarlar
+NgramSponsorsSelf|Kendiliğinden
+NgramSponsorsAuto|Botun istediğine katıl
+NgramSponsorsAutoSure|Açık bot sohbetinde Ngram istenen kanallara kendisi katılır ve sonra ayrılır. Kanal sahipleri katılımı görür, ayrılana kadar gönderileri sana gelir.
+NgramSponsorsAutoYes|Aç
+NgramSponsorsPress|Sonra “Kontrol et”e bas
+NgramSponsorsAfter|Şu süre sonra ayrıl
+NgramSponsorsStay|ayrılma
+NgramSponsorsLeave1|Botun kanalından ayrıl
+NgramSponsorsSelfInfo|Yalnızca açık sohbette çalışır. Bazı botlar kanallarından ayrılınca yanıt vermez.
+NgramWall|Duvar
+NgramWallOpen|Misafirler yazabilsin
+NgramWallWrite|Duvara yaz
+NgramWallInfo|Duvar açık Ngram grubundadır, herkes okuyabilir. Sahibi yazıları gizleyebilir ve birinin yazmasını engelleyebilir.
+NgramWallEmpty|Henüz kimse yazmadı. İlk sen yaz.
+NgramWallEmptyOwn|Misafirler henüz yazmadı.
+NgramWallClosed|Bu duvar kapalı.
+NgramWallAnswer|Yanıtla
+NgramWallAnswers|Yanıtlar
+NgramWallAskInfo|Yanıtlamak ve başkalarının yanıtlarını görmek için soruya dokun.
+NgramWallAskAll|Yalnızca bu sorunun yanıtları gösteriliyor. Hepsini görmek için yeniden dokun.
+NgramWallDone|Duvara yazıldı
+NgramWallLike|Beğen
+NgramWallPin|Üste sabitle
+NgramWallUnpin|Sabitlemeyi kaldır
+NgramWallPinned|sabitlendi
+NgramWallHide|Herkesten gizle
+NgramWallShut|Yazmasını engelle
+NgramWallShutSure|%1$s adlı kişinin duvarına yazdıklarını kimse görmeyecek.
+NgramWallOften|Yeniden yazmadan önce biraz bekle
+NgramShownGiven|Ngram yazarı tarafından verildi
+NgramShownOwn|Profil sahibinden
+NgramShownBadge|Ngram rozeti
+NgramShownMedal|Madalya
+NgramShownMore|%1$d tane daha: %2$s
+NgramShownChecked|Yazar bunun kim olduğunu doğruladı
+NgramShownTime|Profil sahibinin yerel saati
+NgramShownLinks|Bağlantılar
+NgramWish|Yazardan iste
+NgramWishLook|Profili süsleme izni
+NgramWishChecked|“Ngram tarafından doğrulandı” işareti
+NgramWishOther|Başka bir şey
+NgramWishWaits|yanıt bekliyor
+NgramWishGiven|verildi
+NgramWishRefused|reddedildi
+NgramWishRead|incelendi
+NgramWishWords|Neden ihtiyacınız var
+NgramWishInfo|Bunu yalnızca Ngram yazarı okuyabilir. İstek açık Ngram grubundan geçer; diğerleri yalnızca bir şey gönderdiğinizi görür.
+NgramWishSent|Gönderildi. Yanıt burada görünecek.
+NgramLookNamePhoto|Ad ve fotoğraf
+NgramSets|Hazır görünümler
+NgramSetsInfo|Tek dokunuş arka planı, çerçeveyi ve ad rengini tek stilde ayarlar. Geri alınabilir.
+NgramFrameArt|Çizilmiş
+NgramFrameLines|Çizgiler
+NgramOptRows|Sıra sıra
+NgramSceneBlossoms|Çiçekler
+NgramSceneFeathers|Tüyler
+NgramSceneButterflies|Kelebekler
+NgramArtSakura|Sakura
+NgramArtLaurel|Defne
+NgramArtRoyal|Kraliyet
+NgramArtWings|Melek
+NgramArtSpace|Uzay
+NgramArtNight|Gece
+NgramArtSea|Deniz
+NgramArtFlame|Ateş
+NgramArtWinter|Kış
+NgramArtAutumn|Sonbahar
+NgramArtMeadow|Çayır
+NgramArtRoses|Güller
+NgramArtTropic|Tropik
+NgramArtLavender|Lavanta
+NgramArtButterflies|Kelebekler
+NgramArtHoney|Bal
+NgramArtCrystals|Kristaller
+NgramArtRainbow|Gökkuşağı
+NgramArtCat|Kedi
+NgramArtMusic|Müzik
+NgramArtTech|Gelecek
+NgramArtPixel|Pikseller
+NgramArtGarland|Işık zinciri
+NgramArtCandy|Şekerler
+NgramWallNewest|Yeni
+NgramWallPopular|Popüler
+NgramWallReplyTo|%1$s için yanıt
+NgramUnwrapLink|BAĞLANTIYI AÇ
+NgramConvert|Dönüştür
+NgramConvertNothing|Bu görselde okunacak bir şey bulunamadı
+NgramConvertAi|Yapay zekâ ile oku
+NgramConvertAiConsent|Fotoğraf, yapay zekâ ayarlarında seçtiğiniz %1$s hizmetine anahtarınızla gönderilir.
+NgramCardAsk|Ne gösterilsin
+NgramCardShare|Herkes için kart olarak
+NgramCardPlain|Normal ileti olarak
+NgramCardMine|Yalnızca bana kart
+NgramCardBack|Fotoğrafı herkes için geri getir
+NgramCardShared|Bu sohbette Ngram kullanan herkes kartı görür
+NgramCardWrite|YAZ
+NgramCardCalendar|TAKVİME EKLE
+NgramCardTrack|TAKİP ET
+NgramCardSearch|ÜRÜNÜ BUL
+NgramCardWallet|%1$s cüzdanı
+NgramCardMail|E-posta
+NgramCardEvent|Etkinlik
+NgramCardParcel|Kargo
+NgramCardCode|Promosyon kodu
+NgramCardBill|Toplam
+NgramCardProduct|Barkod
+NgramCardText|Görseldeki metin
+NgramCardPlace|Yer
+NgramCardPhone|Telefon numarası
+NgramCardPost|Gönderi
+NgramCardNoApp|Bu telefonda bunu açacak uygulama yok
+NgramFoundCopy|KOPYALA
+NgramWallTooBig|Bu video duvar için çok büyük
+NgramWallMost|Bir gönderide en fazla %1$d
+NgramWallNoTape|Kayıt başlatılamadı
+NgramCommon|Ortak duvar
+NgramBarCommon|Duvar
+NgramCommonAbout|Ngram kullanan herkes için tek duvar
+NgramCommonPosts|Gönderiler
+NgramCommonInfo|Bu duvar açık Ngram grubunda bulunur, bu yüzden herkes görebilir. Ngram’ın yazarı gönderileri gizleyebilir ve birinin yazmasını engelleyebilir.
+FtCommonWall|Ortak duvar
+FtCommonWallInfo|Ngram kullanan herkes için tek duvar: yazılar, fotoğraflar, videolar, görüntülü ve sesli mesajlar. Hiçbir profile bağlı değildir.
+NgramLookBare|Henüz süslenmedi
+NgramTypingVoiceSent|sesli mesaj gönderiyor
+NgramTypingRoundSent|yuvarlak video gönderiyor
+NgramTypingFilm|video kaydediyor
+NgramTypingPlace|konum seçiyor
+NgramTypingContact|kişi seçiyor
+NgramTypingFun|animasyonu izliyor
+FtTypingWords|“yazıyor” yerine kendi sözlerin
+FtTypingWordsInfo|Yazma, sesli mesaj, çıkartma ve diğerleri için kendi metnin. Senin hakkındaki ifadeyi Ngram kullanan herkes görebilir.
+NgramTypingWordsHere|Bu telefonda
+NgramTypingWordsHereInfo|Bu sözleri sen görürsün: yazma alanının üstünde, başlıkta ve sohbet listesinde.
+NgramTypingWordsAll|Ngram kullanan herkes için
+NgramTypingWordsAllInfo|Sen yazarken başkaları “yazıyor” yerine bu ifadeyi görür. Görünümünün parçasıdır, bu yüzden Ngram’ın yazarı izin vermelidir.
+NgramTypingWordsEmpty|Olağan sözler için boş bırak.
+NgramLookTypes|Sen yazarken
+NgramAiMoney|Bu, %1$s yapay zekâ hizmetinin yanıtı: hesapta veya anahtarda bakiye ya da ücretsiz istek kalmadı. İnternet kaynakları ücretsizdir.
+NgramAiWebWithout|Yapay zekâ hizmeti internetli isteği reddetti, bu yüzden metin internetsiz yazıldı.
+NgramPrompt|Yapay zekâ kuralları
+NgramPromptInfo|Yalnızca makale düzenleyicide çalışır. Yapay zekâya isteklerine nasıl uyacağını ve rich message biçiminde nasıl yazacağını anlatır.
+NgramPromptUsual|Olağan
+NgramPromptOwn|Kendi
+NgramOwnStyle|Kendi stilin
+NgramOwnStyleHint|Bir kereliğine nasıl yeniden yazılsın: örneğin kısa ve esprili
+NgramArticleParts|Makale uzun olduğu için mesajlara bölündü: %d
+NgramWallClosedOwn|Duvarın kapalı. Buraya dokun ve misafirlerin yazmasına izin ver.
+NgramTogetherSmall|Küçük pencere
+NgramTogetherBig|Sohbete dön
+NgramTogetherWhole|Tam ekran
+NgramTogetherPaused|Duraklatıldı
+NgramTogetherWho|Kimler burada
+NgramTogetherEnd|Herkes için bitir
+NgramTogetherHow|Sohbette bir videoya, şarkıya veya YouTube bağlantısına dokunup “Birlikte izle”yi seçin
+NgramSendOriginal|Orijinali gönder

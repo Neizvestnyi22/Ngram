@@ -583,6 +583,12 @@ public class SendGiftSheet extends BottomSheetWithRecyclerListView implements No
                 actionCell.setMessageObject(messageObject, true);
                 adapter.update(true);
                 setButtonText(true);
+            } else if (item.id == 4) {
+                AndroidUtilities.hideKeyboard(messageEdit);
+                org.ngram.extra.GiftLater.ask(getContext(), currentAccount, starGift, dialogId, anonymous, upgrade, getMessage(), resourcesProvider, () -> {
+                    if (closeParentSheet != null) closeParentSheet.run();
+                    dismiss();
+                });
             } else if (item.id == 3) {
                 useStars = !useStars;
                 if (action instanceof TLRPC.TL_messageActionGiftPremium) {
@@ -951,6 +957,11 @@ public class SendGiftSheet extends BottomSheetWithRecyclerListView implements No
             }
             items.add(UItem.asCheck(1, getString(self ? R.string.Gift2HideSelf : R.string.Gift2Hide)).setChecked(anonymous));
             items.add(UItem.asShadow(-6, self ? getString(R.string.Gift2HideSelfInfo) : dialogId < 0 ? getString(R.string.Gift2HideChannelInfo) : formatString(R.string.Gift2HideInfo, name)));
+
+            if (org.ngram.extra.GiftLater.may(starGift) && !forceUpgrade && auction == null) {
+                items.add(UItem.asButton(4, R.drawable.msg_calendar2, getString(R.string.FtGiftLater)).accent());
+                items.add(UItem.asShadow(-8, getString(R.string.NgramGiftLaterInfo)));
+            }
 
             if (limitContainerWrapper != null) {
                 final CharSequence s = AndroidUtilities.replaceArrows(AndroidUtilities.replaceSingleTag(formatPluralString("Gift2AuctionInfoLearnMore2", starGift.gifts_per_round, starGift.gifts_per_round),

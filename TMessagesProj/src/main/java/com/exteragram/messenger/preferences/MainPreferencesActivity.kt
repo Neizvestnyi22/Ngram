@@ -47,6 +47,7 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         FEATURES,
         LOOK,
         CLUB,
+        COMMON_WALL,
         FONTS,
         IOS_STYLE,
         SYNC,
@@ -56,6 +57,7 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         PLUGINS_CATEGORY,
         OTHER_CATEGORY,
         OFFICIAL_LINKS,
+        AUTHOR,
         SOURCE_CODE,
         BASED_ON;
 
@@ -80,6 +82,7 @@ class MainPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(PreferenceItem.FEATURES, getString(R.string.NgramFeatures), R.drawable.msg_customize, linkAlias = "features"))
         items.addIf(Features.on(Feature.LOOKS), uButton(PreferenceItem.LOOK, getString(R.string.NgramLook), R.drawable.menu_premium_effects, linkAlias = "look"))
         items.addIf(org.ngram.look.Club.there, uButton(PreferenceItem.CLUB, getString(R.string.NgramClub), R.drawable.msg_groups, linkAlias = "club"))
+        items.addIf(org.ngram.look.Wall.isOpen(org.ngram.look.Wall.COMMON), uButton(PreferenceItem.COMMON_WALL, getString(R.string.NgramCommon), R.drawable.msg_message, linkAlias = "commonWall"))
         items.addIf(Features.on(Feature.FONTS), uButton(PreferenceItem.FONTS, getString(R.string.FtFonts), R.drawable.msg_photo_text_framed, linkAlias = "fonts"))
         items.add(uButton(PreferenceItem.IOS_STYLE, getString(R.string.NgramIos), R.drawable.msg_theme, linkAlias = "iosStyle"))
         items.add(uButton(PreferenceItem.SYNC, getString(R.string.NgramSync), R.drawable.msg_retry, linkAlias = "sync"))
@@ -95,6 +98,7 @@ class MainPreferencesActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader(getString(R.string.Links)))
         items.add(uButton(PreferenceItem.OFFICIAL_LINKS, getString(R.string.NgramLinks), R.drawable.msg_link2, linkAlias = "officialLinks"))
+        items.add(uButton(PreferenceItem.AUTHOR, getString(R.string.NgramAuthor), R.drawable.msg_openprofile, "@" + org.ngram.admin.Links.AUTHOR.substringAfterLast('/'), linkAlias = "author"))
         items.add(uButton(PreferenceItem.SOURCE_CODE, getString(R.string.SourceCode), R.drawable.msg_link, "Ngram", linkAlias = "sourceCode"))
         items.add(uButton(PreferenceItem.BASED_ON, getString(R.string.NgramBasedOn), R.drawable.msg_info, "GitHub", showDivider = false, linkAlias = "basedOn"))
         items.add(UItem.asShadow())
@@ -113,7 +117,9 @@ class MainPreferencesActivity : BasePreferencesActivity() {
             PreferenceItem.FEATURES -> presentFragment(FeaturesActivity())
             PreferenceItem.LOOK -> presentFragment(org.ngram.look.LookActivity())
             PreferenceItem.CLUB -> presentFragment(org.ngram.look.ClubActivity())
+            PreferenceItem.COMMON_WALL -> presentFragment(org.ngram.look.WallActivity(org.ngram.look.Wall.COMMON))
             PreferenceItem.OFFICIAL_LINKS -> presentFragment(org.ngram.admin.LinksActivity())
+            PreferenceItem.AUTHOR -> Browser.openUrl(parentActivity, org.ngram.admin.Links.AUTHOR)
             PreferenceItem.FONTS -> presentFragment(org.ngram.fonts.FontsActivity())
             PreferenceItem.IOS_STYLE -> presentFragment(org.ngram.glass.IosStyleActivity())
             PreferenceItem.SYNC -> presentFragment(org.ngram.sync.SyncActivity())

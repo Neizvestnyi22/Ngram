@@ -1262,7 +1262,7 @@ public class AnimatedEmojiDrawable extends Drawable {
                 drawables[1].setAlpha((int) (alpha * (1f - progress)));
                 int dw = drawables[1].getIntrinsicWidth() < 0 ? getIntrinsicWidth() : drawables[1].getIntrinsicWidth();
                 int dh = drawables[1].getIntrinsicHeight() < 0 ? getIntrinsicHeight() : drawables[1].getIntrinsicHeight();
-                if (drawables[1] instanceof AnimatedEmojiDrawable) {
+                if (drawables[1] instanceof AnimatedEmojiDrawable || org.ngram.look.Several.isRow(drawables[1])) {
                     drawables[1].setBounds(bounds);
                 } else if (center) {
                     drawables[1].setBounds(
@@ -1295,6 +1295,8 @@ public class AnimatedEmojiDrawable extends Drawable {
                         float scale = overshootInterpolator.getInterpolation(progress);
                         canvas.scale(scale, scale, bounds.centerX(), bounds.centerY());
                     }
+                drawables[0].setBounds(bounds);
+            } else if (org.ngram.look.Several.isRow(drawables[0])) {
                     drawables[0].setBounds(bounds);
                 } else if (center) {
                     if (progress < 1) {
@@ -1520,7 +1522,7 @@ public class AnimatedEmojiDrawable extends Drawable {
 
         @Override
         public int getIntrinsicWidth() {
-            return size;
+            return org.ngram.look.Several.width(drawables[0], size);
         }
 
         @Override

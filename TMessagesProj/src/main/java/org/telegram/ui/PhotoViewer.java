@@ -1745,7 +1745,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
         updateVideoPlayerTime();
     }
 
-    private boolean isVideoPlaying() {
+    public boolean isVideoPlaying() {
         if (photoViewerWebView != null && photoViewerWebView.isControllable()) {
             return photoViewerWebView.isPlaying();
         } else {
@@ -8135,7 +8135,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 options.add(R.drawable.msg_videocall, getString(R.string.NgramReshapeRound), () -> {
                     final ChatActivity chat = parentChatActivity;
                     final VideoEditedInfo info = getCurrentVideoEditedInfo();
-                    final String path = ((MediaController.PhotoEntry) imagesArrLocals.get(currentIndex)).path;
+                    final Object taken = imagesArrLocals.get(currentIndex);
+                    final String path = ((MediaController.PhotoEntry) taken).path;
+                    if (chat.chatAttachAlert != null && chat.chatAttachAlert.getPhotoLayout() != null) {
+                        chat.chatAttachAlert.getPhotoLayout().keepTaken(taken);
+                    }
                     closePhoto(false, false);
                     if (chat.chatAttachAlert != null) {
                         chat.chatAttachAlert.dismiss(true);
@@ -8144,7 +8148,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                 });
             }
             if (showVideoWithoutCompression) {
-                options.add(R.drawable.msg_filehq, getString(R.string.SendWithoutCompression), () -> {
+                options.add(R.drawable.msg_filehq, getString(R.string.NgramSendOriginal), () -> {
                     bitrate = -2;
                     selectedCompression = -2;
                     muteVideo = false;

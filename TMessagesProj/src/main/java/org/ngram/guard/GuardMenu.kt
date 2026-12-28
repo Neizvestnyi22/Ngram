@@ -102,7 +102,7 @@ object GuardMenu {
                             else factory.createSimpleBulletin(R.raw.done, getString(R.string.NgramGuardSent), getString(R.string.NgramGuardSentMore), getString(R.string.NgramGuardTelegramShort)) { telegram(screen, dialog) }.show()
                         }
                         Club.Result.NO_NETWORK -> wrong(screen, R.string.NgramSyncNoNetwork)
-                        Club.Result.REFUSED -> wrong(screen, R.string.NgramSyncFailed)
+                        else -> wrong(screen, R.string.NgramSyncFailed)
                     }
                 }
             }

@@ -17269,7 +17269,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                 currentNameString = "";
             }
             if (currentNameStatus != null && !viaBot) {
-                nameWidth -= dp(4 + 12 + 4);
+                nameWidth -= dp(4 + 12 + 4) + ngramMore();
             }
             if (currentNameBotVerificationId != 0) {
                 nameWidth -= dp(4 + 12 + 4);
@@ -17326,7 +17326,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     stringBuilder.append(nameStringFinal).append(" ").append(viaBotString).append(" ").append(viaUsername);
                     stringBuilder.setSpan(viaSpan1 = new TypefaceSpan(Typeface.DEFAULT, 0, color), nameStringFinal.length() + 1, nameStringFinal.length() + 1 + viaBotString.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     if (currentNameStatus != null) {
-                        stringBuilder.setSpan(nameStatusSpan = new DialogCell.FixedWidthSpan(dp(4 + 20 + 4)), nameStringFinal.length(), nameStringFinal.length() + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        stringBuilder.setSpan(nameStatusSpan = new DialogCell.FixedWidthSpan(dp(4 + 20 + 4) + ngramMore()), nameStringFinal.length(), nameStringFinal.length() + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     }
                     stringBuilder.setSpan(viaSpan2 = new TypefaceSpan(AndroidUtilities.bold(), 0, color), nameStringFinal.length() + 2 + viaBotString.length(), stringBuilder.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                     nameStringFinal = stringBuilder;
@@ -17384,7 +17384,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     nameWidth += topicButton.width + dp(8);
                 }
                 if (currentNameStatus != null && !viaBot) {
-                    nameWidth += dp(4 + 12 + 4);
+                    nameWidth += dp(4 + 12 + 4) + ngramMore();
                 }
                 if (currentNameBotVerificationId != 0) {
                     nameWidth += dp(4 + 12 + 4);
@@ -18552,11 +18552,20 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         return peerColor != null ? peerColor.getColor(0, resourcesProvider) : Color.TRANSPARENT;
     }
 
+    /** Ngram: how much wider a row of badges is than one status. */
+    private int ngramMore() {
+        return currentNameStatus instanceof Long ? org.ngram.look.Several.width((Long) currentNameStatus, dp(20)) - dp(20) : 0;
+    }
+
     private Object getAuthorStatus() {
         TLRPC.User authorUser = getOnlineStatusUser();
         if (authorUser != null) {
             Long emojiStatusId = UserObject.getEmojiStatusDocumentId(authorUser);
             var badge = BadgesController.INSTANCE.getBadge(authorUser);
+            final long ngramRow = org.ngram.look.Several.row(emojiStatusId != null ? emojiStatusId : 0, false, authorUser.id);
+            if (ngramRow != 0) {
+                return ngramRow;
+            }
             if (emojiStatusId != null) {
                 if (authorUser.emoji_status instanceof TLRPC.TL_emojiStatusCollectible) {
                     nameStatusSlug = ((TLRPC.TL_emojiStatusCollectible) authorUser.emoji_status).slug;
@@ -20205,7 +20214,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             currentNameStatusDrawable.setBounds(
                 (int) (x + nameStatusOffsetX + dp(2)),
                 (int) (y + nameLayout.getHeight() / 2 - dp(10)),
-                (int) (x + nameStatusOffsetX + dp(22)),
+                (int) (x + nameStatusOffsetX + dp(22)) + ngramMore(),
                 (int) (y + nameLayout.getHeight() / 2 + dp(10))
             );
             currentNameStatusDrawable.setColor(ColorUtils.setAlphaComponent(color, 150));
@@ -21505,7 +21514,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                     // with "via @bot" the name layout already holds the status gap and the via text
                     float nameEnd = nx + nameOffsetX + nameLayoutWidth;
                     if (currentNameStatus != null && nameViaBotBounds.isEmpty()) {
-                        nameEnd += dp(4 + 12 + 4);
+                        nameEnd += dp(4 + 12 + 4) + ngramMore();
                     }
                     // the name was ellipsized to leave the label's width plus 8dp
                     ax = nameEnd + dp(8);
@@ -26378,7 +26387,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             x += nameLayoutWidth;
         }
         if (currentNameStatus != null && viaWidth <= 0) {
-            x += dp(4 + 12 + 4);
+            x += dp(4 + 12 + 4) + ngramMore();
         }
         if (adminLayout != null) {
             x += dp(8) + adminLayout.getLineWidth(0) + (adminLayoutIsAdmin ? dp(6) : 0);

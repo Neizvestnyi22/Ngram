@@ -4,6 +4,7 @@
  */
 package org.ngram.extra
 
+import com.exteragram.messenger.ai.AiController
 import com.exteragram.messenger.ai.network.Client
 import com.exteragram.messenger.ai.network.GenerationCallback
 import okhttp3.CookieJar
@@ -20,6 +21,8 @@ import org.json.JSONObject
 import org.ngram.core.Sealed
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
+import org.telegram.messenger.LocaleController.formatString
+import org.telegram.messenger.R
 import java.io.IOException
 import java.net.InetAddress
 import java.net.UnknownHostException
@@ -38,6 +41,7 @@ object AiWeb {
     enum class Source(val title: String) { OFF(""), FREE("Wikipedia, DuckDuckGo, GDELT"), TAVILY("Tavily"), BRAVE("Brave Search") }
 
     private const val LOOKS = 4
+    private val REFUSED = setOf(400, 402, 413, 422, 429)
     private const val PAGE = 6000
     private const val MOST = 1_500_000L
 
@@ -59,6 +63,20 @@ object AiWeb {
 
     @JvmStatic
     fun takeUsed(): List<String> = used.also { used = emptyList() }
+
+    /** The service refused the longer talk that a look into the internet needs, and the last answer was written without it. */
+    @Volatile private var without = false
+
+    fun takeWithout() = without.also { without = false }
+
+    /** Money is asked for by the service of the AI and never by the free sources: the message has to say so. */
+    @JvmStatic
+    fun whoRefused(): String? = try {
+        AiController.getInstance().selected?.url?.toHttpUrlOrNull()?.host?.let { formatString(R.string.NgramAiMoney, it) }
+    } catch (e: Exception) {
+        FileLog.e(e)
+        null
+    }
 
     private val client by lazy {
         OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(12, TimeUnit.SECONDS).callTimeout(20, TimeUnit.SECONDS)
@@ -90,6 +108,8 @@ object AiWeb {
         val sites = LinkedHashSet<String>()
         val found = StringBuilder()
         var step = 0
+        private var waited = false
+        private var plain = false
         @Volatile var stopped = false
         @Volatile var request: String? = null
 
@@ -100,11 +120,15 @@ object AiWeb {
 
         fun next() {
             if (stopped) return
-            request = ai.getResponse(rules(LOOKS - step) + task + found, object : GenerationCallback {
+            request = ai.getResponse(if (plain) task else rules(LOOKS - step) + task + found, object : GenerationCallback {
                 override fun onChunk(text: String?) = Unit
 
                 override fun onResponse(text: String?) {
                     if (stopped) return
+                    if (plain) {
+                        without = true
+                        return callback.onResponse(text)
+                    }
                     val call = CALL.find(text.orEmpty())
                     if (call == null || step >= LOOKS) {
                         used = sites.toList()
@@ -127,7 +151,22 @@ object AiWeb {
                 }
 
                 override fun onError(code: Int, message: String?) {
-                    if (!stopped) callback.onError(code, message)
+                    when {
+                        stopped -> Unit
+                        // several requests one after another are too often for some services
+                        code == 429 && !waited -> {
+                            waited = true
+                            thread(name = "ai-web") {
+                                Thread.sleep(8000)
+                                next()
+                            }
+                        }
+                        !plain && code in REFUSED -> {
+                            plain = true
+                            next()
+                        }
+                        else -> callback.onError(code, message)
+                    }
                 }
             })
         }

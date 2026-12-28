@@ -553,7 +553,8 @@ public class MediaCodecVideoConvertor {
                                 Mp4Movie movie = new Mp4Movie();
                                 movie.setCacheFile(cacheFile);
                                 movie.setRotation(0);
-                                movie.setSize(resultWidth, resultHeight);
+                                // a round video is square, whatever it was cut out of
+                                movie.setSize(isRound ? w : resultWidth, isRound ? h : resultHeight);
                                 muxer = new Muxer(new MP4Builder().createMovie(movie, isSecret, outputMimeType.equals("video/hevc")));
                             }
 

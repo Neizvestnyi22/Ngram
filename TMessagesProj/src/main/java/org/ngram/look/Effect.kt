@@ -8,6 +8,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
@@ -18,6 +19,7 @@ import org.telegram.messenger.LiteMode
 import org.telegram.messenger.R
 import org.telegram.ui.Components.LayoutHelper
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -34,6 +36,20 @@ enum class Effect(val title: Int, internal val falls: Boolean, private val shape
     LETTERS(R.string.NgramEffectLetters, true, "M3 22V2h5.500l8 11V2H22v20h-5.500l-8-11v11z", 0xFF3D7BFF, 0xFF7A6BFF, 0xFF3FC1FF),
     RAIN(R.string.NgramEffectRain, true, "M11 0h2v24h-2z", 0xFF7FB8F0, 0xFFA5CFF7);
 
+    /** Drawings that fly instead of plain shapes. */
+    private val drawn: IntArray? = when (name) {
+        "SNOW" -> intArrayOf(R.drawable.ngram_fly_flake)
+        "HEARTS" -> intArrayOf(R.drawable.ngram_fly_heart)
+        "STARS" -> intArrayOf(R.drawable.ngram_fly_star)
+        "PETALS" -> intArrayOf(R.drawable.ngram_fly_petal, R.drawable.ngram_fly_petal, R.drawable.ngram_fly_blossom)
+        "LEAVES" -> intArrayOf(R.drawable.ngram_fly_maple, R.drawable.ngram_fly_leaf, R.drawable.ngram_fly_maple2)
+        "BUBBLES" -> intArrayOf(R.drawable.ngram_fly_bubble)
+        else -> null
+    }
+
+    /** Drawings need room to be seen. */
+    internal val large get() = drawn != null
+
     internal val path: Path? by lazy { shape?.let { PathParser.createPathFromPathData(it) } }
 
     fun sample() = Sample { size ->
@@ -43,12 +59,18 @@ enum class Effect(val title: Int, internal val falls: Boolean, private val shape
             translate(size * spot.first, size * spot.second)
             rotate(i * 25f - 20)
             paint.color = colors[i % colors.size].toInt()
-            one(this, paint, size * (.36f - i * .04f))
+            one(this, paint, size * (if (large) .48f else .36f) * (1 - i * .11f), i)
             restore()
         }
     }
 
-    internal fun one(canvas: Canvas, paint: Paint, size: Float) {
+    internal fun one(canvas: Canvas, paint: Paint, size: Float, kind: Int) {
+        if (drawn != null) {
+            val what = drawn[kind % drawn.size]
+            val picture = Drawn.get(what, dp(30f)) { on, side -> Drawn.vector(what, on, side) } ?: return
+            field.set(-size / 2, -size / 2, size / 2, size / 2)
+            return canvas.drawBitmap(picture, null, field, paint)
+        }
         val path = path ?: return canvas.drawCircle(0f, 0f, size / 2, paint)
         canvas.scale(size / 24, size / 24)
         canvas.translate(-12f, -12f)
@@ -61,20 +83,22 @@ enum class Effect(val title: Int, internal val falls: Boolean, private val shape
     }
 
     companion object {
+        private val field = RectF()
+
         fun of(name: String?) = entries.firstOrNull { it.name == name }
     }
 }
 
 private class EffectView(context: Context, private val effect: Effect) : View(context) {
-    private class Bit(val x: Float, val delay: Float, val speed: Float, val size: Float, val sway: Float, val spin: Float, val color: Int)
+    private class Bit(val x: Float, val delay: Float, val speed: Float, val size: Float, val sway: Float, val spin: Float, val color: Int, val kind: Int)
 
-    private val bits = List(if (effect == Effect.RAIN) 70 else 46) {
+    private val bits = List(if (effect == Effect.RAIN) 70 else if (effect.large) 30 else 46) {
         Bit(
-            Random.nextFloat(), Random.nextFloat() * .55f, .8f + Random.nextFloat() * .7f, dp(7f) + Random.nextFloat() * dp(11f), Random.nextFloat() * 2 - 1,
-            if (effect == Effect.RAIN) 0f else Random.nextFloat() * 400 - 200, effect.colors[Random.nextInt(effect.colors.size)].toInt(),
+            Random.nextFloat(), Random.nextFloat() * .55f, .8f + Random.nextFloat() * .7f, if (effect.large) dp(13f) + Random.nextFloat() * dp(17f) else dp(7f) + Random.nextFloat() * dp(9f), Random.nextFloat() * 2 - 1,
+            if (effect == Effect.RAIN) 0f else Random.nextFloat() * 400 - 200, effect.colors[Random.nextInt(effect.colors.size)].toInt(), Random.nextInt(6),
         )
     }
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private var start = 0L
 
     init {
@@ -99,7 +123,9 @@ private class EffectView(context: Context, private val effect: Effect) : View(co
             canvas.save()
             canvas.translate(bit.x * width + swing, if (effect.falls) down else height - down)
             canvas.rotate(way * bit.spin)
-            effect.one(canvas, paint, bit.size)
+            // paper turns over while it falls
+            if (effect == Effect.CONFETTI) canvas.scale(if (bit.kind % 3 == 0) .45f else 1f, cos(way * 14 + bit.sway * 6))
+            effect.one(canvas, paint, bit.size, bit.kind)
             canvas.restore()
         }
         invalidate()

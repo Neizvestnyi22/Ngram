@@ -54,26 +54,68 @@ class ServerWork private constructor(private val fragment: BaseFragment, private
         }
     }
 
+    /**
+     * Telegram limits how often it may be asked. Requests of one kind keep a distance that grows after a refusal and
+     * shrinks again when all goes well, so that a long job rarely meets the limit. A short wait is simply waited out.
+     */
     fun ask(request: () -> TLObject): TLObject {
         while (true) {
             check()
+            val what = request()
+            val pace = paces.getOrPut("$account:${what.javaClass.name}") { Pace() }
+            rest(pace.turn())
             try {
-                return Vault.ask(account, request()) { stopped }
+                return Vault.ask(account, what) { stopped }.also { pace.well() }
             } catch (e: Vault.Left) {
                 throw Stopped()
             } catch (e: Vault.Refused) {
                 val wait = WAIT.find(e.message.orEmpty())?.groupValues?.get(1)?.toIntOrNull() ?: throw e
                 if (wait > LONGEST_WAIT) throw TooLong(wait)
-                shown = 0
-                say(formatString(R.string.NgramServerWait, wait))
-                rest(wait * 1000L + 500)
+                pace.refused(wait)
+                if (wait >= WORTH_SAYING) {
+                    for (left in wait downTo 1) {
+                        shown = 0
+                        say(formatString(R.string.NgramServerWait, left))
+                        rest(1000)
+                    }
+                }
             }
+        }
+    }
+
+    internal class Pace {
+        private var step = 60L
+        private var free = 0L
+        private var row = 0
+
+        /** How long to wait before the next request; its place is taken at once. */
+        @Synchronized
+        fun turn(now: Long = SystemClock.elapsedRealtime()): Long {
+            val at = maxOf(now, free)
+            free = at + step
+            return at - now
+        }
+
+        @Synchronized
+        fun well() {
+            if (++row < 30) return
+            row = 0
+            step = maxOf(60, step * 3 / 4)
+        }
+
+        @Synchronized
+        fun refused(seconds: Int, now: Long = SystemClock.elapsedRealtime()) {
+            row = 0
+            step = (step * 2).coerceIn(400, 3000)
+            free = maxOf(free, now + seconds * 1000L + 300)
         }
     }
 
     companion object {
         private val WAIT = Regex("(?:FLOOD_WAIT|SLOWMODE_WAIT|FLOOD_PREMIUM_WAIT)_(\\d+)")
         private const val LONGEST_WAIT = 180
+        private const val WORTH_SAYING = 10
+        private val paces = java.util.concurrent.ConcurrentHashMap<String, Pace>()
 
         /** Without a window and without words: what does not come is simply not shown. */
         fun BaseFragment.quietly(work: ServerWork.() -> Unit) {

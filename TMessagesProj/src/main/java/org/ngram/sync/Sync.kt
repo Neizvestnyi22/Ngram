@@ -65,7 +65,7 @@ object Sync {
     fun signIn(token: String, done: (Boolean) -> Unit) = work(done) {
         try {
             val name = Hub.name(token)
-            store.edit { putString("token", Sealed.seal(token)).putString("name", name) }
+            store.edit { putString("token", Sealed.lock(token)).putString("name", name) }
             true
         } catch (e: IOException) {
             FileLog.e(e)

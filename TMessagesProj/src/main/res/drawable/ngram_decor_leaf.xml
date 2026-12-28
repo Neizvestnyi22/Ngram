@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M62.00,90.00C41.83,92.12 24.25,73.11 26.26,44.26C54.75,49.29 68.94,70.94 62.00,90.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="51.83" android:startY="97.94" android:endX="37.75" android:endY="38.01"><item android:offset="0.00" android:color="#FF1F5B33"/><item android:offset="0.50" android:color="#FF4DAE58"/><item android:offset="1.00" android:color="#FFB4EA8C"/></gradient></aapt:attr></path>
+    <path android:pathData="M62.00,90.00C68.94,70.94 54.75,49.29 26.26,44.26C42.04,59.21 53.10,75.12 62.00,90.00Z" android:fillColor="#4C1F5B33"/>
+    <path android:pathData="M63.32,91.69Q47.13,68.88 31.56,51.03" android:strokeWidth="1.72" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#BFB4EA8C"/>
+    <path android:pathData="M44.00,92.00C27.92,69.86 38.27,36.51 73.33,19.40C86.67,56.07 70.94,87.25 44.00,92.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="27.87" android:startY="85.48" android:endX="88.38" android:endY="28.61"><item android:offset="0.00" android:color="#FF17502C"/><item android:offset="0.50" android:color="#FF3F9A50"/><item android:offset="1.00" android:color="#FFA8E083"/></gradient></aapt:attr></path>
+    <path android:pathData="M44.00,92.00C70.94,87.25 86.67,56.07 73.33,19.40C66.50,47.92 55.38,71.58 44.00,92.00Z" android:fillColor="#4C17502C"/>
+    <path android:pathData="M42.91,94.69Q58.65,60.39 68.99,30.16" android:strokeWidth="2.32" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#BFA8E083"/>
+</vector>

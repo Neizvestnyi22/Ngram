@@ -205,7 +205,9 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         tabsContainer.addView(tabs, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL, 12, 0, 12, 0));
 
         promptBox = new FrameLayout(context);
-        promptCell = new EditTextCell(context, getString(R.string.ArticleAIPrompt), true, false, MessagesController.getInstance(currentAccount).config.aicomposeTonePromptLengthMax.get(), resourcesProvider);
+        promptCell = new EditTextCell(context, getString(R.string.NgramOwnStyleHint), true, false, MessagesController.getInstance(currentAccount).config.aicomposeTonePromptLengthMax.get(), resourcesProvider);
+        // Ngram: the user's own service takes a wish of any length
+        if (textRich != null ? org.ngram.extra.ArticleAi.own(currentAccount) : TelegramAiReplacement.replacesEditor(currentAccount)) promptCell.setMaxLength(-1);
         promptCell.editText.setImeOptions(EditorInfo.IME_ACTION_DONE);
         promptCell.editText.setMaxLines(5);
         ThemeBind.fillBackground(promptCell, Theme.createRoundRectDrawable(dp(20), Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider)), ThemeBind.of(Theme.key_windowBackgroundWhite), resourcesProvider);
@@ -450,9 +452,8 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
     private void updateStyles() {
         final TL_aicompose.AiComposeTone wasSelectedTone = styleTabs.getSelectedTone();
         styleTabs.clearTabs();
-        if (isRich()) {
-            styleTabs.addTab(new PromptTone(), this::selectStyle);
-        }
+        // Ngram: a style for once is offered for any text, not for articles alone
+        styleTabs.addTab(new PromptTone(), this::selectStyle);
         styleTabs.addTab(null, this::selectStyle);
         for (TL_aicompose.AiComposeTone tone : tonesController.tones) {
             styleTabs.addTab(tone, this::selectStyle);
@@ -524,6 +525,10 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             if (tab == TAB_STYLE && styleTabs.getSelectedTone() instanceof PromptTone && !TextUtils.equals(promptCell.getText().toString(), promptText)) {
                 button.setText(getString(R.string.ArticleAIGenerate));
                 button.setOnClickListener(v -> {
+                    if (TextUtils.isEmpty(promptCell.getText().toString().trim())) {
+                        AndroidUtilities.shakeViewSpring(promptCell, 4);
+                        return;
+                    }
                     AndroidUtilities.hideKeyboard(promptCell.editText);
                     promptText = promptCell.getText().toString();
                     updatePromptEditText();
@@ -737,9 +742,11 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
         if (tone instanceof PromptTone) {
             styleTabs.selectTone(tone);
             adapter.update(true);
+            updateButton(true);
             AndroidUtilities.runOnUIThread(() -> {
+                promptCell.editText.requestFocus();
                 AndroidUtilities.showKeyboard(promptCell.editText);
-            }, 150);
+            }, 350);
             return;
         }
         if (tone == null) {
@@ -1261,7 +1268,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             items.add(isRich() ? previewItem(6, fixedTextLoading || fixedTextRich == null ? textRich : fixedTextRich, fixedTextLoading) : TranslateAlert3.Text.Factory.of(fixedTextLoading ? 7 : 6, fixedText, false, false, null, null, !fixedTextLoading ? this::copyResult : null));
         }
         adapter.whiteSectionEnd();
-        if (hasAlways()) { // [AI-ALWAYS]
+        if (hasAlways() && !(tab == TAB_STYLE && styleTabs.getSelectedTone() instanceof PromptTone)) { // [AI-ALWAYS] a style for once is not kept
             items.add(UItem.asShadow(21, null));
             adapter.whiteSectionStart();
             items.add(UItem.asCustom(20, alwaysCell));
@@ -2278,7 +2285,7 @@ public class AIEditorAlert extends BottomSheetWithRecyclerListView implements No
             } else if (tone instanceof PromptTone) {
                 tab.accent = false;
                 tab.updateColors();
-                tab.set(R.drawable.iv_prompt, getString(R.string.AIEditorStylePrompt));
+                tab.set(R.drawable.iv_prompt, getString(R.string.NgramOwnStyle));
             } else {
                 tab.set(null, tone.title, tone.emoji_id);
             }

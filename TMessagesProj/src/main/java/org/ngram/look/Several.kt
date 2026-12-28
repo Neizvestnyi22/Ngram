@@ -9,21 +9,29 @@ import android.graphics.ColorFilter
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
+import org.ngram.admin.Board
 import org.ngram.admin.ReadyBadge
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.UserConfig
+import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AnimatedEmojiDrawable
 import org.telegram.ui.Components.AnimatedEmojiSpan
+import org.telegram.ui.Components.CombinedDrawable
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Next to a name there is room for one emoji. Several badges share it: they take turns. In place of a number of an
- * emoji there is a number that stands for all of them; Telegram's own numbers are never that small.
+ * Next to a name there is room for one emoji. Several badges share it as a row, and an emoji status or a tick of
+ * Telegram stands in the same row. In place of a number of an emoji there is a number that stands for all of them;
+ * Telegram's own numbers are never that small.
  */
 object Several {
+    /** This many stand side by side. When there are more, the last place shows the rest one after another. */
+    const val MOST = 4
+    private const val TICK = Long.MIN_VALUE + 1
     private val byList = ConcurrentHashMap<List<Long>, Long>()
     private val byNumber = ConcurrentHashMap<Long, List<Long>>()
 
+    @Synchronized
     fun sign(all: List<Long>): Long = when (all.size) {
         0 -> 0
         1 -> all[0]
@@ -32,6 +40,33 @@ object Several {
 
     @JvmStatic
     fun of(number: Long): List<Long>? = if (number >= 0) null else byNumber[number]
+
+    /** The status, the tick and all badges of a chat as one number; 0 when nothing has been given to it. */
+    @JvmStatic
+    fun row(status: Long, verified: Boolean, dialog: Long): Long {
+        val badges = Board.badges(dialog)
+        if (badges.isEmpty()) return 0
+        return sign(listOfNotNull(TICK.takeIf { verified }, status.takeIf { it != 0L }) + badges.map { it.emoji })
+    }
+
+    /** How wide it is where one emoji takes [size]. */
+    @JvmStatic
+    fun width(drawable: Drawable?, size: Int): Int = if (drawable is Turns) width(drawable.count, size) else size
+
+    @JvmStatic
+    fun width(number: Long, size: Int): Int = width(of(number)?.size ?: 1, size)
+
+    @JvmStatic
+    fun widest(size: Int): Int = width(MOST, size)
+
+    internal fun width(count: Int, size: Int): Int = count.coerceIn(1, MOST).let { it * size + (it - 1) * AndroidUtilities.dp(1f) }
+
+    @JvmStatic
+    fun isRow(drawable: Drawable?) = drawable is Turns
+
+    internal fun picture(number: Long, holder: AnimatedEmojiSpan.InvalidateHolder, account: Int): Drawable =
+        if (number == TICK) CombinedDrawable(Theme.dialogs_verifiedDrawable, Theme.dialogs_verifiedCheckDrawable).apply { setCustomSize(AndroidUtilities.dp(17f), AndroidUtilities.dp(17f)) }
+        else ReadyBadge.of(number)?.drawable() ?: AnimatedEmojiDrawable.make(account, AnimatedEmojiDrawable.CACHE_TYPE_EMOJI_STATUS, number).also { it.addView(holder) }
 
     /** What to draw for a number: null when it is an ordinary emoji. */
     @JvmStatic
@@ -65,29 +100,39 @@ private class Turns(val number: Long, private val all: List<Long>, private val h
         }
     }
 
-    private fun one(i: Int): Drawable = drawables[i] ?: (ReadyBadge.of(all[i])?.drawable() ?: AnimatedEmojiDrawable.make(account, AnimatedEmojiDrawable.CACHE_TYPE_EMOJI_STATUS, all[i]).also { it.addView(holder) })
-        .also { drawables[i] = it }
+    val count get() = all.size
+
+    private fun one(i: Int): Drawable = drawables[i] ?: Several.picture(all[i], holder, account).also { drawables[i] = it }
 
     override fun draw(canvas: Canvas) {
+        val size = bounds.height()
+        if (size <= 0) return
+        val gap = AndroidUtilities.dp(1f)
+        val places = ((bounds.width() + gap) / (size + gap)).coerceIn(1, minOf(all.size, Several.MOST))
+        for (i in 0 until places - 1) paint(canvas, one(i), 1f, i * (size + gap), size)
+        val first = places - 1
+        val rest = all.size - first
+        val left = first * (size + gap)
+        if (rest == 1) return paint(canvas, one(first), 1f, left, size)
         val now = SystemClock.uptimeMillis()
         seen = now
         if (!ticking) {
             ticking = true
             AndroidUtilities.runOnUIThread(tick, STAYS - now % STAYS)
         }
-        val i = (now / STAYS % all.size).toInt()
+        val i = (now / STAYS % rest).toInt()
         val part = (now % STAYS / CHANGES.toFloat()).coerceAtMost(1f)
-        if (part < 1) paint(canvas, one((i + all.size - 1) % all.size), 1 - part)
-        paint(canvas, one(i), part)
+        if (part < 1) paint(canvas, one(first + (i + rest - 1) % rest), 1 - part, left, size)
+        paint(canvas, one(first + i), part, left, size)
     }
 
-    private fun paint(canvas: Canvas, one: Drawable, part: Float) {
-        one.bounds = bounds
+    private fun paint(canvas: Canvas, one: Drawable, part: Float, left: Int, size: Int) {
+        one.setBounds(bounds.left + left, bounds.top, bounds.left + left + size, bounds.top + size)
         one.alpha = (alpha * part).toInt()
-        one.colorFilter = filter
+        if (one is AnimatedEmojiDrawable) one.colorFilter = filter
         canvas.save()
-        val size = .6f + .4f * part
-        canvas.scale(size, size, bounds.exactCenterX(), bounds.exactCenterY())
+        val scale = .6f + .4f * part
+        canvas.scale(scale, scale, one.bounds.exactCenterX(), one.bounds.exactCenterY())
         one.draw(canvas)
         canvas.restore()
     }

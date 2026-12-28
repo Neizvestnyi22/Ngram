@@ -4716,7 +4716,7 @@ public class NotificationsController extends BaseController implements Notificat
                 mBuilder.setStyle(inboxStyle);
             }
 
-            if (!notifyAboutLast || !value || MediaController.getInstance().isRecordingAudio() || silent == 1) {
+            if (!notifyAboutLast || !value || MediaController.getInstance().isRecordingAudio() || silent == 1 || org.ngram.extra.QuietHours.quiet(currentAccount, dialog_id)) {
                 notifyDisabled = true;
             }
 

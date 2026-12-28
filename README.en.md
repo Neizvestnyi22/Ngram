@@ -40,6 +40,12 @@ for Android.
   a chat that stays in place, a black hole for deleted messages, a party with a mirror ball.
 - **More:** screen sharing quality, GRAM requests, a price scale for gifts, notifications from a muted channel
   about what matters to you, 21 icons, a themed icon and Material You.
+- **Together, gifts and music:** watching videos and listening to music together right from a chat, matched by exact
+  time; gifts on a schedule with the price agreed beforehand and a warning if the gift is sold out or costs more;
+  songs with open licences, birthdays, quick texts and quiet hours.
+- **Seen by everyone with Ngram:** walls of people, channels and groups and one common wall, with photos, videos, round
+  videos and voice messages; the song somebody listens to now; frames, backgrounds and fonts of a profile, which
+  anyone can switch off for themselves; an address, number, link or event from a screenshot sent as a card.
 
 ## Limits
 
@@ -48,6 +54,7 @@ for Android.
 - Other clients show notes on words, scratch cards and replies to a part of a photo as plain text or photos.
 - AI features need your own key. Ngram names the service and asks before the first request.
 - Ngram's features are off in secret chats and where copying is forbidden.
+- Walls, looks and what you listen to are kept in an open Telegram group, so anybody can see them.
 
 ## Installing
 
@@ -78,6 +85,10 @@ SIGNING_KEY_STORE_PASSWORD = keystore-password
 ```
 
 The keystore is `TMessagesProj/config/ngram.jks`. Neither file goes to git.
+
+## Author
+
+Ngram is made by [@Ne1zvestny1c](https://t.me/Ne1zvestny1c). Report bugs and send ideas there.
 
 ## Thanks and license
 

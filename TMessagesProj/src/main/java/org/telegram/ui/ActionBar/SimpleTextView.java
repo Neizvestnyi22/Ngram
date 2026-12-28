@@ -858,6 +858,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
+        org.ngram.look.Lively.next(this, text);
         int textOffsetX = 0;
         layoutX = 0;
         layoutY = 0;

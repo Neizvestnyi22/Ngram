@@ -698,6 +698,20 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private boolean drawVerified;
     private boolean drawBotVerified;
     private boolean drawBadge;
+    /** Ngram: the status, the tick and every badge that an admin has given, side by side. */
+    private long ngramRow;
+
+    private long ngramRow() {
+        if (currentDialogFolderId != 0 || isTopic || encryptedChat != null) return 0;
+        final long id = user != null ? user.id : chat != null ? -chat.id : 0;
+        if (id == 0 || UserObject.isUserSelf(user) || user != null && (user.scam || user.fake) || chat != null && (chat.scam || chat.fake) || org.ngram.guard.Guard.label(id) != 0) return 0;
+        final long status = DialogObject.getEmojiStatusDocumentId(user != null ? user.emoji_status : chat.emoji_status);
+        return org.ngram.look.Several.row(status, !forbidVerified && (user != null ? user.verified : chat.verified), id);
+    }
+
+    private int ngramMore() {
+        return emojiStatus.getIntrinsicWidth() - dp(22);
+    }
     private boolean drawPremium;
     private final View emojiStatusView;
     private final AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable emojiStatus;
@@ -788,7 +802,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         emojiStatusView = new View(context) {
             @Override
             protected void onDraw(@NonNull Canvas canvas) {
-                emojiStatus.setBounds(0, 0, getWidth(), getHeight());
+                emojiStatus.setBounds(0, 0, emojiStatus.getIntrinsicWidth(), getHeight());
                 emojiStatus.draw(canvas);
             }
         };
@@ -1074,7 +1088,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         if (emojiStatusView != null) {
             emojiStatusView.measure(
-                MeasureSpec.makeMeasureSpec(dp(22), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(org.ngram.look.Several.widest(dp(22)), MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(dp(22), MeasureSpec.EXACTLY)
             );
         }
@@ -1148,7 +1162,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             return;
         }
         if (emojiStatusView != null) {
-            emojiStatusView.layout(0, 0, dp(22), dp(22));
+            emojiStatusView.layout(0, 0, org.ngram.look.Several.widest(dp(22)), dp(22));
         }
         if (botVerificationView != null) {
             botVerificationView.layout(0, 0, dp(17), dp(17));
@@ -1393,6 +1407,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         drawVerified = false;
         drawBotVerified = false;
         drawBadge = false;
+        ngramRow = 0;
         drawPremium = false;
         drawForwardIcon = false;
         drawGiftIcon = false;
@@ -1665,6 +1680,15 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                             dialogBotVerificationIsBadge = true;
                             drawBotVerified = true;
                         }
+                    }
+                    ngramRow = drawScam != 0 ? 0 : ngramRow();
+                    if (ngramRow != 0) {
+                        drawVerified = false;
+                        drawPremium = true;
+                        drawBadge = true;
+                        nameLayoutEllipsizeByGradient = true;
+                        emojiStatus.set(ngramRow, false);
+                        emojiStatus.setParticles(false, false);
                     }
                     botVerification.setParticles(false, false, 5);
                     if (dialogBotVerificationIcon != 0 && drawBotVerified) {
@@ -2526,9 +2550,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         }
 
         nameAdditionalsForChannelSubscriber = 0;
-        final boolean reserveMuteSlot = (dialogMuted || isHiddenInCommunity || drawUnmute || dialogMutedProgress > 0) && !drawVerified && !drawBadge && (drawScam == 0 || drawScam == DRAW_SCAM_SPAM);
+        final boolean reserveMuteSlot = (dialogMuted || isHiddenInCommunity || drawUnmute || dialogMutedProgress > 0) && !drawVerified && (!drawBadge || ngramRow != 0) && (drawScam == 0 || drawScam == DRAW_SCAM_SPAM);
         if (drawPremium && emojiStatus.getDrawable() != null) {
-            int w = dp(6 + 24 + 6);
+            int w = dp(6 + 24 + 6) + ngramMore();
             if (reserveMuteSlot) {
                 w += dp(6) + Theme.dialogs_muteDrawable.getIntrinsicWidth();
             }
@@ -2540,7 +2564,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         } else if (reserveMuteSlot) {
             int w = dp(6) + Theme.dialogs_muteDrawable.getIntrinsicWidth();
             if (drawPremium) {
-                w += dp(6 + 24 + 6);
+                w += dp(6 + 24 + 6) + ngramMore();
             } else if (drawScam == DRAW_SCAM_SPAM) {
                 w += dp(6) + Theme.dialogs_spamDrawable.getIntrinsicWidth();
             }
@@ -2557,14 +2581,14 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 nameLeft += w;
             }
         } else if (drawBadge) {
-            int w = dp(6 + 24 + 6);
+            int w = dp(6 + 24 + 6) + ngramMore();
             nameWidth -= w;
             nameAdditionalsForChannelSubscriber += w;
             if (LocaleController.isRTL) {
                 nameLeft += w;
             }
         } else if (drawPremium) {
-            int w = dp(6 + 24 + 6);
+            int w = dp(6 + 24 + 6) + ngramMore();
             nameWidth -= w;
             nameAdditionalsForChannelSubscriber += w;
             if (LocaleController.isRTL) {
@@ -3043,9 +3067,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 if ((dialogMuted || drawUnmute || dialogMutedProgress > 0) && drawScam == DRAW_SCAM_SPAM) {
                     nameMuteLeft = (int) (nameLeft + (nameWidth - widthpx) - dp(6) - Theme.dialogs_spamDrawable.getIntrinsicWidth());
                     nameMutedIconLeft = nameMuteLeft - dp(6) - Theme.dialogs_muteDrawable.getIntrinsicWidth();
-                } else if ((dialogMuted || drawUnmute || dialogMutedProgress > 0) && !drawVerified && !drawBadge && drawScam == 0) {
+                } else if ((dialogMuted || drawUnmute || dialogMutedProgress > 0) && !drawVerified && (!drawBadge || ngramRow != 0) && drawScam == 0) {
                     if (drawPremium) {
-                        nameMuteLeft = (int) (nameLeft + (nameWidth - widthpx - left) - dp(24));
+                        nameMuteLeft = (int) (nameLeft + (nameWidth - widthpx - left) - dp(24) - ngramMore());
                         nameMutedIconLeft = nameMuteLeft - dp(6) - Theme.dialogs_muteDrawable.getIntrinsicWidth();
                     } else {
                         nameMuteLeft = (int) (nameLeft + (nameWidth - widthpx) - dp(6) - Theme.dialogs_muteDrawable.getIntrinsicWidth());
@@ -3053,9 +3077,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 } else if (drawVerified) {
                     nameMuteLeft = (int) (nameLeft + (nameWidth - widthpx) - dp(6) - Theme.dialogs_verifiedDrawable.getIntrinsicWidth());
                 } else if (drawBadge) {
-                    nameMuteLeft = (int) (nameLeft + (nameWidth - widthpx) - dp(6) - dp(24));
+                    nameMuteLeft = (int) (nameLeft + (nameWidth - widthpx) - dp(6) - dp(24) - ngramMore());
                 } else if (drawPremium) {
-                    nameMuteLeft = (int) (nameLeft + (nameWidth - widthpx - left) - dp(24));
+                    nameMuteLeft = (int) (nameLeft + (nameWidth - widthpx - left) - dp(24) - ngramMore());
                     nameMutedIconLeft = nameMuteLeft - dp(6) - Theme.dialogs_muteDrawable.getIntrinsicWidth();
                 } else if (drawScam != 0) {
                     nameMuteLeft = (int) (nameLeft + (nameWidth - widthpx) - dp(6) - getScamDrawable(drawScam).getIntrinsicWidth());
@@ -3148,7 +3172,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 if ((dialogMuted || true) || drawUnmute || drawVerified || drawPremium || drawBadge || drawScam != 0) {
                     nameMuteLeft = (int) (nameLeft + left + dp(6));
                     if (drawPremium) {
-                        nameMutedIconLeft = nameMuteLeft + dp(24 + 6);
+                        nameMutedIconLeft = nameMuteLeft + dp(24 + 6) + ngramMore();
                     } else if (drawScam == DRAW_SCAM_SPAM) {
                         nameMutedIconLeft = nameMuteLeft + Theme.dialogs_spamDrawable.getIntrinsicWidth() + dp(6);
                     }
@@ -3703,6 +3727,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         }
                         dialogBotVerificationIcon = DialogObject.getBotVerificationIcon(chat);
                         invalidate = true;
+                    }
+                    final long row = ngramRow();
+                    if (row != ngramRow) continueUpdate = true;
+                    if (row != 0) {
+                        emojiStatus.set(row, animated);
+                        emojiStatus.setParticles(false, animated);
                     }
                     botVerification.setParticles(false, animated, 5);
                     if (dialogBotVerificationIcon != 0) {
@@ -4767,7 +4797,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 }
             }
             boolean drawMuted = drawUnmute || dialogMuted || isHiddenInCommunity;
-            if (dialogsType != 2 && (drawMuted || dialogMutedProgress > 0) && !drawVerified && !drawBadge && (drawScam == 0 || drawScam == DRAW_SCAM_SPAM)) {
+            if (dialogsType != 2 && (drawMuted || dialogMutedProgress > 0) && !drawVerified && (!drawBadge || ngramRow != 0) && (drawScam == 0 || drawScam == DRAW_SCAM_SPAM)) {
                 if (drawMuted && dialogMutedProgress != 1f) {
                     dialogMutedProgress += 16 / 150f;
                     if (dialogMutedProgress > 1f) {
@@ -4844,7 +4874,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                         emojiStatus.setBounds(
                             nameMuteLeft - dp(2),
                             y - dp(4),
-                            nameMuteLeft + dp(20),
+                            nameMuteLeft + dp(20) + ngramMore(),
                             y - dp(4) + dp(22)
                         );
                         emojiStatus.draw(canvas);
@@ -5086,6 +5116,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 if (isShareToStoryCell) {
                     storyParams.forceState = StoriesUtilities.STATE_HAS_UNREAD;
                 }
+                final int looked = org.ngram.look.LookHooks.begin(canvas, storyParams.originalAvatarRect, avatarImage.getRoundRadius()[0], currentDialogId);
                 StoriesUtilities.drawAvatarWithStory(currentDialogId, canvas, avatarImage, storyParams);
                 final int owed = isShareToStoryCell || currentDialogFolderId != 0 || storyParams.currentState != StoriesUtilities.STATE_EMPTY ? 0 : org.ngram.extra.OwedRing.since(currentAccount, message, unreadCount);
                 if (owed > 0) {
@@ -5095,6 +5126,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     checkTtl();
                 }
                 storyParams.forceState = s;
+                canvas.restoreToCount(looked);
                 org.ngram.look.LookHooks.picture(canvas, storyParams.originalAvatarRect, avatarImage.getRoundRadius()[0], currentDialogId, 1f);
             }
 

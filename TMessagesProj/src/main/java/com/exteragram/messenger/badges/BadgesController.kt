@@ -173,6 +173,8 @@ object BadgesController {
 
     fun getSecondaryBadge(user: TLRPC.User?): BadgeDTO? {
         val badge = getBadge(user) ?: return null
+        // Ngram: what an admin has given stands in one row with the status
+        if (user != null && org.ngram.admin.Board.badge(user.id) != null) return null
         return badge.takeIf { shouldUseSecondaryBadgeSlot(user, it) }
     }
 

@@ -501,6 +501,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
             org.ngram.debug.Demo.onLaunch(getIntent());
         }
         org.ngram.guard.SessionWatch.open(getIntent());
+        org.ngram.extra.GiftLater.open(getIntent());
         currentAccount = UserConfig.selectedAccount;
         if (!DialogsActivity.dialogsLoaded[currentAccount]) {
             DialogsActivity.setFirstCreate(true);
@@ -6525,7 +6526,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     @Override
     public void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (org.ngram.guard.SessionWatch.open(intent)) return;
+        if (org.ngram.guard.SessionWatch.open(intent) || org.ngram.extra.GiftLater.open(intent)) return;
         // a fold / unfold in the background may already have switched isTablet() (the application gets the new
         // configuration first) while this activity's layouts are still the old ones: switch them before opening anything
         invalidateTabletMode();

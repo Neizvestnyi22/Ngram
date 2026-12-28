@@ -100,6 +100,10 @@ public class EditTextCell extends FrameLayout implements Theme.Colorable {
 
     public void setMaxLength(int maxLength) {
         this.maxLength = maxLength;
+        if (maxLength <= 0) {
+            limit.setText("");
+            return;
+        }
         updateLimitText();
         editText.invalidate();
     }

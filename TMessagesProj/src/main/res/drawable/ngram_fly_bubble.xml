@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M45.00,24.00C45.00,35.60 35.60,45.00 24.00,45.00C12.40,45.00 3.00,35.60 3.00,24.00C3.00,12.40 12.40,3.00 24.00,3.00C35.60,3.00 45.00,12.40 45.00,24.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="10.00" android:startY="8.00" android:endX="38.00" android:endY="42.00"><item android:offset="0.00" android:color="#21FFFFFF"/><item android:offset="0.50" android:color="#21CFEFFF"/><item android:offset="1.00" android:color="#21FFFFFF"/></gradient></aapt:attr></path>
+    <path android:pathData="M45.00,24.00C45.00,35.60 35.60,45.00 24.00,45.00C12.40,45.00 3.00,35.60 3.00,24.00C3.00,12.40 12.40,3.00 24.00,3.00C35.60,3.00 45.00,12.40 45.00,24.00Z" android:strokeWidth="1.50" android:strokeLineCap="round" android:strokeLineJoin="round"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="8.00" android:startY="8.00" android:endX="40.00" android:endY="40.00"><item android:offset="0.00" android:color="#D9FFFFFF"/><item android:offset="0.33" android:color="#D9BFE8FF"/><item android:offset="0.67" android:color="#D9FFD9F3"/><item android:offset="1.00" android:color="#D9FFFFFF"/></gradient></aapt:attr></path>
+    <path android:pathData="M9.50,19.00C11.50,13.50 15.00,10.50 19.50,9.00" android:strokeWidth="2.60" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#E6FFFFFF"/>
+    <path android:pathData="M36.70,35.50C36.70,36.44 35.72,37.20 34.50,37.20C33.28,37.20 32.30,36.44 32.30,35.50C32.30,34.56 33.28,33.80 34.50,33.80C35.72,33.80 36.70,34.56 36.70,35.50Z" android:fillColor="#CCFFFFFF"/>
+</vector>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M41.00,27.00C41.00,37.49 33.39,46.00 24.00,46.00C14.61,46.00 7.00,37.49 7.00,27.00C7.00,16.51 14.61,8.00 24.00,8.00C33.39,8.00 41.00,16.51 41.00,27.00Z" android:fillColor="#29FF9A2E"/>
+    <path android:pathData="M24.00,3.00L24.00,10.00" android:strokeWidth="1.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FF5E2A10"/>
+    <path android:pathData="M16.00,10.00L32.00,10.00L34.00,14.00L14.00,14.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="14.00" android:startY="10.00" android:endX="34.00" android:endY="14.00"><item android:offset="0.00" android:color="#FFC4762A"/><item android:offset="1.00" android:color="#FF7A3A10"/></gradient></aapt:attr></path>
+    <path android:pathData="M14.00,14.00C5.00,20.00 7.00,34.00 16.00,39.00L32.00,39.00C41.00,34.00 43.00,20.00 34.00,14.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="10.00" android:startY="14.00" android:endX="36.00" android:endY="40.00"><item android:offset="0.00" android:color="#FFFFD98A"/><item android:offset="0.50" android:color="#FFFF9A3D"/><item android:offset="1.00" android:color="#FFD9481E"/></gradient></aapt:attr></path>
+    <path android:pathData="M19.00,14.00C14.00,21.00 14.00,32.00 20.00,39.00L28.00,39.00C34.00,32.00 34.00,21.00 29.00,14.00Z" android:fillColor="#80FFF3C4"/>
+    <path android:pathData="M14.00,14.00C5.00,20.00 7.00,34.00 16.00,39.00M19.00,14.00C14.00,21.00 14.00,32.00 20.00,39.00M29.00,14.00C34.00,21.00 34.00,32.00 28.00,39.00" android:strokeWidth="0.70" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#99A8380F"/>
+    <path android:pathData="M17.00,39.00L31.00,39.00L29.50,42.00L18.50,42.00Z" android:fillColor="#FF7A3A10"/>
+</vector>

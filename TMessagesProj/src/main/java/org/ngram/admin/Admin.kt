@@ -87,8 +87,19 @@ object Admin {
         if (repository.optJSONObject("permissions")?.optBoolean("push") != true) return@work Result.NO_RIGHT
         // the answer above is about the person; whether this token may write shows a piece of data that no file refers to
         Hub.send(Hub.api("/repos/$REPO/git/blobs", token).post(Hub.json(JSONObject().put("content", "ngram"))).build())
-        store.edit().putString("name", Hub.name(token)).putString("token", Sealed.seal(token)).apply()
+        store.edit().putString("name", Hub.name(token)).putString("token", Sealed.lock(token)).apply()
         Result.DONE
+    }
+
+    /** Whether the key of GitHub still opens the repository; null when there is none. Not on the screen's own thread. */
+    internal fun key(): Boolean? {
+        val token = token() ?: return null
+        return try {
+            JSONObject(Hub.send(Hub.api("/repos/$REPO", token).build())).optJSONObject("permissions")?.optBoolean("push") == true
+        } catch (e: Hub.Refused) {
+            // 403 may be only too many questions
+            if (e.code == 401 || e.code == 404) false else throw e
+        }
     }
 
     // the channel
@@ -392,22 +403,40 @@ object Admin {
     /** Functions of the app that only those have to whom they are given. */
     fun setOnly(only: Collection<Feature>, done: (Result) -> Unit) = change(Act.ONLY, only.joinToString { getString(it.title) }, done) { it.put("only", JSONArray(only.map(Feature::name))) }
 
-    /** Things in one's look that everybody may choose. */
-    fun setFree(free: Collection<Perk>, done: (Result) -> Unit) = change(Act.ONLY, free.joinToString { getString(it.title) }, done) { it.put("free", JSONArray(free.map(Perk::key))) }
+    /** Things in one's look that everybody may choose. All others are given by hand. */
+    fun setFree(free: Collection<Perk>, done: (Result) -> Unit) = change(Act.ONLY, free.joinToString { getString(it.title) }, done) {
+        it.put("free", JSONArray(free.map(Perk::key)))
+    }
+
+    /** Whether [user] may show how a channel or a bot looks. */
+    fun trust(dialog: Long, user: Long, name: String, done: (Result) -> Unit) = change(Act.PERSON, getString(R.string.NgramTrust) + ": " + name, done) {
+        val all = it.optJSONObject("trust") ?: JSONObject()
+        if (user == 0L) all.remove(dialog.toString()) else all.put(dialog.toString(), user)
+        it.put("trust", all)
+    }
+
+    /** The wall of everybody: [made] gets what stands there now. */
+    internal fun common(perk: Perk, done: (Result) -> Unit, made: (String?) -> String?) = change(Act.CLUB, getString(R.string.NgramCommon) + ": " + getString(perk.title), done) {
+        val all = it.optJSONObject("common") ?: JSONObject()
+        val value = made(all.optString(perk.key).ifEmpty { null })
+        if (value.isNullOrEmpty()) all.remove(perk.key) else all.put(perk.key, value)
+        it.put("common", all)
+    }
 
     /** [key] is club or news. */
     internal fun setPlace(key: String, place: Vault.Place?, done: (Result) -> Unit) = change(Act.CLUB, place?.name.orEmpty(), done) { if (place == null) it.remove(key) else it.put(key, place.toString()) }
 
-    /** A public group in which people show their look and write to each other. */
-    fun createClub(account: Int, name: String, done: (Result, String?) -> Unit) {
+    /** A public group in which people show their look and write to each other, or else the public channel with news. */
+    fun createClub(account: Int, name: String, club: Boolean = true, done: (Result, String?) -> Unit) {
         var why: String? = null
         work({ if (it != Result.DONE) done(it, why) }) {
             try {
-                val place = Vault.create(account, name, getString(R.string.NgramClub), getString(R.string.NgramClubAbout), true)
+                val place = if (club) Vault.create(account, name, getString(R.string.NgramClub), getString(R.string.NgramClubAbout), true)
+                else Vault.create(account, name, getString(R.string.NgramSetupNewsName), getString(R.string.NgramSetupNewsInfo))
                 AndroidUtilities.runOnUIThread {
-                    setPlace("club", place) {
+                    setPlace(if (club) "club" else "news", place) {
                         // from now on people can send locked letters, and this phone is the one that opens them
-                        if (it == Result.DONE && !Reports.reads) Reports.begin {}
+                        if (club && it == Result.DONE && !Reports.reads) Reports.begin {}
                         done(it, null)
                     }
                 }
@@ -442,6 +471,7 @@ object Admin {
         for ((key, text) in listOf("url" to notice.url, "button" to notice.button, "min" to notice.min, "max" to notice.max)) if (!text.isNullOrBlank()) one.put(key, text)
         if (notice.from > 0) one.put("from", notice.from)
         if (notice.until > 0) one.put("until", notice.until)
+        if (notice.share < 100) one.put("share", notice.share)
         if (notice.languages.isNotEmpty()) one.put("languages", JSONArray(notice.languages.sorted()))
         all.put("notices", JSONArray((old.filter { it.optString("id") != notice.id } + one).sortedByDescending { it.optLong("at") }.take(Board.MOST_NOTICES)))
     }
@@ -654,9 +684,15 @@ object Admin {
             FileLog.e(e)
         }
         try {
+            for (wish in Requests.fresh(account).take(10)) all.add(Words(getString(R.string.NgramRequestWish) + ": " + wish.name).line(getString(wish.kind.title) + wish.badge?.let { " «" + it.words + "»" }.orEmpty()).line(wish.words))
+        } catch (e: Exception) {
+            FileLog.e(e)
+        }
+        try {
             val offers = org.ngram.clips.Offers.fresh(account)
             if (offers.isNotEmpty()) all.add(offers.take(10).fold(Words(getString(R.string.NgramOfferEvent) + ": " + offers.size)) { words, one ->
-                words.line(getString(one.kind.title) + ": @" + one.name + (if (one.post > 0) "/" + one.post else "") + " · " + one.topics.joinToString { getString(it.title) })
+                words.line(getString(one.kind.title) + ": @" + one.name + (if (one.post > 0) "/" + one.post else "") + " · " + one.topics.joinToString { getString(it.title) } +
+                    one.voices.joinToString { it.name }.let { if (it.isEmpty()) "" else " · " + getString(R.string.NgramRequestFrom) + ": " + it.take(100) })
             })
         } catch (e: Exception) {
             FileLog.e(e)

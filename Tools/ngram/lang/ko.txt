@@ -554,8 +554,8 @@ NgramClipsProgress|진행 막대
 NgramPrompter|비디오 프롬프터
 FtPrompter|비디오 프롬프터
 FtPrompterInfo|글을 쓰고 보내기 버튼을 길게 누르세요. 원형 동영상을 녹화하는 동안 카메라 아래로 글이 흐릅니다.
-FtUnwrap|스크린샷 풀기
-FtUnwrapInfo|게시물, TON 주소, Wi-Fi, 전화번호, 장소가 보이는 사진에 버튼이 나타납니다. 사진을 그 내용으로 바꿔 나에게만 보여 줍니다. 사진은 휴대폰에서 읽으며 라틴 문자만 지원합니다.
+FtUnwrap|스크린샷을 메시지로
+FtUnwrapInfo|사진 메뉴의 ‘변환’이 게시물, 장소, 전화번호, Wi-Fi, 지갑, 일정, 이메일, 소포, 코드, 합계, 링크, 텍스트를 찾아 모두를 위한 카드, 일반 메시지 또는 나만의 카드로 바꿉니다.
 NgramUnwrapBadge|SCREENSHOT · UNWRAP
 NgramUnwrapHeader|스크린샷
 NgramUnwrapOriginal|원본 보기
@@ -1012,7 +1012,7 @@ NgramLookHide|그만 보이기
 NgramLookHideSure|꾸미기가 Ngram 그룹에서 삭제되며 나 외에는 아무도 볼 수 없습니다.
 NgramLookInfo|‘모두에게 보이기’를 누르기 전에는 나만 변경 사항을 볼 수 있습니다. 누르면 내 메시지로 공개 Ngram 그룹에 전송되어 누구나 볼 수 있습니다.
 NgramLookNoClub|아직 Ngram 그룹이 없어 꾸미기는 나만 볼 수 있습니다.
-NgramLookLocked|자물쇠가 있는 항목은 Ngram 제작자가 줍니다.
+NgramLookLocked|나머지는 Ngram 제작자가 허용한 사람만 쓸 수 있습니다. 보는 사람의 휴대폰이 직접 확인하므로 우회할 수 없습니다.
 NgramLookPhotoOther|사진 선택
 NgramLookPhotoWrong|이 사진을 사용할 수 없습니다
 NgramLookBackground|배경
@@ -1465,7 +1465,7 @@ NgramNumbersRounds|원형 동영상
 NgramNumbersStickers|스티커
 NgramNumbersGifs|GIF
 NgramNumbersFiles|파일
-FtReshape|다른 형식으로 바꾸기
+FtReshape|다른 형식으로 보내기…
 FtReshapeInfo|메시지와 보내기 버튼 메뉴에서: 동영상을 원형으로, 그림을 사진·스티커·PNG·JPEG·WebP로.
 FtSound|소리 편집
 FtSoundInfo|음악, 음성, 동영상: 일부 자르기, 속도·음높이·공간감 변경, 제목과 표지 설정 후 음성 메시지나 트랙으로 보내기.
@@ -1475,11 +1475,11 @@ NgramReshapeRound|원형 동영상으로 보내기
 NgramReshapeSound|소리 추출
 NgramReshapePhoto|사진으로 보내기
 NgramReshapeSticker|스티커로 보내기
-NgramReshapePng|PNG 파일
-NgramReshapeJpg|JPEG 파일
-NgramReshapeWebp|WebP 파일
-NgramReshapeLoad|먼저 파일을 받으세요
-NgramReshapeWrong|이 파일을 바꿀 수 없습니다
+NgramReshapePng|PNG로 보내기
+NgramReshapeJpg|JPEG로 보내기
+NgramReshapeWebp|WebP로 보내기
+NgramReshapeLoad|불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.
+NgramReshapeWrong|변환하지 못했습니다
 NgramSoundLoading|녹음을 듣는 중…
 NgramSoundWrong|휴대폰이 읽을 수 있는 소리가 없습니다
 NgramSoundPart|어느 부분
@@ -1603,7 +1603,7 @@ FtFindInfo|여러 단어, 사람, 종류, 기간을 한 채팅이나 전체에�
 FtTeams|여러 사람 함께 부르기
 FtTeamsInfo|직접 만든 사람 묶음: 한 번 누르면 모든 이름이 그룹 입력란에 들어갑니다.
 FtSponsors|봇이 요구하는 채널
-FtSponsorsInfo|봇이 요구하는 채널에 한꺼번에 가입하고, 보관함에 조용히 두었다가, 버튼 하나로 모두 나갑니다.
+FtSponsorsInfo|봇이 요청하는 채널에 한꺼번에 또는 자동으로 가입하고, 보관함에 무음으로 두었다가 나중에 나가세요.
 FtPhotoFx|사진 효과
 FtPhotoFxInfo|글리치, 네온, 연필, 만화, 카세트 등 24가지를 휴대폰에서 처리합니다. 사진 메뉴의 ‘바꾸기’.
 FtTrash|사진을 휴지통으로
@@ -1681,7 +1681,7 @@ NgramFxWater|물
 NgramFxLens|렌즈
 NgramFxMirror|거울
 NgramTrash|휴대폰 휴지통으로
-NgramTypingMany|%1$d명이 입력 중
+NgramTypingMany|%1$s · 입력 중
 NgramTypingText|입력 중
 NgramTypingVoice|음성 메시지 녹음 중
 NgramTypingRound|원형 동영상 녹화 중
@@ -1841,7 +1841,7 @@ NgramDiscordWordsInfo|{activity}는 지금 하는 일, {bio}는 내 글입니다
 NgramDiscordInfo|상태는 공개 서비스 Lanyard에서 읽습니다. 그 Discord 서버에 한 번 가입해야 보입니다. 게임을 끝내면 소개가 돌아옵니다.
 FtCardLook|잔액 카드 모양
 FtCardLookInfo|지갑과 프로필의 잔액 카드 색 8가지
-NgramCardLookInfo|이 색은 나만 봅니다. 수집용 선물 카드는 고유 색을 유지합니다.
+NgramCardLookInfo|색상과 사진은 나만 볼 수 있으며 사진은 이 휴대폰에만 남습니다. 수집용 선물 카드는 원래 모습을 유지합니다.
 NgramCardUsual|Telegram과 같게
 NgramCardGraphite|흑연색
 NgramCardViolet|보라색
@@ -2153,3 +2153,553 @@ NgramReadDone|다 읽었습니다
 NgramReadWaits|새 메시지 기다리는 중
 NgramReadNothing|화면에 읽을 내용이 없습니다
 NgramReadOf|%2$d개 중 %1$d개 읽음
+FtBirthdays|생일
+FtBirthdaysInfo|곧 생일인 사람을 보고 선물이나 축하 인사를 미리 예약합니다
+FtGiftLater|선물 예약
+FtGiftLaterInfo|선택한 날에 선물을 보내고 품절되면 알려 줍니다
+FtGiftWatch|새 선물
+FtGiftWatchInfo|상점에 한정판 선물이 나오면 알려 줍니다
+FtOpenMusic|무료 음악
+FtOpenMusicInfo|공개 라이선스 음악을 찾아 듣고 내려받습니다
+FtQuickTexts|빠른 문구
+FtQuickTextsInfo|준비한 문구를 채팅 메뉴에서 입력란에 넣습니다
+FtQuietHours|방해 금지 시간
+FtQuietHoursInfo|정한 시간에는 선택한 사람 외의 알림이 소리 없이 옵니다
+FtTogether|함께
+FtTogetherInfo|채팅에서 바로 다른 사람과 같은 순간에 영상과 음악을 즐깁니다
+NgramAtOnce|한꺼번에
+NgramAtOnceInfo|한 종류의 기능을 모두 끕니다. 기능별 선택은 유지됩니다.
+NgramBirthdayDate|일과 월, 알면 연도까지: 31.12 또는 31.12.2000
+NgramBirthdayGift|선물 보내기 또는 예약
+NgramBirthdayGreet|축하 인사 예약
+NgramBirthdayIn|%1$s 후
+NgramBirthdayPast|이미 지난 시간입니다
+NgramBirthdayPlanned|%1$s에 예약됨. 휴대폰이 꺼져 있어도 전송됩니다.
+NgramBirthdayRemind|하루 전에 알림
+NgramBirthdayText|축하 문구
+NgramBirthdayToday|오늘
+NgramBirthdayTomorrow|내일은 %1$s 님의 생일입니다
+NgramBirthdayWish|생일 축하해요! 🎉
+NgramBirthdayWrong|없는 날짜입니다
+NgramBirthdaysAdd|직접 추가
+NgramBirthdaysCollect|연락처에서 가져오기
+NgramBirthdaysFound|연락처 %2$s명 중 생일 %1$s개 찾음
+NgramBirthdaysInfo|날짜를 공개한 사람만 표시됩니다. 날짜는 이 휴대폰에만 저장됩니다.
+NgramGiftAgree|‘%1$s’을(를) %2$s 님에게 %3$s에 보냅니다. 가격: 별 %4$s개.
+NgramGiftAgreeLimited|%1$s개만 남아 그 전에 품절될 수 있습니다.
+NgramGiftAgreeOn|별은 전송할 때만 차감됩니다. 품절되거나 가격이 오르거나 별이 부족하면 차감 없이 알려 드립니다. 휴대폰이 켜져 있고 온라인이어야 하며, Android가 시간을 몇 분 늦출 수 있습니다.
+NgramGiftAgreePoor|현재 별 %1$s개: 그날 전에 충전하세요.
+NgramGiftDearer|가격이 별 %2$s개에서 %1$s개로 올랐습니다. 차감되지 않았습니다.
+NgramGiftEnough|1인 한도만큼 이미 보냈습니다
+NgramGiftFew|‘%1$s’ 재고가 %2$s개 남았습니다. 예정일 전에 품절될 수 있습니다.
+NgramGiftGiven|‘%1$s’을(를) %2$s 님에게 별 %3$s개로 선물했습니다
+NgramGiftGone|품절되었습니다. 차감되지 않았습니다.
+NgramGiftLate|예정 시간 후 하루 넘게 휴대폰이 꺼져 있거나 오프라인이었습니다. 차감되지 않았습니다.
+NgramGiftLaterInfo|선택한 날에 자동으로 전송되며 별은 그때 차감됩니다.
+NgramGiftNow|지금 보내기
+NgramGiftOther|다른 선물 선택
+NgramGiftPaying|보내는 중…
+NgramGiftPlan|예약
+NgramGiftPlanned|선물 예약됨: %1$s
+NgramGiftPoor|별이 부족합니다. 차감되지 않았습니다.
+NgramGiftRefused|텔레그램이 선물을 받지 않았습니다. 차감되지 않았습니다.
+NgramGiftStopped|%2$s 님에게 줄 ‘%1$s’이(가) 전송되지 않았습니다
+NgramGiftSure|지금 %2$s 님에게 ‘%1$s’을(를) 보낼까요? 별 %3$s개가 차감됩니다.
+NgramGiftTake|새 가격에 동의
+NgramGiftUnsure|응답이 없습니다. 채팅과 별 내역에서 전송 여부를 확인하세요. 자동으로 반복하지 않습니다.
+NgramGiftWhen|언제 선물할까요
+NgramGiftsNew|상점 신상품: %1$s
+NgramMusicKeep|텔레그램에 저장
+NgramMusicKept|저장한 메시지에 저장됨
+NgramMusicLicence|라이선스
+NgramMusicLink|링크로 다운로드
+NgramMusicLinkInfo|저작자가 누구나 받을 수 있게 허용한 음원 파일의 직접 링크입니다.
+NgramMusicLinkWrong|이 링크에 음원 파일이 없습니다
+NgramMusicListen|듣기
+NgramMusicLoad|다운로드
+NgramMusicLoading|다운로드 중…
+NgramMusicMore|더 보기
+NgramMusicPage|페이지 열기
+NgramMusicSaved|다운로드됨: %2$s 중 %1$s
+NgramMusicStyles|장르
+NgramMusicWrong|곡을 다운로드하지 못했습니다
+NgramTunesSave|모두 다운로드
+NgramOf|%2$s 중 %1$s
+NgramPresetCalm|차분함
+NgramPresetClear|투명
+NgramPresetCrystal|크리스털
+NgramPresetEasy|저사양 휴대폰용
+NgramPresetForget|이 프리셋을 삭제할까요?
+NgramPresetFrosted|반투명
+NgramPresetName|프리셋 이름
+NgramPresetSave|프리셋으로 저장
+NgramPresetSaveInfo|이 페이지의 현재 설정을 이름을 붙여 저장합니다.
+NgramPresetUsual|기본
+NgramPresetWater|물
+NgramPresets|프리셋
+NgramPresetsInfo|한 번 눌러 유리, 빛, 움직임을 함께 설정합니다. 내 프리셋은 길게 눌러 삭제합니다.
+NgramQuick|빠른 실행
+NgramQuickAdd|문구 추가
+NgramQuickChange|여기에 표시할 항목 선택
+NgramQuickInfo|채팅 메뉴에서 문구를 누르면 입력란에 나타나며 수정할 수 있습니다.
+NgramQuickMarks|{name}은 상대 이름, {date}와 {time}은 현재 날짜와 시간으로 바뀝니다.
+NgramQuickName|짧은 이름
+NgramQuickOrder|기능 맨 위에서 한 번에 여는 페이지입니다.
+NgramQuickSetUp|문구 설정
+NgramQuickText|내용
+NgramQuickUp|위로 이동
+NgramQuietDays|요일
+NgramQuietFrom|시작
+NgramQuietUntil|종료
+NgramQuietInfo|알림은 소리와 진동 없이 옵니다. 전화는 평소처럼 울립니다.
+NgramQuietLoud|항상 소리로 알림
+NgramQuietLoudAdd|채팅 추가
+NgramQuietLoudInfo|방해 금지 시간이 이 채팅에는 적용되지 않습니다.
+NgramStyleCalm|차분한 음악
+NgramStyleClassical|클래식
+NgramStyleElectronic|일렉트로닉
+NgramStyleFilm|영상용
+NgramStyleFolk|포크
+NgramStyleHipHop|힙합
+NgramStyleJazz|재즈
+NgramStylePop|팝
+NgramStyleRock|록
+NgramTogetherAlone|아직 참여한 사람이 없습니다
+NgramTogetherBack|10초 뒤로
+NgramTogetherForth|10초 앞으로
+NgramTogetherCatching|따라잡는 중…
+NgramTogetherExact|동기화됨, 차이 %1$sms
+NgramTogetherGone|종료되었거나 열 수 없는 세션입니다
+NgramTogetherHere|참여했어요
+NgramTogetherHostOnly|시작한 사람만 재생을 제어합니다
+NgramTogetherJoin|참여
+NgramTogetherLeave|나가기
+NgramTogetherListen|함께 듣기
+NgramTogetherWatch|함께 보기
+NgramTogetherNoClock|정확한 시각을 아직 받지 못해 대략 맞춥니다
+NgramTogetherNow|지금 함께: %1$s
+NgramTogetherWas|함께함: %1$s
+NgramTogetherOver|시작한 사람이 세션을 끝냈습니다
+NgramTogetherShift|소리 지연
+NgramTogetherShiftInfo|블루투스 이어폰은 소리가 늦습니다. 여기서 몇 밀리초 일찍 재생할지 선택하세요.
+NgramTogetherSpeed|속도
+NgramTogetherStarts|%1$s초 후 시작
+NgramTogetherWrong|이 파일이나 영상을 재생할 수 없습니다
+NgramTopicChats|채팅과 메시지
+NgramTopicMedia|사진과 동영상
+NgramTopicSound|음성, 음악, 통화
+NgramTopicPeople|사람과 프로필
+NgramTopicGifts|선물과 별
+NgramTopicSafety|보안과 방해 금지
+NgramTopicLook|모양과 제스처
+NgramTopicOrder|정리와 저장 공간
+NgramTopicTools|도구
+NgramTopicInfo|이름을 누르면 설정, 스위치로 켜고 끕니다.
+NgramAboutPerson|프로필 정보
+NgramAboutChannel|채널 정보
+NgramAboutGroup|그룹 정보
+NgramAboutChat|이 채팅 정보
+NgramCardAll|모두 복사
+NgramCardAllows|허용된 항목
+NgramCardBirthday|생일
+NgramCardBirthdayKept|생일에 추가됨
+NgramCardKeepBirthday|생일에 추가
+NgramCardBlocked|내가 차단함
+NgramCardContact|내 연락처에 있음
+NgramCardMutual|서로 연락처
+NgramCardPremium|Premium
+NgramCardPremiumOnly|Premium 및 연락처만
+NgramCardVerified|인증됨
+NgramCardScam|사기로 표시됨
+NgramCardFake|가짜로 표시됨
+NgramCardForum|주제 사용
+NgramCardSigned|게시물에 서명 표시
+NgramCardSigns|표시
+NgramCardReason|텔레그램이 제한함
+NgramCardNames|다른 사용자명
+NgramCardLife|기록
+NgramCardSeen|접속
+NgramCardRenamed|이름 변경
+NgramCardRephoto|사진 변경
+NgramCardRating|별 등급
+NgramCardWrites|메시지 가능 대상
+NgramCardVideoCalls|영상 통화
+NgramCardReadTime|읽은 시간 표시
+NgramCardBot|봇
+NgramCardBotUsers|월간 사용자
+NgramCardBotGroups|그룹에 추가 가능
+NgramCardBotReads|그룹의 모든 메시지 읽음
+NgramCardBotInline|모든 채팅에서 사용
+NgramCardBotCommands|명령어
+NgramCardChannel|개인 채널
+NgramCardLevel|부스트 레벨
+NgramCardReactions|반응
+NgramCardReactionsAll|모두
+NgramCardReactionsSome|일부
+NgramCardReactionsNone|꺼짐
+NgramAuthor|Ngram 제작자
+NgramToneLavender|라벤더
+NgramToneMint|민트
+NgramTonePeach|복숭아
+NgramToneCoral|산호
+NgramToneLime|라임
+NgramToneLemon|레몬
+NgramToneCherry|체리
+NgramToneWine|와인
+NgramTonePlum|자두
+NgramToneIndigo|인디고
+NgramToneTurquoise|터키석
+NgramToneOlive|올리브
+NgramToneChocolate|초콜릿
+NgramToneCoffee|커피
+NgramToneSand|모래
+NgramToneGraphite|흑연
+NgramToneCoal|석탄
+NgramTonePearl|진주
+NgramToneAurora|오로라
+NgramToneCosmos|우주
+NgramToneTropic|열대
+NgramToneDawn|새벽
+NgramToneAutumn|가을
+NgramToneSpring|봄
+NgramEmojiPlain|일반
+NgramEmojiPremium|프리미엄
+NgramEmojiPickHint|최대 %1$d개. 선택한 이모지를 누르면 빠집니다.
+FtListening|내가 듣는 음악
+FtListeningInfo|Ngram 사용자에게 지금 재생 중인 곡과 위치가 프로필에 보입니다. 곡은 회원님의 이름으로 공개 Ngram 그룹에 기록됩니다.
+NgramListens|듣는 중
+NgramListenPause|일시정지
+NgramBarAdd|버튼 추가
+NgramBarAddInfo|추가한 버튼은 해당 페이지를 엽니다. 위 목록에서 누르면 숨기거나 제거하고, 길게 누르면 옮길 수 있습니다.
+NgramBarMost|버튼은 최대 %1$d개입니다
+NgramBarFunctions|Ngram
+NgramBarLater|나중에
+NgramBarLook|내 꾸미기
+NgramBarMemory|저장공간
+NgramBarNight|테마
+NgramBarProxy|프록시
+NgramBarTogether|함께
+NgramBarWrite|쓰기
+NgramTabsOff|Telegram에서 꺼짐
+NgramCardBalance|잔액
+NgramCardColor|카드 색상
+NgramCardOwn|갤러리 사진
+NgramCardOwnClear|사진 제거
+NgramFrameThin|얇게
+NgramFrameWide|굵게
+NgramFrameTriple|세 겹
+NgramFrameArcs|호
+NgramFrameMorse|모스 부호
+NgramFrameFade|흐려짐
+NgramFrameWave|물결
+NgramFrameScallop|레이스
+NgramFrameBeads|구슬
+NgramFrameOwn|내 색상
+NgramFrameEmoji|이모지
+NgramFramePicture|그림
+NgramFrameNone|테두리 제거
+NgramFramePickEmoji|이모지 선택
+NgramFramePickPicture|그림 선택
+NgramFrameOwnHint|색을 누르면 변경, 길게 누르면 제거됩니다. 최대 네 가지 색.
+NgramFrameEmojiHint|이모지가 사진을 둘러쌉니다. 여러 개면 번갈아 나옵니다.
+NgramFramePictureHint|가운데가 투명한 정사각형 그림이 가장 좋습니다. 투명한 부분이 없으면 가장자리만 쓰입니다.
+NgramToneOwn|내 색상
+NgramToneAmber|호박색
+NgramToneLilac|라일락
+NgramToneMagenta|마젠타
+NgramToneAzure|하늘색
+NgramToneSapphire|사파이어
+NgramToneJade|옥
+NgramToneMoss|이끼
+NgramToneBrick|벽돌
+NgramToneCaramel|캐러멜
+NgramToneCream|크림
+NgramToneStorm|폭풍
+NgramToneMidnight|자정
+NgramToneGrape|포도
+NgramToneBerry|베리
+NgramTonePeacock|공작
+NgramToneCitrus|시트러스
+NgramToneLagoon|석호
+NgramToneSakura|벚꽃
+NgramToneTwilight|황혼
+NgramToneVolcano|화산
+NgramToneIceberg|빙산
+NgramToneNebula|성운
+NgramToneFlamingo|플라밍고
+NgramToneOpal|오팔
+NgramLookLive|움직임
+NgramLookScene|움직이는 배경
+NgramLookTint|배경 색상
+NgramLookPace|배경 속도
+NgramLookFlow|배경색이 흐름
+NgramLookShine|이름 위로 색이 흐름
+NgramLookJump|이름 글자가 통통 튐
+NgramLookBreath|테두리가 숨 쉼
+NgramLookOrbit|빛이 사진 주위를 돎
+NgramLookSpark|사진에서 불꽃이 튐
+NgramLookSway|장식이 흔들림
+NgramLookMaker|프로필 꾸미기 허용
+NgramLookWrite|제작자에게 쓰기
+NgramLookFont|이름 글꼴
+NgramLookSecond|배경 두 번째 색
+NgramLookPour|색 전환
+NgramLookSize|이모지 크기
+NgramLookLay|이모지 배치
+NgramLookShows|이모지 선명도
+NgramLookMove|이모지가 떠다님
+NgramLookDim|사진 어둡게
+NgramLookBlur|사진 흐리게
+NgramLookFacts|소개
+NgramLookCalled|호칭
+NgramLookWork|직업
+NgramLookCity|도시
+NgramLookDoing|하는 일
+NgramLookSpeaks|언어
+NgramLookHours|연락 시간
+NgramLookRule|규칙
+NgramLookFaq|질문과 답변
+NgramLookStart|시작하기
+NgramLookTeam|팀
+NgramLookAds|광고 문의
+NgramLookSpare|예비 채널
+NgramLookPosts|게시 시간
+NgramLookAge|연령 제한
+NgramLookSince|시작일
+NgramLookSinceIs|%1$s부터
+NgramLookPlace|Ngram에서의 모습
+NgramLookPlaces|채널, 그룹, 봇
+NgramLookPlacesInfo|관리 중인 곳을 꾸밀 수 있습니다. Ngram 사용자 모두에게 보입니다.
+NgramLookPlacesNone|아직 관리하는 채널, 그룹, 봇이 없습니다.
+NgramLookPlaceChannels|채널
+NgramLookPlaceGroups|그룹
+NgramLookPlaceBots|봇
+NgramLookSample|내일 봐요!
+NgramLookSynced|Ngram 사용자 모두에게 보입니다. 변경 사항은 몇 초 뒤 자동으로 전송됩니다.
+NgramLookTooLong|글이 너무 깁니다. 줄인 뒤 다시 시도하세요.
+NgramLookWaits|전송됨. Ngram 제작자가 소유자임을 한 번 확인하면 모두에게 보입니다.
+NgramOptSide|좌우로
+NgramOptSlant|비스듬히
+NgramOptMiddle|가운데에서
+NgramOptSmall|작게
+NgramOptLarge|크게
+NgramOptGrid|줄 맞춰
+NgramOptLoose|흩어지게
+NgramOptFaint|약하게
+NgramOptStrong|강하게
+NgramOptSlow|느리게
+NgramOptFast|빠르게
+NgramOptSerif|세리프
+NgramOptMono|고정폭
+NgramOptItalic|기울임
+NgramOptNarrow|좁게
+NgramOptHand|손글씨
+NgramOptLight|가늘게
+NgramOptBook|책 글꼴
+NgramOptLeanBook|책 기울임
+NgramOptRound|둥글게
+NgramOptPoster|포스터
+NgramOptBlack|아주 굵게
+NgramOptThin|아주 얇게
+NgramOptTyped|타자기
+NgramOptWide|넓게
+NgramOptSpaced|자간 넓게
+NgramOptOutline|윤곽선
+NgramOptBack|뒤로 기울임
+NgramSceneWaves|파도
+NgramSceneAurora|오로라
+NgramSceneStars|별이 빛나는 하늘
+NgramSceneShooting|별똥별
+NgramSceneSnow|눈
+NgramSceneRain|비
+NgramSceneFireflies|반딧불
+NgramSceneBubbles|거품
+NgramSceneRings|물결 고리
+NgramSceneStripes|줄무늬
+NgramSceneClouds|구름
+NgramScenePetals|꽃잎
+NgramSceneLeaves|낙엽
+NgramSceneNet|별자리
+NgramSceneRays|빛살
+NgramScenePixels|픽셀
+NgramSceneHorizon|지평선
+NgramSceneHearts|하트
+NgramSceneConfetti|색종이
+NgramSceneLanterns|등불
+NgramSceneWarp|우주 비행
+NgramSceneGalaxy|은하
+NgramSceneCode|쏟아지는 코드
+NgramSceneNotes|음표
+NgramSceneLights|꼬마전구
+NgramSee|다른 사람의 꾸미기 표시
+NgramSeeAll|다른 사람의 꾸미기 보기
+NgramSeeWhat|프로필과 대화에 표시
+NgramSeeInfo|내게 보이는 것만 바뀝니다. Ngram 제작자의 배지와 경고는 유지됩니다.
+NgramSeePlain|숨긴 대상
+NgramSeePlainInfo|한 사람이나 채널의 꾸미기를 숨기려면 프로필을 열고 Ngram 메뉴에서 ‘꾸미기 숨기기’를 선택하세요.
+NgramSeeHide|꾸미기 숨기기
+NgramSeeAgain|꾸미기 다시 보기
+NgramSeeBack|배경
+NgramSeeMotion|움직임
+NgramSeeName|이름 색상과 글꼴
+NgramSeePicture|사진 테두리
+NgramSeeLine|대화 목록의 줄
+NgramSeeEffect|열 때 효과
+NgramSeeWords|자기소개 글
+NgramSeeSong|듣는 음악
+NgramSeeWall|담벼락
+NgramSponsorsSelf|자동
+NgramSponsorsAuto|봇이 요청하면 가입
+NgramSponsorsAutoSure|열려 있는 봇 대화에서 Ngram이 요청된 채널에 자동으로 가입하고 나중에 나갑니다. 채널 소유자는 가입을 볼 수 있고, 나가기 전까지 게시물이 전달됩니다.
+NgramSponsorsAutoYes|켜기
+NgramSponsorsPress|이후 ‘확인’ 누르기
+NgramSponsorsAfter|나가는 시간
+NgramSponsorsStay|나가지 않음
+NgramSponsorsLeave1|봇 채널 나가기
+NgramSponsorsSelfInfo|열려 있는 대화에서만 작동합니다. 채널을 나가면 응답을 멈추는 봇도 있습니다.
+NgramWall|담벼락
+NgramWallOpen|방문자 글 허용
+NgramWallWrite|담벼락에 쓰기
+NgramWallInfo|담벼락은 공개 Ngram 그룹에 있어 누구나 읽을 수 있습니다. 주인은 글을 숨기고 특정인의 작성을 막을 수 있습니다.
+NgramWallEmpty|아직 글이 없습니다. 첫 글을 남겨 보세요.
+NgramWallEmptyOwn|아직 방문자의 글이 없습니다.
+NgramWallClosed|닫힌 담벼락입니다.
+NgramWallAnswer|답하기
+NgramWallAnswers|답변
+NgramWallAskInfo|질문을 누르면 답하고 다른 답변도 볼 수 있습니다.
+NgramWallAskAll|이 질문의 답변만 표시됩니다. 다시 누르면 전체가 보입니다.
+NgramWallDone|담벼락에 남겼습니다
+NgramWallLike|좋아요
+NgramWallPin|맨 위에 고정
+NgramWallUnpin|고정 해제
+NgramWallPinned|고정됨
+NgramWallHide|모두에게 숨기기
+NgramWallShut|작성 금지
+NgramWallShutSure|%1$s님이 담벼락에 쓴 글은 아무에게도 보이지 않습니다.
+NgramWallOften|잠시 후 다시 써 주세요
+NgramShownGiven|Ngram 제작자가 수여함
+NgramShownOwn|프로필 주인이 쓴 내용
+NgramShownBadge|Ngram 배지
+NgramShownMedal|메달
+NgramShownMore|%1$d개 더: %2$s
+NgramShownChecked|제작자가 본인임을 확인함
+NgramShownTime|프로필 주인의 현지 시간
+NgramShownLinks|링크
+NgramWish|제작자에게 요청
+NgramWishLook|프로필 꾸미기 권한
+NgramWishChecked|«Ngram 확인됨» 표시
+NgramWishOther|기타 요청
+NgramWishWaits|답변 대기 중
+NgramWishGiven|받음
+NgramWishRefused|거절됨
+NgramWishRead|검토됨
+NgramWishWords|필요한 이유
+NgramWishInfo|Ngram 제작자만 읽을 수 있습니다. 공개 Ngram 그룹을 거치며, 다른 사람은 무언가를 보냈다는 것만 볼 수 있습니다.
+NgramWishSent|보냈습니다. 답변은 여기에 표시됩니다.
+NgramLookNamePhoto|이름과 사진
+NgramSets|준비된 스타일
+NgramSetsInfo|한 번 누르면 배경, 테두리, 이름 색이 한 스타일로 바뀝니다. 되돌릴 수 있습니다.
+NgramFrameArt|그림
+NgramFrameLines|선
+NgramOptRows|줄지어
+NgramSceneBlossoms|꽃잎과 꽃
+NgramSceneFeathers|깃털
+NgramSceneButterflies|나비
+NgramArtSakura|벚꽃
+NgramArtLaurel|월계관
+NgramArtRoyal|왕관
+NgramArtWings|천사
+NgramArtSpace|우주
+NgramArtNight|밤
+NgramArtSea|바다
+NgramArtFlame|불꽃
+NgramArtWinter|겨울
+NgramArtAutumn|가을
+NgramArtMeadow|들꽃
+NgramArtRoses|장미
+NgramArtTropic|열대
+NgramArtLavender|라벤더
+NgramArtButterflies|나비
+NgramArtHoney|꿀
+NgramArtCrystals|수정
+NgramArtRainbow|무지개
+NgramArtCat|고양이
+NgramArtMusic|음악
+NgramArtTech|미래
+NgramArtPixel|픽셀
+NgramArtGarland|꼬마전구
+NgramArtCandy|사탕
+NgramWallNewest|최신
+NgramWallPopular|인기
+NgramWallReplyTo|%1$s님에게 답장
+NgramUnwrapLink|링크 열기
+NgramConvert|변환
+NgramConvertNothing|이미지에서 읽을 수 있는 내용이 없습니다
+NgramConvertAi|AI로 읽기
+NgramConvertAiConsent|사진이 AI 설정에서 선택한 서비스 %1$s(으)로 내 키와 함께 전송됩니다.
+NgramCardAsk|무엇을 표시할까요
+NgramCardShare|모두에게 카드로
+NgramCardPlain|일반 메시지로
+NgramCardMine|나만 보는 카드
+NgramCardBack|모두에게 사진으로 되돌리기
+NgramCardShared|이 채팅에서 Ngram을 쓰는 모두가 카드를 봅니다
+NgramCardWrite|쓰기
+NgramCardCalendar|캘린더에 추가
+NgramCardTrack|배송 조회
+NgramCardSearch|상품 찾기
+NgramCardWallet|%1$s 지갑
+NgramCardMail|이메일
+NgramCardEvent|일정
+NgramCardParcel|소포
+NgramCardCode|프로모션 코드
+NgramCardBill|합계
+NgramCardProduct|바코드
+NgramCardText|이미지의 텍스트
+NgramCardPlace|장소
+NgramCardPhone|전화번호
+NgramCardPost|게시물
+NgramCardNoApp|이 항목을 열 수 있는 앱이 없습니다
+NgramFoundCopy|복사
+NgramWallTooBig|이 동영상은 담벼락에 올리기에는 너무 큽니다
+NgramWallMost|게시물 하나에 최대 %1$d개
+NgramWallNoTape|녹음을 시작하지 못했습니다
+NgramCommon|공동 담벼락
+NgramBarCommon|담벼락
+NgramCommonAbout|Ngram을 쓰는 모두를 위한 하나의 담벼락
+NgramCommonPosts|게시물
+NgramCommonInfo|이 담벼락은 공개 Ngram 그룹에 있어 누구나 볼 수 있습니다. Ngram 제작자는 게시물을 숨기거나 작성을 막을 수 있습니다.
+FtCommonWall|공동 담벼락
+FtCommonWallInfo|Ngram을 쓰는 모두를 위한 담벼락입니다. 글, 사진, 동영상, 영상 메시지, 음성 메시지를 올릴 수 있으며 특정 프로필에 속하지 않습니다.
+NgramLookBare|아직 꾸미지 않음
+NgramTypingVoiceSent|음성 메시지 전송 중
+NgramTypingRoundSent|원형 동영상 전송 중
+NgramTypingFilm|동영상 녹화 중
+NgramTypingPlace|위치 선택 중
+NgramTypingContact|연락처 선택 중
+NgramTypingFun|애니메이션 감상 중
+FtTypingWords|‘입력 중’ 대신 나만의 문구
+FtTypingWordsInfo|입력, 음성, 스티커 등에 쓸 나만의 문구. 나에 관한 문구는 Ngram 사용자 모두가 볼 수 있습니다.
+NgramTypingWordsHere|이 휴대폰에서
+NgramTypingWordsHereInfo|입력란 위, 채팅 상단, 채팅 목록에서 기본 문구 대신 이 문구가 보입니다.
+NgramTypingWordsAll|Ngram 사용자 모두에게
+NgramTypingWordsAllInfo|내가 글을 쓸 때 상대는 ‘입력 중’ 대신 이 문구를 봅니다. 꾸미기의 일부라 Ngram 제작자의 허용이 필요합니다.
+NgramTypingWordsEmpty|기본 문구로 되돌리려면 비워 두세요.
+NgramLookTypes|내가 입력할 때
+NgramAiMoney|AI 서비스 %1$s의 응답입니다. 계정이나 키의 잔액 또는 무료 요청이 소진되었습니다. 인터넷 출처는 무료입니다.
+NgramAiWebWithout|AI 서비스가 인터넷 사용 요청을 거부하여 인터넷 없이 작성했습니다.
+NgramPrompt|AI 규칙
+NgramPromptInfo|글 편집기에서만 적용됩니다. 요청을 따르는 방법과 리치 메시지 형식으로 쓰는 방법을 AI에 알려 줍니다.
+NgramPromptUsual|기본
+NgramPromptOwn|사용자 지정
+NgramOwnStyle|내 스타일
+NgramOwnStyleHint|이번 한 번만 어떻게 고칠지: 예) 짧고 재치 있게
+NgramArticleParts|글이 길어 메시지로 나누어 보냈습니다: %d
+NgramWallClosedOwn|담벼락이 닫혀 있습니다. 여기를 눌러 손님 글을 허용하세요.
+NgramTogetherSmall|작은 창
+NgramTogetherBig|채팅으로 돌아가기
+NgramTogetherWhole|전체 화면
+NgramTogetherPaused|일시정지됨
+NgramTogetherWho|참여 중인 사람
+NgramTogetherEnd|모두 종료
+NgramTogetherHow|채팅에서 동영상, 노래 또는 YouTube 링크를 누르고 ‘함께 보기’를 선택하세요
+NgramSendOriginal|원본 보내기

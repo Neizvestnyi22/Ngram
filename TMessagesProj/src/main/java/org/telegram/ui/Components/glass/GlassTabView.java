@@ -626,6 +626,21 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
         return tab;
     }
 
+    /** A button that stands among the tabs and is never the chosen one. */
+    public static GlassTabView createMainNavigationButton(Context context, Theme.ResourcesProvider resourcesProvider, @DrawableRes int icon, @StringRes int stringRes) {
+        GlassTabView tab = new GlassTabView(context);
+        tab.resourcesProvider = resourcesProvider;
+        tab.captionRes = stringRes;
+        tab.textView.setText(LocaleController.getString(stringRes));
+        tab.imageView.setImageResource(icon);
+        tab.colorDefault = Theme.getColor(Theme.key_glass_tabUnselected, resourcesProvider);
+        tab.colorSelected = Theme.getColor(Theme.key_glass_tabSelected, resourcesProvider);
+        tab.colorSelectedText = Theme.getColor(Theme.key_glass_tabSelectedText, resourcesProvider);
+        tab.setMainTabStyle();
+        tab.applyColors();
+        return tab;
+    }
+
     public static GlassTabView createAvatar(Context context, Theme.ResourcesProvider resourcesProvider, int currentAccount, @StringRes int stringRes) {
         GlassTabView tab = new GlassTabView(context);
         tab.captionRes = stringRes;

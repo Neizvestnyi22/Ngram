@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M21.65,38.22C21.25,41.03 17.94,42.88 14.25,42.36C10.56,41.84 7.88,39.15 8.28,36.34C8.67,33.54 11.98,31.68 15.68,32.20C19.37,32.72 22.04,35.41 21.65,38.22Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="10.37" android:startY="31.18" android:endX="19.56" android:endY="43.38"><item android:offset="0.00" android:color="#FFFFFFFF"/><item android:offset="1.00" android:color="#FFD9E3FF"/></gradient></aapt:attr></path>
+    <path android:pathData="M18.97,37.84L23.29,7.10L26.64,7.57C26.85,15.77 36.68,18.52 33.18,28.93C31.16,23.88 28.01,22.07 24.76,20.93L22.31,38.31Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24.63" android:startY="7.28" android:endX="20.31" android:endY="38.03"><item android:offset="0.00" android:color="#FFFFFFFF"/><item android:offset="1.00" android:color="#FFD9E3FF"/></gradient></aapt:attr></path>
+</vector>

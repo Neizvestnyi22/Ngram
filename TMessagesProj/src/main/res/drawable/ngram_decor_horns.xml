@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M38.00,78.00C40.00,60.00 28.00,50.00 20.00,40.00C14.00,32.00 12.00,22.00 16.00,10.00C0.00,24.00 -2.00,48.00 8.00,62.00C14.00,71.00 20.00,76.00 24.00,82.00C29.00,84.00 35.00,82.00 38.00,78.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="36.00" android:startY="60.00" android:endX="4.00" android:endY="40.00"><item android:offset="0.00" android:color="#FFFF7A6B"/><item android:offset="0.50" android:color="#FFD3213C"/><item android:offset="1.00" android:color="#FF6E0A24"/></gradient></aapt:attr></path>
+    <path android:pathData="M33.00,74.00C32.00,62.00 23.00,54.00 16.00,45.00C11.00,38.00 9.00,30.00 10.00,24.00" android:strokeWidth="2.20" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#B2FFC1B5"/>
+    <path android:pathData="M35.00,68.00C29.00,72.00 22.00,73.00 17.00,71.00" android:strokeWidth="2.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#665A0719"/>
+    <path android:pathData="M30.00,58.00C24.00,62.00 17.00,63.00 10.00,61.00" android:strokeWidth="2.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#665A0719"/>
+    <path android:pathData="M22.00,48.00C17.00,51.00 11.00,52.00 5.00,50.00" android:strokeWidth="2.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#665A0719"/>
+    <path android:pathData="M62.00,78.00C60.00,60.00 72.00,50.00 80.00,40.00C86.00,32.00 88.00,22.00 84.00,10.00C100.00,24.00 102.00,48.00 92.00,62.00C86.00,71.00 80.00,76.00 76.00,82.00C71.00,84.00 65.00,82.00 62.00,78.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="64.00" android:startY="60.00" android:endX="96.00" android:endY="40.00"><item android:offset="0.00" android:color="#FFFF7A6B"/><item android:offset="0.50" android:color="#FFD3213C"/><item android:offset="1.00" android:color="#FF6E0A24"/></gradient></aapt:attr></path>
+    <path android:pathData="M67.00,74.00C68.00,62.00 77.00,54.00 84.00,45.00C89.00,38.00 91.00,30.00 90.00,24.00" android:strokeWidth="2.20" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#B2FFC1B5"/>
+    <path android:pathData="M65.00,68.00C71.00,72.00 78.00,73.00 83.00,71.00" android:strokeWidth="2.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#665A0719"/>
+    <path android:pathData="M70.00,58.00C76.00,62.00 83.00,63.00 90.00,61.00" android:strokeWidth="2.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#665A0719"/>
+    <path android:pathData="M78.00,48.00C83.00,51.00 89.00,52.00 95.00,50.00" android:strokeWidth="2.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#665A0719"/>
+</vector>

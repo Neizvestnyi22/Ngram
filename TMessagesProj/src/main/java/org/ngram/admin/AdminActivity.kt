@@ -68,12 +68,13 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
         UPDATE(R.string.NgramAdminUpdate, R.drawable.msg_download),
         LINKS(R.string.NgramAdminLinks, R.drawable.msg_link2),
         USERS(R.string.NgramUsers, R.drawable.msg_openprofile),
-        OFFERS(R.string.NgramOffers, R.drawable.msg_channel),
+        OFFERS(R.string.NgramRequests, R.drawable.msg_requests),
         HELPERS(R.string.NgramAdminHelpers, R.drawable.msg_admins),
         CHANNELS(R.string.NgramAdminChannels, R.drawable.msg_groups),
         NUMBERS(R.string.NgramAdminNumbers, R.drawable.msg_stats),
         JOURNAL(R.string.NgramAdminJournal, R.drawable.msg_log),
         DATA(R.string.NgramAdminData, R.drawable.msg_saved),
+        HEALTH(R.string.NgramHealth, R.drawable.msg_report),
         NOTICE(R.string.NgramAdminNoticeNew, 0),
     }
 
@@ -177,10 +178,13 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
             Part.NUMBERS -> numbers(items)
             Part.JOURNAL -> journal(items)
             Part.DATA -> data(items)
+            Part.HEALTH -> health(items)
         }
     }
 
     private fun vaults(items: ArrayList<UItem>) {
+        items.add(UItem.asButton(SETUP, R.drawable.msg_channel_create, getString(R.string.NgramSetupAll)).accent())
+        items.add(UItem.asShadow(getString(R.string.NgramSetupInfo)))
         val known = messagesController.getChat(BuildConfig.NGRAM_ADMIN_CHANNEL)
         if (known != null) items.add(UItem.asButton(CONNECT_KNOWN, R.drawable.msg_channel, formatString(R.string.NgramVaultConnectKnown, known.title)).accent())
         items.add(UItem.asButton(CONNECT, R.drawable.msg_channel, getString(R.string.NgramVaultConnect)))
@@ -201,6 +205,7 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
         val now = now()
         val badges = board.badges.values.flatten()
         val rows = listOf(
+            Triple(Part.OFFERS, R.string.NgramRequests, Requests.count),
             Triple(Part.BADGES, R.string.NgramAdminEnding, badges.count { it.until in now..now + 3 * 86_400L }),
             Triple(Part.BADGES, R.string.NgramAdminEnded, badges.count { it.until in 1..now }),
             Triple(Part.NOTICES, R.string.NgramAdminNoticesEnding, board.notices.count { it.until in now..now + 86_400L }),
@@ -289,8 +294,12 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
         items.add(UItem.asHeader(getString(R.string.NgramOrders)))
         items.add(UItem.asCheck(ORDERS, getString(R.string.NgramOrdersOn)).setChecked(Orders.on))
         items.add(UItem.asShadow(getString(R.string.NgramOrdersInfo)))
+        items.add(UItem.asButton(MAKERS, R.drawable.menu_unlock, getString(R.string.NgramMakers)).accent())
+        items.add(UItem.asShadow(getString(R.string.NgramMakersInfo)))
+        items.add(UItem.asButton(TRUST, R.drawable.msg_customize, getString(R.string.NgramTrust)))
+        items.add(UItem.asShadow(getString(R.string.NgramTrustInfo)))
         items.add(UItem.asHeader(getString(R.string.NgramGiveFree)))
-        for (perk in Perk.entries) if (!perk.given && perk != Perk.HIDDEN) items.add(UItem.asCheck(FREE + perk.ordinal, getString(perk.title)).setChecked(perk.free || perk.key in board?.free.orEmpty()).also { it.enabled = !perk.free })
+        for (perk in Perk.entries) if (!perk.given && !perk.inner) items.add(UItem.asCheck(FREE + perk.ordinal, getString(perk.title)).setChecked(Board.isFree(perk, board)))
         items.add(UItem.asShadow(getString(R.string.NgramGiveFreeInfo)))
         items.add(UItem.asHeader(getString(R.string.NgramGiveOnly)))
         items.add(UItem.asButton(ONLY_ADD, R.drawable.msg_add, getString(R.string.NgramGiveOnlyAdd)).accent())
@@ -308,6 +317,8 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
             else run({ Admin.setPlace(key, Vault.Place(name, chat.id), it) }) { again() }
         }
         when (id) {
+            MAKERS -> presentFragment(org.ngram.look.MakersActivity())
+            TRUST -> presentFragment(org.ngram.look.TrustActivity())
             CLUB_CREATE -> fields(getString(R.string.NgramClubCreate), getString(R.string.NgramClubAdminInfo), listOf(Field("ngram_club", 32))) { (entered) ->
                 val name = entered.removePrefix("https://").removePrefix("t.me/").removePrefix("@")
                 if (!name.matches(Vault.NAME)) return@fields wrong(getString(R.string.NgramVaultName5))
@@ -337,10 +348,9 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
                 News.set(News.Kind.entries[id - NEWS_KIND])
                 refresh()
             }
-            in FREE until FREE + 60 -> {
+            in FREE until ONLY -> {
                 val perk = Perk.entries[id - FREE]
-                if (perk.free) return
-                val free = Perk.entries.filter { it.key in board?.free.orEmpty() }.toSet()
+                val free = Perk.entries.filter { !it.given && Board.isFree(it, board) }.toSet()
                 run({ Admin.setFree(if (perk in free) free - perk else free + perk, it) }) { again() }
             }
             in ONLY until ONLY + 500 -> {
@@ -351,6 +361,7 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
     }
 
     private fun main(items: ArrayList<UItem>) {
+        if (query.isNotEmpty()) return search(items)
         val place = Admin.place
         if (place?.open == false && !Admin.signedIn) {
             items.add(UItem.asButton(SIGN_IN, R.drawable.msg_permissions, getString(R.string.NgramAdminToken)).accent())
@@ -364,22 +375,31 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
             items.add(UItem.asButton(OPEN + part.ordinal, part.icon, getString(part.title), value?.toString().orEmpty()))
         }
         attention(items)
+        items.add(UItem.asButton(SETUP, R.drawable.msg_link2, getString(R.string.NgramSetup)))
+        items.add(UItem.asShadow(getString(R.string.NgramSetupShort)))
+        items.add(UItem.asHeader(getString(R.string.NgramAdminForPeople)))
+        row(Part.OFFERS, Requests.count)
         row(Part.BADGES, board?.badges?.size)
         row(Part.PEOPLE, board?.people?.size)
-        row(Part.USERS, null)
-        row(Part.OFFERS, null)
-        row(Part.GUARD, board?.marks?.size)
         row(Part.KINDS, board?.kinds?.size)
+        row(Part.USERS, null)
+        row(Part.GUARD, board?.marks?.size)
+        items.add(UItem.asShadow(null))
+        items.add(UItem.asHeader(getString(R.string.NgramAdminForAll)))
         row(Part.NOTICES, board?.notices?.count { it.until == 0L || it.until > now })
-        row(Part.SWITCHES, board?.off?.size)
         row(Part.UPDATE, board?.update?.version)
+        row(Part.SWITCHES, board?.off?.size)
         row(Part.LINKS, board?.links?.size)
         row(Part.CLUB, null)
-        row(Part.HELPERS, board?.helpers?.size)
         items.add(UItem.asShadow(getString(R.string.NgramAdminInfo)))
-        row(Part.NUMBERS, null)
+        items.add(UItem.asHeader(getString(R.string.NgramAdminForClips)))
         row(Part.CHANNELS, null)
+        items.add(UItem.asShadow(null))
+        items.add(UItem.asHeader(getString(R.string.NgramAdminForPanel)))
+        row(Part.NUMBERS, null)
+        row(Part.HEALTH, null)
         row(Part.JOURNAL, null)
+        row(Part.HELPERS, board?.helpers?.size)
         row(Part.DATA, null)
         items.add(UItem.asShadow(null))
         if (Admin.signedIn) {
@@ -639,8 +659,8 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
 
     private fun Board.Notice.copy(
         id: String = this.id, at: Long = this.at, title: String = this.title, text: String = this.text, url: String? = this.url, button: String? = this.button, from: Long = this.from, until: Long = this.until,
-        min: String? = this.min, max: String? = this.max, languages: Set<String> = this.languages, loud: Boolean = this.loud,
-    ) = Board.Notice(id, at, title, text, url, button, from, until, min, max, languages, loud)
+        min: String? = this.min, max: String? = this.max, languages: Set<String> = this.languages, loud: Boolean = this.loud, share: Int = this.share,
+    ) = Board.Notice(id, at, title, text, url, button, from, until, min, max, languages, loud, share)
 
     private fun editor(items: ArrayList<UItem>) {
         val notice = draft ?: Board.Notice("", System.currentTimeMillis() / 1000, "", "", null).also { draft = it }
@@ -653,7 +673,8 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
         items.add(UItem.asButton(UNTIL, R.drawable.msg_autodelete, getString(R.string.NgramAdminNoticeUntil), ends(notice)))
         items.add(UItem.asButton(VERSIONS, R.drawable.msg_settings, getString(R.string.NgramAdminNoticeVersions), if (notice.min == null && notice.max == null) getString(R.string.NgramAdminEverybody) else "${notice.min ?: "…"} – ${notice.max ?: "…"}"))
         items.add(UItem.asButton(LANGUAGES, R.drawable.msg_language, getString(R.string.NgramAdminNoticeLanguages), notice.languages.sorted().joinToString().ifEmpty { getString(R.string.NgramAdminEverybody) }))
-        items.add(UItem.asShadow(null))
+        items.add(UItem.asButton(SHARE, R.drawable.msg_groups, getString(R.string.NgramAdminNoticeShare), if (notice.share >= 100) getString(R.string.NgramAdminEverybody) else "${notice.share}%"))
+        items.add(UItem.asShadow(getString(R.string.NgramAdminNoticeShareInfo)))
         items.add(UItem.asButton(PREVIEW, R.drawable.msg_views, getString(R.string.NgramAdminPreview)))
         items.add(UItem.asButton(SAVE, R.drawable.msg_send, getString(R.string.NgramAdminNoticePublish)).accent())
         items.add(UItem.asShadow(getString(R.string.NgramAdminNoticesInfo)))
@@ -722,6 +743,7 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
                 getString(R.string.NgramAdminNoticeButton), null, listOf(Field("https://", 400, needed = false), Field(getString(R.string.Open), 30, needed = false)), start = listOf(notice.url, notice.button),
             ) { (url, button) -> if (!wrongLink(url)) put(notice.copy(url = url.ifEmpty { null }, button = button.ifEmpty { null })) }
             LOUD -> put(notice.copy(loud = !notice.loud))
+            SHARE -> SHARES.let { all -> org.ngram.ui.Pick.one(context, resourceProvider, getString(R.string.NgramAdminNoticeShare), all.map { if (it == 100) getString(R.string.NgramAdminEverybody) else "$it%" }, all.indexOf(notice.share)) { put(notice.copy(share = all[it])) }?.show() }
             FROM -> term(R.string.NgramAdminNoticeFrom, R.string.NgramAdminAtOnce, wait ?: (notice.from - now)) {
                 wait = it
                 refresh()
@@ -945,6 +967,91 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
         if (all.isNotEmpty()) items.add(UItem.asShadow(null))
     }
 
+    private var health: MutableMap<Health.What, Health.Answer>? = null
+
+    private fun checkHealth() {
+        health = LinkedHashMap()
+        refresh()
+        Health.check(board ?: return) { what, answer ->
+            health?.put(what, answer)
+            refresh()
+        }
+    }
+
+    private fun health(items: ArrayList<UItem>) {
+        if (board == null) return
+        if (health == null) AndroidUtilities.runOnUIThread { if (alive && health == null) checkHealth() }
+        for (what in Health.What.entries) {
+            val answer = health?.get(what)
+            val row = UItem.asButton(FOUND_HEALTH, what.icon, getString(what.title), if (answer == null) "…" else if (answer.good == true) "✓" else if (answer.good == false) "✕" else "–")
+            items.add(if (answer?.good == false) row.red() else row)
+            if (answer != null && answer.good != true) items.add(UItem.asShadow(answer.words))
+        }
+        items.add(UItem.asShadow(getString(R.string.NgramHealthInfo)))
+    }
+
+    /** What has been done and how things grew, as a table for any program. */
+    private fun export() {
+        fun cell(text: Any?) = "\"" + text.toString().replace("\"", "\"\"").replace('\n', ' ') + "\""
+        val text = StringBuilder("\uFEFF")
+        Admin.journal().forEach { text.append(listOf(day(it.at), getString(it.act.title), it.what).joinToString(";", transform = ::cell)).append("\r\n") }
+        for (what in Stats.What.entries) for ((day, value) in Stats.days(what).toSortedMap()) text.append(listOf(java.time.LocalDate.ofEpochDay(day), what.key, value).joinToString(";", transform = ::cell)).append("\r\n")
+        val file = java.io.File(AndroidUtilities.getCacheDir(), "ngram-admin-${java.time.LocalDate.now()}.csv")
+        file.writeText(text.toString())
+        org.ngram.ui.Cards.share(this, file, "text/csv")
+    }
+
+    // the search over the whole panel
+
+    private var query = ""
+
+    override fun createView(context: android.content.Context): View = super.createView(context).also {
+        if (part == Part.MAIN) actionBar.createMenu().addItem(SEARCH_ID, R.drawable.outline_header_search).setIsSearchField(true)
+            .setActionBarMenuItemSearchListener(object : org.telegram.ui.ActionBar.ActionBarMenuItem.ActionBarMenuItemSearchListener() {
+                override fun onSearchCollapse() = look("")
+                override fun onTextChanged(editText: android.widget.EditText) = look(editText.text.toString().trim())
+            }).setSearchFieldHint(getString(R.string.Search))
+    }
+
+    private fun look(words: String) {
+        if (query == words) return
+        query = words
+        refresh()
+        listView.scrollToPosition(0)
+    }
+
+    private var foundRows = emptyList<() -> Unit>()
+
+    /** Parts, people, notices, links and the journal in one list. */
+    private fun search(items: ArrayList<UItem>) {
+        val acts = ArrayList<() -> Unit>()
+        fun has(vararg texts: String?) = texts.any { it?.contains(query, true) == true }
+        fun add(icon: Int, text: String, value: String = "", act: () -> Unit) {
+            items.add(UItem.asButton(FOUND + acts.size, icon, text, value))
+            acts.add(act)
+        }
+        for (one in Part.entries) if (one != Part.MAIN && one != Part.NOTICE && has(getString(one.title))) add(one.icon, getString(one.title)) { open(one) }
+        val board = board
+        if (board != null) {
+            for (dialog in (board.badges.keys + board.people.keys + board.marks.keys + board.helpers).distinct()) {
+                if (acts.size >= 60) break
+                val badges = board.badges[dialog].orEmpty()
+                if (has(dialog.toString(), named(dialog), Admin.memo(dialog)) || badges.any { has(it.name, it.about) }) add(R.drawable.msg_openprofile, named(dialog), badges.firstOrNull()?.name.orEmpty().take(20)) { presentFragment(PersonActivity(dialog)) }
+            }
+            for (one in board.notices) if (has(one.title, one.text)) add(R.drawable.msg_channel, one.title.ifBlank { one.text.take(40) }, day(one.time)) { one(one) }
+            for (one in board.links) if (has(one.title, one.url)) add(R.drawable.msg_link2, one.title) { open(Part.LINKS) }
+        }
+        for (one in Admin.journal()) if (acts.size < 90 && has(one.what)) add(R.drawable.msg_log, one.what.replace('\n', ' ').take(60), day(one.at)) { open(Part.JOURNAL) }
+        items.add(UItem.asShadow(if (acts.isEmpty()) getString(R.string.NoResult) else null))
+        foundRows = acts
+    }
+
+    private fun open(one: Part) = when (one) {
+        Part.USERS -> presentFragment(UsersActivity())
+        Part.OFFERS -> presentFragment(RequestsActivity())
+        else -> presentFragment(AdminActivity(one))
+    }
+
     private fun data(items: ArrayList<UItem>) {
         val place = Admin.place
         if (place == null) vaults(items) else {
@@ -958,6 +1065,8 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
         items.add(UItem.asButton(COPY, R.drawable.msg_copy, getString(R.string.NgramAdminCopy)))
         items.add(UItem.asButton(PASTE, R.drawable.msg_reset, getString(R.string.NgramAdminPaste)))
         items.add(UItem.asShadow(getString(R.string.NgramAdminCopyInfo)))
+        items.add(UItem.asButton(EXPORT, R.drawable.msg_shareout, getString(R.string.NgramAdminExport)))
+        items.add(UItem.asShadow(getString(R.string.NgramAdminExportInfo)))
         if (Board.own != null) {
             items.add(UItem.asButton(DISCONNECT, R.drawable.msg_leave, getString(R.string.NgramVaultDisconnect)).red())
             items.add(UItem.asShadow(getString(R.string.NgramVaultDisconnectInfo)))
@@ -1002,6 +1111,7 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (part == Part.CLUB) return clubClick(item.id)
         when (item.id) {
+            SETUP -> presentFragment(SetupActivity())
             SIGN_IN -> TokenSheet(this, getString(R.string.NgramAdminToken), TokenSheet.Kind.PANEL, { token, answer ->
                 Admin.signIn(token) { result ->
                     answer(
@@ -1050,16 +1160,17 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
             HISTORY -> Browser.openUrl(context, Admin.HISTORY)
             PAGE -> Browser.openUrl(context, "https://github.com/" + Admin.REPO)
             ISSUES -> Browser.openUrl(context, "https://github.com/" + Admin.REPO + "/issues")
-            TEXT, LINK, LOUD, FROM, UNTIL, VERSIONS, LANGUAGES, PREVIEW -> edit(item.id)
+            TEXT, LINK, LOUD, FROM, UNTIL, VERSIONS, LANGUAGES, SHARE, PREVIEW -> edit(item.id)
+            EXPORT -> export()
+            FOUND_HEALTH -> checkHealth()
             FIND -> fields(getString(R.string.Search), null, listOf(Field(getString(R.string.Search), 60, needed = false)), start = listOf(looking)) { (text) ->
                 looking = text
                 refresh()
             }
             in RELEASE until RELEASE + 30 -> Browser.openUrl(context, "https://github.com/" + Admin.REPO + "/releases")
             GUARD_BEGIN -> run({ Reports.begin(it) }) { again(); loadReports() }
-            OPEN + Part.USERS.ordinal -> presentFragment(UsersActivity())
-            OPEN + Part.OFFERS.ordinal -> presentFragment(OffersActivity())
-            in OPEN until OPEN + 30 -> presentFragment(AdminActivity(Part.entries[item.id - OPEN]))
+            in FOUND until FOUND + 100 -> foundRows.getOrNull(item.id - FOUND)?.invoke()
+            in OPEN until OPEN + 30 -> open(Part.entries[item.id - OPEN])
             ADD -> when (part) {
                 Part.BADGES -> pick { badge(listOf(it), null) }
                 Part.KINDS -> newKind("k" + System.currentTimeMillis().toString(36), null)
@@ -1203,12 +1314,15 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
         const val CLUB_ATTACH = 64
         const val CLUB_OPEN = 65
         const val CLUB_OFF = 66
+        const val SETUP = 1997
         const val NEWS_ATTACH = 67
         const val NEWS_OFF = 68
         const val NEWS_POST = 69
         const val ORDERS = 70
         const val ONLY_ADD = 71
         const val GUARD_BEGIN = 72
+        const val TRUST = 74
+        const val MAKERS = 75
         const val REPORT = 5000
         const val NOTHING = 73
         const val DAYS = 80
@@ -1245,8 +1359,14 @@ class AdminActivity(private val part: Part = Part.MAIN, private var draft: Board
         const val VERSIONS = 28
         const val LANGUAGES = 29
         const val PREVIEW = 30
+        const val SHARE = 41
+        const val EXPORT = 42
+        const val FOUND_HEALTH = 43
+        const val SEARCH_ID = 44
+        val SHARES = listOf(5, 10, 25, 50, 75, 100)
         const val RELEASE = 100
         const val OPEN = 200
+        const val FOUND = 300
         const val ONE = 1000
     }
 }

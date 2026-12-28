@@ -1295,6 +1295,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
 
         subtitleIsThinkingBot = false;
         CharSequence printString = MessagesController.getInstance(currentAccount).getPrintingString(parentFragment.getDialogId(), parentFragment.getThreadId(), false);
+        if (parentFragment.isTypingShownBelow()) {
+            printString = null;
+        }
         if (printString == null && UserObject.isBotForum(user)) {
             //if (BotForumHelper.getInstance(currentAccount).isThinking(user.id, (int) parentFragment.getTopicId())) {
             //    printString = "thinking";

@@ -39,16 +39,19 @@ import org.telegram.ui.iv.RichHtml
  * the phone, the service sees only marks in their places.
  */
 object ArticleAi {
-    private const val ROLE = "You write and edit articles inside a messenger. You return only the article itself, never comments about it."
-    private const val FORM = "Return simple HTML without a document around it, without styles, scripts and markdown. " +
-        "Allowed tags: h1, h2, h3, h4, p, ul, ol, li, blockquote, pre, code, table, tr, th, td, hr, b, i, u, s, mark, sub, sup, a, details, summary."
+    /** The user may change the whole prompt, so the form of the answer goes with each request. */
+    private const val FORM = "Return only the article in the format of rich messages: simple HTML without a document around it, without styles, scripts and markdown. " +
+        "Allowed: h1, h2, h3, h4, p, ul, ol, li, li data-checkbox, li data-checkbox data-checked, blockquote with cite, blockquote class=\"pull\", pre language, " +
+        "table border class=\"striped\" with caption, tr, th, td, details with summary, hr, footer; inside of them b, i, u, s, code, mark, spoiler, sub, sup, br, a."
 
     private val MEDIA = Regex("<(?:img|video|audio|location|input|button|animated-emoji)\\b[^>]*>", RegexOption.IGNORE_CASE)
     private val FENCE = Regex("^\\s*```[a-zA-Z]*\\s*\\n|\\n?\\s*```\\s*$")
     private val TAG = Regex("<(?:p|h[1-6]|ul|ol|li|blockquote|pre|table|b|i|br|hr|details)\\b", RegexOption.IGNORE_CASE)
 
     private val preferences get() = ApplicationLoader.applicationContext.getSharedPreferences("ngram_article", Context.MODE_PRIVATE)
-    private val client by lazy { Client.Builder().roleOverride(Role("Article", ROLE)).build() }
+
+    /** Its role is the prompt of this editor alone, not the one that is chosen for chats. A long [article] needs room for a long answer. */
+    private fun client(article: Int) = Client.Builder().roleOverride(Role("Article", ArticlePrompt.text)).longestAnswer((article / 2).coerceIn(8192, 32_000)).build()
 
     @JvmStatic
     fun on() = Features.on(Feature.ARTICLE_AI)
@@ -122,6 +125,7 @@ object ArticleAi {
         var stopped = false
         var request: String? = null
         var walk: Runnable? = null
+        val client = client(source?.second?.length ?: 0)
         agreed(context, resources, { if (!stopped) wrong.run(0, null) }) {
             if (stopped) return@agreed
             val callback = object : GenerationCallback {

@@ -30,7 +30,7 @@ object Gifts {
         val now = System.currentTimeMillis() / 1000
         val look = person.look.alive(now)
         for (medal in look.medals) all["m" + medal.id] = medal.name
-        for ((perk, value) in look.values) if (perk != Perk.HIDDEN) all["p" + perk.key] = getString(perk.title) + if (value.text == Looks.CHOOSE || value.text == "1") "" else ": " + Edits.words(perk, value.text)
+        for ((perk, value) in look.values) if (!perk.inner) all["p" + perk.key] = getString(perk.title) + if (value.text == Looks.CHOOSE || value.text == "1") "" else ": " + Edits.words(perk, value.text)
         for ((name, until) in person.open) if (until == 0L || until > now) Feature.entries.find { it.name == name }?.let { all["f$name"] = getString(it.title) }
         return all
     }

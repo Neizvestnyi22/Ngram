@@ -12,6 +12,7 @@ import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import androidx.core.widget.NestedScrollView
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController.getString
@@ -19,6 +20,7 @@ import org.telegram.messenger.R
 import org.telegram.messenger.browser.Browser
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
+import org.telegram.ui.ActionBar.BottomSheet
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.EditTextBoldCursor
 import org.telegram.ui.Components.LayoutHelper
@@ -77,9 +79,27 @@ fun BaseFragment.sure(title: String, text: String, button: String, yes: () -> Un
 }
 
 /** [names] stand in for the first texts where a choice has a name of its own. */
-fun BaseFragment.menu(title: String, choices: List<Triple<Int, Int, () -> Unit>>, names: List<String> = emptyList()) {
-    showDialog(
-        AlertDialog.Builder(parentActivity ?: return).setTitle(title)
-            .setItems(choices.mapIndexed { i, one -> names.getOrNull(i) ?: getString(one.first) }.toTypedArray(), choices.map { it.second }.toIntArray()) { _, which -> choices[which].third() }.create()
-    )
+fun BaseFragment.menu(title: String, choices: List<Triple<Int, Int, () -> Unit>>, names: List<String> = emptyList()) = menu(title, names, listOf(choices))
+
+/** A list of what can be done, from the bottom of the screen: within reach of a thumb, parted into [groups], what takes away in red. */
+@JvmName("menuOf")
+fun BaseFragment.menu(title: String, names: List<String>, groups: List<List<Triple<Int, Int, () -> Unit>>>) {
+    val activity = parentActivity ?: return
+    val box = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    val sheet = BottomSheet.Builder(activity, false, resourceProvider).setTitle(title, true).setCustomView(NestedScrollView(activity).apply { addView(box) }).create()
+    var at = 0
+    groups.filter { it.isNotEmpty() }.forEachIndexed { g, group ->
+        if (g > 0) box.addView(View(activity).apply { setBackgroundColor(Theme.getColor(Theme.key_divider, resourceProvider)) }, LinearLayout.LayoutParams(-1, 1).apply { setMargins(0, dp(6f), 0, dp(6f)) })
+        for ((text, icon, act) in group) {
+            box.addView(BottomSheet.BottomSheetCell(activity, 0, resourceProvider).apply {
+                setTextAndIcon(names.getOrNull(at++) ?: getString(text), icon)
+                if (icon in RED) Theme.getColor(Theme.key_text_RedRegular, resourceProvider).let { setTextColor(it); setIconColor(it) }
+                setOnClickListener { sheet.dismiss(); act() }
+            }, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48))
+        }
+    }
+    box.setPadding(0, 0, 0, dp(8f))
+    showDialog(sheet)
 }
+
+private val RED = setOf(R.drawable.msg_delete, R.drawable.msg_leave, R.drawable.msg_clear, R.drawable.msg_block)

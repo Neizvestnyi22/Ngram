@@ -26,6 +26,12 @@ class Look(val values: Map<Perk, Value>, val medals: List<Medal> = emptyList(), 
 
     val empty get() = values.isEmpty() && medals.isEmpty() && photo == null
 
+    /** Who has written it, when it is about a channel, a group or a bot. */
+    var by = 0L
+        private set
+
+    internal fun with(photo: TLRPC.Message?, by: Long) = Look(values, medals, photo).also { it.by = by }
+
     fun alive(now: Long) = Look(values.filterValues { it.until == 0L || it.until > now }, medals.filter { it.until == 0L || it.until > now }, photo)
 
     /** The moments when something ends. */

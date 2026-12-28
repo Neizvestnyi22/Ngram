@@ -52,6 +52,8 @@ public class RestBackend implements Backend {
     private static final int HISTORY_MESSAGES_LIMIT = 32;
     private static final int HISTORY_CHARS_LIMIT = 24000;
     private static final int MAX_OUTPUT_TOKENS = 4096;
+    private static final int MIN_AFFORDABLE_TOKENS = 400;
+    private static final java.util.regex.Pattern AFFORDABLE_TOKENS = java.util.regex.Pattern.compile("can only afford (\\d{1,7})");
     private static final float MAX_TEMPERATURE = 2f;
     private static final int MAX_PLAIN_ERROR_LENGTH = 200;
     private static final String THINK_OPEN_TAG = "<think>";
@@ -121,8 +123,9 @@ public class RestBackend implements Backend {
         );
         RequestOptions options = requestOptionsFallbacks.getOrDefault(fallbackKey, initialOptions);
 
+        int maxOutputTokens = request.maxOutputTokens();
         while (true) {
-            Request httpRequest = createRequest(request, endpoint, options);
+            Request httpRequest = createRequest(request, endpoint, options, maxOutputTokens);
             if (httpRequest == null) {
                 sink.onError(HttpURLConnection.HTTP_INTERNAL_ERROR, "Failed to create request body");
                 return;
@@ -149,6 +152,17 @@ public class RestBackend implements Backend {
                     if (fallbackOptions != null) {
                         FileLog.d("AI_REQUEST_FALLBACK: " + options + " -> " + fallbackOptions);
                         options = fallbackOptions;
+                        continue;
+                    }
+                    // Ngram: a service reserves money for the longest answer, and says how long an answer there is money for
+                    int affordable = getAffordableTokens(response.code(), errorMessage);
+                    if (affordable >= MIN_AFFORDABLE_TOKENS && affordable < maxOutputTokens) {
+                        maxOutputTokens = affordable;
+                        continue;
+                    }
+                    // a longer answer was asked for than this model can give
+                    if (response.code() == 400 && maxOutputTokens > MAX_OUTPUT_TOKENS && errorMessage != null && errorMessage.toLowerCase(Locale.ROOT).contains("token")) {
+                        maxOutputTokens = MAX_OUTPUT_TOKENS;
                         continue;
                     }
                     int errorCode = response.code() == 429 && isQuotaError(errorBody) ? 402 : response.code();
@@ -208,7 +222,19 @@ public class RestBackend implements Backend {
         return new Endpoint(lowerUrl.endsWith(CHAT_COMPLETIONS_PATH) ? url : url + CHAT_COMPLETIONS_PATH, false);
     }
 
-    private Request createRequest(BackendRequest request, Endpoint endpoint, RequestOptions options) {
+    public static int getAffordableTokens(int code, String errorMessage) {
+        if (code != 402 || TextUtils.isEmpty(errorMessage)) {
+            return 0;
+        }
+        java.util.regex.Matcher matcher = AFFORDABLE_TOKENS.matcher(errorMessage);
+        try {
+            return matcher.find() ? Integer.parseInt(matcher.group(1)) : 0;
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private Request createRequest(BackendRequest request, Endpoint endpoint, RequestOptions options, int maxOutputTokens) {
         Service selectedService = request.service();
         boolean responsesApi = endpoint.responsesApi();
 
@@ -240,9 +266,9 @@ public class RestBackend implements Backend {
             }
             applyReasoningEffort(jsonBody, options.reasoningEffort(), responsesApi || isOpenRouterService(selectedService.getUrl().toLowerCase(Locale.ROOT)));
             if (responsesApi) {
-                jsonBody.put("max_output_tokens", request.maxOutputTokens());
+                jsonBody.put("max_output_tokens", maxOutputTokens);
             } else {
-                jsonBody.put(options.maxCompletionTokens() ? "max_completion_tokens" : "max_tokens", request.maxOutputTokens());
+                jsonBody.put(options.maxCompletionTokens() ? "max_completion_tokens" : "max_tokens", maxOutputTokens);
             }
             if (responsesApi) {
                 jsonBody.put("store", false);

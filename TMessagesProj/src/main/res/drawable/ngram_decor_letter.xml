@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M92.00,52.00C92.00,75.20 73.20,94.00 50.00,94.00C26.80,94.00 8.00,75.20 8.00,52.00C8.00,28.80 26.80,10.00 50.00,10.00C73.20,10.00 92.00,28.80 92.00,52.00Z" android:fillColor="#FF12307E"/>
+    <path android:pathData="M92.00,50.00C92.00,73.20 73.20,92.00 50.00,92.00C26.80,92.00 8.00,73.20 8.00,50.00C8.00,26.80 26.80,8.00 50.00,8.00C73.20,8.00 92.00,26.80 92.00,50.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="22.00" android:startY="14.00" android:endX="76.00" android:endY="88.00"><item android:offset="0.00" android:color="#FF8FB4FF"/><item android:offset="0.50" android:color="#FF3D6CF5"/><item android:offset="1.00" android:color="#FF1E3FB8"/></gradient></aapt:attr></path>
+    <path android:pathData="M87.50,50.00C87.50,70.71 70.71,87.50 50.00,87.50C29.29,87.50 12.50,70.71 12.50,50.00C12.50,29.29 29.29,12.50 50.00,12.50C70.71,12.50 87.50,29.29 87.50,50.00Z" android:strokeWidth="1.60" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#59FFFFFF"/>
+    <path android:pathData="M31.00,74.60L31.00,30.60L44.00,30.60L59.00,54.60L59.00,30.60L71.00,30.60L71.00,74.60L58.50,74.60L43.00,49.60L43.00,74.60Z" android:fillColor="#590F2A73"/>
+    <path android:pathData="M30.00,72.00L30.00,28.00L43.00,28.00L58.00,52.00L58.00,28.00L70.00,28.00L70.00,72.00L57.50,72.00L42.00,47.00L42.00,72.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="40.00" android:startY="28.00" android:endX="60.00" android:endY="72.00"><item android:offset="0.00" android:color="#FFFFFFFF"/><item android:offset="1.00" android:color="#FFDCE6FF"/></gradient></aapt:attr></path>
+</vector>

@@ -23,6 +23,7 @@ import org.telegram.ui.Components.UniversalAdapter
 /** The places that belong to Ngram, so that nobody has to guess which channel is the real one. */
 class LinksActivity : BasePreferencesActivity() {
     private val own = listOf(
+        Triple(R.string.NgramAuthor, R.drawable.msg_openprofile, Links.AUTHOR),
         Triple(R.string.NgramLinkCode, R.drawable.msg_link2, "https://github.com/" + Admin.REPO),
         Triple(R.string.NgramLinkVersions, R.drawable.msg_download, "https://github.com/" + Admin.REPO + "/releases"),
         Triple(R.string.NgramLinkIdeas, R.drawable.msg_help, "https://github.com/" + Admin.REPO + "/issues"),

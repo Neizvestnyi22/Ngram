@@ -7,11 +7,13 @@ package org.ngram.admin
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.PathParser
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.AndroidUtilities
@@ -19,7 +21,10 @@ import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.R
 import org.ngram.look.Palette
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.pow
 import kotlin.math.sin
 
 private const val RING = "M12 5.6a6.4 6.4 0 1 1 0 12.8a6.4 6.4 0 1 1 0-12.8z"
@@ -144,7 +149,9 @@ enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, p
     val words: String get() = getString(title)
 
     /** What the badge tells when the author has not written anything of their own. */
-    val story: String get() = getString(
+    val story: String get() = getString(story())
+
+    private fun story(): Int =
         when (this) {
             TEAM, FOUNDER, DEVELOPER, DESIGNER, TRANSLATOR, PLUGINS, MANAGER, ADMINISTRATOR, MODERATOR, SUPPORT, OFFICIAL -> R.string.NgramStoryTeam
             TESTER, HUNTER, IDEA, TUNER, CLEANER, VOTER -> R.string.NgramStoryTests
@@ -159,26 +166,57 @@ enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, p
             WINNER, STAR, HERO, FAST, SHARP, UNIQUE, FAVOURITE, TREND, ACTIVE, COMMENTATOR, EYE, MEMORY -> R.string.NgramStoryWins
             else -> R.string.NgramStoryMood
         }
-    )
 
     /** With a [metal] it is a medal on a ribbon. */
     fun drawable(metal: Palette? = null): Drawable = Seal(this, metal)
 
-    /** A seal with waves on its rim and a white sign; all in a field of 24 by 24. */
+    /** What the badge is about can be told by its outline. */
+    private val shape: Path get() = when (story()) {
+        R.string.NgramStoryGuards -> SHIELD
+        R.string.NgramStoryTrust, R.string.NgramStoryEarly -> ROSETTE
+        R.string.NgramStoryMakes -> SQUIRCLE
+        R.string.NgramStorySkill -> HEXAGON
+        R.string.NgramStoryWins -> SUN
+        R.string.NgramStoryHelps, R.string.NgramStoryTests -> ROUND
+        else -> RIM
+    }
+
+    /** An enamelled badge: a darker rim, a lighter field and a sign that lies on it; all in a field of 24 by 24. */
     class Seal internal constructor(val badge: ReadyBadge, private val metal: Palette? = null) : Drawable() {
-        private val back = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, 1f, 0f, 23f, badge.top.toInt(), badge.bottom.toInt(), Shader.TileMode.CLAMP)
+        private val top = badge.top.toInt()
+        private val bottom = badge.bottom.toInt()
+        private val outline = if (metal == null) badge.shape else ROUND
+        private val field = Matrix().run {
+            setScale(INSIDE, INSIDE, 12f, 12f)
+            Path(outline).also { it.transform(this) }
         }
-        private val disc by lazy { Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(5f, 7f, 19f, 23f, metal!!.colors, null, Shader.TileMode.CLAMP) } }
-        private val edge by lazy {
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = .7f
-                color = 0x66FFFFFF
-            }
+        private val light = metal?.colors?.maxByOrNull(ColorUtils::calculateLuminance) ?: top
+        private val dark = metal?.colors?.minByOrNull(ColorUtils::calculateLuminance) ?: bottom
+        private val rim = fill(shade(light, if (metal == null) .10f else 0f), shade(dark, if (metal == null) .30f else .22f))
+        private val back = if (metal == null) fill(top, bottom) else fill(shade(dark, .12f), light)
+        private val hair = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = .5f
+            shader = LinearGradient(0f, 2f, 0f, 14f, 0x8CFFFFFF.toInt(), 0x00FFFFFF, Shader.TileMode.CLAMP)
         }
-        private val front = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = -1
+        private val ribbon by lazy { Paint(Paint.ANTI_ALIAS_FLAG) }
+
+        // on metal the sign is cut in, on enamel it lies on top
+        private val ink = if (metal == null) -1 else shade(dark, .62f)
+        private val under = if (metal == null) ColorUtils.setAlphaComponent(shade(bottom, .55f), 110) else 0x80FFFFFF.toInt()
+        private val sign: Path? = badge.sign?.let(PathParser::createPathFromPathData)
+        private val front = pen(ink)
+        private val below = pen(under)
+        private val icon = icon(ink)
+        private val iconBelow = icon(under)
+        private var alpha = 255
+
+        private fun fill(from: Int, to: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(0f, 1.5f, 0f, 22.5f, from, to, Shader.TileMode.CLAMP) }
+
+        private fun shade(color: Int, part: Float) = ColorUtils.blendARGB(color, 0xFF14102A.toInt(), part)
+
+        private fun pen(color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
             if (badge.line > 0) {
                 style = Paint.Style.STROKE
                 strokeWidth = badge.line
@@ -186,34 +224,60 @@ enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, p
                 strokeJoin = Paint.Join.ROUND
             }
         }
-        private val sign: Path? = badge.sign?.let(PathParser::createPathFromPathData)
-        private val icon: Drawable? = if (badge.icon == 0) null else ApplicationLoader.applicationContext.getDrawable(badge.icon)?.mutate()?.apply {
-            setTint(-1)
+
+        private fun icon(color: Int): Drawable? = if (badge.icon == 0) null else ApplicationLoader.applicationContext.getDrawable(badge.icon)?.mutate()?.apply {
+            setTint(color)
             setBounds(0, 0, ICON, ICON)
         }
 
         override fun draw(canvas: Canvas) {
             val size = minOf(bounds.width(), bounds.height())
-            if (size <= 0) return
-            canvas.save()
+            if (size <= 0 || alpha == 0) return
+            val saved = if (alpha < 255) canvas.saveLayerAlpha(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat(), alpha) else canvas.save()
             canvas.translate(bounds.exactCenterX() - size / 2f, bounds.exactCenterY() - size / 2f)
             canvas.scale(size / 24f, size / 24f)
-            if (metal == null) canvas.drawPath(RIM, back) else {
-                canvas.drawPath(RIBBON, back)
-                canvas.drawCircle(12f, 15f, 8f, disc)
-                canvas.drawCircle(12f, 15f, 6.7f, edge)
-                canvas.translate(12f, 15f)
-                canvas.scale(.74f, .74f)
-                canvas.translate(-12f, -12f)
+            if (metal != null) {
+                band(canvas)
+                canvas.translate(0f, 3.2f)
+                canvas.scale(.76f, .76f, 12f, 12f)
             }
-            if (sign != null) canvas.drawPath(sign, front)
-            if (icon != null) {
-                // drawn large and made smaller, so that nothing is lost to whole pixels
-                canvas.translate(12 - SIGN / 2, 12 - SIGN / 2)
-                canvas.scale(SIGN / ICON, SIGN / ICON)
-                icon.draw(canvas)
-            }
+            canvas.drawPath(outline, rim)
+            canvas.drawPath(field, back)
+            if (metal != null) canvas.drawPath(BEADS, below)
+            canvas.drawPath(field, hair)
+            val small = if (metal != null) .8f else if (outline === SHIELD || outline === HEXAGON) .84f else .9f
+            canvas.scale(small, small, 12f, 12f)
+            if (outline === SHIELD) canvas.translate(0f, -.7f)
+            canvas.save()
+            canvas.translate(0f, if (metal == null) .7f else .5f)
+            sign(canvas, below, iconBelow)
             canvas.restore()
+            sign(canvas, front, icon)
+            canvas.restoreToCount(saved)
+        }
+
+        private fun sign(canvas: Canvas, paint: Paint, icon: Drawable?) {
+            if (sign != null) canvas.drawPath(sign, paint)
+            if (icon == null) return
+            // drawn large and made smaller, so that nothing is lost to whole pixels
+            canvas.save()
+            canvas.translate(12 - SIGN / 2, 12 - SIGN / 2)
+            canvas.scale(SIGN / ICON, SIGN / ICON)
+            icon.draw(canvas)
+            canvas.restore()
+        }
+
+        /** Two ends of a ribbon, one over the other, with a pale stripe along each. */
+        private fun band(canvas: Canvas) {
+            for (side in 0..1) {
+                canvas.save()
+                if (side == 0) canvas.scale(-1f, 1f, 12f, 12f)
+                ribbon.color = if (side == 0) shade(bottom, .28f) else ColorUtils.blendARGB(top, bottom, .45f)
+                canvas.drawPath(RIBBON, ribbon)
+                ribbon.color = 0x66FFFFFF
+                canvas.drawPath(STRIPE, ribbon)
+                canvas.restore()
+            }
         }
 
         // a row of a list asks for its size
@@ -222,10 +286,10 @@ enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, p
         override fun getIntrinsicHeight() = AndroidUtilities.dp(24f)
 
         override fun setAlpha(alpha: Int) {
-            back.alpha = alpha
-            front.alpha = alpha
-            icon?.alpha = alpha
+            this.alpha = alpha
         }
+
+        override fun getAlpha() = alpha
 
         // the colours say which badge it is, so they do not follow the theme
         override fun setColorFilter(filter: ColorFilter?) {}
@@ -235,19 +299,41 @@ enum class ReadyBadge(val number: Long, val title: Int, private val top: Long, p
     }
 
     companion object {
-        private val RIBBON = PathParser.createPathFromPathData("M4.500 .8h5.600l3.900 7.700l-4 3.700z M19.500 .8h-5.600L10 8.500l4 3.700z")
+        private val RIBBON = PathParser.createPathFromPathData("M4.200 .6h6.200l5.200 9.400l-5.400 2.600z")
+        private val STRIPE = PathParser.createPathFromPathData("M6.500 .6h1.600l5.200 10.500l-1.500 .7z")
         private const val ICON = 96
         private const val SIGN = 14.2f
-        private val RIM = Path().apply {
+        private const val INSIDE = .87f
+
+        private fun around(radius: (Double) -> Double) = Path().apply {
             val steps = 180
-            for (i in 0..steps) {
+            for (i in 0 until steps) {
                 val angle = 2 * PI * i / steps
-                val radius = 10.6 + .55 * cos(angle * 10)
-                val x = (12 + radius * sin(angle)).toFloat()
-                val y = (12 - radius * cos(angle)).toFloat()
+                val far = radius(angle)
+                val x = (12 + far * sin(angle)).toFloat()
+                val y = (12 - far * cos(angle)).toFloat()
                 if (i == 0) moveTo(x, y) else lineTo(x, y)
             }
             close()
+        }
+
+        private val RIM = around { 10.6 + .5 * cos(it * 12) }
+        private val ROUND = around { 10.9 }
+        private val ROSETTE = around { 10.3 + .8 * cos(it * 8) }
+        private val SUN = around { 10.5 + .55 * cos(it * 18) }
+        private val SQUIRCLE = around { 10.3 / (abs(sin(it)).pow(4.2) + abs(cos(it)).pow(4.2)).pow(1 / 4.2) }
+
+        // the sides of a hexagon with its corners taken off
+        private val HEXAGON = around { angle ->
+            (0 until 6).sumOf { max(0.0, cos(angle - PI / 6 - it * PI / 3)).pow(22) }.pow(-1 / 22.0) * 10.1
+        }
+        private val SHIELD = PathParser.createPathFromPathData(
+            "M10.900 1.500Q12 .9 13.100 1.500Q16.200 3.300 19.800 3.700Q21.400 3.900 21.400 5.500V11.200C21.400 17.200 17.700 21 12.900 23Q12 23.400 11.100 23C6.300 21 2.600 17.200 2.600 11.200V5.500Q2.600 3.900 4.200 3.700Q7.800 3.300 10.900 1.500z"
+        )
+
+        /** Small dots along the edge of a medal. */
+        private val BEADS = Path().apply {
+            for (i in 0 until 28) addCircle((12 + 8.500 * sin(2 * PI * i / 28)).toFloat(), (12 - 8.500 * cos(2 * PI * i / 28)).toFloat(), .28f, Path.Direction.CW)
         }
 
         @JvmStatic

@@ -13,7 +13,7 @@ def issue(who, body, title='[feed] x', at='2027-01-01', **more):
 
 
 def build(*issues, catalogue=LIST, before={}):
-    return {c['name']: c for c in make(catalogue, votes(issues), 'owner', before, 100)['channels']}
+    return {c['name']: c for c in make(catalogue, votes(issues), 'owner', before, 100, {'auto': True})['channels']}
 
 
 class Recommend(unittest.TestCase):
@@ -81,17 +81,17 @@ class Recommend(unittest.TestCase):
         def feed(**decisions):
             made = make(LIST, said, 'owner', {}, 100, {'v': 1, **decisions})
             return {c['name']: c for c in made['channels']}, made.get('waiting', [])
-        got, waiting = feed()
+        got, waiting = feed(auto=True)
         self.assertEqual((set(got), waiting), ({'Listed', 'other1'}, [{'name': 'newone', 'topics': ['TECH'], 'languages': ['ru'], 'people': 1}]))
-        # without the switch even two people wait for the author
-        got, waiting = feed(auto=False)
+        # unless the author has allowed it, even two people wait for an answer
+        got, waiting = feed()
         self.assertEqual((set(got), [w['name'] for w in waiting]), ({'Listed'}, ['other1', 'newone']))
-        got, waiting = feed(channels={'newone': {'name': 'newone', 'topics': 'SPACE HUMOR', 'languages': 'ru'}, 'other1': {'name': 'other1', 'topics': 'TRAVEL', 'listed': False}}, settled={'+newone': 5})
+        got, waiting = feed(auto=True, channels={'newone': {'name': 'newone', 'topics': 'SPACE HUMOR', 'languages': 'ru'}, 'other1': {'name': 'other1', 'topics': 'TRAVEL', 'listed': False}}, settled={'+newone': 5})
         self.assertEqual((got['newone']['topics'][0], got['other1']['topics'], waiting), ('SPACE', ['TRAVEL'], []))
         got, waiting = feed(settled={'+newone': 5, '+other1': 5}, blocked=['Listed'])
         self.assertEqual((got, waiting), ({}, []))
         for odd in ([], {'channels': [], 'settled': 3, 'blocked': {}}, {'channels': {'x': 1, 'ab': {'name': 'ab', 'topics': 'TECH'}, 'evil': {'name': 'other', 'topics': 'TECH'}}}):
-            self.assertEqual({c['name'] for c in make(LIST, said, 'owner', {}, 100, odd)['channels']}, {'Listed', 'other1'})
+            self.assertEqual({c['name'] for c in make(LIST, said, 'owner', {}, 100, odd)['channels']}, {'Listed'})
 
     def test_since_is_kept(self):
         got = build(issue('owner', '+ newone TECH'), before={'listed': 5})

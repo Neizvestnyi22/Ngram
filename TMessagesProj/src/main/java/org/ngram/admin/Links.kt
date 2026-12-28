@@ -45,10 +45,13 @@ object Links {
 
     fun same(one: String, two: String) = plain(one) == plain(two)
 
+    /** Who makes Ngram, on Telegram. */
+    const val AUTHOR = "https://t.me/Ne1zvestny1c"
+
     /** Whether the address stands on the board, with what is under it. */
     fun official(url: String): Boolean {
         val asked = plain(url)
-        return (Board.links.map { it.url } + "https://github.com/" + Admin.REPO).any { plain(it).let { ours -> asked == ours || '/' in ours.trimEnd('/') && asked.startsWith(ours.trimEnd('/') + "/") } }
+        return (Board.links.map { it.url } + AUTHOR + ("https://github.com/" + Admin.REPO)).any { plain(it).let { ours -> asked == ours || '/' in ours.trimEnd('/') && asked.startsWith(ours.trimEnd('/') + "/") } }
     }
 
     fun state(url: String) = if (states[url] == false) "⚠ " else null

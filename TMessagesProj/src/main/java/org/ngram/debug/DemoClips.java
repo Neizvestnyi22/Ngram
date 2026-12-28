@@ -60,7 +60,11 @@ final class DemoClips {
     }
 
     private static void draw(File file, int number) throws Exception {
-        final int w = SIZES[number][0], h = SIZES[number][1], frames = SIZES[number][2] * 15;
+        draw(file, number, SIZES[number][0], SIZES[number][1], SIZES[number][2]);
+    }
+
+    static void draw(File file, int number, int w, int h, int seconds) throws Exception {
+        final int frames = seconds * 15;
         final MediaFormat format = MediaFormat.createVideoFormat("video/avc", w, h);
         format.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
         format.setInteger(MediaFormat.KEY_BIT_RATE, 1200000);
@@ -139,7 +143,7 @@ final class DemoClips {
         return document;
     }
 
-    private static TLRPC.MessageMedia media(int number, long channel, int i) {
+    static TLRPC.MessageMedia media(int number, long channel, int i) {
         final TLRPC.TL_messageMediaDocument media = new TLRPC.TL_messageMediaDocument();
         media.flags |= 1;
         media.video = true;
@@ -359,7 +363,7 @@ final class DemoClips {
         return new File(org.telegram.messenger.ApplicationLoader.applicationContext.getExternalFilesDir("asr"), name);
     }
 
-    private static void place(TLRPC.Document document, File from) {
+    static void place(TLRPC.Document document, File from) {
         document.size = from.length();
         for (boolean cache : new boolean[]{true, false}) {
             final File to = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(document, cache);

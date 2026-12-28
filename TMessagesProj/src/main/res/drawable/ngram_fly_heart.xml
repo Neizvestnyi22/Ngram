@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M24.00,44.40C8.64,33.84 2.88,25.20 3.84,17.04C4.80,7.92 17.28,5.04 24.00,14.64C30.72,5.04 43.20,7.92 44.16,17.04C45.12,25.20 39.36,33.84 24.00,44.40Z" android:fillColor="#FF8E0A2C"/>
+    <path android:pathData="M24.00,43.20C8.64,32.64 2.88,24.00 3.84,15.84C4.80,6.72 17.28,3.84 24.00,13.44C30.72,3.84 43.20,6.72 44.16,15.84C45.12,24.00 39.36,32.64 24.00,43.20Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="12.48" android:startY="5.76" android:endX="33.60" android:endY="42.24"><item android:offset="0.00" android:color="#FFFF8E9C"/><item android:offset="0.50" android:color="#FFF52F55"/><item android:offset="1.00" android:color="#FFB80D38"/></gradient></aapt:attr></path>
+    <path android:pathData="M42.24,12.48C44.16,22.08 37.44,30.72 24.00,40.32C34.56,35.52 46.08,25.92 44.16,15.84C43.92,14.40 43.20,13.44 42.24,12.48Z" android:fillColor="#597E0628"/>
+    <path android:pathData="M8.16,17.28C8.16,12.00 12.96,9.12 16.80,11.04C12.96,12.00 10.56,15.36 10.56,20.16C9.12,20.16 8.16,19.20 8.16,17.28Z" android:fillColor="#D9FFFFFF"/>
+</vector>

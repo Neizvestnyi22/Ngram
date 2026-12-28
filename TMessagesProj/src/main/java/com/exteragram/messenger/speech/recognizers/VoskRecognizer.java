@@ -109,6 +109,10 @@ public class VoskRecognizer implements VoiceRecognitionController.RecognitionPro
             // Remove the top-level folder from the path
             String entryName = zipEntry.getName().substring(topLevelFolder.length() + 1);
             File newFile = new File(destDir, entryName);
+            // Ngram: a name with ".." in the archive must not write anywhere else
+            if (!newFile.getCanonicalPath().startsWith(new File(String.valueOf(destDir)).getCanonicalPath() + File.separator)) {
+                throw new IOException("bad entry " + entryName);
+            }
 
             // Create parent directories if they don't exist
             new File(newFile.getParent()).mkdirs();

@@ -10,8 +10,11 @@ import org.telegram.messenger.R
 internal class Offer(
     val kind: Kind, val name: String, val post: Int, val people: Int, val votes: List<Pair<ClipsTopic, Int>>, val languages: List<String>, val date: Int,
     /** The numbers of the messages it was in. */
-    val letters: Set<Int> = emptySet(),
+    val letters: Set<Int> = emptySet(), val voices: List<Voice> = emptyList(),
 ) {
+    /** Who has offered it, when, and which topics this very person has named. */
+    class Voice(val from: Long, val name: String, val date: Int, val topics: List<ClipsTopic>)
+
     enum class Kind(val sign: Char, val title: Int) {
         CHANNEL('+', R.string.NgramOfferChannel), TOPICS('=', R.string.NgramOfferTopics), VIDEO('~', R.string.NgramOfferVideo), BAD('-', R.string.NgramOfferBad)
     }
@@ -25,9 +28,9 @@ internal class Offer(
     val agreed get() = if (kind == Kind.BAD) people >= 4 else people >= 2 && votes.isNotEmpty() && votes[0].second * 3 >= people * 2
 
     /** What one person has sent in the message [id]. */
-    class Letter(val id: Int, val from: Long, val date: Int, val lines: List<String>)
+    class Letter(val id: Int, val from: Long, val date: Int, val lines: List<String>, val name: String = "")
 
-    private class Said(val kind: Kind, val name: String, val post: Int, val topics: List<ClipsTopic>, val language: String?, val from: Long, val date: Int, val letter: Int)
+    private class Said(val kind: Kind, val name: String, val post: Int, val topics: List<ClipsTopic>, val language: String?, val from: Long, val date: Int, val letter: Int, val who: String)
 
     companion object {
         fun key(kind: Kind, name: String, post: Int) = kind.sign + name.lowercase() + if (kind == Kind.VIDEO) "/$post" else ""
@@ -42,7 +45,7 @@ internal class Offer(
             val topics = words.drop(2).mapNotNull(ClipsTopic::named).distinct().take(Picks.MOST_TOPICS)
             val post = place.substringAfter('/', "").toIntOrNull() ?: 0
             if (kind != Kind.BAD && topics.isEmpty() || (kind == Kind.VIDEO) != (post > 0)) return null
-            return Said(kind, place.substringBefore('/'), post, topics, words.drop(2).firstOrNull { it.length in 2..3 && it.all(Char::isLowerCase) }, letter.from, letter.date, letter.id)
+            return Said(kind, place.substringBefore('/'), post, topics, words.drop(2).firstOrNull { it.length in 2..3 && it.all(Char::isLowerCase) }, letter.from, letter.date, letter.id, letter.name)
         }
 
         /** What waits for an answer. A person counts once for each thing, with what they have said last. */
@@ -54,7 +57,7 @@ internal class Offer(
                     val votes = now.flatMap { one -> one.topics.mapIndexed { i, topic -> topic to 1f + 1f / (i + 2) } }.groupBy({ it.first }, { it.second })
                     Offer(
                         now[0].kind, now[0].name, now[0].post, now.size, votes.entries.sortedByDescending { it.value.sum() }.map { it.key to it.value.size },
-                        now.mapNotNull { it.language }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(2).map { it.key }, now[0].date, all.mapTo(HashSet()) { it.letter },
+                        now.mapNotNull { it.language }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(2).map { it.key }, now[0].date, all.mapTo(HashSet()) { it.letter }, now.map { Voice(it.from, it.who, it.date, it.topics) },
                     )
                 }.sortedWith(compareByDescending<Offer> { it.people }.thenByDescending { it.date })
 

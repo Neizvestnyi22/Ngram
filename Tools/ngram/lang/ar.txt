@@ -554,8 +554,8 @@ NgramClipsProgress|خط التقدم
 NgramPrompter|ملقّن الفيديو
 FtPrompter|ملقّن الفيديو
 FtPrompterInfo|اكتب نصًا واضغط مطولًا على زر الإرسال: يمر النص تحت الكاميرا أثناء تسجيل فيديو دائري.
-FtUnwrap|فتح لقطات الشاشة
-FtUnwrapInfo|زر على صورة تعرض منشورًا أو عنوان TON أو شبكة Wi-Fi أو رقم هاتف أو مكانًا. يحوّل الصورة إلى ما تعرضه، لك وحدك. تُقرأ الصورة على الهاتف؛ الحروف اللاتينية فقط.
+FtUnwrap|لقطات الشاشة إلى رسائل
+FtUnwrapInfo|«تحويل» في قائمة الصورة يجد منشورًا أو مكانًا أو رقمًا أو Wi-Fi أو محفظة أو حدثًا أو بريدًا أو طردًا أو رمزًا أو رابطًا أو نصًا ويجعله بطاقة للجميع أو رسالة عادية أو بطاقة لك فقط.
 NgramUnwrapBadge|SCREENSHOT · UNWRAP
 NgramUnwrapHeader|لقطة شاشة
 NgramUnwrapOriginal|عرض الأصل
@@ -1012,7 +1012,7 @@ NgramLookHide|إيقاف الإظهار
 NgramLookHideSure|سيُحذف مظهرك من مجموعة Ngram ولن يراه أحد غيرك.
 NgramLookInfo|أنت وحدك ترى التغييرات حتى تضغط «إظهار للجميع». عندها تُرسل كرسالة منك إلى مجموعة Ngram المفتوحة ويمكن للجميع رؤيتها.
 NgramLookNoClub|لا توجد مجموعة Ngram بعد، لذا أنت وحدك ترى مظهرك.
-NgramLookLocked|العناصر ذات القفل يمنحها مؤلف Ngram.
+NgramLookLocked|البقية متاحة فقط لمن سمح لهم مؤلف Ngram. يتحقق هاتف كل مشاهد من ذلك بنفسه، فلا يمكن تجاوزه.
 NgramLookPhotoOther|اختيار صورة
 NgramLookPhotoWrong|تعذر استخدام هذه الصورة
 NgramLookBackground|الخلفية
@@ -1465,7 +1465,7 @@ NgramNumbersRounds|فيديوهات دائرية
 NgramNumbersStickers|ملصقات
 NgramNumbersGifs|صور GIF
 NgramNumbersFiles|ملفات
-FtReshape|تحويل إلى شيء آخر
+FtReshape|إرسال كـ…
 FtReshapeInfo|في قائمة الرسالة وزر الإرسال: الفيديو كدائري، والصورة كصورة أو ملصق أو PNG أو JPEG أو WebP.
 FtSound|معالجة الصوت
 FtSoundInfo|للموسيقى والصوتيات والفيديو: قص جزء، تغيير السرعة والنغمة والصدى، تعيين الأسماء والغلاف، ثم الإرسال كرسالة صوتية أو مقطع.
@@ -1475,11 +1475,11 @@ NgramReshapeRound|إرسال كفيديو دائري
 NgramReshapeSound|استخراج الصوت
 NgramReshapePhoto|إرسال كصورة
 NgramReshapeSticker|إرسال كملصق
-NgramReshapePng|ملف PNG
-NgramReshapeJpg|ملف JPEG
-NgramReshapeWebp|ملف WebP
-NgramReshapeLoad|حمّل الملف أولًا
-NgramReshapeWrong|تعذر تحويل هذا الملف
+NgramReshapePng|إرسال بصيغة PNG
+NgramReshapeJpg|إرسال بصيغة JPEG
+NgramReshapeWebp|إرسال بصيغة WebP
+NgramReshapeLoad|تعذر التحميل. تحقق من الاتصال وحاول مرة أخرى.
+NgramReshapeWrong|تعذر التحويل
 NgramSoundLoading|جارٍ الاستماع إلى التسجيل…
 NgramSoundWrong|لا يوجد هنا صوت يستطيع الهاتف قراءته
 NgramSoundPart|أي جزء
@@ -1603,7 +1603,7 @@ FtFindInfo|عدة كلمات معًا وشخص ونوع وفترة، في محا
 FtTeams|استدعاء الأشخاص معًا
 FtTeamsInfo|مجموعاتك الخاصة من الأشخاص: ضغطة واحدة تضع كل أسمائهم في حقل محادثة المجموعة.
 FtSponsors|القنوات التي يطلبها البوت
-FtSponsorsInfo|انضم إلى القنوات التي يطلبها البوت معًا، وأبقها صامتة في الأرشيف، وغادرها كلها بزر واحد.
+FtSponsorsInfo|انضم إلى القنوات التي يطلبها البوت معًا أو تلقائيًا، وأبقها صامتة في الأرشيف ثم غادرها لاحقًا.
 FtPhotoFx|تأثيرات الصور
 FtPhotoFxInfo|خلل ونيون وقلم رصاص وكوميكس وشريط و19 تأثيرًا آخر تُحسب على الهاتف. في قائمة الصورة: تحويل.
 FtTrash|الصور إلى السلة
@@ -1681,7 +1681,7 @@ NgramFxWater|ماء
 NgramFxLens|عدسة
 NgramFxMirror|مرآة
 NgramTrash|إلى سلة الهاتف
-NgramTypingMany|يكتب %1$d أشخاص
+NgramTypingMany|%1$s · يكتبون
 NgramTypingText|يكتب
 NgramTypingVoice|يسجل رسالة صوتية
 NgramTypingRound|يسجل فيديو دائريًا
@@ -1841,7 +1841,7 @@ NgramDiscordWordsInfo|{activity} هو ما تفعله، و{bio} نصك الخا�
 NgramDiscordInfo|تُقرأ الحالة من الخدمة المفتوحة Lanyard: انضم مرة إلى خادمها في Discord وإلا فلن تراك. تعود نبذتك عندما تتوقف عن اللعب.
 FtCardLook|مظهر بطاقة الرصيد
 FtCardLookInfo|ثمانية ألوان لبطاقة الرصيد في المحفظة والملف الشخصي
-NgramCardLookInfo|ترى هذا اللون أنت فقط. وتحتفظ بطاقات الهدايا القابلة للجمع بألوانها.
+NgramCardLookInfo|أنت وحدك ترى اللون والصورة، والصورة تبقى على هذا الهاتف. بطاقات الهدايا القابلة للجمع تحتفظ بمظهرها.
 NgramCardUsual|كما في Telegram
 NgramCardGraphite|غرافيت
 NgramCardViolet|بنفسجي
@@ -2153,3 +2153,553 @@ NgramReadDone|اكتملت القراءة
 NgramReadWaits|في انتظار رسائل جديدة
 NgramReadNothing|لا يوجد على الشاشة نص للقراءة
 NgramReadOf|قُرئ %1$d من %2$d
+FtBirthdays|أعياد الميلاد
+FtBirthdaysInfo|من يقترب عيد ميلاده، مع إمكانية جدولة هدية أو تهنئة مسبقًا
+FtGiftLater|هدايا مجدولة
+FtGiftLaterInfo|يرسل هدية في اليوم الذي تختاره وينبهك إذا نفدت
+FtGiftWatch|هدايا جديدة
+FtGiftWatchInfo|يخبرك عند ظهور هدايا محدودة في المتجر
+FtOpenMusic|موسيقى حرة
+FtOpenMusicInfo|يعثر على أغانٍ برخص مفتوحة للاستماع والتنزيل
+FtQuickTexts|نصوص سريعة
+FtQuickTextsInfo|توضع نصوصك الجاهزة في حقل الرسالة من قائمة المحادثة
+FtQuietHours|ساعات الهدوء
+FtQuietHoursInfo|تصل الإشعارات دون صوت في الساعات التي تختارها، إلا من أشخاص محددين
+FtTogether|معًا
+FtTogetherInfo|شاهد فيديو أو استمع إلى الموسيقى مع الآخرين في اللحظة نفسها من المحادثة
+NgramAtOnce|دفعة واحدة
+NgramAtOnceInfo|يوقف كل ما هو من نوع واحد. تبقى اختياراتك لكل ميزة محفوظة.
+NgramBirthdayDate|اليوم والشهر، والسنة إن عرفتها: 31.12 أو 31.12.2000
+NgramBirthdayGift|إرسال هدية أو جدولتها
+NgramBirthdayGreet|جدولة تهنئة
+NgramBirthdayIn|بعد %1$s
+NgramBirthdayPast|لقد مضى هذا الوقت
+NgramBirthdayPlanned|مجدول في %1$s. سيُرسل حتى لو كان الهاتف مغلقًا.
+NgramBirthdayRemind|ذكّرني قبلها بيوم
+NgramBirthdayText|نص التهنئة
+NgramBirthdayToday|اليوم
+NgramBirthdayTomorrow|غدًا عيد ميلاد %1$s
+NgramBirthdayWish|عيد ميلاد سعيد! 🎉
+NgramBirthdayWrong|لا يوجد تاريخ كهذا
+NgramBirthdaysAdd|إضافة يدويًا
+NgramBirthdaysCollect|جمع من جهات الاتصال
+NgramBirthdaysFound|أعياد الميلاد: %1$s من %2$s جهة اتصال
+NgramBirthdaysInfo|تظهر لمن يسمحون لك برؤية تاريخهم. تبقى التواريخ على هذا الهاتف.
+NgramGiftAgree|ستُرسل «%1$s» إلى %2$s في %3$s. السعر: %4$s نجمة.
+NgramGiftAgreeLimited|بقي %1$s فقط، وقد تنفد قبل ذلك.
+NgramGiftAgreeOn|تُخصم النجوم عند الإرسال فقط. إذا نفدت الهدية أو ارتفع سعرها أو لم تكفِ النجوم فلن يُخصم شيء وستصلك تنبيه. يجب أن يكون الهاتف قيد التشغيل ومتصلًا؛ وقد يغيّر أندرويد الوقت بضع دقائق.
+NgramGiftAgreePoor|لديك الآن %1$s نجمة: اشحن الرصيد قبل ذلك اليوم.
+NgramGiftDearer|السعر الآن %1$s نجمة بدل %2$s. لم يُخصم شيء.
+NgramGiftEnough|لقد أرسلت الحد المسموح به لشخص واحد
+NgramGiftFew|«%1$s» على وشك النفاد: بقي %2$s. قد تنفد قبل اليوم المحدد.
+NgramGiftGiven|أُهديت «%1$s» إلى %2$s مقابل %3$s نجمة
+NgramGiftGone|نفدت الهدية. لم يُخصم شيء.
+NgramGiftLate|كان الهاتف مغلقًا أو غير متصل لأكثر من يوم بعد الموعد. لم يُخصم شيء.
+NgramGiftLaterInfo|تُرسل الهدية تلقائيًا في اليوم المحدد. تُخصم النجوم حينها لا الآن.
+NgramGiftNow|إرسال الآن
+NgramGiftOther|اختيار هدية أخرى
+NgramGiftPaying|جارٍ الإرسال…
+NgramGiftPlan|جدولة
+NgramGiftPlanned|الهدية مجدولة في %1$s
+NgramGiftPoor|النجوم غير كافية. لم يُخصم شيء.
+NgramGiftRefused|لم يقبل تيليجرام الهدية. لم يُخصم شيء.
+NgramGiftStopped|لم تُرسل «%1$s» إلى %2$s
+NgramGiftSure|إرسال «%1$s» إلى %2$s الآن؟ ستُخصم %3$s نجمة.
+NgramGiftTake|الموافقة على السعر الجديد
+NgramGiftUnsure|لم يصل الرد. تحقق في المحادثة وفي نجومك هل أُرسلت الهدية؛ لا يُعاد الإرسال تلقائيًا.
+NgramGiftWhen|متى تُهدى
+NgramGiftsNew|جديد في المتجر: %1$s
+NgramMusicKeep|حفظ في تيليجرام
+NgramMusicKept|حُفظ في الرسائل المحفوظة
+NgramMusicLicence|الرخصة
+NgramMusicLink|تنزيل عبر رابط
+NgramMusicLinkInfo|رابط مباشر لملف صوتي يسمح صاحبه للجميع بتنزيله.
+NgramMusicLinkWrong|لا يوجد ملف صوتي في هذا الرابط
+NgramMusicListen|استماع
+NgramMusicLoad|تنزيل
+NgramMusicLoading|جارٍ التنزيل…
+NgramMusicMore|عرض المزيد
+NgramMusicPage|فتح صفحتها
+NgramMusicSaved|تم تنزيل %1$s من %2$s
+NgramMusicStyles|الأنماط
+NgramMusicWrong|تعذر تنزيل الأغنية
+NgramTunesSave|تنزيل الكل
+NgramOf|%1$s من %2$s
+NgramPresetCalm|هادئ
+NgramPresetClear|شفاف
+NgramPresetCrystal|كريستال
+NgramPresetEasy|لهاتف ضعيف
+NgramPresetForget|حذف هذا الإعداد؟
+NgramPresetFrosted|مصنفر
+NgramPresetName|اسم الإعداد
+NgramPresetSave|حفظ كإعداد
+NgramPresetSaveInfo|تُحفظ إعدادات هذه الصفحة الحالية باسم.
+NgramPresetUsual|عادي
+NgramPresetWater|ماء
+NgramPresets|إعدادات جاهزة
+NgramPresetsInfo|لمسة واحدة تضبط الزجاج والضوء والحركة معًا. اضغط مطولًا على إعدادك لحذفه.
+NgramQuick|وصول سريع
+NgramQuickAdd|إضافة نص
+NgramQuickChange|اختيار ما يظهر هنا
+NgramQuickInfo|اضغط على نص في قائمة المحادثة ليظهر في حقل الرسالة جاهزًا للتعديل.
+NgramQuickMarks|يصبح {name} اسم الشخص، و{date} و{time} التاريخ والوقت الحاليين.
+NgramQuickName|اسم قصير
+NgramQuickOrder|صفحاتك بلمسة واحدة أعلى الميزات.
+NgramQuickSetUp|إعداد النصوص
+NgramQuickText|النص
+NgramQuickUp|نقل لأعلى
+NgramQuietDays|الأيام
+NgramQuietFrom|من
+NgramQuietUntil|حتى
+NgramQuietInfo|تصل الإشعارات دون صوت أو اهتزاز. ترن المكالمات كالمعتاد.
+NgramQuietLoud|بصوت دائمًا
+NgramQuietLoudAdd|إضافة محادثة
+NgramQuietLoudInfo|لا تؤثر ساعات الهدوء في هذه المحادثات.
+NgramStyleCalm|هادئة
+NgramStyleClassical|كلاسيكية
+NgramStyleElectronic|إلكترونية
+NgramStyleFilm|للفيديو
+NgramStyleFolk|شعبية
+NgramStyleHipHop|هيب هوب
+NgramStyleJazz|جاز
+NgramStylePop|بوب
+NgramStyleRock|روك
+NgramTogetherAlone|لم ينضم أحد بعد
+NgramTogetherBack|10 ثوانٍ للخلف
+NgramTogetherForth|10 ثوانٍ للأمام
+NgramTogetherCatching|جارٍ اللحاق…
+NgramTogetherExact|متزامن، الفرق %1$s م.ث
+NgramTogetherGone|انتهت هذه الجلسة أو تعذر فتحها
+NgramTogetherHere|أنا هنا
+NgramTogetherHostOnly|يتحكم بالتشغيل من بدأه فقط
+NgramTogetherJoin|انضمام
+NgramTogetherLeave|مغادرة
+NgramTogetherListen|الاستماع معًا
+NgramTogetherWatch|المشاهدة معًا
+NgramTogetherNoClock|الوقت الدقيق غير معروف بعد، لذا التزامن تقريبي
+NgramTogetherNow|معًا الآن: %1$s
+NgramTogetherWas|كنا معًا: %1$s
+NgramTogetherOver|أنهى من بدأ الجلسة الجلسة
+NgramTogetherShift|تأخير الصوت
+NgramTogetherShiftInfo|تتأخر سماعات بلوتوث. اختر كم ملّي ثانية يبدأ التشغيل أبكر لديك.
+NgramTogetherSpeed|السرعة
+NgramTogetherStarts|يبدأ بعد %1$s ث
+NgramTogetherWrong|لا يمكن تشغيل هذا الملف أو الفيديو هنا
+NgramTopicChats|المحادثات والرسائل
+NgramTopicMedia|الصور والفيديو
+NgramTopicSound|الصوت والموسيقى والمكالمات
+NgramTopicPeople|الأشخاص والملفات الشخصية
+NgramTopicGifts|الهدايا والنجوم
+NgramTopicSafety|الأمان والهدوء
+NgramTopicLook|المظهر والإيماءات
+NgramTopicOrder|الترتيب والذاكرة
+NgramTopicTools|الأدوات
+NgramTopicInfo|اضغط على الاسم لضبط الميزة، والمفتاح لتشغيلها أو إيقافها.
+NgramAboutPerson|عن الملف الشخصي
+NgramAboutChannel|عن القناة
+NgramAboutGroup|عن المجموعة
+NgramAboutChat|عن هذه المحادثة
+NgramCardAll|نسخ كل هذا
+NgramCardAllows|المسموح به
+NgramCardBirthday|عيد الميلاد
+NgramCardBirthdayKept|أُضيف إلى أعياد الميلاد
+NgramCardKeepBirthday|إضافة إلى أعياد الميلاد
+NgramCardBlocked|حظرته
+NgramCardContact|في جهات اتصالك
+NgramCardMutual|جهة اتصال متبادلة
+NgramCardPremium|Premium
+NgramCardPremiumOnly|Premium وجهات الاتصال فقط
+NgramCardVerified|موثّق
+NgramCardScam|موسوم كاحتيال
+NgramCardFake|موسوم كمزيف
+NgramCardForum|بمواضيع
+NgramCardSigned|المنشورات موقّعة
+NgramCardSigns|العلامات
+NgramCardReason|مقيّد من تيليجرام
+NgramCardNames|أسماء مستخدم أخرى
+NgramCardLife|السجل
+NgramCardSeen|آخر ظهور
+NgramCardRenamed|غيّر الاسم
+NgramCardRephoto|غيّر الصورة
+NgramCardRating|تقييم النجوم
+NgramCardWrites|من يمكنه المراسلة
+NgramCardVideoCalls|مكالمات الفيديو
+NgramCardReadTime|يُظهر وقت القراءة
+NgramCardBot|بوت
+NgramCardBotUsers|مستخدمون شهريًا
+NgramCardBotGroups|يمكن إضافته للمجموعات
+NgramCardBotReads|يقرأ كل رسائل المجموعات
+NgramCardBotInline|يعمل في أي محادثة
+NgramCardBotCommands|الأوامر
+NgramCardChannel|القناة الشخصية
+NgramCardLevel|مستوى التعزيز
+NgramCardReactions|التفاعلات
+NgramCardReactionsAll|الكل
+NgramCardReactionsSome|بعضها
+NgramCardReactionsNone|معطلة
+NgramAuthor|مؤلف Ngram
+NgramToneLavender|خزامى
+NgramToneMint|نعناع
+NgramTonePeach|خوخ
+NgramToneCoral|مرجان
+NgramToneLime|ليم
+NgramToneLemon|ليمون
+NgramToneCherry|كرز
+NgramToneWine|نبيذ
+NgramTonePlum|برقوق
+NgramToneIndigo|نيلي
+NgramToneTurquoise|فيروزي
+NgramToneOlive|زيتون
+NgramToneChocolate|شوكولاتة
+NgramToneCoffee|قهوة
+NgramToneSand|رمل
+NgramToneGraphite|جرافيت
+NgramToneCoal|فحم
+NgramTonePearl|لؤلؤ
+NgramToneAurora|الشفق القطبي
+NgramToneCosmos|الفضاء
+NgramToneTropic|استوائي
+NgramToneDawn|فجر
+NgramToneAutumn|خريف
+NgramToneSpring|ربيع
+NgramEmojiPlain|عادية
+NgramEmojiPremium|مميّزة
+NgramEmojiPickHint|حتى %1$d رموز. اضغط على المختار لإزالته.
+FtListening|ما أستمع إليه
+FtListeningInfo|يعرض ملفك الأغنية التي تعمل الآن وموضعها لكل من لديه Ngram. تُكتب الأغنية في مجموعة Ngram المفتوحة باسمك.
+NgramListens|يستمع إلى
+NgramListenPause|متوقف مؤقتًا
+NgramBarAdd|إضافة زر
+NgramBarAddInfo|الزر المضاف يفتح صفحته. المسه في القائمة أعلاه لإخفائه أو إزالته، واضغط مطولًا لنقله.
+NgramBarMost|لا يتسع لأكثر من %1$d أزرار
+NgramBarFunctions|Ngram
+NgramBarLater|لاحقًا
+NgramBarLook|مظهري
+NgramBarMemory|التخزين
+NgramBarNight|السمة
+NgramBarProxy|بروكسي
+NgramBarTogether|معًا
+NgramBarWrite|كتابة
+NgramTabsOff|معطّل في Telegram
+NgramCardBalance|الرصيد
+NgramCardColor|لون البطاقة
+NgramCardOwn|صورة من المعرض
+NgramCardOwnClear|إزالة الصورة
+NgramFrameThin|رفيع
+NgramFrameWide|عريض
+NgramFrameTriple|ثلاثي
+NgramFrameArcs|أقواس
+NgramFrameMorse|مورس
+NgramFrameFade|متلاشٍ
+NgramFrameWave|موجة
+NgramFrameScallop|دانتيل
+NgramFrameBeads|خرز
+NgramFrameOwn|ألواني
+NgramFrameEmoji|إيموجي
+NgramFramePicture|صورة
+NgramFrameNone|إزالة الإطار
+NgramFramePickEmoji|اختيار إيموجي
+NgramFramePickPicture|اختيار صورة
+NgramFrameOwnHint|المس اللون لتغييره، واضغط مطولًا لإزالته. حتى أربعة ألوان.
+NgramFrameEmojiHint|تدور الإيموجي حول صورتك. وإن كانت عدة فبالتناوب.
+NgramFramePictureHint|الأفضل صورة مربعة وسطها شفاف. إن لم يكن فيها جزء شفاف فستُستخدم حافتها فقط.
+NgramToneOwn|ألواني
+NgramToneAmber|كهرمان
+NgramToneLilac|ليلكي
+NgramToneMagenta|أرجواني زاهٍ
+NgramToneAzure|لازوردي
+NgramToneSapphire|ياقوت أزرق
+NgramToneJade|يشم
+NgramToneMoss|طحلب
+NgramToneBrick|طوب
+NgramToneCaramel|كراميل
+NgramToneCream|كريمي
+NgramToneStorm|عاصفة
+NgramToneMidnight|منتصف الليل
+NgramToneGrape|عنب
+NgramToneBerry|توت
+NgramTonePeacock|طاووس
+NgramToneCitrus|حمضيات
+NgramToneLagoon|بحيرة
+NgramToneSakura|ساكورا
+NgramToneTwilight|غسق
+NgramToneVolcano|بركان
+NgramToneIceberg|جبل جليدي
+NgramToneNebula|سديم
+NgramToneFlamingo|فلامنغو
+NgramToneOpal|أوبال
+NgramLookLive|الحركة
+NgramLookScene|خلفية حية
+NgramLookTint|ألوانها
+NgramLookPace|سرعتها
+NgramLookFlow|ألوان الخلفية تنساب
+NgramLookShine|الألوان تجري على الاسم
+NgramLookJump|حروف الاسم تقفز
+NgramLookBreath|الإطار يتنفس
+NgramLookOrbit|ضوء يدور حول الصورة
+NgramLookSpark|شرارات تتطاير من الصورة
+NgramLookSway|الزينة تتمايل
+NgramLookMaker|يمكنه تزيين ملفه
+NgramLookWrite|مراسلة المؤلف
+NgramLookFont|خط الاسم
+NgramLookSecond|اللون الثاني للخلفية
+NgramLookPour|تدرج الألوان
+NgramLookSize|حجم الإيموجي
+NgramLookLay|ترتيب الإيموجي
+NgramLookShows|وضوح الإيموجي
+NgramLookMove|الإيموجي تنجرف
+NgramLookDim|تعتيم الصورة
+NgramLookBlur|تمويه الصورة
+NgramLookFacts|نبذة عني
+NgramLookCalled|كيف تخاطبني
+NgramLookWork|العمل
+NgramLookCity|المدينة
+NgramLookDoing|مشغول بـ
+NgramLookSpeaks|اللغات
+NgramLookHours|وقت المراسلة
+NgramLookRule|القواعد
+NgramLookFaq|أسئلة وأجوبة
+NgramLookStart|من أين تبدأ
+NgramLookTeam|الفريق
+NgramLookAds|الإعلانات
+NgramLookSpare|قناة احتياطية
+NgramLookPosts|مواعيد النشر
+NgramLookAge|الحد العمري
+NgramLookSince|منذ متى
+NgramLookSinceIs|منذ %1$s
+NgramLookPlace|المظهر في Ngram
+NgramLookPlaces|القنوات والمجموعات والبوتات
+NgramLookPlacesInfo|يمكنك تزيين ما تديره. يراه كل من لديه Ngram.
+NgramLookPlacesNone|لا تدير أي قناة أو مجموعة أو بوت بعد.
+NgramLookPlaceChannels|القنوات
+NgramLookPlaceGroups|المجموعات
+NgramLookPlaceBots|البوتات
+NgramLookSample|أراك غدًا!
+NgramLookSynced|يرى هذا المظهر كل من لديه Ngram. تُرسل التغييرات تلقائيًا خلال ثوانٍ.
+NgramLookTooLong|النص طويل جدًا. اختصر شيئًا وحاول مجددًا.
+NgramLookWaits|تم الإرسال. يؤكد مؤلف Ngram مرة واحدة أن هذا لك، ثم يراه الجميع.
+NgramOptSide|من جانب إلى جانب
+NgramOptSlant|مائل
+NgramOptMiddle|من الوسط
+NgramOptSmall|صغير
+NgramOptLarge|كبير
+NgramOptGrid|صفوف
+NgramOptLoose|مبعثر
+NgramOptFaint|خفيف
+NgramOptStrong|قوي
+NgramOptSlow|بطيء
+NgramOptFast|سريع
+NgramOptSerif|بزوائد
+NgramOptMono|أحادي المسافة
+NgramOptItalic|مائل الخط
+NgramOptNarrow|ضيق
+NgramOptHand|بخط اليد
+NgramOptLight|خفيف الوزن
+NgramOptBook|كتابي
+NgramOptLeanBook|كتابي مائل
+NgramOptRound|مستدير
+NgramOptPoster|ملصق
+NgramOptBlack|سميك جدًا
+NgramOptThin|رفيع
+NgramOptTyped|آلة كاتبة
+NgramOptWide|عريض
+NgramOptSpaced|متباعد
+NgramOptOutline|مفرغ
+NgramOptBack|مائل للخلف
+NgramSceneWaves|أمواج
+NgramSceneAurora|الشفق القطبي
+NgramSceneStars|سماء مرصعة
+NgramSceneShooting|شهب
+NgramSceneSnow|ثلج
+NgramSceneRain|مطر
+NgramSceneFireflies|يراعات
+NgramSceneBubbles|فقاعات
+NgramSceneRings|تموجات
+NgramSceneStripes|خطوط
+NgramSceneClouds|غيوم
+NgramScenePetals|بتلات
+NgramSceneLeaves|أوراق متساقطة
+NgramSceneNet|أبراج
+NgramSceneRays|أشعة
+NgramScenePixels|بكسلات
+NgramSceneHorizon|أفق
+NgramSceneHearts|قلوب
+NgramSceneConfetti|قصاصات ملونة
+NgramSceneLanterns|فوانيس
+NgramSceneWarp|رحلة في الفضاء
+NgramSceneGalaxy|مجرة
+NgramSceneCode|شيفرة متساقطة
+NgramSceneNotes|نوتات
+NgramSceneLights|أضواء الزينة
+NgramSee|ما أراه لدى الآخرين
+NgramSeeAll|إظهار مظهر الآخرين
+NgramSeeWhat|العرض في الملفات والمحادثات
+NgramSeeInfo|يغيّر هذا ما تراه أنت فقط. تبقى شارات وتحذيرات مؤلف Ngram.
+NgramSeePlain|مخفي لهؤلاء
+NgramSeePlainInfo|لإخفاء مظهر شخص أو قناة، افتح الملف واختر «إخفاء المظهر» في قائمة Ngram.
+NgramSeeHide|إخفاء المظهر
+NgramSeeAgain|إظهار المظهر مجددًا
+NgramSeeBack|الخلفيات
+NgramSeeMotion|الحركة
+NgramSeeName|ألوان وخطوط الأسماء
+NgramSeePicture|إطارات الصور
+NgramSeeLine|الأسطر في قائمة المحادثات
+NgramSeeEffect|تأثيرات عند الفتح
+NgramSeeWords|نصوص عن أنفسهم
+NgramSeeSong|ما يستمعون إليه
+NgramSeeWall|الجدران
+NgramSponsorsSelf|تلقائيًا
+NgramSponsorsAuto|الانضمام إلى ما يطلبه البوت
+NgramSponsorsAutoSure|في محادثة البوت المفتوحة سينضم Ngram تلقائيًا إلى القنوات المطلوبة ثم يغادرها لاحقًا. يرى أصحاب القنوات انضمامك وتصلك منشوراتهم حتى المغادرة.
+NgramSponsorsAutoYes|تشغيل
+NgramSponsorsPress|ثم الضغط على «تحقق»
+NgramSponsorsAfter|المغادرة بعد
+NgramSponsorsStay|عدم المغادرة
+NgramSponsorsLeave1|مغادرة قناة البوت
+NgramSponsorsSelfInfo|يعمل فقط في المحادثة المفتوحة. بعض البوتات تتوقف عن الرد بعد مغادرة قنواتها.
+NgramWall|الجدار
+NgramWallOpen|السماح للضيوف بالكتابة
+NgramWallWrite|اكتب على الجدار
+NgramWallInfo|الجدار في مجموعة Ngram المفتوحة، لذا يمكن للجميع قراءته. يستطيع صاحبه إخفاء المنشورات ومنع أحدهم من الكتابة.
+NgramWallEmpty|لم يكتب أحد بعد. كن الأول.
+NgramWallEmptyOwn|لم يكتب الضيوف بعد.
+NgramWallClosed|هذا الجدار مغلق.
+NgramWallAnswer|أجب
+NgramWallAnswers|الإجابات
+NgramWallAskInfo|المس سؤالًا للإجابة ولرؤية إجابات الآخرين.
+NgramWallAskAll|تُعرض إجابات هذا السؤال فقط. المسه مجددًا لرؤية الكل.
+NgramWallDone|كُتب على الجدار
+NgramWallLike|إعجاب
+NgramWallPin|تثبيت في الأعلى
+NgramWallUnpin|إلغاء التثبيت
+NgramWallPinned|مثبت
+NgramWallHide|إخفاء عن الجميع
+NgramWallShut|منع الكتابة
+NgramWallShutSure|لن يرى أحد ما يكتبه %1$s على جدارك.
+NgramWallOften|انتظر قليلًا قبل الكتابة مجددًا
+NgramShownGiven|ممنوح من مؤلف Ngram
+NgramShownOwn|من صاحب الملف
+NgramShownBadge|شارة Ngram
+NgramShownMedal|ميدالية
+NgramShownMore|%1$d أخرى: %2$s
+NgramShownChecked|تأكد المؤلف من هوية صاحبه
+NgramShownTime|الوقت المحلي لصاحب الملف
+NgramShownLinks|الروابط
+NgramWish|اطلب من المؤلف
+NgramWishLook|صلاحية تزيين الملف
+NgramWishChecked|علامة «تم التحقق من Ngram»
+NgramWishOther|شيء آخر
+NgramWishWaits|بانتظار الرد
+NgramWishGiven|تم المنح
+NgramWishRefused|مرفوض
+NgramWishRead|تمت المراجعة
+NgramWishWords|لماذا تحتاج إليه
+NgramWishInfo|لا يقرأ هذا إلا مؤلف Ngram. يمر الطلب عبر مجموعة Ngram المفتوحة، ولا يرى الآخرون سوى أنك أرسلت شيئًا.
+NgramWishSent|تم الإرسال. سيظهر الرد هنا.
+NgramLookNamePhoto|الاسم والصورة
+NgramSets|مظاهر جاهزة
+NgramSetsInfo|لمسة واحدة تضبط الخلفية والإطار ولون الاسم بأسلوب واحد. يمكن التراجع عنها.
+NgramFrameArt|مرسومة
+NgramFrameLines|خطوط
+NgramOptRows|في صفوف
+NgramSceneBlossoms|أزهار
+NgramSceneFeathers|ريش
+NgramSceneButterflies|فراشات
+NgramArtSakura|ساكورا
+NgramArtLaurel|إكليل الغار
+NgramArtRoyal|ملكي
+NgramArtWings|ملاك
+NgramArtSpace|الفضاء
+NgramArtNight|الليل
+NgramArtSea|البحر
+NgramArtFlame|نار
+NgramArtWinter|الشتاء
+NgramArtAutumn|الخريف
+NgramArtMeadow|المرج
+NgramArtRoses|ورود
+NgramArtTropic|استوائي
+NgramArtLavender|خزامى
+NgramArtButterflies|فراشات
+NgramArtHoney|عسل
+NgramArtCrystals|بلورات
+NgramArtRainbow|قوس قزح
+NgramArtCat|قطة
+NgramArtMusic|موسيقى
+NgramArtTech|المستقبل
+NgramArtPixel|بكسل
+NgramArtGarland|زينة مضيئة
+NgramArtCandy|حلوى
+NgramWallNewest|الجديدة
+NgramWallPopular|الشائعة
+NgramWallReplyTo|رد على %1$s
+NgramUnwrapLink|فتح الرابط
+NgramConvert|تحويل
+NgramConvertNothing|تعذرت قراءة أي شيء مفيد في هذه الصورة
+NgramConvertAi|القراءة بالذكاء الاصطناعي
+NgramConvertAiConsent|ستُرسل الصورة إلى %1$s، الخدمة التي اخترتها في إعدادات الذكاء الاصطناعي، بمفتاحك.
+NgramCardAsk|ماذا نعرض
+NgramCardShare|بطاقة للجميع
+NgramCardPlain|رسالة عادية
+NgramCardMine|بطاقة لي فقط
+NgramCardBack|إعادة الصورة للجميع
+NgramCardShared|يرى البطاقة كل من لديه Ngram في هذه المحادثة
+NgramCardWrite|كتابة
+NgramCardCalendar|إضافة إلى التقويم
+NgramCardTrack|تتبع
+NgramCardSearch|البحث عن المنتج
+NgramCardWallet|محفظة %1$s
+NgramCardMail|بريد إلكتروني
+NgramCardEvent|حدث
+NgramCardParcel|طرد
+NgramCardCode|رمز ترويجي
+NgramCardBill|الإجمالي
+NgramCardProduct|باركود
+NgramCardText|نص من الصورة
+NgramCardPlace|مكان
+NgramCardPhone|رقم هاتف
+NgramCardPost|منشور
+NgramCardNoApp|لا يوجد تطبيق يمكنه فتح هذا
+NgramFoundCopy|نسخ
+NgramWallTooBig|هذا الفيديو كبير جدًا على الحائط
+NgramWallMost|لا أكثر من %1$d في منشور واحد
+NgramWallNoTape|تعذر بدء التسجيل
+NgramCommon|الحائط المشترك
+NgramBarCommon|الحائط
+NgramCommonAbout|حائط واحد لكل مستخدمي Ngram
+NgramCommonPosts|المنشورات
+NgramCommonInfo|يوجد هذا الحائط في مجموعة Ngram المفتوحة، لذا يمكن للجميع رؤيته. يمكن لمؤلف Ngram إخفاء المنشورات ومنع أي شخص من الكتابة.
+FtCommonWall|الحائط المشترك
+FtCommonWallInfo|حائط واحد لكل مستخدمي Ngram: كلمات وصور وفيديوهات ورسائل فيديو وصوتية. لا يرتبط بأي ملف شخصي.
+NgramLookBare|بلا تخصيص بعد
+NgramTypingVoiceSent|يرسل رسالة صوتية
+NgramTypingRoundSent|يرسل رسالة فيديو
+NgramTypingFilm|يسجّل فيديو
+NgramTypingPlace|يختار موقعًا
+NgramTypingContact|يختار جهة اتصال
+NgramTypingFun|يشاهد الرسوم المتحركة
+FtTypingWords|كلماتك بدل «يكتب»
+FtTypingWordsInfo|نصّك الخاص للكتابة والرسائل الصوتية والملصقات وغيرها. ويمكن لكل من لديه Ngram أن يرى عبارتك.
+NgramTypingWordsHere|على هذا الهاتف
+NgramTypingWordsHereInfo|تظهر لك هذه الكلمات بدل المعتادة: فوق حقل الكتابة وفي رأس الدردشة وفي قائمة الدردشات.
+NgramTypingWordsAll|لكل من لديه Ngram
+NgramTypingWordsAllInfo|يرى الآخرون هذه العبارة بدل «يكتب» عندما تكتب لهم. وهي جزء من مظهرك، لذا يجب أن يسمح بها مؤلف Ngram.
+NgramTypingWordsEmpty|اتركه فارغًا لاستعادة الكلمات المعتادة.
+NgramLookTypes|عندما تكتب
+NgramAiMoney|هذا رد خدمة الذكاء %1$s: نفد الرصيد أو الطلبات المجانية في الحساب أو المفتاح. مصادر الإنترنت مجانية.
+NgramAiWebWithout|رفضت خدمة الذكاء الطلب مع الإنترنت، لذلك كُتب النص بدونه.
+NgramPrompt|قواعد للذكاء
+NgramPromptInfo|تعمل في محرر المقالات فقط. تشرح للذكاء كيف ينفّذ طلباتك ويكتب بتنسيق الرسائل الغنية.
+NgramPromptUsual|المعتادة
+NgramPromptOwn|خاصة بك
+NgramOwnStyle|أسلوبك
+NgramOwnStyleHint|كيف تعاد الكتابة، لمرة واحدة: مثلًا باختصار ومع دعابة
+NgramArticleParts|المقال طويل، لذلك أُرسل على رسائل: %d
+NgramWallClosedOwn|جدارك مغلق. اضغط هنا واسمح للضيوف بالكتابة.
+NgramTogetherSmall|نافذة صغيرة
+NgramTogetherBig|العودة إلى الدردشة
+NgramTogetherWhole|ملء الشاشة
+NgramTogetherPaused|متوقف مؤقتًا
+NgramTogetherWho|من هنا
+NgramTogetherEnd|إنهاء للجميع
+NgramTogetherHow|اضغط في الدردشة على فيديو أو أغنية أو رابط YouTube واختر «المشاهدة معًا»
+NgramSendOriginal|إرسال الأصل

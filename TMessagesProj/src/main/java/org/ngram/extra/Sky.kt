@@ -99,7 +99,8 @@ object Sky {
     private class Bit(var x: Float, var y: Float, val speed: Float, val size: Float, val phase: Float, val color: Int)
 
     /** One for each background. */
-    class Painter {
+    /** [always] is for a preview: also while it is off. */
+    class Painter(private val always: Boolean = false) {
         private val bits = ArrayList<Bit>()
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND }
         private var kind: Kind? = null
@@ -111,7 +112,7 @@ object Sky {
             val time = SystemClock.uptimeMillis()
             if (time - looked > 1000 || looked == 0L) {
                 looked = time
-                wanted = if (Features.on(Feature.SKY)) now() else null
+                wanted = if (always || Features.on(Feature.SKY)) now() else null
             }
             val now = wanted ?: return bits.clear()
             val width = view.measuredWidth.toFloat()

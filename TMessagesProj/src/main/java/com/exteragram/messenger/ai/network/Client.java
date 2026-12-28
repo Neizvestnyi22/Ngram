@@ -63,12 +63,14 @@ public class Client {
 
     private final Service serviceOverride;
     private final Role roleOverride;
+    private final int longestAnswer;
     private final RestBackend restBackend = new RestBackend();
     private final OnDeviceBackend onDeviceBackend = new OnDeviceBackend();
 
     private Client(Builder builder) {
         this.serviceOverride = builder.serviceOverride;
         this.roleOverride = builder.roleOverride;
+        this.longestAnswer = builder.longestAnswer;
     }
 
     public static String getMimeType(String imagePath) {
@@ -208,7 +210,7 @@ public class Client {
                         currentMessage,
                         stream,
                         AiConfig.getTemperature() / (float) TEMPERATURE_STEPS * backend.getMaxTemperature(),
-                        backend.getMaxOutputTokens()
+                        backend == restBackend ? Math.max(longestAnswer, backend.getMaxOutputTokens()) : backend.getMaxOutputTokens()
                 );
 
                 backend.execute(request, new RequestSink(requestId, currentMessage, saveHistory, callback));
@@ -417,6 +419,7 @@ public class Client {
     public static class Builder {
         private Service serviceOverride;
         private Role roleOverride;
+        private int longestAnswer;
 
         public Builder serviceOverride(Service serviceOverride) {
             this.serviceOverride = serviceOverride;
@@ -425,6 +428,12 @@ public class Client {
 
         public Builder roleOverride(Role roleOverride) {
             this.roleOverride = roleOverride;
+            return this;
+        }
+
+        /** Ngram: tokens of the longest answer, for texts that are longer than usual. */
+        public Builder longestAnswer(int longestAnswer) {
+            this.longestAnswer = longestAnswer;
             return this;
         }
 

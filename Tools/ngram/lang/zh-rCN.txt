@@ -554,8 +554,8 @@ NgramClipsProgress|时间线
 NgramPrompter|视频提词器
 FtPrompter|视频提词器
 FtPrompterInfo|输入文字并按住发送按钮：录制圆形视频时，文字在镜头下方滚动。
-FtUnwrap|展开截图
-FtUnwrapInfo|当照片中有帖子、TON 地址、Wi-Fi 网络、电话号码或地点时显示按钮，把照片变成其中的内容，仅你可见。照片在手机上读取；仅支持拉丁字母。
+FtUnwrap|截图变消息
+FtUnwrapInfo|照片菜单中的“转换”可识别帖子、地点、号码、Wi-Fi、钱包、活动、邮箱、包裹、优惠码、合计、链接或文字，并变成给所有人的卡片、普通消息或仅自己可见的卡片。
 NgramUnwrapBadge|截图 · 展开
 NgramUnwrapHeader|截图
 NgramUnwrapOriginal|查看原图
@@ -1012,7 +1012,7 @@ NgramLookHide|停止展示
 NgramLookHideSure|你的装扮将从 Ngram 群组中删除，除你之外没人能看到。
 NgramLookInfo|在你点击“展示给所有人”之前，只有你能看到更改。之后它们会以你的名义作为消息发送到公开的 Ngram 群组，任何人都能看到。
 NgramLookNoClub|目前还没有 Ngram 群组，因此只有你能看到自己的装扮。
-NgramLookLocked|带锁的项目由 Ngram 作者发放。
+NgramLookLocked|其余项目仅限 Ngram 作者允许的人使用。每位查看者的手机都会自行检查，因此无法绕过。
 NgramLookPhotoOther|选择照片
 NgramLookPhotoWrong|无法使用这张照片
 NgramLookBackground|背景
@@ -1465,7 +1465,7 @@ NgramNumbersRounds|圆形视频
 NgramNumbersStickers|贴纸
 NgramNumbersGifs|GIF
 NgramNumbersFiles|文件
-FtReshape|转换为其他形式
+FtReshape|发送为…
 FtReshapeInfo|在消息菜单和发送按钮菜单中：视频转圆形，图片转照片、贴纸、PNG、JPEG 或 WebP。
 FtSound|处理声音
 FtSoundInfo|用于音乐、语音和视频：剪取片段，调整速度、音调和空间感，设置名称与封面，再以语音或曲目发送。
@@ -1475,11 +1475,11 @@ NgramReshapeRound|以圆形视频发送
 NgramReshapeSound|提取声音
 NgramReshapePhoto|以照片发送
 NgramReshapeSticker|以贴纸发送
-NgramReshapePng|PNG 文件
-NgramReshapeJpg|JPEG 文件
-NgramReshapeWebp|WebP 文件
-NgramReshapeLoad|请先下载文件
-NgramReshapeWrong|无法转换此文件
+NgramReshapePng|以 PNG 发送
+NgramReshapeJpg|以 JPEG 发送
+NgramReshapeWebp|以 WebP 发送
+NgramReshapeLoad|加载失败。请检查网络连接后重试。
+NgramReshapeWrong|转换失败
 NgramSoundLoading|正在分析录音…
 NgramSoundWrong|这里没有手机能读取的声音
 NgramSoundPart|选择片段
@@ -1603,7 +1603,7 @@ FtFindInfo|可同时搜索多个词、指定人、类型和时间段，在单个
 FtTeams|一起提醒多人
 FtTeamsInfo|自定义人员分组：点一下即可把所有名字填入群聊输入框。
 FtSponsors|机器人要求的频道
-FtSponsorsInfo|一次加入机器人要求的所有频道，在归档中保持静音，并可一键全部退出。
+FtSponsorsInfo|一次性或自动加入机器人要求的频道，静音存档，稍后退出。
 FtPhotoFx|照片特效
 FtPhotoFxInfo|故障、霓虹、铅笔、漫画、磁带等 24 种效果，在手机上处理。在照片菜单中选择“转换”。
 FtTrash|照片移到回收站
@@ -1681,7 +1681,7 @@ NgramFxWater|水波
 NgramFxLens|镜头
 NgramFxMirror|镜像
 NgramTrash|移到手机回收站
-NgramTypingMany|%1$d 人正在输入
+NgramTypingMany|%1$s · 正在输入
 NgramTypingText|正在输入
 NgramTypingVoice|正在录制语音
 NgramTypingRound|正在录制圆形视频
@@ -1841,7 +1841,7 @@ NgramDiscordWordsInfo|{activity} 是你正在做的事，{bio} 是你自己的�
 NgramDiscordInfo|状态来自开放服务 Lanyard：需加入其 Discord 服务器一次，否则无法读取。停止游戏后简介会恢复。
 FtCardLook|余额卡外观
 FtCardLookInfo|钱包和资料中余额卡的八种颜色
-NgramCardLookInfo|仅自己可见。收藏礼物的卡片保留原有颜色。
+NgramCardLookInfo|颜色和照片只有你能看到，照片不会离开这部手机。收藏礼物的卡片保留原有外观。
 NgramCardUsual|与 Telegram 相同
 NgramCardGraphite|石墨色
 NgramCardViolet|紫罗兰
@@ -2153,3 +2153,553 @@ NgramReadDone|朗读完毕
 NgramReadWaits|等待新消息
 NgramReadNothing|屏幕上没有可朗读的内容
 NgramReadOf|已读 %1$d/%2$d
+FtBirthdays|生日
+FtBirthdaysInfo|谁快过生日了，可提前安排礼物或祝福
+FtGiftLater|定时送礼
+FtGiftLaterInfo|在您选定的日期送出礼物，售罄时会提醒
+FtGiftWatch|新礼物
+FtGiftWatchInfo|商店上架限量礼物时通知您
+FtOpenMusic|自由音乐
+FtOpenMusicInfo|查找开放许可的歌曲，可收听和下载
+FtQuickTexts|快捷短语
+FtQuickTextsInfo|从聊天菜单把预设文字插入输入框
+FtQuietHours|安静时段
+FtQuietHoursInfo|在选定时段通知静音，指定的人除外
+FtTogether|一起看听
+FtTogetherInfo|直接在聊天中与他人同步看视频、听音乐
+NgramAtOnce|批量开关
+NgramAtOnceInfo|关闭同一类的全部功能，您对各功能的选择会保留。
+NgramBirthdayDate|日.月，知道年份可加上：31.12 或 31.12.2000
+NgramBirthdayGift|送出或安排礼物
+NgramBirthdayGreet|安排祝福
+NgramBirthdayIn|%1$s后
+NgramBirthdayPast|该时间已过
+NgramBirthdayPlanned|已安排在 %1$s，手机关机也会发送。
+NgramBirthdayRemind|提前一天提醒我
+NgramBirthdayText|祝福内容
+NgramBirthdayToday|今天
+NgramBirthdayTomorrow|明天是 %1$s 的生日
+NgramBirthdayWish|生日快乐！🎉
+NgramBirthdayWrong|没有这个日期
+NgramBirthdaysAdd|手动添加
+NgramBirthdaysCollect|从联系人收集
+NgramBirthdaysFound|在 %2$s 位联系人中找到 %1$s 个生日
+NgramBirthdaysInfo|仅显示向您公开生日的人，日期只保存在本机。
+NgramGiftAgree|“%1$s”将于 %3$s 送给 %2$s，价格：%4$s 星星。
+NgramGiftAgreeLimited|仅剩 %1$s 个，届时可能已售罄。
+NgramGiftAgreeOn|星星只在送出时扣除。若礼物售罄、涨价或星星不足，则不扣除并提醒您。手机需开机并联网；Android 可能使时间偏移几分钟。
+NgramGiftAgreePoor|您现有 %1$s 星星，请在那天前充值。
+NgramGiftDearer|现价 %1$s 星星，原为 %2$s，未扣除。
+NgramGiftEnough|您已达到每人可送出的上限
+NgramGiftFew|“%1$s”即将售罄，仅剩 %2$s 个，可能等不到预定日期。
+NgramGiftGiven|已将“%1$s”送给 %2$s，花费 %3$s 星星
+NgramGiftGone|已售罄，未扣除星星。
+NgramGiftLate|手机在预定时间后超过一天关机或离线，未扣除星星。
+NgramGiftLaterInfo|礼物会在选定日期自动送出，届时才扣除星星。
+NgramGiftNow|立即送出
+NgramGiftOther|选择其他礼物
+NgramGiftPaying|正在送出…
+NgramGiftPlan|安排
+NgramGiftPlanned|礼物已安排：%1$s
+NgramGiftPoor|星星不足，未扣除。
+NgramGiftRefused|Telegram 未接受该礼物，未扣除星星。
+NgramGiftStopped|送给 %2$s 的“%1$s”未送出
+NgramGiftSure|现在将“%1$s”送给 %2$s？将扣除 %3$s 星星。
+NgramGiftTake|同意新价格
+NgramGiftUnsure|未收到回应。请在聊天和星星记录中查看是否已送出；不会自动重试。
+NgramGiftWhen|何时送出
+NgramGiftsNew|商店新品：%1$s
+NgramMusicKeep|保存到 Telegram
+NgramMusicKept|已存入收藏夹
+NgramMusicLicence|许可
+NgramMusicLink|通过链接下载
+NgramMusicLinkInfo|作者允许所有人下载的音频文件直链。
+NgramMusicLinkWrong|此链接没有音频文件
+NgramMusicListen|收听
+NgramMusicLoad|下载
+NgramMusicLoading|正在下载…
+NgramMusicMore|显示更多
+NgramMusicPage|打开其页面
+NgramMusicSaved|已下载：%1$s / %2$s
+NgramMusicStyles|风格
+NgramMusicWrong|无法下载歌曲
+NgramTunesSave|全部下载
+NgramOf|%1$s / %2$s
+NgramPresetCalm|平静
+NgramPresetClear|透明
+NgramPresetCrystal|水晶
+NgramPresetEasy|适合低配手机
+NgramPresetForget|删除此预设？
+NgramPresetFrosted|磨砂
+NgramPresetName|预设名称
+NgramPresetSave|存为预设
+NgramPresetSaveInfo|以名称保存本页当前设置。
+NgramPresetUsual|标准
+NgramPresetWater|水
+NgramPresets|预设
+NgramPresetsInfo|轻点即可同时设置玻璃、光线和动态。长按自己的预设可删除。
+NgramQuick|快捷入口
+NgramQuickAdd|添加短语
+NgramQuickChange|选择显示内容
+NgramQuickInfo|在聊天菜单中轻点短语，它会出现在输入框，可再编辑。
+NgramQuickMarks|{name} 替换为对方名字，{date} 和 {time} 替换为当前日期和时间。
+NgramQuickName|简称
+NgramQuickOrder|在功能页顶部一键打开您的页面。
+NgramQuickSetUp|设置短语
+NgramQuickText|文字
+NgramQuickUp|上移
+NgramQuietDays|日期
+NgramQuietFrom|开始
+NgramQuietUntil|结束
+NgramQuietInfo|通知照常到达，但无声音和振动。来电正常响铃。
+NgramQuietLoud|始终响铃
+NgramQuietLoudAdd|添加聊天
+NgramQuietLoudInfo|安静时段不影响这些聊天。
+NgramStyleCalm|舒缓
+NgramStyleClassical|古典
+NgramStyleElectronic|电子
+NgramStyleFilm|影视配乐
+NgramStyleFolk|民谣
+NgramStyleHipHop|嘻哈
+NgramStyleJazz|爵士
+NgramStylePop|流行
+NgramStyleRock|摇滚
+NgramTogetherAlone|还没有人加入
+NgramTogetherBack|后退 10 秒
+NgramTogetherForth|前进 10 秒
+NgramTogetherCatching|正在追上…
+NgramTogetherExact|已同步，相差 %1$s 毫秒
+NgramTogetherGone|此场次已结束或无法打开
+NgramTogetherHere|我来了
+NgramTogetherHostOnly|仅发起人可控制播放
+NgramTogetherJoin|加入
+NgramTogetherLeave|离开
+NgramTogetherListen|一起听
+NgramTogetherWatch|一起看
+NgramTogetherNoClock|尚未获得精确时间，同步为近似
+NgramTogetherNow|正在一起：%1$s
+NgramTogetherWas|曾一起：%1$s
+NgramTogetherOver|发起人已结束本场
+NgramTogetherShift|声音偏移
+NgramTogetherShiftInfo|蓝牙耳机有延迟，请选择本机提前播放的毫秒数。
+NgramTogetherSpeed|速度
+NgramTogetherStarts|%1$s 秒后开始
+NgramTogetherWrong|此文件或视频无法在此播放
+NgramTopicChats|聊天与消息
+NgramTopicMedia|照片与视频
+NgramTopicSound|语音、音乐与通话
+NgramTopicPeople|联系人与资料
+NgramTopicGifts|礼物与星星
+NgramTopicSafety|安全与免打扰
+NgramTopicLook|外观与手势
+NgramTopicOrder|整理与存储
+NgramTopicTools|工具
+NgramTopicInfo|轻点名称进行设置，开关用于启用或关闭。
+NgramAboutPerson|资料详情
+NgramAboutChannel|频道详情
+NgramAboutGroup|群组详情
+NgramAboutChat|聊天详情
+NgramCardAll|全部复制
+NgramCardAllows|允许的操作
+NgramCardBirthday|生日
+NgramCardBirthdayKept|已加入生日列表
+NgramCardKeepBirthday|加入生日列表
+NgramCardBlocked|已被您屏蔽
+NgramCardContact|在您的联系人中
+NgramCardMutual|互为联系人
+NgramCardPremium|Premium
+NgramCardPremiumOnly|仅限 Premium 和联系人
+NgramCardVerified|已认证
+NgramCardScam|被标记为诈骗
+NgramCardFake|被标记为假冒
+NgramCardForum|含话题
+NgramCardSigned|帖子带署名
+NgramCardSigns|标记
+NgramCardReason|受 Telegram 限制
+NgramCardNames|其他用户名
+NgramCardLife|历史
+NgramCardSeen|最近上线
+NgramCardRenamed|更改名字
+NgramCardRephoto|更换头像
+NgramCardRating|星星等级
+NgramCardWrites|谁可以发消息
+NgramCardVideoCalls|视频通话
+NgramCardReadTime|显示已读时间
+NgramCardBot|机器人
+NgramCardBotUsers|月活跃用户
+NgramCardBotGroups|可加入群组
+NgramCardBotReads|读取群组全部消息
+NgramCardBotInline|可在任意聊天使用
+NgramCardBotCommands|命令
+NgramCardChannel|个人频道
+NgramCardLevel|助力等级
+NgramCardReactions|回应
+NgramCardReactionsAll|全部
+NgramCardReactionsSome|部分
+NgramCardReactionsNone|关闭
+NgramAuthor|Ngram 作者
+NgramToneLavender|薰衣草
+NgramToneMint|薄荷
+NgramTonePeach|蜜桃
+NgramToneCoral|珊瑚
+NgramToneLime|青柠
+NgramToneLemon|柠檬
+NgramToneCherry|樱桃
+NgramToneWine|酒红
+NgramTonePlum|李紫
+NgramToneIndigo|靛蓝
+NgramToneTurquoise|绿松石
+NgramToneOlive|橄榄
+NgramToneChocolate|巧克力
+NgramToneCoffee|咖啡
+NgramToneSand|沙色
+NgramToneGraphite|石墨
+NgramToneCoal|炭黑
+NgramTonePearl|珍珠
+NgramToneAurora|极光
+NgramToneCosmos|宇宙
+NgramToneTropic|热带
+NgramToneDawn|黎明
+NgramToneAutumn|秋天
+NgramToneSpring|春天
+NgramEmojiPlain|普通
+NgramEmojiPremium|高级
+NgramEmojiPickHint|最多 %1$d 个表情。点按已选表情可移除。
+FtListening|我在听什么
+FtListeningInfo|所有使用 Ngram 的人都能在你的资料中看到正在播放的歌曲和进度。歌曲会以你的名义写入公开的 Ngram 群组。
+NgramListens|正在听
+NgramListenPause|已暂停
+NgramBarAdd|添加按钮
+NgramBarAddInfo|添加的按钮会打开对应页面。在上方列表中点按可隐藏或移除，长按可移动。
+NgramBarMost|最多容纳 %1$d 个按钮
+NgramBarFunctions|Ngram
+NgramBarLater|稍后
+NgramBarLook|我的外观
+NgramBarMemory|存储
+NgramBarNight|主题
+NgramBarProxy|代理
+NgramBarTogether|一起
+NgramBarWrite|写消息
+NgramTabsOff|在 Telegram 中已关闭
+NgramCardBalance|余额
+NgramCardColor|卡片颜色
+NgramCardOwn|相册照片
+NgramCardOwnClear|移除照片
+NgramFrameThin|细线
+NgramFrameWide|粗线
+NgramFrameTriple|三重
+NgramFrameArcs|弧线
+NgramFrameMorse|摩斯码
+NgramFrameFade|渐隐
+NgramFrameWave|波浪
+NgramFrameScallop|花边
+NgramFrameBeads|珠串
+NgramFrameOwn|我的颜色
+NgramFrameEmoji|表情
+NgramFramePicture|图片
+NgramFrameNone|移除边框
+NgramFramePickEmoji|选择表情
+NgramFramePickPicture|选择图片
+NgramFrameOwnHint|点按颜色可更改，长按可移除。最多四种颜色。
+NgramFrameEmojiHint|表情会围绕你的照片。多个表情会轮流出现。
+NgramFramePictureHint|最好使用中间透明的方形图片。如果没有透明部分，则只使用边缘。
+NgramToneOwn|自定义颜色
+NgramToneAmber|琥珀
+NgramToneLilac|丁香
+NgramToneMagenta|洋红
+NgramToneAzure|天蓝
+NgramToneSapphire|蓝宝石
+NgramToneJade|翡翠绿
+NgramToneMoss|苔藓
+NgramToneBrick|砖红
+NgramToneCaramel|焦糖
+NgramToneCream|奶油
+NgramToneStorm|暴风雨
+NgramToneMidnight|午夜
+NgramToneGrape|葡萄
+NgramToneBerry|浆果
+NgramTonePeacock|孔雀
+NgramToneCitrus|柑橘
+NgramToneLagoon|潟湖
+NgramToneSakura|樱花
+NgramToneTwilight|暮色
+NgramToneVolcano|火山
+NgramToneIceberg|冰山
+NgramToneNebula|星云
+NgramToneFlamingo|火烈鸟
+NgramToneOpal|欧泊
+NgramLookLive|动画
+NgramLookScene|动态背景
+NgramLookTint|背景颜色
+NgramLookPace|背景速度
+NgramLookFlow|背景颜色流动
+NgramLookShine|颜色掠过名字
+NgramLookJump|名字的字母跳动
+NgramLookBreath|边框呼吸
+NgramLookOrbit|光点环绕照片
+NgramLookSpark|照片迸出火花
+NgramLookSway|装饰摇摆
+NgramLookMaker|可以装饰自己的资料
+NgramLookWrite|联系作者
+NgramLookFont|名字字体
+NgramLookSecond|背景第二种颜色
+NgramLookPour|颜色过渡
+NgramLookSize|表情大小
+NgramLookLay|表情排列
+NgramLookShows|表情清晰度
+NgramLookMove|表情漂动
+NgramLookDim|调暗照片
+NgramLookBlur|模糊照片
+NgramLookFacts|关于我
+NgramLookCalled|如何称呼
+NgramLookWork|工作
+NgramLookCity|城市
+NgramLookDoing|正在忙
+NgramLookSpeaks|语言
+NgramLookHours|联系时间
+NgramLookRule|规则
+NgramLookFaq|问与答
+NgramLookStart|从哪里开始
+NgramLookTeam|团队
+NgramLookAds|广告合作
+NgramLookSpare|备用频道
+NgramLookPosts|发布时间
+NgramLookAge|年龄限制
+NgramLookSince|创建时间
+NgramLookSinceIs|自 %1$s
+NgramLookPlace|在 Ngram 中的外观
+NgramLookPlaces|频道、群组和机器人
+NgramLookPlacesInfo|你可以装饰自己管理的频道和群组，所有 Ngram 用户都能看到。
+NgramLookPlacesNone|你还没有管理任何频道、群组或机器人。
+NgramLookPlaceChannels|频道
+NgramLookPlaceGroups|群组
+NgramLookPlaceBots|机器人
+NgramLookSample|明天见！
+NgramLookSynced|所有 Ngram 用户都能看到此外观。更改会在几秒内自动发送。
+NgramLookTooLong|文字太多。请缩短后重试。
+NgramLookWaits|已发送。Ngram 作者确认一次归属后，所有人都能看到。
+NgramOptSide|左右
+NgramOptSlant|斜向
+NgramOptMiddle|从中间
+NgramOptSmall|小
+NgramOptLarge|大
+NgramOptGrid|成行
+NgramOptLoose|散落
+NgramOptFaint|轻微
+NgramOptStrong|强烈
+NgramOptSlow|慢
+NgramOptFast|快
+NgramOptSerif|衬线
+NgramOptMono|等宽
+NgramOptItalic|斜体
+NgramOptNarrow|窄体
+NgramOptHand|手写体
+NgramOptLight|细体
+NgramOptBook|书籍体
+NgramOptLeanBook|书籍斜体
+NgramOptRound|圆体
+NgramOptPoster|海报体
+NgramOptBlack|特粗
+NgramOptThin|极细
+NgramOptTyped|打字机
+NgramOptWide|宽体
+NgramOptSpaced|加宽间距
+NgramOptOutline|空心
+NgramOptBack|反向倾斜
+NgramSceneWaves|海浪
+NgramSceneAurora|极光
+NgramSceneStars|星空
+NgramSceneShooting|流星
+NgramSceneSnow|雪
+NgramSceneRain|雨
+NgramSceneFireflies|萤火虫
+NgramSceneBubbles|气泡
+NgramSceneRings|涟漪
+NgramSceneStripes|条纹
+NgramSceneClouds|云
+NgramScenePetals|花瓣
+NgramSceneLeaves|落叶
+NgramSceneNet|星座
+NgramSceneRays|光芒
+NgramScenePixels|像素
+NgramSceneHorizon|地平线
+NgramSceneHearts|爱心
+NgramSceneConfetti|彩纸
+NgramSceneLanterns|灯笼
+NgramSceneWarp|太空飞行
+NgramSceneGalaxy|银河
+NgramSceneCode|代码雨
+NgramSceneNotes|音符
+NgramSceneLights|彩灯
+NgramSee|我看到的他人装饰
+NgramSeeAll|显示他人的外观
+NgramSeeWhat|在资料和聊天中显示
+NgramSeeInfo|这只影响你看到的内容。Ngram 作者的徽章和警告会保留。
+NgramSeePlain|已隐藏的对象
+NgramSeePlainInfo|要隐藏某人或某频道的外观，请打开其资料，在 Ngram 菜单中选择“隐藏外观”。
+NgramSeeHide|隐藏外观
+NgramSeeAgain|重新显示外观
+NgramSeeBack|背景
+NgramSeeMotion|动画
+NgramSeeName|名字颜色和字体
+NgramSeePicture|照片边框
+NgramSeeLine|聊天列表中的行
+NgramSeeEffect|打开时的特效
+NgramSeeWords|个人介绍文字
+NgramSeeSong|正在听的音乐
+NgramSeeWall|留言墙
+NgramSponsorsSelf|自动
+NgramSponsorsAuto|按机器人要求加入
+NgramSponsorsAutoSure|在打开的机器人聊天中，Ngram 会自动加入其要求的频道，稍后再退出。频道所有者能看到你加入，退出前你会收到其帖子。
+NgramSponsorsAutoYes|开启
+NgramSponsorsPress|然后按“检查”
+NgramSponsorsAfter|多久后退出
+NgramSponsorsStay|不退出
+NgramSponsorsLeave1|退出机器人的频道
+NgramSponsorsSelfInfo|仅在打开的聊天中有效。退出频道后，有些机器人会停止回应。
+NgramWall|留言墙
+NgramWallOpen|允许访客留言
+NgramWallWrite|写留言
+NgramWallInfo|留言墙位于公开的 Ngram 群组，任何人都能阅读。主人可以隐藏留言并禁止某人发言。
+NgramWallEmpty|还没有留言，来写第一条吧。
+NgramWallEmptyOwn|访客还没有留言。
+NgramWallClosed|此留言墙已关闭。
+NgramWallAnswer|回答
+NgramWallAnswers|回答
+NgramWallAskInfo|点按问题即可回答并查看他人的回答。
+NgramWallAskAll|仅显示此问题的回答。再次点按可查看全部。
+NgramWallDone|已写到留言墙
+NgramWallLike|赞
+NgramWallPin|置顶
+NgramWallUnpin|取消置顶
+NgramWallPinned|已置顶
+NgramWallHide|对所有人隐藏
+NgramWallShut|禁止发言
+NgramWallShutSure|%1$s 在你留言墙上写的内容将不再对任何人显示。
+NgramWallOften|请稍候再写
+NgramShownGiven|由 Ngram 作者颁发
+NgramShownOwn|资料主人填写
+NgramShownBadge|Ngram 徽章
+NgramShownMedal|奖章
+NgramShownMore|另外 %1$d 个：%2$s
+NgramShownChecked|作者已核实身份
+NgramShownTime|资料主人的当地时间
+NgramShownLinks|链接
+NgramWish|向作者申请
+NgramWishLook|装扮资料的权限
+NgramWishChecked|“Ngram 已核实”标记
+NgramWishOther|其他请求
+NgramWishWaits|等待答复
+NgramWishGiven|已获得
+NgramWishRefused|已拒绝
+NgramWishRead|已处理
+NgramWishWords|说明用途
+NgramWishInfo|只有 Ngram 作者能阅读。申请会经过公开的 Ngram 群组，其他人只能看到你发送了内容。
+NgramWishSent|已发送，答复会显示在这里。
+NgramLookNamePhoto|名称和照片
+NgramSets|现成风格
+NgramSetsInfo|轻触一次即可统一设置背景、相框和名字颜色，可以撤销。
+NgramFrameArt|手绘
+NgramFrameLines|线条
+NgramOptRows|成行
+NgramSceneBlossoms|花朵
+NgramSceneFeathers|羽毛
+NgramSceneButterflies|蝴蝶
+NgramArtSakura|樱花
+NgramArtLaurel|月桂
+NgramArtRoyal|皇冠
+NgramArtWings|天使
+NgramArtSpace|太空
+NgramArtNight|夜晚
+NgramArtSea|大海
+NgramArtFlame|火焰
+NgramArtWinter|冬天
+NgramArtAutumn|秋天
+NgramArtMeadow|草地
+NgramArtRoses|玫瑰
+NgramArtTropic|热带
+NgramArtLavender|薰衣草
+NgramArtButterflies|蝴蝶
+NgramArtHoney|蜂蜜
+NgramArtCrystals|水晶
+NgramArtRainbow|彩虹
+NgramArtCat|猫咪
+NgramArtMusic|音乐
+NgramArtTech|未来
+NgramArtPixel|像素
+NgramArtGarland|彩灯
+NgramArtCandy|糖果
+NgramWallNewest|最新
+NgramWallPopular|热门
+NgramWallReplyTo|回复 %1$s
+NgramUnwrapLink|打开链接
+NgramConvert|转换
+NgramConvertNothing|未能从图片中识别出内容
+NgramConvertAi|用 AI 识别
+NgramConvertAiConsent|照片将使用你的密钥发送到 %1$s，即你在 AI 设置中选择的服务。
+NgramCardAsk|显示什么
+NgramCardShare|以卡片形式给所有人
+NgramCardPlain|以普通消息发送
+NgramCardMine|仅自己可见的卡片
+NgramCardBack|为所有人恢复照片
+NgramCardShared|此聊天中使用 Ngram 的人都能看到卡片
+NgramCardWrite|写邮件
+NgramCardCalendar|添加到日历
+NgramCardTrack|查询物流
+NgramCardSearch|查找商品
+NgramCardWallet|%1$s 钱包
+NgramCardMail|电子邮件
+NgramCardEvent|活动
+NgramCardParcel|包裹
+NgramCardCode|优惠码
+NgramCardBill|合计
+NgramCardProduct|条形码
+NgramCardText|图片中的文字
+NgramCardPlace|地点
+NgramCardPhone|电话号码
+NgramCardPost|帖子
+NgramCardNoApp|手机上没有可打开此内容的应用
+NgramFoundCopy|复制
+NgramWallTooBig|此视频太大，无法放到墙上
+NgramWallMost|每条最多 %1$d 个
+NgramWallNoTape|无法开始录制
+NgramCommon|公共墙
+NgramBarCommon|公共墙
+NgramCommonAbout|所有 Ngram 用户共用一面墙
+NgramCommonPosts|帖子
+NgramCommonInfo|这面墙位于公开的 Ngram 群组中，所有人都能看到。Ngram 的作者可以隐藏帖子并禁止某人发帖。
+FtCommonWall|公共墙
+FtCommonWallInfo|所有 Ngram 用户共用的一面墙：文字、照片、视频、视频消息和语音消息。它不属于任何个人资料。
+NgramLookBare|尚未装扮
+NgramTypingVoiceSent|正在发送语音
+NgramTypingRoundSent|正在发送圆形视频
+NgramTypingFilm|正在录制视频
+NgramTypingPlace|正在选择位置
+NgramTypingContact|正在选择联系人
+NgramTypingFun|正在看动画
+FtTypingWords|用自己的话代替“正在输入”
+FtTypingWordsInfo|为输入、语音、贴纸等设置自己的文字。关于你的短句，所有使用 Ngram 的人都能看到。
+NgramTypingWordsHere|在此手机上
+NgramTypingWordsHereInfo|这些文字代替默认文字显示给你：输入框上方、聊天标题和聊天列表中。
+NgramTypingWordsAll|对所有使用 Ngram 的人
+NgramTypingWordsAllInfo|你输入时，别人会看到这句话而不是“正在输入”。它属于你的外观，需要 Ngram 作者允许。
+NgramTypingWordsEmpty|留空则恢复默认文字。
+NgramLookTypes|当你输入时
+NgramAiMoney|这是 AI 服务 %1$s 的答复：账户或密钥的余额或免费请求已用完。互联网来源不收费。
+NgramAiWebWithout|AI 服务拒绝了联网请求，因此文本在未联网的情况下写成。
+NgramPrompt|AI 规则
+NgramPromptInfo|仅在文章编辑器中生效。告诉 AI 如何按你的要求写作并使用富消息格式。
+NgramPromptUsual|默认
+NgramPromptOwn|自定义
+NgramOwnStyle|自定风格
+NgramOwnStyleHint|本次如何改写：例如简短并带点幽默
+NgramArticleParts|文章较长，已分成多条消息发送：%d
+NgramWallClosedOwn|你的留言墙已关闭。点按此处并允许访客留言。
+NgramTogetherSmall|小窗
+NgramTogetherBig|返回聊天
+NgramTogetherWhole|全屏
+NgramTogetherPaused|已暂停
+NgramTogetherWho|谁在这里
+NgramTogetherEnd|为所有人结束
+NgramTogetherHow|在聊天中点按视频、歌曲或 YouTube 链接，然后选择“一起看”
+NgramSendOriginal|发送原视频

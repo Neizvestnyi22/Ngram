@@ -554,8 +554,8 @@ NgramClipsProgress|Voortgangslijn
 NgramPrompter|Videoprompter
 FtPrompter|Videoprompter
 FtPrompterInfo|Typ een tekst en houd de verzendknop vast: die loopt onder de camera terwijl je een ronde video opneemt.
-FtUnwrap|Schermafbeeldingen uitpakken
-FtUnwrapInfo|Een knop op een foto die een bericht, een TON-adres, een wifinetwerk, een telefoonnummer of een plaats toont. Verandert de foto in wat erop staat, alleen voor jou. De foto wordt op de telefoon gelezen; alleen Latijnse letters.
+FtUnwrap|Screenshots naar berichten
+FtUnwrapInfo|‘Omzetten’ in het menu van een foto vindt een bericht, plaats, nummer, wifi, wallet, afspraak, e-mail, pakket, code, totaal, link of tekst en maakt er een kaart voor iedereen, een gewoon bericht of een kaart alleen voor jou van.
 NgramUnwrapBadge|SCREENSHOT · UITPAKKEN
 NgramUnwrapHeader|Schermafbeelding
 NgramUnwrapOriginal|Origineel bekijken
@@ -1012,7 +1012,7 @@ NgramLookHide|Niet meer tonen
 NgramLookHideSure|Je uiterlijk wordt uit de Ngram-groep verwijderd en alleen jij ziet het nog.
 NgramLookInfo|Alleen jij ziet de wijzigingen tot je op ‘Aan iedereen tonen’ drukt. Dan gaan ze als bericht van jou naar de open Ngram-groep en kan iedereen ze zien.
 NgramLookNoClub|Er is nog geen Ngram-groep, dus alleen jij ziet je uiterlijk.
-NgramLookLocked|Dingen met een slotje geeft de maker van Ngram.
+NgramLookLocked|De rest is alleen voor wie de auteur van Ngram toestemming gaf. De telefoon van elke kijker controleert dit, dus het is niet te omzeilen.
 NgramLookPhotoOther|Foto kiezen
 NgramLookPhotoWrong|Deze foto kon niet worden gebruikt
 NgramLookBackground|Achtergrond
@@ -1465,7 +1465,7 @@ NgramNumbersRounds|Ronde video’s
 NgramNumbersStickers|Stickers
 NgramNumbersGifs|GIF’s
 NgramNumbersFiles|Bestanden
-FtReshape|In iets anders omzetten
+FtReshape|Versturen als…
 FtReshapeInfo|In het menu van een bericht en de verzendknop: een video als ronde, een plaatje als foto, sticker, PNG, JPEG of WebP.
 FtSound|Geluid bewerken
 FtSoundInfo|Voor muziek, spraak en video’s: knip een deel, wijzig snelheid, toon en ruimte, stel namen en hoes in, en stuur als spraakbericht of nummer.
@@ -1475,11 +1475,11 @@ NgramReshapeRound|Als ronde video sturen
 NgramReshapeSound|Geluid eruit halen
 NgramReshapePhoto|Als foto sturen
 NgramReshapeSticker|Als sticker sturen
-NgramReshapePng|PNG-bestand
-NgramReshapeJpg|JPEG-bestand
-NgramReshapeWebp|WebP-bestand
-NgramReshapeLoad|Laad eerst het bestand
-NgramReshapeWrong|Dit bestand kon niet worden omgezet
+NgramReshapePng|Als PNG versturen
+NgramReshapeJpg|Als JPEG versturen
+NgramReshapeWebp|Als WebP versturen
+NgramReshapeLoad|Laden is mislukt. Controleer de verbinding en probeer het opnieuw.
+NgramReshapeWrong|Omzetten is mislukt
 NgramSoundLoading|Opname wordt beluisterd…
 NgramSoundWrong|Hier is geen geluid dat de telefoon kan lezen
 NgramSoundPart|Welk deel
@@ -1603,7 +1603,7 @@ FtFindInfo|Meerdere woorden tegelijk, een persoon, soort en periode, in één ch
 FtTeams|Mensen samen roepen
 FtTeamsInfo|Je eigen groepjes mensen: één tik zet al hun namen in het veld van een groepschat.
 FtSponsors|Kanalen die een bot vraagt
-FtSponsorsInfo|Word samen lid van de gevraagde kanalen, houd ze stil in het archief en verlaat ze allemaal met één knop.
+FtSponsorsInfo|Word lid van de kanalen die een bot vraagt, samen of automatisch, houd ze stil in het archief en verlaat ze later.
 FtPhotoFx|Foto-effecten
 FtPhotoFxInfo|Glitch, neon, potlood, strip, cassette en 19 andere, op de telefoon berekend. In het menu van een foto: Omzetten.
 FtTrash|Foto’s naar de prullenbak
@@ -1681,7 +1681,7 @@ NgramFxWater|Water
 NgramFxLens|Lens
 NgramFxMirror|Spiegel
 NgramTrash|Naar de prullenbak van de telefoon
-NgramTypingMany|%1$d mensen typen
+NgramTypingMany|%1$s · typen
 NgramTypingText|typt
 NgramTypingVoice|neemt een spraakbericht op
 NgramTypingRound|neemt een ronde video op
@@ -1841,7 +1841,7 @@ NgramDiscordWordsInfo|{activity} is wat je doet, {bio} is je eigen tekst.
 NgramDiscordInfo|De status komt van de open dienst Lanyard: word één keer lid van hun Discord-server, anders ziet die je niet. Je bio komt terug als je stopt.
 FtCardLook|Saldokaart
 FtCardLookInfo|Acht kleuren voor de saldokaart in portemonnee en profiel
-NgramCardLookInfo|Alleen jij ziet deze kleur. Kaarten van verzamelcadeaus houden hun eigen kleur.
+NgramCardLookInfo|Alleen jij ziet de kleur en de foto; de foto blijft op deze telefoon. Kaarten van verzamelcadeaus houden hun eigen uiterlijk.
 NgramCardUsual|Zoals in Telegram
 NgramCardGraphite|Grafiet
 NgramCardViolet|Violet
@@ -2153,3 +2153,553 @@ NgramReadDone|Voorgelezen
 NgramReadWaits|Wacht op nieuwe berichten
 NgramReadNothing|Er staat niets op het scherm om voor te lezen
 NgramReadOf|%1$d van %2$d gelezen
+FtBirthdays|Verjaardagen
+FtBirthdaysInfo|Wie binnenkort jarig is, met een vooraf gepland cadeau of felicitatie
+FtGiftLater|Geplande cadeaus
+FtGiftLaterInfo|Stuurt een cadeau op de gekozen dag en waarschuwt als het uitverkocht is
+FtGiftWatch|Nieuwe cadeaus
+FtGiftWatchInfo|Meldt wanneer er gelimiteerde cadeaus in de winkel komen
+FtOpenMusic|Vrije muziek
+FtOpenMusicInfo|Vindt nummers met open licenties om te beluisteren en te downloaden
+FtQuickTexts|Snelle teksten
+FtQuickTextsInfo|Je kant-en-klare teksten komen via het chatmenu in het invoerveld
+FtQuietHours|Stille uren
+FtQuietHoursInfo|Op gekozen uren komen meldingen zonder geluid, behalve van gekozen mensen
+FtTogether|Samen
+FtTogetherInfo|Samen op hetzelfde moment een video kijken of muziek luisteren, vanuit een chat
+NgramAtOnce|Alles tegelijk
+NgramAtOnceInfo|Zet alles van één soort uit. Je keuzes per functie blijven bewaard.
+NgramBirthdayDate|Dag en maand, het jaar als je het weet: 31.12 of 31.12.2000
+NgramBirthdayGift|Cadeau sturen of plannen
+NgramBirthdayGreet|Felicitatie plannen
+NgramBirthdayIn|over %1$s
+NgramBirthdayPast|Dit tijdstip is al voorbij
+NgramBirthdayPlanned|Gepland voor %1$s. Wordt ook verstuurd als de telefoon uit staat.
+NgramBirthdayRemind|Herinner me een dag eerder
+NgramBirthdayText|Tekst van de felicitatie
+NgramBirthdayToday|vandaag
+NgramBirthdayTomorrow|Morgen is %1$s jarig
+NgramBirthdayWish|Gefeliciteerd met je verjaardag! 🎉
+NgramBirthdayWrong|Deze datum bestaat niet
+NgramBirthdaysAdd|Handmatig toevoegen
+NgramBirthdaysCollect|Uit contacten ophalen
+NgramBirthdaysFound|Verjaardagen gevonden: %1$s van %2$s contacten
+NgramBirthdaysInfo|Zichtbaar bij wie de datum met je deelt. De data blijven op deze telefoon.
+NgramGiftAgree|‘%1$s’ gaat naar %2$s: %3$s. Prijs: %4$s sterren.
+NgramGiftAgreeLimited|Nog maar %1$s over, het kan tegen die tijd uitverkocht zijn.
+NgramGiftAgreeOn|De sterren worden pas bij het versturen afgeschreven. Is het cadeau op, duurder of zijn er te weinig sterren, dan wordt niets afgeschreven en krijg je een waarschuwing. De telefoon moet aan en online zijn; Android kan de tijd enkele minuten verschuiven.
+NgramGiftAgreePoor|Je hebt nu %1$s sterren: waardeer vóór die dag op.
+NgramGiftDearer|Kost nu %1$s sterren in plaats van %2$s. Er is niets afgeschreven.
+NgramGiftEnough|Je hebt al het maximum per persoon verstuurd
+NgramGiftFew|‘%1$s’ raakt op: nog %2$s. Het kan vóór de geplande dag uitverkocht zijn.
+NgramGiftGiven|‘%1$s’ gegeven aan %2$s voor %3$s sterren
+NgramGiftGone|Uitverkocht. Er is niets afgeschreven.
+NgramGiftLate|De telefoon was meer dan een dag na het tijdstip uit of offline. Er is niets afgeschreven.
+NgramGiftLaterInfo|Het cadeau gaat vanzelf op de gekozen dag. De sterren worden dan afgeschreven, niet nu.
+NgramGiftNow|Nu versturen
+NgramGiftOther|Ander cadeau kiezen
+NgramGiftPaying|Wordt verstuurd…
+NgramGiftPlan|Plannen
+NgramGiftPlanned|Cadeau gepland: %1$s
+NgramGiftPoor|Te weinig sterren. Er is niets afgeschreven.
+NgramGiftRefused|Telegram heeft het cadeau niet geaccepteerd. Er is niets afgeschreven.
+NgramGiftStopped|‘%1$s’ voor %2$s is niet verstuurd
+NgramGiftSure|‘%1$s’ nu naar %2$s sturen? Er worden %3$s sterren afgeschreven.
+NgramGiftTake|Nieuwe prijs accepteren
+NgramGiftUnsure|Er kwam geen antwoord. Kijk in de chat en bij je sterren of het is verstuurd; het wordt niet vanzelf herhaald.
+NgramGiftWhen|Wanneer geven
+NgramGiftsNew|Nieuw in de winkel: %1$s
+NgramMusicKeep|Opslaan in Telegram
+NgramMusicKept|Opgeslagen bij Bewaarde berichten
+NgramMusicLicence|Licentie
+NgramMusicLink|Downloaden via link
+NgramMusicLinkInfo|Een directe link naar een geluidsbestand dat iedereen van de maker mag downloaden.
+NgramMusicLinkWrong|Er staat geen geluidsbestand op deze link
+NgramMusicListen|Luisteren
+NgramMusicLoad|Downloaden
+NgramMusicLoading|Downloaden…
+NgramMusicMore|Meer tonen
+NgramMusicPage|Pagina openen
+NgramMusicSaved|Gedownload: %1$s van %2$s
+NgramMusicStyles|Stijlen
+NgramMusicWrong|Nummer downloaden mislukt
+NgramTunesSave|Alles downloaden
+NgramOf|%1$s van %2$s
+NgramPresetCalm|Rustig
+NgramPresetClear|Helder
+NgramPresetCrystal|Kristal
+NgramPresetEasy|Voor een trage telefoon
+NgramPresetForget|Deze voorinstelling verwijderen?
+NgramPresetFrosted|Mat
+NgramPresetName|Naam van de voorinstelling
+NgramPresetSave|Opslaan als voorinstelling
+NgramPresetSaveInfo|De huidige instellingen van deze pagina worden onder een naam bewaard.
+NgramPresetUsual|Standaard
+NgramPresetWater|Water
+NgramPresets|Voorinstellingen
+NgramPresetsInfo|Eén tik stelt glas, licht en beweging tegelijk in. Houd je eigen voorinstelling vast om te verwijderen.
+NgramQuick|Snelle toegang
+NgramQuickAdd|Tekst toevoegen
+NgramQuickChange|Kiezen wat hier staat
+NgramQuickInfo|Tik in het chatmenu op een tekst en hij staat in het invoerveld, klaar om aan te passen.
+NgramQuickMarks|{name} wordt de naam van de persoon, {date} en {time} de huidige datum en tijd.
+NgramQuickName|Korte naam
+NgramQuickOrder|Je pagina’s met één tik, bovenaan de functies.
+NgramQuickSetUp|Teksten instellen
+NgramQuickText|Tekst
+NgramQuickUp|Omhoog
+NgramQuietDays|Dagen
+NgramQuietFrom|Van
+NgramQuietUntil|Tot
+NgramQuietInfo|Meldingen komen zonder geluid of trilling. Oproepen gaan gewoon over.
+NgramQuietLoud|Altijd met geluid
+NgramQuietLoudAdd|Chat toevoegen
+NgramQuietLoudInfo|Stille uren gelden niet voor deze chats.
+NgramStyleCalm|Rustig
+NgramStyleClassical|Klassiek
+NgramStyleElectronic|Elektronisch
+NgramStyleFilm|Voor video
+NgramStyleFolk|Folk
+NgramStyleHipHop|Hiphop
+NgramStyleJazz|Jazz
+NgramStylePop|Pop
+NgramStyleRock|Rock
+NgramTogetherAlone|Er doet nog niemand mee
+NgramTogetherBack|10 seconden terug
+NgramTogetherForth|10 seconden vooruit
+NgramTogetherCatching|Bijhalen…
+NgramTogetherExact|Gelijk, verschil %1$s ms
+NgramTogetherGone|Deze sessie is voorbij of niet te openen
+NgramTogetherHere|Ik doe mee
+NgramTogetherHostOnly|Alleen wie begon, bedient het afspelen
+NgramTogetherJoin|Meedoen
+NgramTogetherLeave|Verlaten
+NgramTogetherListen|Samen luisteren
+NgramTogetherWatch|Samen kijken
+NgramTogetherNoClock|De exacte tijd is nog onbekend, het gelijklopen is globaal
+NgramTogetherNow|Nu samen: %1$s
+NgramTogetherWas|Waren samen: %1$s
+NgramTogetherOver|Wie begon, heeft de sessie beëindigd
+NgramTogetherShift|Geluidsvertraging
+NgramTogetherShiftInfo|Bluetooth-koptelefoons lopen achter. Kies hoeveel milliseconden eerder hier wordt afgespeeld.
+NgramTogetherSpeed|Snelheid
+NgramTogetherStarts|Begint over %1$s s
+NgramTogetherWrong|Dit bestand of deze video kan hier niet worden afgespeeld
+NgramTopicChats|Chats en berichten
+NgramTopicMedia|Foto en video
+NgramTopicSound|Spraak, muziek en bellen
+NgramTopicPeople|Mensen en profielen
+NgramTopicGifts|Cadeaus en sterren
+NgramTopicSafety|Veiligheid en rust
+NgramTopicLook|Uiterlijk en gebaren
+NgramTopicOrder|Orde en opslag
+NgramTopicTools|Hulpmiddelen
+NgramTopicInfo|Tik op een naam om de functie in te stellen; de schakelaar zet hem aan of uit.
+NgramAboutPerson|Over het profiel
+NgramAboutChannel|Over het kanaal
+NgramAboutGroup|Over de groep
+NgramAboutChat|Over deze chat
+NgramCardAll|Alles kopiëren
+NgramCardAllows|Wat is toegestaan
+NgramCardBirthday|Verjaardag
+NgramCardBirthdayKept|Toegevoegd aan verjaardagen
+NgramCardKeepBirthday|Aan verjaardagen toevoegen
+NgramCardBlocked|door jou geblokkeerd
+NgramCardContact|in je contacten
+NgramCardMutual|wederzijds contact
+NgramCardPremium|Premium
+NgramCardPremiumOnly|Alleen Premium en contacten
+NgramCardVerified|geverifieerd
+NgramCardScam|gemarkeerd als oplichting
+NgramCardFake|gemarkeerd als nep
+NgramCardForum|met onderwerpen
+NgramCardSigned|ondertekende berichten
+NgramCardSigns|Kenmerken
+NgramCardReason|Beperkt door Telegram
+NgramCardNames|Andere gebruikersnamen
+NgramCardLife|Geschiedenis
+NgramCardSeen|Laatst online
+NgramCardRenamed|Naam gewijzigd
+NgramCardRephoto|Foto gewijzigd
+NgramCardRating|Sterrenniveau
+NgramCardWrites|Wie mag schrijven
+NgramCardVideoCalls|Videogesprekken
+NgramCardReadTime|Toont leestijd
+NgramCardBot|Bot
+NgramCardBotUsers|Gebruikers per maand
+NgramCardBotGroups|Kan aan groepen worden toegevoegd
+NgramCardBotReads|Leest alles in groepen
+NgramCardBotInline|Werkt in elke chat
+NgramCardBotCommands|Opdrachten
+NgramCardChannel|Eigen kanaal
+NgramCardLevel|Boostniveau
+NgramCardReactions|Reacties
+NgramCardReactionsAll|Alle
+NgramCardReactionsSome|Sommige
+NgramCardReactionsNone|Uit
+NgramAuthor|Maker van Ngram
+NgramToneLavender|Lavendel
+NgramToneMint|Munt
+NgramTonePeach|Perzik
+NgramToneCoral|Koraal
+NgramToneLime|Limoen
+NgramToneLemon|Citroen
+NgramToneCherry|Kers
+NgramToneWine|Wijn
+NgramTonePlum|Pruim
+NgramToneIndigo|Indigo
+NgramToneTurquoise|Turquoise
+NgramToneOlive|Olijf
+NgramToneChocolate|Chocolade
+NgramToneCoffee|Koffie
+NgramToneSand|Zand
+NgramToneGraphite|Grafiet
+NgramToneCoal|Kool
+NgramTonePearl|Parel
+NgramToneAurora|Noorderlicht
+NgramToneCosmos|Kosmos
+NgramToneTropic|Tropen
+NgramToneDawn|Dageraad
+NgramToneAutumn|Herfst
+NgramToneSpring|Lente
+NgramEmojiPlain|Gewone
+NgramEmojiPremium|Premium
+NgramEmojiPickHint|Tot %1$d emoji. Tik op een gekozen emoji om die weg te halen.
+FtListening|Wat ik luister
+FtListeningInfo|Je profiel toont aan iedereen met Ngram welk nummer speelt en waar het is. Het nummer wordt onder jouw naam in de open Ngram-groep gezet.
+NgramListens|Luistert naar
+NgramListenPause|Gepauzeerd
+NgramBarAdd|Knop toevoegen
+NgramBarAddInfo|Een toegevoegde knop opent zijn pagina. Tik erop in de lijst hierboven om hem te verbergen of te verwijderen, houd vast om te verplaatsen.
+NgramBarMost|Er passen niet meer dan %1$d knoppen
+NgramBarFunctions|Ngram
+NgramBarLater|Later
+NgramBarLook|Mijn stijl
+NgramBarMemory|Opslag
+NgramBarNight|Thema
+NgramBarProxy|Proxy
+NgramBarTogether|Samen
+NgramBarWrite|Schrijven
+NgramTabsOff|uit in Telegram
+NgramCardBalance|Saldo
+NgramCardColor|Kleur van de kaart
+NgramCardOwn|Foto uit de galerij
+NgramCardOwnClear|Foto verwijderen
+NgramFrameThin|Dun
+NgramFrameWide|Breed
+NgramFrameTriple|Driedubbel
+NgramFrameArcs|Bogen
+NgramFrameMorse|Morse
+NgramFrameFade|Vervagend
+NgramFrameWave|Golf
+NgramFrameScallop|Kant
+NgramFrameBeads|Kralen
+NgramFrameOwn|Mijn kleuren
+NgramFrameEmoji|Emoji
+NgramFramePicture|Afbeelding
+NgramFrameNone|Rand verwijderen
+NgramFramePickEmoji|Emoji kiezen
+NgramFramePickPicture|Afbeelding kiezen
+NgramFrameOwnHint|Tik op een kleur om te wijzigen, houd vast om te verwijderen. Tot vier kleuren.
+NgramFrameEmojiHint|De emoji staan rond je foto. Meerdere wisselen elkaar af.
+NgramFramePictureHint|Het beste is een vierkante afbeelding met een doorzichtig midden. Is niets doorzichtig, dan wordt alleen de rand gebruikt.
+NgramToneOwn|Eigen kleuren
+NgramToneAmber|Amber
+NgramToneLilac|Lila
+NgramToneMagenta|Magenta
+NgramToneAzure|Azuur
+NgramToneSapphire|Saffier
+NgramToneJade|Jade
+NgramToneMoss|Mos
+NgramToneBrick|Baksteen
+NgramToneCaramel|Karamel
+NgramToneCream|Room
+NgramToneStorm|Storm
+NgramToneMidnight|Middernacht
+NgramToneGrape|Druif
+NgramToneBerry|Bes
+NgramTonePeacock|Pauw
+NgramToneCitrus|Citrus
+NgramToneLagoon|Lagune
+NgramToneSakura|Sakura
+NgramToneTwilight|Schemering
+NgramToneVolcano|Vulkaan
+NgramToneIceberg|IJsberg
+NgramToneNebula|Nevel
+NgramToneFlamingo|Flamingo
+NgramToneOpal|Opaal
+NgramLookLive|Beweging
+NgramLookScene|Levende achtergrond
+NgramLookTint|Kleuren ervan
+NgramLookPace|Snelheid ervan
+NgramLookFlow|Achtergrondkleuren vloeien
+NgramLookShine|Kleuren lopen over de naam
+NgramLookJump|Letters van de naam stuiteren
+NgramLookBreath|Rand ademt
+NgramLookOrbit|Een lichtje loopt rond de foto
+NgramLookSpark|Vonken vliegen van de foto
+NgramLookSway|Versiering wiegt
+NgramLookMaker|Mag profiel versieren
+NgramLookWrite|Schrijf de auteur
+NgramLookFont|Lettertype van de naam
+NgramLookSecond|Tweede achtergrondkleur
+NgramLookPour|Kleurverloop
+NgramLookSize|Grootte van de emoji
+NgramLookLay|Schikking van de emoji
+NgramLookShows|Zichtbaarheid van de emoji
+NgramLookMove|Emoji drijven
+NgramLookDim|Foto donkerder
+NgramLookBlur|Foto vervagen
+NgramLookFacts|Over mij
+NgramLookCalled|Hoe noem je mij
+NgramLookWork|Werk
+NgramLookCity|Stad
+NgramLookDoing|Bezig met
+NgramLookSpeaks|Talen
+NgramLookHours|Wanneer schrijven
+NgramLookRule|Regels
+NgramLookFaq|Vragen en antwoorden
+NgramLookStart|Waar te beginnen
+NgramLookTeam|Team
+NgramLookAds|Reclame
+NgramLookSpare|Reservekanaal
+NgramLookPosts|Wanneer berichten komen
+NgramLookAge|Leeftijdsgrens
+NgramLookSince|Sinds wanneer
+NgramLookSinceIs|Sinds %1$s
+NgramLookPlace|Uiterlijk in Ngram
+NgramLookPlaces|Kanalen, groepen en bots
+NgramLookPlacesInfo|Je kunt versieren wat je beheert. Iedereen met Ngram ziet het.
+NgramLookPlacesNone|Je beheert nog geen kanaal, groep of bot.
+NgramLookPlaceChannels|Kanalen
+NgramLookPlaceGroups|Groepen
+NgramLookPlaceBots|Bots
+NgramLookSample|Tot morgen!
+NgramLookSynced|Iedereen met Ngram ziet dit uiterlijk. Wijzigingen gaan na een paar seconden vanzelf mee.
+NgramLookTooLong|Te veel tekst. Kort iets in en probeer opnieuw.
+NgramLookWaits|Verzonden. De auteur van Ngram bevestigt één keer dat dit van jou is, daarna ziet iedereen het.
+NgramOptSide|Van links naar rechts
+NgramOptSlant|Schuin
+NgramOptMiddle|Vanuit het midden
+NgramOptSmall|Klein
+NgramOptLarge|Groot
+NgramOptGrid|In rijen
+NgramOptLoose|Los
+NgramOptFaint|Licht
+NgramOptStrong|Sterk
+NgramOptSlow|Langzaam
+NgramOptFast|Snel
+NgramOptSerif|Met schreven
+NgramOptMono|Vaste breedte
+NgramOptItalic|Cursief
+NgramOptNarrow|Smal
+NgramOptHand|Handgeschreven
+NgramOptLight|Licht
+NgramOptBook|Boek
+NgramOptLeanBook|Boek cursief
+NgramOptRound|Afgerond
+NgramOptPoster|Poster
+NgramOptBlack|Extra vet
+NgramOptThin|Dun
+NgramOptTyped|Typemachine
+NgramOptWide|Breed
+NgramOptSpaced|Gespatieerd
+NgramOptOutline|Omlijnd
+NgramOptBack|Achterover hellend
+NgramSceneWaves|Golven
+NgramSceneAurora|Noorderlicht
+NgramSceneStars|Sterrenhemel
+NgramSceneShooting|Vallende sterren
+NgramSceneSnow|Sneeuw
+NgramSceneRain|Regen
+NgramSceneFireflies|Vuurvliegjes
+NgramSceneBubbles|Bubbels
+NgramSceneRings|Kringen in het water
+NgramSceneStripes|Strepen
+NgramSceneClouds|Wolken
+NgramScenePetals|Bloemblaadjes
+NgramSceneLeaves|Vallende bladeren
+NgramSceneNet|Sterrenbeelden
+NgramSceneRays|Stralen
+NgramScenePixels|Pixels
+NgramSceneHorizon|Horizon
+NgramSceneHearts|Harten
+NgramSceneConfetti|Confetti
+NgramSceneLanterns|Lampionnen
+NgramSceneWarp|Vlucht door de ruimte
+NgramSceneGalaxy|Melkwegstelsel
+NgramSceneCode|Vallende code
+NgramSceneNotes|Muzieknoten
+NgramSceneLights|Lichtslinger
+NgramSee|Wat ik van anderen zie
+NgramSeeAll|Uiterlijk van anderen tonen
+NgramSeeWhat|Tonen in profielen en chats
+NgramSeeInfo|Dit verandert alleen wat jij ziet. Badges en waarschuwingen van de auteur van Ngram blijven.
+NgramSeePlain|Verborgen bij deze
+NgramSeePlainInfo|Om het uiterlijk van één persoon of kanaal te verbergen, open je het profiel en kies je ‘Uiterlijk verbergen’ in het Ngram-menu.
+NgramSeeHide|Uiterlijk verbergen
+NgramSeeAgain|Uiterlijk weer tonen
+NgramSeeBack|Achtergronden
+NgramSeeMotion|Beweging
+NgramSeeName|Kleuren en lettertypen van namen
+NgramSeePicture|Fotoranden
+NgramSeeLine|Regels in de chatlijst
+NgramSeeEffect|Effecten bij openen
+NgramSeeWords|Teksten over zichzelf
+NgramSeeSong|Wat ze luisteren
+NgramSeeWall|Prikborden
+NgramSponsorsSelf|Vanzelf
+NgramSponsorsAuto|Lid worden als de bot erom vraagt
+NgramSponsorsAutoSure|In de geopende chat met een bot wordt Ngram zelf lid van de gevraagde kanalen en verlaat ze later. De eigenaren zien dat je lid wordt en tot je vertrekt krijg je hun berichten.
+NgramSponsorsAutoYes|Inschakelen
+NgramSponsorsPress|Daarna op ‘Controleren’ drukken
+NgramSponsorsAfter|Verlaten na
+NgramSponsorsStay|niet verlaten
+NgramSponsorsLeave1|Kanaal van een bot verlaten
+NgramSponsorsSelfInfo|Werkt alleen in de geopende chat. Sommige bots antwoorden niet meer als je hun kanalen verlaat.
+NgramWall|Prikbord
+NgramWallOpen|Gasten laten schrijven
+NgramWallWrite|Op het prikbord schrijven
+NgramWallInfo|Het prikbord staat in de open Ngram-groep, dus iedereen kan het lezen. De eigenaar kan berichten verbergen en iemand het schrijven ontzeggen.
+NgramWallEmpty|Nog niemand heeft geschreven. Wees de eerste.
+NgramWallEmptyOwn|Gasten hebben nog niets geschreven.
+NgramWallClosed|Dit prikbord is gesloten.
+NgramWallAnswer|Antwoorden
+NgramWallAnswers|Antwoorden
+NgramWallAskInfo|Tik op een vraag om te antwoorden en antwoorden van anderen te zien.
+NgramWallAskAll|Alleen antwoorden op deze vraag. Tik er nogmaals op om alles te zien.
+NgramWallDone|Op het prikbord gezet
+NgramWallLike|Vind ik leuk
+NgramWallPin|Bovenaan vastzetten
+NgramWallUnpin|Losmaken
+NgramWallPinned|vastgezet
+NgramWallHide|Voor iedereen verbergen
+NgramWallShut|Schrijven verbieden
+NgramWallShutSure|Niemand ziet nog wat %1$s op je prikbord schrijft.
+NgramWallOften|Wacht even voordat je weer schrijft
+NgramShownGiven|Gegeven door de auteur van Ngram
+NgramShownOwn|Van de eigenaar van het profiel
+NgramShownBadge|Ngram-badge
+NgramShownMedal|Medaille
+NgramShownMore|Nog %1$d: %2$s
+NgramShownChecked|De auteur heeft nagegaan wie dit is
+NgramShownTime|Lokale tijd van de eigenaar
+NgramShownLinks|Links
+NgramWish|Vraag de auteur
+NgramWishLook|Recht om het profiel te versieren
+NgramWishChecked|Merk ‘Gecontroleerd door Ngram’
+NgramWishOther|Iets anders
+NgramWishWaits|wacht op antwoord
+NgramWishGiven|gekregen
+NgramWishRefused|geweigerd
+NgramWishRead|behandeld
+NgramWishWords|Waar je het voor nodig hebt
+NgramWishInfo|Alleen de auteur van Ngram kan dit lezen. Het gaat via de open Ngram-groep: anderen zien alleen dat je iets hebt gestuurd.
+NgramWishSent|Verzonden. Het antwoord verschijnt hier.
+NgramLookNamePhoto|Naam en foto
+NgramSets|Kant-en-klare stijlen
+NgramSetsInfo|Eén tik zet de achtergrond, het kader en de naamkleur in één stijl. Je kunt het ongedaan maken.
+NgramFrameArt|Getekend
+NgramFrameLines|Lijnen
+NgramOptRows|In rijen
+NgramSceneBlossoms|Bloesem
+NgramSceneFeathers|Veren
+NgramSceneButterflies|Vlinders
+NgramArtSakura|Sakura
+NgramArtLaurel|Lauwer
+NgramArtRoyal|Koninklijk
+NgramArtWings|Engel
+NgramArtSpace|Ruimte
+NgramArtNight|Nacht
+NgramArtSea|Zee
+NgramArtFlame|Vuur
+NgramArtWinter|Winter
+NgramArtAutumn|Herfst
+NgramArtMeadow|Weide
+NgramArtRoses|Rozen
+NgramArtTropic|Tropen
+NgramArtLavender|Lavendel
+NgramArtButterflies|Vlinders
+NgramArtHoney|Honing
+NgramArtCrystals|Kristallen
+NgramArtRainbow|Regenboog
+NgramArtCat|Kat
+NgramArtMusic|Muziek
+NgramArtTech|Toekomst
+NgramArtPixel|Pixels
+NgramArtGarland|Lichtslinger
+NgramArtCandy|Snoep
+NgramWallNewest|Nieuw
+NgramWallPopular|Populair
+NgramWallReplyTo|Antwoord aan %1$s
+NgramUnwrapLink|LINK OPENEN
+NgramConvert|Omzetten
+NgramConvertNothing|Er kon niets worden gelezen in deze afbeelding
+NgramConvertAi|Lezen met AI
+NgramConvertAiConsent|De foto gaat met jouw sleutel naar %1$s, de dienst uit de AI-instellingen.
+NgramCardAsk|Wat tonen
+NgramCardShare|Als kaart voor iedereen
+NgramCardPlain|Als gewoon bericht
+NgramCardMine|Kaart alleen voor mij
+NgramCardBack|Foto terugzetten voor iedereen
+NgramCardShared|Iedereen in deze chat met Ngram ziet de kaart
+NgramCardWrite|SCHRIJVEN
+NgramCardCalendar|IN AGENDA
+NgramCardTrack|VOLGEN
+NgramCardSearch|PRODUCT ZOEKEN
+NgramCardWallet|%1$s-wallet
+NgramCardMail|E-mail
+NgramCardEvent|Afspraak
+NgramCardParcel|Pakket
+NgramCardCode|Kortingscode
+NgramCardBill|Totaal
+NgramCardProduct|Streepjescode
+NgramCardText|Tekst uit de afbeelding
+NgramCardPlace|Plaats
+NgramCardPhone|Telefoonnummer
+NgramCardPost|Bericht
+NgramCardNoApp|Geen app op deze telefoon kan dit openen
+NgramFoundCopy|KOPIËREN
+NgramWallTooBig|Deze video is te groot voor de muur
+NgramWallMost|Niet meer dan %1$d per bericht
+NgramWallNoTape|De opname is niet gestart
+NgramCommon|Gezamenlijke muur
+NgramBarCommon|Muur
+NgramCommonAbout|Eén voor iedereen die Ngram gebruikt
+NgramCommonPosts|Berichten
+NgramCommonInfo|Deze muur staat in de open Ngram-groep, dus iedereen kan hem zien. De maker van Ngram kan berichten verbergen en iemand het schrijven beletten.
+FtCommonWall|Gezamenlijke muur
+FtCommonWallInfo|Eén muur voor iedereen die Ngram gebruikt: tekst, foto’s, video’s, videoberichten en spraakberichten. Hij hoort bij geen enkel profiel.
+NgramLookBare|Nog niet opgemaakt
+NgramTypingVoiceSent|verstuurt een spraakbericht
+NgramTypingRoundSent|verstuurt een ronde video
+NgramTypingFilm|neemt een video op
+NgramTypingPlace|kiest een locatie
+NgramTypingContact|kiest een contact
+NgramTypingFun|bekijkt de animatie
+FtTypingWords|Eigen woorden in plaats van ‘typt’
+FtTypingWordsInfo|Eigen tekst voor typen, spraak, stickers en de rest. Een zin over jou is zichtbaar voor iedereen met Ngram.
+NgramTypingWordsHere|Op deze telefoon
+NgramTypingWordsHereInfo|Je ziet deze woorden in plaats van de gewone: boven het invoerveld, in de kop en in de chatlijst.
+NgramTypingWordsAll|Voor iedereen met Ngram
+NgramTypingWordsAllInfo|Anderen zien deze zin in plaats van ‘typt’ als je hun schrijft. Hij hoort bij je uiterlijk, dus de maker van Ngram moet hem toestaan.
+NgramTypingWordsEmpty|Laat leeg voor de gewone woorden.
+NgramLookTypes|Als je typt
+NgramAiMoney|Dit antwoordt de AI-dienst %1$s: het tegoed of de gratis verzoeken van het account of de sleutel zijn op. De internetbronnen kosten niets.
+NgramAiWebWithout|De AI-dienst weigerde het verzoek met internet, dus is de tekst zonder geschreven.
+NgramPrompt|Regels voor de AI
+NgramPromptInfo|Werkt alleen in de artikeleditor. Vertelt de AI hoe je wensen te volgen en in het rich message-formaat te schrijven.
+NgramPromptUsual|Standaard
+NgramPromptOwn|Eigen
+NgramOwnStyle|Eigen stijl
+NgramOwnStyleHint|Hoe te herschrijven, voor één keer: bijvoorbeeld kort en met een grap
+NgramArticleParts|Het artikel is lang en is verstuurd in berichten: %d
+NgramWallClosedOwn|Je muur is gesloten. Tik hier en laat gasten schrijven.
+NgramTogetherSmall|Klein venster
+NgramTogetherBig|Terug naar de chat
+NgramTogetherWhole|Volledig scherm
+NgramTogetherPaused|Gepauzeerd
+NgramTogetherWho|Wie is hier
+NgramTogetherEnd|Voor iedereen beëindigen
+NgramTogetherHow|Tik in een chat op een video, nummer of YouTube-link en kies ‘Samen kijken’
+NgramSendOriginal|Origineel versturen

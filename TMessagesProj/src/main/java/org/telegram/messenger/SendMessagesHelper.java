@@ -9856,6 +9856,10 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (blocks == null || blocks.isEmpty()) {
             return;
         }
+        // Ngram: an article that is too long for one message goes in parts
+        if (org.ngram.extra.ArticleParts.send(accountInstance, blocks, photos, documents, rtl, dialogId, replyToMsg, replyToTopMsg, quote, notify, scheduleDate, scheduleRepeatPeriod, sendMessageChatArguments, effectId, monoForumPeerId, payStars)) {
+            return;
+        }
         TL_iv.RichMessage rich = new TL_iv.RichMessage();
         rich.rtl = rtl;
         for (TL_iv.PageBlock block : blocks) {

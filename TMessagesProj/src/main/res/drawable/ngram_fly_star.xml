@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M24.00,2.00C25.98,18.72 29.28,22.02 46.00,24.00C29.28,25.98 25.98,29.28 24.00,46.00C22.02,29.28 18.72,25.98 2.00,24.00C18.72,22.02 22.02,18.72 24.00,2.00Z" android:fillColor="#FFFFFFFF"/>
+</vector>

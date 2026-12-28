@@ -41,9 +41,9 @@ import java.util.Collections;
  */
 public final class Demo {
 
-    private static final long ME = 5550001L;
+    static final long ME = 5550001L;
     static final long ALICE = 5551001L, MARK = 5551002L, EVA = 5551003L, SASHA = 5551004L;
-    private static final long TEAM = 5552001L;      // a basic group
+    static final long TEAM = 5552001L;      // a basic group
     static final long NEWS = 5553001L;      // a channel
     static final long SPACE = 5553002L, CODE = 5553003L, DESIGN = 5553004L;   // more channels, for the feed
     private static final long[] CHANNELS = {NEWS, SPACE, CODE, DESIGN};
@@ -105,6 +105,7 @@ public final class Demo {
             if (name.equals("SoundActivity")) return new org.ngram.extra.SoundActivity(new java.io.File(folder, "sample.wav"), null, "Sample", "Ngram");
             if (name.equals("MosaicActivity")) return new org.ngram.extra.MosaicActivity(new java.io.File(folder, "sample.jpg"));
             if (name.equals("EffectsActivity")) return new org.ngram.extra.EffectsActivity(new java.io.File(folder, "sample.jpg"), new org.telegram.ui.ChatActivity(args));
+            if (name.startsWith("WallActivity")) return new org.ngram.look.WallActivity(Long.parseLong(name.substring(12)), null);
             if (name.startsWith("Person")) {
                 return new org.ngram.look.PersonActivity(Long.parseLong(name.substring(6)));
             }
@@ -157,6 +158,12 @@ public final class Demo {
         if (intent != null && intent.getBooleanExtra("story", false)) {
             org.telegram.messenger.AndroidUtilities.runOnUIThread(DemoClips::story, 6000);
         }
+        if (on()) {
+            final boolean plain = intent != null && intent.getBooleanExtra("plain", false);
+            org.telegram.messenger.AndroidUtilities.runOnUIThread(() -> DemoLooks.start(plain), 1500);
+        }
+        if (on() && intent != null && intent.getBooleanExtra("typing", false)) DemoLooks.types();
+        if (intent != null && intent.hasExtra("pair")) DemoPair.start(intent.getStringExtra("pair"));
         if (on() && !looking) {
             looking = true;
             Looker.start();
@@ -237,6 +244,24 @@ public final class Demo {
     }
 
     public static void answer(TLObject request, Reply reply) {
+        if (DemoPair.getOn()) {
+            // it waits for the other phone, so not on the thread of the one who asks
+            new Thread(() -> {
+                final TLObject paired = DemoPair.answer(request);
+                if (paired != null) reply.answer(paired);
+                else alone(request, reply);
+            }).start();
+            return;
+        }
+        alone(request, reply);
+    }
+
+    static synchronized int next() {
+        // after a restart the phone remembers a later number than this one
+        return pts = Math.max(pts, org.telegram.messenger.MessagesStorage.getInstance(UserConfig.selectedAccount).getLastPtsValue()) + 1;
+    }
+
+    private static void alone(TLObject request, Reply reply) {
         final TLObject stored = DemoVault.answer(request);
         if (stored != null) {
             reply.answer(stored);
@@ -269,11 +294,18 @@ public final class Demo {
             final TLRPC.TL_updateShortSentMessage sent = new TLRPC.TL_updateShortSentMessage();
             sent.out = true;
             sent.id = ++sentId;
-            sent.pts = ++pts;
+            sent.pts = next();
             sent.pts_count = 1;
             sent.date = now();
             sent.entities = ((TLRPC.TL_messages_sendMessage) request).entities;    // the real server returns them too
             reply.answer(sent);
+        } else if (request instanceof TLRPC.TL_upload_saveFilePart || request instanceof TLRPC.TL_upload_saveBigFilePart) {
+            reply.answer(new TLRPC.TL_boolTrue());
+        } else if (request instanceof TLRPC.TL_messages_sendMedia && ((TLRPC.TL_messages_sendMedia) request).media instanceof TLRPC.TL_inputMediaUploadedDocument) {
+            reply.answer(uploaded((TLRPC.TL_messages_sendMedia) request));
+        } else if (request instanceof TLRPC.TL_messages_editMessage) {
+            final TLRPC.Updates edited = edited((TLRPC.TL_messages_editMessage) request);
+            if (edited != null) reply.answer(edited);
         } else if (request instanceof TLRPC.TL_messages_getAvailableReactions) {
             reply.answer(reactions());
         } else {
@@ -282,6 +314,64 @@ public final class Demo {
                 reply.answer(clips);
             }
         }
+    }
+
+    /** A file that was sent comes back as a message, with what the phone has told about it. */
+    private static TLRPC.Updates uploaded(TLRPC.TL_messages_sendMedia request) {
+        final TLRPC.TL_inputMediaUploadedDocument given = (TLRPC.TL_inputMediaUploadedDocument) request.media;
+        final TLRPC.TL_message m = new TLRPC.TL_message();
+        m.id = ++sentId;
+        m.out = true;
+        m.date = now();
+        m.message = "";
+        m.from_id = new TLRPC.TL_peerUser();
+        m.from_id.user_id = ME;
+        m.flags |= 256 | 512;
+        m.peer_id = org.telegram.messenger.MessagesController.getInstance(UserConfig.selectedAccount).getPeer(org.telegram.messenger.DialogObject.getPeerDialogId(request.peer));
+        final TLRPC.TL_messageMediaDocument media = new TLRPC.TL_messageMediaDocument();
+        media.flags |= 1;
+        media.document = new TLRPC.TL_document();
+        media.document.id = 880_000_000L + m.id;
+        media.document.dc_id = 2;
+        media.document.date = m.date;
+        media.document.mime_type = given.mime_type;
+        media.document.attributes = given.attributes;
+        media.document.file_reference = new byte[0];
+        m.media = media;
+        final org.telegram.tgnet.tl.TL_update.TL_updateMessageID number = new org.telegram.tgnet.tl.TL_update.TL_updateMessageID();
+        number.id = m.id;
+        number.random_id = request.random_id;
+        final org.telegram.tgnet.tl.TL_update.TL_updateNewMessage fresh = new org.telegram.tgnet.tl.TL_update.TL_updateNewMessage();
+        fresh.message = m;
+        fresh.pts = next();
+        fresh.pts_count = 1;
+        final TLRPC.TL_updates all = new TLRPC.TL_updates();
+        all.updates.add(number);
+        all.updates.add(fresh);
+        all.date = m.date;
+        org.telegram.messenger.FileLog.d("ngram.sent " + given.mime_type + " " + given.attributes);
+        return all;
+    }
+
+    /** Alice's photo with other words under it, as the server gives it back to its author. */
+    private static TLRPC.Updates edited(TLRPC.TL_messages_editMessage request) {
+        for (TLRPC.Message m : messages(ALICE)) {
+            if (m.id != request.id || !(request.peer instanceof TLRPC.TL_inputPeerUser) || request.peer.user_id != ALICE) continue;
+            m.message = request.message;
+            m.entities = request.entities;
+            m.flags |= 128;
+            m.edit_date = now();
+            m.flags |= 32768;
+            final org.telegram.tgnet.tl.TL_update.TL_updateEditMessage update = new org.telegram.tgnet.tl.TL_update.TL_updateEditMessage();
+            update.message = m;
+            update.pts = next();
+            update.pts_count = 1;
+            final TLRPC.TL_updates all = new TLRPC.TL_updates();
+            all.updates.add(update);
+            all.date = now();
+            return all;
+        }
+        return null;
     }
 
     // ---- invented data ------------------------------------------------------------------
@@ -457,7 +547,7 @@ public final class Demo {
             canvas.drawPath(hills, paint);
             paint.setColor(0xFFFFFFFF);
             paint.setTextSize(96);
-            if (number >= 11 && number <= 14) {
+            if (number >= 11 && number <= 17) {
                 screenshot(canvas, w, h, number);
             } else if (number >= 20) {
                 // something to recognise: the topic of a post without words is told by its picture
@@ -496,6 +586,9 @@ public final class Demo {
                 {"Receive TON", "Your address:", "EQAAAAAAAAAAAAAAAAAAAAAA", "AAAAAAAAAAAAAAAAAAAAAM9c"},
                 {"CAFE LUNA", "221 Baker Street, London", "Open until 22:00", "4.8 stars, 312 reviews"},
                 {"Delivery", "+44 20 7946 0958", "Today 12:00 - 14:00", "Order 4512"},
+                {"WINTER JAZZ NIGHT", "31 December 2030, 19:30", "Doors open at 18:00", "Bring your friends"},
+                {"Your parcel is on its way", "RR 473 124 829 GB", "support@example.com", "Promo code: WINTER25"},
+                {"Shopping list", "Milk and bread", "Oranges, 2 kg", "Candles for the tree"},
         };
         canvas.drawColor(0xFFF4F5F7);
         final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -529,6 +622,11 @@ public final class Demo {
                 photo(ALICE, "", 11, 0),
                 photo(ALICE, "", 12, 0),
                 photo(ALICE, "", 13, 0),
+                photo(ALICE, "", 15, 0),
+                photo(ALICE, "", 16, 0),
+                photo(0, "", 17, 0),
+                photo(0, "", 14, 0),
+                l(ALICE, DemoLooks.card()),
                 l(0, "Красиво! Где это?"),
                 l(ALICE, "В Карпатах. Поедем в марте?"),
                 l(ALICE, "Поезд в 18:40, билет стоит 450 грн"),
@@ -660,7 +758,7 @@ public final class Demo {
     }
 
     /** The whole invented conversation of a dialog, oldest first. */
-    private static ArrayList<TLRPC.Message> messages(long dialog) {
+    static ArrayList<TLRPC.Message> messages(long dialog) {
         final ArrayList<TLRPC.Message> list = new ArrayList<>();
         final int idx = index(dialog);
         if (idx < 0) {
@@ -679,6 +777,15 @@ public final class Demo {
             m.date = last - (lines.length - 1 - i) * (isChannel(dialog) ? 2600 + idx * 700 : 95);
             m.message = line.text;
             m.dialog_id = dialog;
+            final int link = line.photo == 0 && line.text.startsWith("\u200B") ? line.text.indexOf('\u0000') : -1;
+            if (link > 0) {
+                final TLRPC.TL_messageEntityTextUrl card = new TLRPC.TL_messageEntityTextUrl();
+                card.length = 1;
+                card.url = line.text.substring(link + 1);
+                m.message = line.text.substring(0, link);
+                m.entities.add(card);
+                m.flags |= 128;
+            }
             if (line.photo != 0) {
                 m.media = picture(line.photo);
                 m.flags |= 512;

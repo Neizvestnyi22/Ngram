@@ -206,7 +206,8 @@ class ChatCopy(private val job: ServerWork, private val chats: List<Long>) {
 
     private fun take(message: MessageObject, document: TLRPC.Document?, picture: TLRPC.PhotoSize?, size: Long, own: String, part: Part): String? {
         val zip = zip ?: return null
-        val file = loader.getPathToMessage(message.messageOwner) ?: return null
+        // of a photo the same size is waited for that is loaded: a message may have a finer one as well
+        val file = (if (document == null && picture != null) loader.getPathToAttach(picture) else loader.getPathToMessage(message.messageOwner)) ?: return null
         val there = wait(file, size) {
             if (document != null) loader.loadFile(document, message, FileLoader.PRIORITY_NORMAL, 0)
             else ImageLocation.getForObject(picture, message.photoThumbsObject)?.let { loader.loadFile(it, message, "jpg", FileLoader.PRIORITY_NORMAL, 0) }

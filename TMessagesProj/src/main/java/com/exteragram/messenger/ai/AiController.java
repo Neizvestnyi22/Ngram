@@ -206,7 +206,7 @@ public class AiController {
             }
         }
 
-        String detail = generic || errorCode == 400 || errorCode == 403 ? trimErrorMessage(errorMessage) : null;
+        String detail = generic || errorCode == 400 || errorCode == 403 ? trimErrorMessage(errorMessage) : errorCode == 402 ? org.ngram.extra.AiWeb.whoRefused() : null;
         final int bulletinIcon = icon;
         final int bulletinTitle = generic && detail != null ? R.string.UnknownError : title;
         final CharSequence bulletinSubtitle = detail != null ? detail : getString(subtitle);

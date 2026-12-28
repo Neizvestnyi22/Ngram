@@ -14,7 +14,7 @@ import org.json.JSONObject
  * [settled] tells when an offer was last decided about, in seconds: what has been sent before that needs no answer any more.
  */
 internal class Decisions(
-    val auto: Boolean = true, val channels: Map<String, One> = emptyMap(), val videos: Map<String, List<ClipsTopic>> = emptyMap(), val blocked: Set<String> = emptySet(), val settled: Map<String, Int> = emptyMap(),
+    val auto: Boolean = false, val channels: Map<String, One> = emptyMap(), val videos: Map<String, List<ClipsTopic>> = emptyMap(), val blocked: Set<String> = emptySet(), val settled: Map<String, Int> = emptyMap(),
 ) {
     /** [listed]: it goes into the feed of everybody. Otherwise only its topics have been put right. */
     class One(val name: String, val topics: List<ClipsTopic>, val languages: Set<String>, val listed: Boolean)
@@ -58,7 +58,7 @@ internal class Decisions(
             val settled = HashMap<String, Int>()
             all.optJSONObject("settled")?.let { some -> for (key in some.keys()) settled[key] = some.optInt(key) }
             val blocked = all.optJSONArray("blocked").let { some -> if (some == null) emptySet() else (0 until some.length()).mapNotNull { some.opt(it) as? String }.mapTo(HashSet()) { it.lowercase() } }
-            return Decisions(all.optBoolean("auto", true), channels, videos, blocked, settled)
+            return Decisions(all.optBoolean("auto", false), channels, videos, blocked, settled)
         }
 
         private fun JSONObject.child(name: String) = optJSONObject(name) ?: JSONObject().also { put(name, it) }
@@ -70,7 +70,7 @@ internal class Decisions(
         /** Writes the [answers] into the file. */
         fun write(file: JSONObject, answers: List<Answer>, now: Int) {
             file.put("v", 1)
-            if (!file.has("auto")) file.put("auto", true)
+            if (!file.has("auto")) file.put("auto", false)
             val channels = file.child("channels")
             val videos = file.child("videos")
             val settled = file.child("settled")
@@ -105,9 +105,12 @@ internal class Decisions(
             settled.trim(MOST)
         }
 
-        /** The channel is recommended to nobody any more. */
+        /** Takes back what was decided about a channel, or about a video when there is its number behind the name. */
         fun drop(file: JSONObject, name: String) {
-            file.child("channels").remove(name.lowercase())
+            val key = name.lowercase()
+            if ('/' in key) return file.child("videos").remove(key).let { }
+            file.child("channels").remove(key)
+            file.optJSONArray("blocked")?.let { some -> file.put("blocked", JSONArray((0 until some.length()).map { some.optString(it) }.filter { !it.equals(key, true) })) }
         }
     }
 }

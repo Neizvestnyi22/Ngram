@@ -4,14 +4,14 @@
  */
 package org.ngram.look
 
-import android.graphics.Bitmap
-import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import org.ngram.features.Feature
@@ -27,6 +27,9 @@ import org.telegram.messenger.UserConfig
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BulletinFactory
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** The photo and the pattern behind the name in a profile. The photo is loaded by Telegram as any other. */
 class LookHeader(private val view: View) {
@@ -35,76 +38,159 @@ class LookHeader(private val view: View) {
         setCrossfadeWithOldImage(true)
     }
     private val shade = Paint()
-    private val tile = Paint(Paint.FILTER_BITMAP_FLAG)
-    private var words: String? = null
+    private var tile: Pattern.Tile? = null
+    private var rings: Pattern.Rings? = null
+    private var pour: Pour? = null
+    private var strength = 56
+    private var scene: Scene? = null
+    private var tint: Palette? = null
+    private var pace = 1f
+    private var darkness = 1f
+
+    private fun black(part: Float) = (255 * (part * darkness).coerceAtMost(.85f)).toInt() shl 24
+
+    /** Several colours over the whole header, in one of the ways to lie. */
+    private class Pour(colors: IntArray, private val way: Perk.Option?, val flows: Boolean) {
+        // colours that flow come back to where they began
+        private val colors = if (flows) colors + colors.reversedArray().drop(1) else colors
+        private val tile = if (flows) Shader.TileMode.REPEAT else Shader.TileMode.CLAMP
+        private val matrix = Matrix()
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var wide = 0f
+        private var high = 0f
+
+        fun paint(width: Float, height: Float): Paint {
+            if (width != wide || height != high) {
+                wide = width
+                high = height
+                val long = if (flows) 2f else 1f
+                paint.shader = when (way) {
+                    Perk.Option.SIDE -> LinearGradient(0f, 0f, width * long, 0f, colors, null, tile)
+                    Perk.Option.SLANT -> LinearGradient(0f, 0f, width * long, height * long, colors, null, tile)
+                    Perk.Option.MIDDLE -> android.graphics.RadialGradient(width / 2, height * .45f, maxOf(width, height) * .75f, colors, null, Shader.TileMode.CLAMP)
+                    else -> LinearGradient(0f, 0f, 0f, height * long, colors, null, tile)
+                }
+            }
+            if (flows) {
+                val part = if (Scene.moves) SystemClock.uptimeMillis() % LAP / LAP.toFloat() else 0f
+                when (way) {
+                    Perk.Option.SIDE -> matrix.setTranslate(width * 2 * part, 0f)
+                    Perk.Option.SLANT -> matrix.setTranslate(width * 2 * part, height * 2 * part)
+                    Perk.Option.MIDDLE -> (part * 2 * PI.toFloat()).let { matrix.setTranslate(cos(it) * width * .22f, sin(it) * height * .22f) }
+                    else -> matrix.setTranslate(0f, height * 2 * part)
+                }
+                paint.shader.setLocalMatrix(matrix)
+            }
+            return paint
+        }
+
+        private companion object {
+            const val LAP = 16_000L
+        }
+    }
+    private var live = false
+    private var words: List<Any?>? = null
     private var key: Any? = null
     private var height = 0f
     private var shadeHeight = 0f
 
-    fun attach() = photo.onAttachedToWindow()
+    fun attach() {
+        live = true
+        photo.onAttachedToWindow()
+        tile?.start()
+        rings?.start()
+    }
 
-    fun detach() = photo.onDetachedFromWindow()
+    fun detach() {
+        live = false
+        photo.onDetachedFromWindow()
+        tile?.stop()
+        rings?.stop()
+    }
 
     fun set(dialog: Long) {
         val look = Looks.of(dialog)
-        val file = Looks.localPhoto(dialog)
+        show(look, Looks.localPhoto(dialog))
+    }
+
+    /** What is chosen at this moment, also before anybody sees it. */
+    internal fun show(look: Look?, file: java.io.File?) {
         val message = look?.photo
-        val new: Any? = file?.let { it.path + it.lastModified() } ?: message?.id
+        val blur = look?.get(Perk.BLUR) != null
+        val filter = if (blur) "160_160_b2" else "720_720"
+        val new: Any? = (file?.let { it.path + it.lastModified() } ?: message?.id?.toString())?.plus(filter)
         if (new != key) {
             key = new
             val picture = message?.media?.photo
             when {
-                file != null -> photo.setImage(ImageLocation.getForPath(file.path), "720_720", null as android.graphics.drawable.Drawable?, null, file.path + file.lastModified(), 0)
+                file != null -> photo.setImage(ImageLocation.getForPath(file.path), filter, null as android.graphics.drawable.Drawable?, null, file.path + file.lastModified(), 0)
                 picture != null -> {
                     val big = FileLoader.getClosestPhotoSizeWithSize(picture.sizes, 1280)
                     val small = FileLoader.getClosestPhotoSizeWithSize(picture.sizes, 40)
-                    photo.setImage(ImageLocation.getForPhoto(big, picture), "720_720", ImageLocation.getForPhoto(small, picture), "720_720_b", null, big?.size?.toLong() ?: 0, null, MessageObject(UserConfig.selectedAccount, message, false, true), 1)
+                    photo.setImage(ImageLocation.getForPhoto(big, picture), filter, ImageLocation.getForPhoto(small, picture), "720_720_b", null, big?.size?.toLong() ?: 0, null, MessageObject(UserConfig.selectedAccount, message, false, true), 1)
                 }
                 else -> photo.clearImage()
             }
         }
         val pattern = look?.get(Perk.PATTERN)
-        if (pattern != words) {
-            words = pattern
-            tile.shader = pattern?.let(::pattern)
+        val lay = Perk.Option.of(look?.get(Perk.LAY))
+        val size = when (Perk.Option.of(look?.get(Perk.SIZE))) { Perk.Option.SMALL -> .7f; Perk.Option.LARGE -> 1.5f; else -> 1f }
+        val moves = look?.get(Perk.MOVE) != null
+        if (listOf(pattern, lay, size, moves) != words) {
+            words = listOf(pattern, lay, size, moves)
+            tile?.stop()
+            rings?.stop()
+            // nothing chosen is the way of Telegram: rings round the picture
+            tile = if (pattern == null || lay == null) null else Pattern.Tile(pattern, view, size, lay, moves)
+            rings = if (pattern == null || lay != null) null else Pattern.Rings(pattern, view, size, moves)
+            if (live) tile?.start()
+            if (live) rings?.start()
         }
+        strength = when (Perk.Option.of(look?.get(Perk.SHOW))) { Perk.Option.FAINT -> 28; Perk.Option.STRONG -> 104; else -> 56 }
+        rings?.strength = when (strength) { 28 -> .6f; 104 -> 1.7f; else -> 1.1f }
+        val dim = when (Perk.Option.of(look?.get(Perk.DIM))) { Perk.Option.FAINT -> .45f; Perk.Option.STRONG -> 1.5f; else -> 1f }
+        if (dim != darkness) {
+            darkness = dim
+            shadeHeight = 0f
+        }
+        val first = Palette.of(look?.get(Perk.BACKDROP))
+        val second = Palette.of(look?.get(Perk.SECOND))
+        val way = Perk.Option.of(look?.get(Perk.POUR))
+        val flows = look?.get(Perk.FLOW) != null
+        val colors = if (first == null && second == null || second == null && way == null && !flows) null
+        else ((first?.deep ?: IntArray(0)) + (second?.deep ?: IntArray(0))).let { if (it.size == 1) it + it else it }
+        pour = colors?.let { Pour(it, way, flows) }
+        scene = Scene.of(look?.get(Perk.SCENE))
+        tint = Palette.of(look?.get(Perk.TINT))
+        pace = when (Perk.Option.of(look?.get(Perk.PACE))) { Perk.Option.SLOW -> .5f; Perk.Option.FAST -> 1.9f; else -> 1f }
         view.invalidate()
     }
 
-    /** The emoji again and again, every second row moved by a half. */
-    private fun pattern(text: String): Shader {
-        val step = dp(52f)
-        val signs = text.codePoints().toArray().let { codes ->
-            // joined emoji stay whole
-            val iterator = java.text.BreakIterator.getCharacterInstance().apply { setText(text) }
-            val all = ArrayList<String>()
-            var from = iterator.first()
-            while (true) {
-                val to = iterator.next()
-                if (to == java.text.BreakIterator.DONE) break
-                all.add(text.substring(from, to))
-                from = to
-            }
-            all.filter(String::isNotBlank).ifEmpty { listOf(String(codes, 0, codes.size)) }
-        }
-        val columns = maxOf(2, signs.size)
-        val bitmap = Bitmap.createBitmap(step * columns, step * 2, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = dp(20f).toFloat()
-            color = 0xFFFFFFFF.toInt()
-            textAlign = Paint.Align.CENTER
-        }
-        for (row in 0..1) for (column in 0..columns) canvas.drawText(signs[(column + row) % signs.size], step * (column + if (row == 0) .5f else 0f), step * (row + .6f), paint)
-        return BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+    fun hasRings() = rings != null
+
+    /** The emoji round the [picture]; they gather to it while the header is rolled up. */
+    fun drawRings(canvas: Canvas, width: Int, middle: Float, open: Float, picture: View, alpha: Float) {
+        val rings = rings ?: return
+        rings.begin()
+        org.telegram.ui.Stars.StarGiftPatterns.drawProfileAnimatedPattern(canvas, rings, width, middle, open, picture, alpha)
+    }
+
+    internal fun drawRings(canvas: Canvas, width: Int, place: RectF) {
+        val rings = rings ?: return
+        rings.begin()
+        org.telegram.ui.Stars.StarGiftPatterns.drawProfileAnimatedPattern(canvas, rings, width, place.centerY() * 2, 1f, place, 1f)
     }
 
     /** Down to [bottom]; the picture keeps its size while the header is rolled up. */
     fun draw(canvas: Canvas, width: Int, bottom: Float, alpha: Float) {
-        if (alpha <= 0 || key == null && words == null) return
+        if (alpha <= 0 || key == null && tile == null && pour == null && scene == null) return
         height = maxOf(height, bottom)
         canvas.save()
         canvas.clipRect(0f, 0f, width.toFloat(), bottom)
+        if (key == null) pour?.paint(width.toFloat(), height)?.let {
+            it.alpha = (255 * alpha).toInt()
+            canvas.drawRect(0f, 0f, width.toFloat(), bottom, it)
+        }
         if (key != null) {
             photo.setImageCoords(0f, (bottom - height) * .5f, width.toFloat(), height)
             photo.alpha = alpha
@@ -112,16 +198,18 @@ class LookHeader(private val view: View) {
             // the white words must be readable over any photo
             if (shadeHeight != height) {
                 shadeHeight = height
-                shade.shader = LinearGradient(0f, 0f, 0f, height, intArrayOf(0x66000000, 0x26000000, 0x8C000000.toInt()), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
+                shade.shader = LinearGradient(0f, 0f, 0f, height, intArrayOf(black(.4f), black(.15f), black(.55f)), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
             }
             shade.alpha = (255 * alpha).toInt()
             canvas.drawRect(0f, 0f, width.toFloat(), bottom, shade)
         }
-        if (words != null) {
-            tile.alpha = (56 * alpha).toInt()
-            canvas.drawRect(0f, 0f, width.toFloat(), bottom, tile)
+        scene?.draw(canvas, width.toFloat(), height, alpha, dp(1f).toFloat(), tint, pace)
+        tile?.ready()?.let {
+            it.alpha = (strength * alpha).toInt()
+            canvas.drawRect(0f, 0f, width.toFloat(), bottom, it)
         }
         canvas.restore()
+        if ((scene != null || key == null && pour?.flows == true) && live && Scene.moves) view.postInvalidateDelayed(Scene.step)
     }
 }
 
@@ -131,23 +219,66 @@ object LookHooks {
     private val rowMatrix = Matrix()
     private val rowShaders = HashMap<Palette, Shader>()
 
-    /** The ring and the thing in the corner, over the picture in [rect]. */
+    private val circle = Path()
+
+    /** The picture that is drawn next leaves room for the frame around it. What this returns goes back to the canvas after the picture. */
+    @JvmStatic
+    fun begin(canvas: Canvas, rect: RectF, radius: Float, dialog: Long): Int {
+        val saved = canvas.save()
+        val frame = Looks.frame(dialog) ?: return saved
+        canvas.scale(frame.room, frame.room, rect.centerX(), rect.centerY())
+        if (frame.round && radius < rect.width() / 2 - 1) {
+            circle.rewind()
+            circle.addCircle(rect.centerX(), rect.centerY(), rect.width() / 2, Path.Direction.CW)
+            canvas.clipPath(circle)
+        }
+        return saved
+    }
+
+    /** The frame and the thing on it, round the picture whose place is [rect]. */
     @JvmStatic
     fun picture(canvas: Canvas, rect: RectF, radius: Float, dialog: Long, alpha: Float) {
         val look = Looks.of(dialog) ?: return
-        Frame.of(look[Perk.FRAME])?.draw(canvas, rect.left, rect.top, rect.width(), radius, alpha)
-        Decor.of(look[Perk.DECOR])?.draw(canvas, rect.left, rect.top, rect.width(), alpha)
+        val frame = Frame.of(look[Perk.FRAME])
+        frame?.draw(canvas, rect.left, rect.top, rect.width(), radius, alpha)
+        val room = frame?.room ?: 1f
+        val out = rect.width() * (1 - room) / 2
+        Decor.of(look[Perk.DECOR])?.draw(canvas, rect.left + out, rect.top + out, rect.width() * room, alpha)
     }
 
+    /** How large the picture in a profile is; [open] is 1 while nothing is pulled or rolled up. */
     @JvmStatic
-    fun profilePicture(canvas: Canvas, view: View, radius: Float, dialog: Long, alpha: Float) {
-        val look = Looks.of(dialog) ?: return
-        if (alpha <= 0) return
-        val size = view.width.toFloat()
-        val turns = look[Perk.TURNING] != null && look[Perk.FRAME] != null
-        Frame.of(look[Perk.FRAME])?.draw(canvas, 0f, 0f, size, radius, alpha, if (turns) Frame.turn() else 0f)
-        Decor.of(look[Perk.DECOR])?.draw(canvas, 0f, 0f, size, alpha)
-        if (turns) view.invalidate()
+    fun room(dialog: Long, stories: Boolean, open: Float): Float {
+        if (stories) return 1f
+        val frame = Looks.frame(dialog) ?: return 1f
+        return 1 - (1 - frame.room) * open.coerceIn(0f, 1f)
+    }
+
+    /** The frame and the thing on it as they are in a profile; true when they have to be drawn again. */
+    internal fun moving(canvas: Canvas, x: Float, y: Float, size: Float, radius: Float, look: Look, alpha: Float): Boolean {
+        val frame = Frame.of(look[Perk.FRAME])
+        val decor = Decor.of(look[Perk.DECOR])
+        val moves = Scene.moves
+        val turns = frame != null && look[Perk.TURNING] != null
+        val breathes = frame != null && look[Perk.BREATH] != null
+        val sways = decor != null && look[Perk.SWAY] != null
+        val time = SystemClock.uptimeMillis() % 7_200_000L / 1000f
+        if (frame != null) {
+            val part = if (breathes && moves) (sin(time * 2.1f) + 1) / 2 else 1f
+            val large = if (breathes) .955f + .045f * part else 1f
+            canvas.save()
+            canvas.scale(large, large, x + size / 2, y + size / 2)
+            frame.draw(canvas, x, y, size, radius, alpha * (.6f + .4f * part), if (turns) Frame.turn() else 0f)
+            canvas.restore()
+        }
+        val rim = frame?.rim ?: 1f
+        val out = size * (1 - rim) / 2
+        if (moves && look[Perk.ORBIT] != null) Runner.orbit(canvas, x + out, y + out, size * rim, radius * rim, alpha, frame?.colour(0) ?: -1)
+        if (moves && look[Perk.SPARK] != null) Runner.sparks(canvas, x + out, y + out, size * rim, radius * rim, alpha, frame)
+        val room = frame?.room ?: 1f
+        val gap = size * (1 - room) / 2
+        decor?.draw(canvas, x + gap, y + gap, size * room, alpha, if (sways && moves) sin(time * 2.4f) * 7 else 0f)
+        return moves && (turns || breathes || sways || look[Perk.ORBIT] != null || look[Perk.SPARK] != null)
     }
 
     /** A line of the list of chats in light colours. */
@@ -166,6 +297,7 @@ object LookHooks {
     @JvmStatic
     fun profileOpened(screen: BaseFragment, dialog: Long, renew: Runnable) {
         Effect.of(Looks.value(dialog, Perk.EFFECT))?.play(screen.fragmentView as? ViewGroup)
+        Listening.follow(screen, dialog, renew)
         Club.load(screen.currentAccount, dialog) {
             renew.run()
             Effect.of(Looks.value(dialog, Perk.EFFECT))?.play(screen.fragmentView as? ViewGroup)
@@ -198,6 +330,7 @@ object LookHooks {
 
     @JvmStatic
     fun cell(cell: LookCell, screen: BaseFragment, dialog: Long) {
+        cell.onWall = { screen.presentFragment(WallActivity(dialog, it)) }
         cell.set(dialog)
         cell.setOnClickListener { open(screen, dialog) }
     }

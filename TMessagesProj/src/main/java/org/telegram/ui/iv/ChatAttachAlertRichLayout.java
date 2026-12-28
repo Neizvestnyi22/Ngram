@@ -980,7 +980,7 @@ public class ChatAttachAlertRichLayout extends ChatAttachAlert.AttachAlertLayout
         if (listView.hasPendingUploads()) {
             return false;
         }
-        if (!listView.isWithinLimits()) {
+        if (!listView.isWithinLimits(org.ngram.extra.ArticleParts.may(currentAccount, parentAlert.getDialogId()))) {
             updateSendButtonEnabled();
             return false;
         }
@@ -1054,7 +1054,7 @@ public class ChatAttachAlertRichLayout extends ChatAttachAlert.AttachAlertLayout
         }
         if (!listView.hasAnyText()) return false;
         if (listView.hasPendingUploads()) return false;
-        if (!listView.isWithinLimits()) { updateSendButtonEnabled(); return false; }
+        if (!listView.isWithinLimits(org.ngram.extra.ArticleParts.may(currentAccount, parentAlert.getDialogId()))) { updateSendButtonEnabled(); return false; }
 
         final ArrayList<TL_iv.PageBlock> previewBlocks = listView.flattenRowsToBlocks();
         if (previewBlocks.isEmpty()) return false;
@@ -1301,7 +1301,7 @@ public class ChatAttachAlertRichLayout extends ChatAttachAlert.AttachAlertLayout
     }
 
     private void updateSendButtonEnabled() {
-        if (toolbar != null) toolbar.setSendEnabled(listView.isWithinLimits());
+        if (toolbar != null) toolbar.setSendEnabled(listView.isWithinLimits(org.ngram.extra.ArticleParts.may(currentAccount, parentAlert.getDialogId())));
     }
 
     private void updateSendButtonLocked() {

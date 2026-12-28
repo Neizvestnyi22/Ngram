@@ -61,6 +61,7 @@ public class RichAIComposeSheet extends BottomSheetWithRecyclerListView {
     private final FrameLayout aiBox;
     private final org.telegram.ui.Cells.TextCell aiCell;
     private final org.telegram.ui.Cells.TextCell webCell;
+    private final org.telegram.ui.Cells.TextCell roleCell;
     private Runnable stopOwn;
 
     private boolean loading;
@@ -137,6 +138,14 @@ public class RichAIComposeSheet extends BottomSheetWithRecyclerListView {
             org.ngram.extra.AiWebMenu.show(context, resourcesProvider, org.ngram.extra.ArticleAi.own(currentAccount), this::updateAi);
         });
         aiBox.addView(webCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 50, Gravity.TOP, 0, 58, 0, 0));
+        roleCell = new org.telegram.ui.Cells.TextCell(context, resourcesProvider);
+        roleCell.setBackground(Theme.createRadSelectorDrawable(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider), Theme.getColor(Theme.key_listSelector, resourcesProvider), 16, 16));
+        roleCell.setOnClickListener(v -> {
+            if (loading) return;
+            AndroidUtilities.hideKeyboard(promptCell.editText);
+            org.ngram.extra.ArticlePrompt.edit(context, resourcesProvider, this::updateAi);
+        });
+        aiBox.addView(roleCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 50, Gravity.TOP, 0, 116, 0, 0));
         aiBox.setPadding(dp(12), dp(12), dp(12), 0);
         updateAi();
 
@@ -191,6 +200,11 @@ public class RichAIComposeSheet extends BottomSheetWithRecyclerListView {
     private void updateAi() {
         aiCell.setTextAndValueAndIcon(getString(R.string.FtArticleAi), org.ngram.extra.ArticleAi.name(currentAccount), R.drawable.msg_bots, false);
         webCell.setTextAndValueAndIcon(getString(R.string.NgramAiWeb), org.ngram.extra.AiWebMenu.name(), R.drawable.msg_language, false);
+        roleCell.setTextAndValueAndIcon(getString(R.string.NgramPrompt), org.ngram.extra.ArticlePrompt.name(), R.drawable.msg_edit, false);
+        // Telegram's own AI cannot be told anything of this
+        // the user's own service takes a wish of any length
+        promptCell.setMaxLength(org.ngram.extra.ArticleAi.own(currentAccount) ? -1 : MessagesController.getInstance(currentAccount).config.aicomposeTonePromptLengthMax.get());
+        roleCell.setVisibility(org.ngram.extra.ArticleAi.own(currentAccount) ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 
     @Override
@@ -217,6 +231,10 @@ public class RichAIComposeSheet extends BottomSheetWithRecyclerListView {
         }
         final String prompt = promptCell.editText.getText().toString().trim();
         if (TextUtils.isEmpty(prompt)) return;
+        if (!promptCell.validate()) {
+            AndroidUtilities.shakeViewSpring(promptCell, 4);
+            return;
+        }
         loading = true;
         button.setLoading(true);
 

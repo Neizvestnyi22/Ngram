@@ -1923,9 +1923,13 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
         AndroidUtilities.runOnUIThread(limitCheckRunnable, 1000);
     }
 
+    private boolean mayDivide() {
+        return editingMessageObject == null && chatActivity != null && org.ngram.extra.ArticleParts.may(currentAccount, chatActivity.getDialogId());
+    }
+
     private void updateSendButtonEnabled() {
         if (sendButton == null) return;
-        final boolean enabled = listView.isWithinLimits();
+        final boolean enabled = listView.isWithinLimits(mayDivide());
         sendButton.setEnabled(enabled);
         sendButton.animate().alpha(enabled ? 1.0f : 0.5f).setDuration(150).start();
     }
@@ -2012,7 +2016,7 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
         if (chatActivity == null) return;
         if (!listView.hasAnyText()) return;
         if (listView.hasPendingUploads()) return;
-        if (!listView.isWithinLimits()) { updateSendButtonEnabled(); return; }
+        if (!listView.isWithinLimits(mayDivide())) { updateSendButtonEnabled(); return; }
         if (!MessagesController.getInstance(currentAccount).richEditorAllowed()) {
             final ChatActivityEnterView enterView = chatActivity.getChatActivityEnterView();
             if (enterView == null) return;
@@ -2099,7 +2103,7 @@ public class RichEditor extends BaseFragment implements NotificationCenter.Notif
         if (chatActivity.isInScheduleMode()) return false;
         if (!listView.hasAnyText()) return false;
         if (listView.hasPendingUploads()) return false;
-        if (!listView.isWithinLimits()) { updateSendButtonEnabled(); return false; }
+        if (!listView.isWithinLimits(mayDivide())) { updateSendButtonEnabled(); return false; }
 
         final ArrayList<TL_iv.PageBlock> previewBlocks = listView.flattenRowsToBlocks();
         if (previewBlocks.isEmpty()) return false;

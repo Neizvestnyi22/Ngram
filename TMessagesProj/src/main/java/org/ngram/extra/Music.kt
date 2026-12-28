@@ -63,6 +63,26 @@ object Tunes {
 
     private fun song(message: MessageObject) = Song(message.dialogId, message.id, listOfNotNull(message.getMusicAuthor(false), message.getMusicTitle(false)).filter { it.isNotBlank() }.joinToString(" – "))
 
+    /** The messages behind the songs, in the order of the list; those that are gone are left out. */
+    fun fetch(work: ServerWork, songs: List<Song>): List<MessageObject> {
+        val account = work.account
+        val controller = MessagesController.getInstance(account)
+        val got = HashMap<Pair<Long, Int>, MessageObject>()
+        for ((dialog, some) in songs.groupBy { it.dialog }) {
+            val ids = ArrayList(some.map { it.id })
+            val page = runCatching {
+                work.ask {
+                    if (controller.getChat(-dialog)?.let { org.telegram.messenger.ChatObject.isChannel(it) } == true)
+                        TLRPC.TL_channels_getMessages().apply { channel = controller.getInputChannel(-dialog); id = ids }
+                    else TLRPC.TL_messages_getMessages().apply { id = ids }
+                }
+            }.getOrNull() as? TLRPC.messages_Messages ?: continue
+            AndroidUtilities.runOnUIThread { controller.putUsers(page.users, false); controller.putChats(page.chats, false) }
+            for (one in page.messages) MessageObject(account, one, false, false).let { if (it.isMusic) got[dialog to it.id] = it }
+        }
+        return songs.mapNotNull { got[it.dialog to it.id] }
+    }
+
     @JvmStatic
     fun on(message: MessageObject?) = message != null && message.id > 0 && message.isMusic && Features.on(Feature.MUSIC)
 
@@ -178,6 +198,7 @@ class MusicActivity : BasePreferencesActivity() {
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         val shelves = Tunes.all(currentAccount)
+        if (OpenMusic.on()) items.add(UItem.asButton(OPEN, R.drawable.msg_download, getString(R.string.FtOpenMusic)))
         items.add(UItem.asButton(EVERYWHERE, R.drawable.msg_search, getString(R.string.NgramTunesEverywhere)))
         items.add(UItem.asShadow(null))
         items.add(UItem.asHeader(getString(R.string.NgramTunesLists)))
@@ -185,6 +206,7 @@ class MusicActivity : BasePreferencesActivity() {
             items.add(UItem.asButton(SHELF + i, R.drawable.msg_filled_data_music, shelf.name, "${shelf.songs.size}"))
             if (shelf.name == open) {
                 shelf.songs.forEachIndexed { n, song -> items.add(UItem.asButton(SONG + n, R.drawable.msg_played, song.title)) }
+                if (OpenMusic.on() && shelf.songs.isNotEmpty()) items.add(UItem.asButton(SAVE, R.drawable.msg_download, getString(R.string.NgramTunesSave)).accent())
                 items.add(UItem.asButton(REMOVE, R.drawable.msg_delete, getString(R.string.NgramTunesRemove)).red())
             }
         }
@@ -205,6 +227,8 @@ class MusicActivity : BasePreferencesActivity() {
         val shelves = Tunes.all(currentAccount)
         when {
             item.id == EVERYWHERE -> presentFragment(FindActivity(0).music())
+            item.id == OPEN -> presentFragment(OpenMusicActivity())
+            item.id == SAVE -> shelves.firstOrNull { it.name == open }?.let { OpenMusic.save(this, it.name, it.songs) }
             item.id == STOP -> Radio.stop()
             item.id == FIND -> fields(getString(R.string.NgramRadioFind), getString(R.string.NgramRadioFindInfo), listOf(Field(getString(R.string.NgramRadioFind), 60)), start = listOf(words)) { (text) -> words = text; find() }
             item.id == REMOVE -> { Tunes.keep(currentAccount, shelves.filter { it.name != open }); open = null; changed() }
@@ -238,20 +262,7 @@ class MusicActivity : BasePreferencesActivity() {
             if (start == null) BulletinFactory.of(this).createErrorBulletin(getString(R.string.NgramTunesGone)).show()
             else { Radio.stop(); MediaController.getInstance().setPlaylist(list, start, 0) }
         }) {
-            val got = HashMap<Pair<Long, Int>, MessageObject>()
-            for ((dialog, songs) in shelf.songs.groupBy { it.dialog }) {
-                val ids = ArrayList(songs.map { it.id })
-                val page = runCatching {
-                    ask {
-                        if (MessagesController.getInstance(account).getChat(-dialog)?.let { org.telegram.messenger.ChatObject.isChannel(it) } == true)
-                            TLRPC.TL_channels_getMessages().apply { channel = messagesController.getInputChannel(-dialog); id = ids }
-                        else TLRPC.TL_messages_getMessages().apply { id = ids }
-                    }
-                }.getOrNull() as? TLRPC.messages_Messages ?: continue
-                AndroidUtilities.runOnUIThread { messagesController.putUsers(page.users, false); messagesController.putChats(page.chats, false) }
-                for (one in page.messages) MessageObject(account, one, false, false).let { if (it.isMusic) got[dialog to it.id] = it }
-            }
-            shelf.songs.mapNotNullTo(list) { got[it.dialog to it.id] }
+            list.addAll(Tunes.fetch(this, shelf.songs))
             null
         }
     }
@@ -261,6 +272,8 @@ class MusicActivity : BasePreferencesActivity() {
         const val STOP = 2
         const val FIND = 3
         const val REMOVE = 4
+        const val OPEN = 5
+        const val SAVE = 6
         const val SHELF = 100
         const val SONG = 1000
         const val KEPT = 100000

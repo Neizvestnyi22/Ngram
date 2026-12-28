@@ -527,6 +527,7 @@ public class ChatActivity extends BaseFragment implements
 
     private ChatActivityFadeView chatActivityFadeView;
     protected ChatActivityEnterView chatActivityEnterView;
+    private org.ngram.watch.Dock togetherDock;
     private ChatActivityEnterTopView chatActivityEnterTopView;
     private ChatReplyContainer replyLayout;
     private int chatActivityEnterViewAnimateFromTop;
@@ -3833,6 +3834,10 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onFragmentDestroy() {
         org.ngram.extra.ReadAloud.closed(this);
+        if (togetherDock != null) {
+            togetherDock.destroy();
+            togetherDock = null;
+        }
         if (answeredHint != null) {
             answeredHint.destroy();
         }
@@ -7796,8 +7801,8 @@ public class ChatActivity extends BaseFragment implements
         {
             final int indexToAdd = chatActivityFadeView != null ? contentView.indexOfChild(chatActivityFadeView) : -1;
             contentView.addView(sideControlsButtonsLayout, indexToAdd, LayoutHelper.createFrame(57, 300, Gravity.RIGHT | Gravity.BOTTOM, 0, 0, 2, 0));
-            if (chatMode == MODE_DEFAULT && !isInPreviewMode() && Features.on(Feature.TYPING_PILL)) {
-                typingPill = new org.ngram.extra.TypingPill(context, currentAccount, dialog_id, threadMessageId, themeDelegate);
+            if (chatMode == MODE_DEFAULT) {
+                typingPill = new org.ngram.extra.TypingPill(context, currentAccount, dialog_id, threadMessageId, themeDelegate, this::isTypingShownBelow, this::checkUi_chatListViewPaddings);
                 contentView.addView(typingPill, indexToAdd, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 30, Gravity.LEFT | Gravity.BOTTOM, 10, 0, 64, 0));
             }
         }
@@ -8447,6 +8452,8 @@ public class ChatActivity extends BaseFragment implements
             contentView.addView(hashtagSearchTabs, LayoutHelper.createFrameMarginPx(LayoutHelper.MATCH_PARENT, 50, Gravity.FILL_HORIZONTAL | Gravity.TOP, 0, -dp(5), 0, 0));
         }
         contentView.addView(topPanelLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
+        if (togetherDock != null) togetherDock.destroy();
+        togetherDock = org.ngram.watch.Dock.of(this, topPanelLayout);
 
         contentView.addView(actionBar);
 
@@ -13568,6 +13575,11 @@ public class ChatActivity extends BaseFragment implements
         return true;
     }
 
+    /** Ngram: who is writing is shown above the field, and the header does not repeat it. */
+    public boolean isTypingShownBelow() {
+        return chatMode == MODE_DEFAULT && !isInPreviewMode() && Features.on(Feature.TYPING_PILL);
+    }
+
     public void readAloudPanelChanged() {
         checkUi_chatListViewPaddings();
     }
@@ -13583,6 +13595,7 @@ public class ChatActivity extends BaseFragment implements
         } else {
             paddingBottom = blurredViewBottomOffset + dp(9 + 7)
                 + (pinnedCommands != null ? pinnedCommands.height() : 0)
+                + (typingPill != null ? typingPill.getSpace() : 0)
                 + org.ngram.extra.ReadAloud.height(this)
                 + inputIslandHeightCurrent
                 + getTopicTabsSideSize(TopicsTabsView.Position.BOTTOM)
@@ -15137,13 +15150,14 @@ public class ChatActivity extends BaseFragment implements
     }
 
     private static final int OPTION_READ_ALOUD = 940;
+    private static final int OPTION_TOGETHER = 941;
 
     /** Of an album, the photo that carries its words. */
     private static MessageObject withWords(MessageObject message, MessageObject.GroupedMessages group) {
         return group != null && group.captionMessage != null ? group.captionMessage : message;
     }
 
-    private static final int OPTION_CHAIN = 930, OPTION_DELETE_LATER = 931, OPTION_RESHAPE = 932, OPTION_SPONSORS = 933, OPTION_UNFOLD = 934, OPTION_TUNES = 935;
+    private static final int OPTION_CHAIN = 930, OPTION_DELETE_LATER = 931, OPTION_RESHAPE = 932, OPTION_SPONSORS = 933, OPTION_UNFOLD = 934, OPTION_TUNES = 935, OPTION_UNWRAP = 936, OPTION_UNWRAP_BACK = 937;
     private static final int OPTION_COMPARE = 920, OPTION_SIMILAR = 921, OPTION_SUGGEST_REPLY = 922, OPTION_REGION = 923, OPTION_ONE_PHOTO = 924;
 
     /** What can be done with one photo of an album. */
@@ -23972,6 +23986,9 @@ public class ChatActivity extends BaseFragment implements
 
     @Override
     public void didReceivedNotification(int id, int account, final Object... args) {
+        if (id == NotificationCenter.didReceiveNewMessages && !(Boolean) args[2] || id == NotificationCenter.replaceMessagesObjects) {
+            org.ngram.extra.Sponsors.came(this, (Long) args[0], (ArrayList<MessageObject>) args[1]);
+        }
         if (id == NotificationCenter.messagesDidLoad) {
             didReceivedNotification_messagesDidLoad(id, account, args);
         } else {
@@ -33699,6 +33716,7 @@ public class ChatActivity extends BaseFragment implements
     @Override
     public void onResume() {
         super.onResume();
+        if (togetherDock != null) togetherDock.resume();
         org.ngram.chat.TextPinch.enter(this);
         updatePinnedCommands();
         if (chatMode == MODE_DEFAULT && !inPreviewMode) {
@@ -33951,6 +33969,7 @@ public class ChatActivity extends BaseFragment implements
         org.telegram.messenger.FeedReports.pendingLink.left(); // a link cancelled here sends nothing later
         super.onPause();
         org.ngram.chat.UndoSend.releaseAll();
+        if (togetherDock != null) togetherDock.pause();
         org.ngram.chat.TextPinch.leave(this);
         ChatScreenshotExportBridge.onChatPaused(this);
         if (partyView != null) {
@@ -37775,8 +37794,20 @@ public class ChatActivity extends BaseFragment implements
                 }
                 break;
             }
+            case OPTION_UNWRAP_BACK: {
+                org.ngram.unwrap.Unwrap.back(this, selectedObject);
+                break;
+            }
+            case OPTION_UNWRAP: {
+                org.ngram.unwrap.Unwrap.convert(this, selectedObject);
+                break;
+            }
             case OPTION_RESHAPE: {
                 org.ngram.extra.Reshape.open(this, selectedObject);
+                break;
+            }
+            case OPTION_TOGETHER: {
+                org.ngram.watch.Room.create(this, selectedObject);
                 break;
             }
             case OPTION_READ_ALOUD: {
@@ -41543,6 +41574,10 @@ public class ChatActivity extends BaseFragment implements
         if (url instanceof Prices.Span) {
             if (cell != null) {
                 showPriceHint(cell, (Prices.Span) url);
+            }
+        } else if (!longPress && url instanceof URLSpanReplacement && org.ngram.watch.Room.open(this, messageObject, ((URLSpanReplacement) url).getURL())) {
+            if (cell != null) {
+                cell.resetPressedLink(-1);
             }
         } else if (!longPress && url instanceof URLSpanReplacement && org.ngram.notes.NoteLink.open(this, ((URLSpanReplacement) url).getURL(), linkText(messageObject, url))) {
             if (cell != null) {
@@ -51010,6 +51045,11 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_DELETE_LATER);
             icons.add(R.drawable.msg_delete_auto);
         }
+        if (org.ngram.watch.Room.may(this, message)) {
+            items.add(getString(message.isMusic() ? R.string.NgramTogetherListen : R.string.NgramTogetherWatch));
+            options.add(OPTION_TOGETHER);
+            icons.add(R.drawable.msg_groups);
+        }
         if (org.ngram.extra.ReadAloud.may(this, withWords(message, groupedMessages))) {
             items.add(getString(R.string.NgramReadAloud));
             options.add(OPTION_READ_ALOUD);
@@ -51030,10 +51070,20 @@ public class ChatActivity extends BaseFragment implements
             options.add(OPTION_TUNES);
             icons.add(R.drawable.msg_filled_data_music);
         }
+        if (chatMode == MODE_DEFAULT && org.ngram.unwrap.Unwrap.returns(this, message)) {
+            items.add(getString(R.string.NgramCardBack));
+            options.add(OPTION_UNWRAP_BACK);
+            icons.add(R.drawable.msg_photos);
+        }
+        if (org.ngram.unwrap.Unwrap.can(message)) {
+            items.add(getString(R.string.NgramConvert));
+            options.add(OPTION_UNWRAP);
+            icons.add(R.drawable.msg_replace);
+        }
         if (chatMode == MODE_DEFAULT && !isPeerNoForwards() && canSendMessage() && org.ngram.extra.Reshape.on(this, message)) {
             items.add(getString(R.string.FtReshape));
             options.add(OPTION_RESHAPE);
-            icons.add(R.drawable.msg_replace);
+            icons.add(R.drawable.msg_sendfile);
         }
         if (Features.on(Feature.COMPARE) && groupedMessages != null && groupedMessages.messages.size() == 2 && groupedMessages.messages.get(0).isPhoto() && groupedMessages.messages.get(1).isPhoto()
             && !groupedMessages.messages.get(0).hasMediaSpoilers() && !groupedMessages.messages.get(1).hasMediaSpoilers()) {

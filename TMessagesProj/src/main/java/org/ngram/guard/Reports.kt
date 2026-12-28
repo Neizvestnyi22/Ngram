@@ -66,11 +66,11 @@ object Reports {
         JSONObject().put("d", dialog).put("t", title.take(100)).put("k", kind.name).put("w", words.trim().take(Guard.MOST_WORDS)).apply { if (!username.isNullOrEmpty()) put("n", username) }.toString()
 
     /** Any other letter to the author, by the same way. */
-    internal fun letter(account: Int, text: String, done: (Club.Result) -> Unit) {
+    internal fun letter(account: Int, text: String, sent: (Int) -> Unit = {}, done: (Club.Result) -> Unit) {
         val readers = readers()
         val user = UserConfig.getInstance(account).clientUserId
         if (readers.isEmpty() || user == 0L) return done(Club.Result.REFUSED)
-        Club.sendSealed(account, { Envelope.seal(text, readers, user) }, done)
+        Club.sendSealed(account, { Envelope.seal(text, readers, user) }, sent, done)
     }
 
     // for the author
@@ -78,10 +78,11 @@ object Reports {
     /** All that this phone can open. Runs apart from the screen. */
     internal fun letters(account: Int): List<Pair<Club.Entry, String>> {
         val (secret, open) = keys() ?: return emptyList()
-        return Club.sealedNow(account).mapNotNull { entry -> Envelope.open(entry.text, secret, open, entry.from)?.let { entry to it } }
+        val muted = org.ngram.admin.Requests.muted
+        return Club.sealedNow(account).filter { it.from !in muted }.mapNotNull { entry -> Envelope.open(entry.text, secret, open, entry.from)?.let { entry to it } }
     }
 
-    private fun clean(text: String, most: Int) = text.filter { it == '\n' || !it.isISOControl() && it !in '\u202A'..'\u202E' && it !in '\u2066'..'\u2069' }.trim().take(most)
+    internal fun clean(text: String, most: Int) = text.filter { it == '\n' || !it.isISOControl() && it !in '\u202A'..'\u202E' && it !in '\u2066'..'\u2069' }.trim().take(most)
 
     /** What a stranger has written is looked through before it is shown. */
     internal fun read(text: String, id: Int, from: Long, name: String, date: Int): Report? = try {
@@ -119,10 +120,22 @@ object Reports {
     /** Numbers of messages are counted in each group anew. */
     private val group get() = Club.place?.id ?: 0
 
+    private fun gone() = store.getStringSet("done_$group", emptySet()).orEmpty()
+
+    /** Whether the message has been answered already. */
+    internal fun isOver(id: Int) = id.toString() in gone()
+
+    /** The reports among the opened letters. */
+    internal fun waiting(all: List<Pair<Club.Entry, String>>): List<Report> {
+        val gone = gone()
+        return all.filter { it.first.id.toString() !in gone }.mapNotNull { (entry, text) -> read(text, entry.id, entry.from, entry.name, entry.date) }
+    }
+
     private fun read(all: List<Club.Entry>): List<Report> {
         val (secret, open) = keys() ?: return emptyList()
-        val gone = store.getStringSet("done_$group", emptySet()).orEmpty()
-        return all.filter { it.id.toString() !in gone }.mapNotNull { entry -> Envelope.open(entry.text, secret, open, entry.from)?.let { read(it, entry.id, entry.from, entry.name, entry.date) } }
+        val gone = gone()
+        val muted = org.ngram.admin.Requests.muted
+        return all.filter { it.id.toString() !in gone && it.from !in muted }.mapNotNull { entry -> Envelope.open(entry.text, secret, open, entry.from)?.let { read(it, entry.id, entry.from, entry.name, entry.date) } }
     }
 
     fun load(account: Int, done: (List<Report>?) -> Unit) = Club.sealed(account, ::read, done)
@@ -137,10 +150,12 @@ object Reports {
     }
 
     /** They are decided: they go from the group too. */
-    fun close(account: Int, reports: List<Report>) {
-        val ids = reports.map { it.id }
+    fun close(account: Int, reports: List<Report>) = over(account, reports.map { it.id }, true)
+
+    /** The same for any message by its number. */
+    internal fun over(account: Int, ids: List<Int>, remove: Boolean) {
         store.edit { putStringSet("done_$group", (store.getStringSet("done_$group", emptySet()).orEmpty() + ids.map(Int::toString)).sortedByDescending { it.toIntOrNull() ?: 0 }.take(500).toSet()) }
-        Club.remove(account, ids)
+        if (remove) Club.remove(account, ids)
     }
 
     /** The one whom the report is about, when the name in it really belongs to that number. */

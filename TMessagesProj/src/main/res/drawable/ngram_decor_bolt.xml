@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M58.00,6.00L18.00,56.00L44.00,56.00L34.00,94.00L82.00,38.00L54.00,38.00Z" android:strokeWidth="9.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFC46A08"/>
+    <path android:pathData="M58.00,6.00L18.00,56.00L44.00,56.00L34.00,94.00L82.00,38.00L54.00,38.00Z" android:strokeWidth="5.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFFFD43B"/>
+    <path android:pathData="M58.00,6.00L18.00,56.00L44.00,56.00L34.00,94.00L82.00,38.00L54.00,38.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="36.00" android:startY="8.00" android:endX="62.00" android:endY="92.00"><item android:offset="0.00" android:color="#FFFFF6A8"/><item android:offset="0.50" android:color="#FFFFD43B"/><item android:offset="1.00" android:color="#FFFF9F1C"/></gradient></aapt:attr></path>
+    <path android:pathData="M58.00,6.00L18.00,56.00L28.00,56.00L56.00,17.00Z" android:fillColor="#99FFFFFF"/>
+    <path android:pathData="M34.00,94.00L82.00,38.00L72.00,38.00L40.00,74.00Z" android:fillColor="#80E07A0A"/>
+</vector>

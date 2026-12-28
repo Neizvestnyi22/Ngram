@@ -554,8 +554,8 @@ NgramClipsProgress|Ligne de progression
 NgramPrompter|Prompteur vidéo
 FtPrompter|Prompteur vidéo
 FtPrompterInfo|Écrivez un texte et maintenez le bouton d’envoi : il défile sous la caméra pendant que vous enregistrez une vidéo ronde.
-FtUnwrap|Déballer les captures
-FtUnwrapInfo|Un bouton sur une photo qui montre une publication, une adresse TON, un réseau Wi-Fi, un numéro de téléphone ou un lieu. Il change la photo en ce qu’elle montre, pour vous seul. La photo est lue sur le téléphone ; lettres latines seulement.
+FtUnwrap|Captures en messages
+FtUnwrapInfo|« Convertir » dans le menu d’une photo trouve un post, un lieu, un numéro, un Wi-Fi, un portefeuille, un événement, un e-mail, un colis, un code, un total, un lien ou du texte et en fait une carte pour tous, un message ordinaire ou une carte pour vous seul.
 NgramUnwrapBadge|CAPTURE · DÉBALLER
 NgramUnwrapHeader|Capture
 NgramUnwrapOriginal|Voir l’original
@@ -1012,7 +1012,7 @@ NgramLookHide|Ne plus montrer
 NgramLookHideSure|Votre apparence sera supprimée du groupe Ngram et vous seul la verrez.
 NgramLookInfo|Vous seul voyez les changements jusqu’à ce que vous appuyiez sur « Montrer à tous ». Ils vont alors dans le groupe ouvert Ngram comme message de votre part, visible par tous.
 NgramLookNoClub|Il n’y a pas encore de groupe Ngram, vous seul voyez donc votre apparence.
-NgramLookLocked|Ce qui porte un cadenas est donné par l’auteur de Ngram.
+NgramLookLocked|Le reste est réservé à ceux que l’auteur de Ngram a autorisés. Le téléphone de chaque visiteur le vérifie : impossible à contourner.
 NgramLookPhotoOther|Choisir une photo
 NgramLookPhotoWrong|Cette photo n’a pas pu être utilisée
 NgramLookBackground|Fond
@@ -1465,7 +1465,7 @@ NgramNumbersRounds|Vidéos rondes
 NgramNumbersStickers|Stickers
 NgramNumbersGifs|GIF
 NgramNumbersFiles|Fichiers
-FtReshape|Transformer en autre chose
+FtReshape|Envoyer en tant que…
 FtReshapeInfo|Dans le menu du message et du bouton d’envoi : une vidéo en ronde, une image en photo, sticker, PNG, JPEG ou WebP.
 FtSound|Travailler le son
 FtSoundInfo|Pour musique, vocaux et vidéos : couper une partie, changer vitesse, ton et ambiance, mettre titres et pochette, puis envoyer en vocal ou en morceau.
@@ -1475,11 +1475,11 @@ NgramReshapeRound|Envoyer en vidéo ronde
 NgramReshapeSound|Extraire le son
 NgramReshapePhoto|Envoyer en photo
 NgramReshapeSticker|Envoyer en sticker
-NgramReshapePng|Fichier PNG
-NgramReshapeJpg|Fichier JPEG
-NgramReshapeWebp|Fichier WebP
-NgramReshapeLoad|Chargez d’abord le fichier
-NgramReshapeWrong|Ce fichier n’a pas pu être converti
+NgramReshapePng|Envoyer en PNG
+NgramReshapeJpg|Envoyer en JPEG
+NgramReshapeWebp|Envoyer en WebP
+NgramReshapeLoad|Échec du chargement. Vérifiez la connexion et réessayez.
+NgramReshapeWrong|La conversion a échoué
 NgramSoundLoading|Écoute de l’enregistrement…
 NgramSoundWrong|Aucun son lisible par le téléphone ici
 NgramSoundPart|Quelle partie
@@ -1603,7 +1603,7 @@ FtFindInfo|Plusieurs mots à la fois, une personne, un type et une période, dan
 FtTeams|Appeler plusieurs personnes
 FtTeamsInfo|Vos propres groupes de personnes : un toucher met tous leurs noms dans le champ du groupe.
 FtSponsors|Canaux demandés par un bot
-FtSponsorsInfo|Rejoignez ensemble les canaux demandés, gardez-les muets aux archives et quittez-les tous d’un bouton.
+FtSponsorsInfo|Rejoignez les canaux demandés par un bot, ensemble ou automatiquement, gardez-les muets dans les archives et quittez-les ensuite.
 FtPhotoFx|Effets photo
 FtPhotoFxInfo|Glitch, néon, crayon, BD, cassette et 19 autres, calculés sur le téléphone. Dans le menu d’une photo : Transformer.
 FtTrash|Photos à la corbeille
@@ -1681,7 +1681,7 @@ NgramFxWater|Eau
 NgramFxLens|Lentille
 NgramFxMirror|Miroir
 NgramTrash|À la corbeille du téléphone
-NgramTypingMany|%1$d personnes écrivent
+NgramTypingMany|%1$s · écrivent
 NgramTypingText|écrit
 NgramTypingVoice|enregistre un message vocal
 NgramTypingRound|enregistre une vidéo ronde
@@ -1841,7 +1841,7 @@ NgramDiscordWordsInfo|{activity} est ce que vous faites, {bio} votre propre text
 NgramDiscordInfo|Le statut vient du service libre Lanyard : rejoignez une fois son serveur Discord, sinon il ne vous voit pas. Votre bio revient quand vous arrêtez de jouer.
 FtCardLook|Carte de solde
 FtCardLookInfo|Huit couleurs pour la carte de solde du portefeuille et du profil
-NgramCardLookInfo|Vous seul voyez cette couleur. Les cartes de cadeaux de collection gardent la leur.
+NgramCardLookInfo|Vous seul voyez la couleur et la photo ; la photo reste sur ce téléphone. Les cartes des cadeaux de collection gardent leur apparence.
 NgramCardUsual|Comme dans Telegram
 NgramCardGraphite|Graphite
 NgramCardViolet|Violet
@@ -2153,3 +2153,553 @@ NgramReadDone|Lecture terminée
 NgramReadWaits|En attente de nouveaux messages
 NgramReadNothing|Il n’y a rien à lire à l’écran
 NgramReadOf|%1$d sur %2$d lus
+FtBirthdays|Anniversaires
+FtBirthdaysInfo|Qui fête bientôt son anniversaire, avec un cadeau ou un message prévus à l’avance
+FtGiftLater|Cadeaux programmés
+FtGiftLaterInfo|Envoie un cadeau le jour choisi et prévient s’il est épuisé
+FtGiftWatch|Nouveaux cadeaux
+FtGiftWatchInfo|Prévient quand des cadeaux limités arrivent en boutique
+FtOpenMusic|Musique libre
+FtOpenMusicInfo|Trouve des morceaux sous licence libre à écouter et à télécharger
+FtQuickTexts|Textes rapides
+FtQuickTextsInfo|Vos textes prêts s’insèrent dans le champ depuis le menu du chat
+FtQuietHours|Heures calmes
+FtQuietHoursInfo|Aux heures choisies, les notifications arrivent sans son, sauf de certaines personnes
+FtTogether|Ensemble
+FtTogetherInfo|Regarder une vidéo ou écouter de la musique à plusieurs au même instant, depuis un chat
+NgramAtOnce|Tout à la fois
+NgramAtOnceInfo|Désactive tout ce qui est d’un même type. Vos choix par fonction sont conservés.
+NgramBirthdayDate|Jour et mois, l’année si vous la connaissez : 31.12 ou 31.12.2000
+NgramBirthdayGift|Offrir ou programmer un cadeau
+NgramBirthdayGreet|Programmer un message
+NgramBirthdayIn|dans %1$s
+NgramBirthdayPast|Cette heure est déjà passée
+NgramBirthdayPlanned|Prévu le %1$s. L’envoi se fera même téléphone éteint.
+NgramBirthdayRemind|Me le rappeler la veille
+NgramBirthdayText|Texte du message
+NgramBirthdayToday|aujourd’hui
+NgramBirthdayTomorrow|Demain, c’est l’anniversaire de %1$s
+NgramBirthdayWish|Joyeux anniversaire ! 🎉
+NgramBirthdayWrong|Cette date n’existe pas
+NgramBirthdaysAdd|Ajouter à la main
+NgramBirthdaysCollect|Récupérer des contacts
+NgramBirthdaysFound|Anniversaires trouvés : %1$s sur %2$s contacts
+NgramBirthdaysInfo|Visibles pour ceux qui vous montrent leur date. Les dates restent sur ce téléphone.
+NgramGiftAgree|« %1$s » sera envoyé à %2$s : %3$s. Prix : %4$s étoiles.
+NgramGiftAgreeLimited|Il n’en reste que %1$s, il peut être épuisé d’ici là.
+NgramGiftAgreeOn|Les étoiles ne sont débitées qu’à l’envoi. Si le cadeau est épuisé, plus cher ou s’il manque des étoiles, rien n’est débité et vous êtes prévenu. Le téléphone doit être allumé et connecté ; Android peut décaler l’heure de quelques minutes.
+NgramGiftAgreePoor|Vous avez %1$s étoiles : rechargez avant ce jour.
+NgramGiftDearer|Il coûte maintenant %1$s étoiles au lieu de %2$s. Rien n’a été débité.
+NgramGiftEnough|Vous avez déjà offert le maximum permis par personne
+NgramGiftFew|« %1$s » s’épuise : il en reste %2$s. Il peut manquer avant le jour prévu.
+NgramGiftGiven|« %1$s » offert à %2$s pour %3$s étoiles
+NgramGiftGone|Épuisé. Rien n’a été débité.
+NgramGiftLate|Le téléphone est resté éteint ou hors ligne plus d’un jour après l’heure. Rien n’a été débité.
+NgramGiftLaterInfo|Le cadeau part tout seul le jour choisi. Les étoiles sont débitées à ce moment-là.
+NgramGiftNow|Envoyer maintenant
+NgramGiftOther|Choisir un autre cadeau
+NgramGiftPaying|Envoi…
+NgramGiftPlan|Programmer
+NgramGiftPlanned|Cadeau programmé : %1$s
+NgramGiftPoor|Pas assez d’étoiles. Rien n’a été débité.
+NgramGiftRefused|Telegram n’a pas accepté le cadeau. Rien n’a été débité.
+NgramGiftStopped|« %1$s » pour %2$s n’a pas été envoyé
+NgramGiftSure|Envoyer « %1$s » à %2$s maintenant ? %3$s étoiles seront débitées.
+NgramGiftTake|Accepter le nouveau prix
+NgramGiftUnsure|Pas de réponse. Vérifiez dans le chat et vos étoiles si le cadeau est parti ; il n’est pas renvoyé tout seul.
+NgramGiftWhen|Quand offrir
+NgramGiftsNew|Nouveau en boutique : %1$s
+NgramMusicKeep|Enregistrer dans Telegram
+NgramMusicKept|Enregistré dans Messages enregistrés
+NgramMusicLicence|Licence
+NgramMusicLink|Télécharger par lien
+NgramMusicLinkInfo|Lien direct vers un fichier audio que son auteur laisse tout le monde télécharger.
+NgramMusicLinkWrong|Aucun fichier audio à ce lien
+NgramMusicListen|Écouter
+NgramMusicLoad|Télécharger
+NgramMusicLoading|Téléchargement…
+NgramMusicMore|Afficher plus
+NgramMusicPage|Ouvrir la page
+NgramMusicSaved|Téléchargés : %1$s sur %2$s
+NgramMusicStyles|Styles
+NgramMusicWrong|Impossible de télécharger le morceau
+NgramTunesSave|Tout télécharger
+NgramOf|%1$s sur %2$s
+NgramPresetCalm|Calme
+NgramPresetClear|Transparent
+NgramPresetCrystal|Cristal
+NgramPresetEasy|Pour un téléphone lent
+NgramPresetForget|Supprimer ce préréglage ?
+NgramPresetFrosted|Dépoli
+NgramPresetName|Nom du préréglage
+NgramPresetSave|Enregistrer comme préréglage
+NgramPresetSaveInfo|Les réglages actuels de cette page sont gardés sous un nom.
+NgramPresetUsual|Normal
+NgramPresetWater|Eau
+NgramPresets|Préréglages
+NgramPresetsInfo|Un appui règle le verre, la lumière et le mouvement. Maintenez le vôtre pour le supprimer.
+NgramQuick|Accès rapide
+NgramQuickAdd|Ajouter un texte
+NgramQuickChange|Choisir ce qui s’affiche ici
+NgramQuickInfo|Touchez un texte dans le menu du chat : il apparaît dans le champ, prêt à modifier.
+NgramQuickMarks|{name} devient le nom de la personne, {date} et {time} la date et l’heure.
+NgramQuickName|Nom court
+NgramQuickOrder|Vos pages en un appui, en haut des fonctions.
+NgramQuickSetUp|Configurer les textes
+NgramQuickText|Texte
+NgramQuickUp|Monter
+NgramQuietDays|Jours
+NgramQuietFrom|De
+NgramQuietUntil|À
+NgramQuietInfo|Les notifications arrivent sans son ni vibration. Les appels sonnent normalement.
+NgramQuietLoud|Toujours avec son
+NgramQuietLoudAdd|Ajouter un chat
+NgramQuietLoudInfo|Les heures calmes ne touchent pas ces chats.
+NgramStyleCalm|Calme
+NgramStyleClassical|Classique
+NgramStyleElectronic|Électronique
+NgramStyleFilm|Pour vidéo
+NgramStyleFolk|Folk
+NgramStyleHipHop|Hip-hop
+NgramStyleJazz|Jazz
+NgramStylePop|Pop
+NgramStyleRock|Rock
+NgramTogetherAlone|Personne n’a encore rejoint
+NgramTogetherBack|10 secondes en arrière
+NgramTogetherForth|10 secondes en avant
+NgramTogetherCatching|Rattrapage…
+NgramTogetherExact|Synchronisé, écart de %1$s ms
+NgramTogetherGone|Cette séance est terminée ou inaccessible
+NgramTogetherHere|Je suis là
+NgramTogetherHostOnly|Seul l’initiateur contrôle la lecture
+NgramTogetherJoin|Rejoindre
+NgramTogetherLeave|Quitter
+NgramTogetherListen|Écouter ensemble
+NgramTogetherWatch|Regarder ensemble
+NgramTogetherNoClock|L’heure exacte n’est pas encore connue, l’accord est approximatif
+NgramTogetherNow|Ensemble maintenant : %1$s
+NgramTogetherWas|Étions ensemble : %1$s
+NgramTogetherOver|L’initiateur a terminé la séance
+NgramTogetherShift|Décalage du son
+NgramTogetherShiftInfo|Les écouteurs Bluetooth ont du retard. Choisissez de combien de millisecondes avancer ici.
+NgramTogetherSpeed|Vitesse
+NgramTogetherStarts|Début dans %1$s s
+NgramTogetherWrong|Ce fichier ou cette vidéo ne peut pas être lu ici
+NgramTopicChats|Chats et messages
+NgramTopicMedia|Photos et vidéos
+NgramTopicSound|Voix, musique et appels
+NgramTopicPeople|Personnes et profils
+NgramTopicGifts|Cadeaux et étoiles
+NgramTopicSafety|Sécurité et calme
+NgramTopicLook|Apparence et gestes
+NgramTopicOrder|Ordre et mémoire
+NgramTopicTools|Outils
+NgramTopicInfo|Touchez un nom pour régler la fonction ; l’interrupteur l’active ou la coupe.
+NgramAboutPerson|À propos du profil
+NgramAboutChannel|À propos du canal
+NgramAboutGroup|À propos du groupe
+NgramAboutChat|À propos de ce chat
+NgramCardAll|Tout copier
+NgramCardAllows|Ce qui est autorisé
+NgramCardBirthday|Anniversaire
+NgramCardBirthdayKept|Ajouté aux anniversaires
+NgramCardKeepBirthday|Ajouter aux anniversaires
+NgramCardBlocked|bloqué par vous
+NgramCardContact|dans vos contacts
+NgramCardMutual|contact mutuel
+NgramCardPremium|Premium
+NgramCardPremiumOnly|Premium et contacts seulement
+NgramCardVerified|vérifié
+NgramCardScam|signalé comme arnaque
+NgramCardFake|signalé comme faux
+NgramCardForum|avec sujets
+NgramCardSigned|publications signées
+NgramCardSigns|Marques
+NgramCardReason|Restreint par Telegram
+NgramCardNames|Autres noms d’utilisateur
+NgramCardLife|Historique
+NgramCardSeen|En ligne
+NgramCardRenamed|A changé de nom
+NgramCardRephoto|A changé de photo
+NgramCardRating|Niveau d’étoiles
+NgramCardWrites|Qui peut écrire
+NgramCardVideoCalls|Appels vidéo
+NgramCardReadTime|Montre l’heure de lecture
+NgramCardBot|Bot
+NgramCardBotUsers|Utilisateurs par mois
+NgramCardBotGroups|Peut rejoindre des groupes
+NgramCardBotReads|Lit tout dans les groupes
+NgramCardBotInline|Marche dans tout chat
+NgramCardBotCommands|Commandes
+NgramCardChannel|Canal personnel
+NgramCardLevel|Niveau de boost
+NgramCardReactions|Réactions
+NgramCardReactionsAll|Toutes
+NgramCardReactionsSome|Certaines
+NgramCardReactionsNone|Désactivées
+NgramAuthor|Auteur de Ngram
+NgramToneLavender|Lavande
+NgramToneMint|Menthe
+NgramTonePeach|Pêche
+NgramToneCoral|Corail
+NgramToneLime|Citron vert
+NgramToneLemon|Citron
+NgramToneCherry|Cerise
+NgramToneWine|Vin
+NgramTonePlum|Prune
+NgramToneIndigo|Indigo
+NgramToneTurquoise|Turquoise
+NgramToneOlive|Olive
+NgramToneChocolate|Chocolat
+NgramToneCoffee|Café
+NgramToneSand|Sable
+NgramToneGraphite|Graphite
+NgramToneCoal|Charbon
+NgramTonePearl|Perle
+NgramToneAurora|Aurore boréale
+NgramToneCosmos|Cosmos
+NgramToneTropic|Tropiques
+NgramToneDawn|Aube
+NgramToneAutumn|Automne
+NgramToneSpring|Printemps
+NgramEmojiPlain|Classiques
+NgramEmojiPremium|Premium
+NgramEmojiPickHint|Jusqu’à %1$d emojis. Touchez-en un pour l’enlever.
+FtListening|Ce que j’écoute
+FtListeningInfo|Votre profil montre à tous ceux qui ont Ngram le morceau en cours et sa position. Il est écrit dans le groupe ouvert Ngram sous votre nom.
+NgramListens|Écoute
+NgramListenPause|En pause
+NgramBarAdd|Ajouter un bouton
+NgramBarAddInfo|Un bouton ajouté ouvre sa page. Touchez-le dans la liste ci-dessus pour le masquer ou le retirer, maintenez-le pour le déplacer.
+NgramBarMost|Pas plus de %1$d boutons
+NgramBarFunctions|Ngram
+NgramBarLater|Plus tard
+NgramBarLook|Mon style
+NgramBarMemory|Stockage
+NgramBarNight|Thème
+NgramBarProxy|Proxy
+NgramBarTogether|Ensemble
+NgramBarWrite|Écrire
+NgramTabsOff|désactivé dans Telegram
+NgramCardBalance|Solde
+NgramCardColor|Couleur de la carte
+NgramCardOwn|Photo de la galerie
+NgramCardOwnClear|Retirer la photo
+NgramFrameThin|Fin
+NgramFrameWide|Large
+NgramFrameTriple|Triple
+NgramFrameArcs|Arcs
+NgramFrameMorse|Morse
+NgramFrameFade|Fondu
+NgramFrameWave|Vague
+NgramFrameScallop|Dentelle
+NgramFrameBeads|Perles
+NgramFrameOwn|Mes couleurs
+NgramFrameEmoji|Emoji
+NgramFramePicture|Image
+NgramFrameNone|Retirer le cadre
+NgramFramePickEmoji|Choisir des emoji
+NgramFramePickPicture|Choisir une image
+NgramFrameOwnHint|Touchez une couleur pour la changer, maintenez-la pour la retirer. Jusqu’à quatre couleurs.
+NgramFrameEmojiHint|Les emoji entourent votre photo. S’il y en a plusieurs, ils alternent.
+NgramFramePictureHint|L’idéal est une image carrée au centre transparent. Sans transparence, seul le bord est utilisé.
+NgramToneOwn|Mes couleurs
+NgramToneAmber|Ambre
+NgramToneLilac|Lilas
+NgramToneMagenta|Magenta
+NgramToneAzure|Azur
+NgramToneSapphire|Saphir
+NgramToneJade|Jade
+NgramToneMoss|Mousse
+NgramToneBrick|Brique
+NgramToneCaramel|Caramel
+NgramToneCream|Crème
+NgramToneStorm|Orage
+NgramToneMidnight|Minuit
+NgramToneGrape|Raisin
+NgramToneBerry|Fruits rouges
+NgramTonePeacock|Paon
+NgramToneCitrus|Agrumes
+NgramToneLagoon|Lagon
+NgramToneSakura|Sakura
+NgramToneTwilight|Crépuscule
+NgramToneVolcano|Volcan
+NgramToneIceberg|Iceberg
+NgramToneNebula|Nébuleuse
+NgramToneFlamingo|Flamant
+NgramToneOpal|Opale
+NgramLookLive|Animation
+NgramLookScene|Fond animé
+NgramLookTint|Ses couleurs
+NgramLookPace|Sa vitesse
+NgramLookFlow|Les couleurs du fond défilent
+NgramLookShine|Les couleurs glissent sur le nom
+NgramLookJump|Les lettres du nom rebondissent
+NgramLookBreath|Le cadre respire
+NgramLookOrbit|Une lumière tourne autour de la photo
+NgramLookSpark|Des étincelles jaillissent de la photo
+NgramLookSway|La décoration se balance
+NgramLookMaker|Peut décorer son profil
+NgramLookWrite|Écrire à l’auteur
+NgramLookFont|Police du nom
+NgramLookSecond|Deuxième couleur du fond
+NgramLookPour|Passage des couleurs
+NgramLookSize|Taille des emoji
+NgramLookLay|Disposition des emoji
+NgramLookShows|Visibilité des emoji
+NgramLookMove|Les emoji dérivent
+NgramLookDim|Assombrir la photo
+NgramLookBlur|Flouter la photo
+NgramLookFacts|À propos
+NgramLookCalled|Comment m’appeler
+NgramLookWork|Travail
+NgramLookCity|Ville
+NgramLookDoing|Occupé à
+NgramLookSpeaks|Langues
+NgramLookHours|Quand écrire
+NgramLookRule|Règles
+NgramLookFaq|Questions et réponses
+NgramLookStart|Par où commencer
+NgramLookTeam|Équipe
+NgramLookAds|Publicité
+NgramLookSpare|Canal de secours
+NgramLookPosts|Quand paraissent les posts
+NgramLookAge|Limite d’âge
+NgramLookSince|Depuis quand
+NgramLookSinceIs|Depuis %1$s
+NgramLookPlace|Apparence dans Ngram
+NgramLookPlaces|Canaux, groupes et bots
+NgramLookPlacesInfo|Vous pouvez décorer ce que vous gérez. Tous ceux qui ont Ngram le voient.
+NgramLookPlacesNone|Vous ne gérez encore ni canal, ni groupe, ni bot.
+NgramLookPlaceChannels|Canaux
+NgramLookPlaceGroups|Groupes
+NgramLookPlaceBots|Bots
+NgramLookSample|À demain !
+NgramLookSynced|Tous ceux qui ont Ngram voient cette apparence. Les changements partent d’eux-mêmes en quelques secondes.
+NgramLookTooLong|Trop de texte. Raccourcissez quelque chose et réessayez.
+NgramLookWaits|Envoyé. L’auteur de Ngram confirme une fois que c’est à vous, puis tout le monde le voit.
+NgramOptSide|D’un côté à l’autre
+NgramOptSlant|En diagonale
+NgramOptMiddle|Depuis le centre
+NgramOptSmall|Petits
+NgramOptLarge|Grands
+NgramOptGrid|En rangées
+NgramOptLoose|Épars
+NgramOptFaint|Légèrement
+NgramOptStrong|Fortement
+NgramOptSlow|Lent
+NgramOptFast|Rapide
+NgramOptSerif|Avec empattements
+NgramOptMono|Chasse fixe
+NgramOptItalic|Italique
+NgramOptNarrow|Étroite
+NgramOptHand|Manuscrite
+NgramOptLight|Maigre
+NgramOptBook|Livre
+NgramOptLeanBook|Livre italique
+NgramOptRound|Arrondie
+NgramOptPoster|Affiche
+NgramOptBlack|Extra gras
+NgramOptThin|Fine
+NgramOptTyped|Machine à écrire
+NgramOptWide|Large
+NgramOptSpaced|Espacée
+NgramOptOutline|Contour
+NgramOptBack|Penchée en arrière
+NgramSceneWaves|Vagues
+NgramSceneAurora|Aurore boréale
+NgramSceneStars|Ciel étoilé
+NgramSceneShooting|Étoiles filantes
+NgramSceneSnow|Neige
+NgramSceneRain|Pluie
+NgramSceneFireflies|Lucioles
+NgramSceneBubbles|Bulles
+NgramSceneRings|Ronds dans l’eau
+NgramSceneStripes|Rayures
+NgramSceneClouds|Nuages
+NgramScenePetals|Pétales
+NgramSceneLeaves|Feuilles mortes
+NgramSceneNet|Constellations
+NgramSceneRays|Rayons
+NgramScenePixels|Pixels
+NgramSceneHorizon|Horizon
+NgramSceneHearts|Cœurs
+NgramSceneConfetti|Confettis
+NgramSceneLanterns|Lanternes
+NgramSceneWarp|Vol spatial
+NgramSceneGalaxy|Galaxie
+NgramSceneCode|Code qui tombe
+NgramSceneNotes|Notes de musique
+NgramSceneLights|Guirlande
+NgramSee|Ce que je vois des autres
+NgramSeeAll|Montrer l’apparence des autres
+NgramSeeWhat|Montrer dans les profils et chats
+NgramSeeInfo|Cela ne change que ce que vous voyez. Les badges et avertissements de l’auteur de Ngram restent.
+NgramSeePlain|Masqué pour ceux-ci
+NgramSeePlainInfo|Pour masquer l’apparence d’une personne ou d’un canal, ouvrez le profil et choisissez « Masquer l’apparence » dans le menu Ngram.
+NgramSeeHide|Masquer l’apparence
+NgramSeeAgain|Réafficher l’apparence
+NgramSeeBack|Fonds
+NgramSeeMotion|Animations
+NgramSeeName|Couleurs et polices des noms
+NgramSeePicture|Cadres des photos
+NgramSeeLine|Lignes dans la liste des chats
+NgramSeeEffect|Effets à l’ouverture
+NgramSeeWords|Textes sur eux
+NgramSeeSong|Ce qu’ils écoutent
+NgramSeeWall|Murs
+NgramSponsorsSelf|Automatique
+NgramSponsorsAuto|Rejoindre ce que demande le bot
+NgramSponsorsAutoSure|Dans le chat ouvert avec un bot, Ngram rejoindra lui-même les canaux demandés puis les quittera. Leurs propriétaires voient votre arrivée, et leurs posts vous parviennent jusqu’au départ.
+NgramSponsorsAutoYes|Activer
+NgramSponsorsPress|Puis appuyer sur « Vérifier »
+NgramSponsorsAfter|Quitter après
+NgramSponsorsStay|ne pas quitter
+NgramSponsorsLeave1|Quitter le canal d’un bot
+NgramSponsorsSelfInfo|Ne marche que dans le chat ouvert. Certains bots ne répondent plus quand vous quittez leurs canaux.
+NgramWall|Mur
+NgramWallOpen|Laisser les visiteurs écrire
+NgramWallWrite|Écrire sur le mur
+NgramWallInfo|Le mur se trouve dans le groupe ouvert Ngram : tout le monde peut le lire. Son propriétaire peut masquer des messages et bloquer quelqu’un.
+NgramWallEmpty|Personne n’a encore écrit. Lancez-vous.
+NgramWallEmptyOwn|Les visiteurs n’ont encore rien écrit.
+NgramWallClosed|Ce mur est fermé.
+NgramWallAnswer|Répondre
+NgramWallAnswers|Réponses
+NgramWallAskInfo|Touchez une question pour répondre et voir les réponses des autres.
+NgramWallAskAll|Seules les réponses à cette question sont affichées. Touchez-la encore pour tout voir.
+NgramWallDone|Écrit sur le mur
+NgramWallLike|J’aime
+NgramWallPin|Épingler en haut
+NgramWallUnpin|Détacher
+NgramWallPinned|épinglé
+NgramWallHide|Masquer à tous
+NgramWallShut|Interdire d’écrire
+NgramWallShutSure|Personne ne verra ce que %1$s écrit sur votre mur.
+NgramWallOften|Attendez un peu avant de réécrire
+NgramShownGiven|Attribué par l’auteur de Ngram
+NgramShownOwn|Par le propriétaire du profil
+NgramShownBadge|Badge Ngram
+NgramShownMedal|Médaille
+NgramShownMore|%1$d de plus : %2$s
+NgramShownChecked|L’auteur a vérifié de qui il s’agit
+NgramShownTime|Heure locale du propriétaire
+NgramShownLinks|Liens
+NgramWish|Demander à l’auteur
+NgramWishLook|Droit de décorer le profil
+NgramWishChecked|Mention « Vérifié par Ngram »
+NgramWishOther|Autre chose
+NgramWishWaits|en attente de réponse
+NgramWishGiven|accordé
+NgramWishRefused|refusé
+NgramWishRead|traité
+NgramWishWords|Pourquoi vous en avez besoin
+NgramWishInfo|Seul l’auteur de Ngram peut lire ce message. Il passe par le groupe ouvert de Ngram : les autres voient seulement que vous avez envoyé quelque chose.
+NgramWishSent|Envoyé. La réponse s’affichera ici.
+NgramLookNamePhoto|Nom et photo
+NgramSets|Styles prêts
+NgramSetsInfo|Un appui règle le fond, le cadre et la couleur du nom dans un même style. C’est annulable.
+NgramFrameArt|Dessinés
+NgramFrameLines|Lignes
+NgramOptRows|En rangées
+NgramSceneBlossoms|Fleurs
+NgramSceneFeathers|Plumes
+NgramSceneButterflies|Papillons
+NgramArtSakura|Sakura
+NgramArtLaurel|Laurier
+NgramArtRoyal|Royal
+NgramArtWings|Ange
+NgramArtSpace|Espace
+NgramArtNight|Nuit
+NgramArtSea|Mer
+NgramArtFlame|Feu
+NgramArtWinter|Hiver
+NgramArtAutumn|Automne
+NgramArtMeadow|Prairie
+NgramArtRoses|Roses
+NgramArtTropic|Tropiques
+NgramArtLavender|Lavande
+NgramArtButterflies|Papillons
+NgramArtHoney|Miel
+NgramArtCrystals|Cristaux
+NgramArtRainbow|Arc-en-ciel
+NgramArtCat|Chat
+NgramArtMusic|Musique
+NgramArtTech|Futur
+NgramArtPixel|Pixels
+NgramArtGarland|Guirlande
+NgramArtCandy|Bonbons
+NgramWallNewest|Récents
+NgramWallPopular|Populaires
+NgramWallReplyTo|Réponse à %1$s
+NgramUnwrapLink|OUVRIR LE LIEN
+NgramConvert|Convertir
+NgramConvertNothing|Rien d’utile n’a pu être lu sur cette image
+NgramConvertAi|Lire avec l’IA
+NgramConvertAiConsent|La photo sera envoyée à %1$s, le service choisi dans les réglages de l’IA, avec votre clé.
+NgramCardAsk|Que montrer
+NgramCardShare|En carte pour tous
+NgramCardPlain|En message ordinaire
+NgramCardMine|Carte pour moi seul
+NgramCardBack|Rendre la photo à tous
+NgramCardShared|Tous ceux de ce chat qui ont Ngram voient la carte
+NgramCardWrite|ÉCRIRE
+NgramCardCalendar|AU CALENDRIER
+NgramCardTrack|SUIVRE
+NgramCardSearch|TROUVER LE PRODUIT
+NgramCardWallet|Portefeuille %1$s
+NgramCardMail|E-mail
+NgramCardEvent|Événement
+NgramCardParcel|Colis
+NgramCardCode|Code promo
+NgramCardBill|Total
+NgramCardProduct|Code-barres
+NgramCardText|Texte de l’image
+NgramCardPlace|Lieu
+NgramCardPhone|Numéro de téléphone
+NgramCardPost|Post
+NgramCardNoApp|Aucune application ne peut ouvrir ceci
+NgramFoundCopy|COPIER
+NgramWallTooBig|Cette vidéo est trop lourde pour le mur
+NgramWallMost|Pas plus de %1$d par publication
+NgramWallNoTape|L’enregistrement n’a pas démarré
+NgramCommon|Mur commun
+NgramBarCommon|Mur
+NgramCommonAbout|Un seul pour tous ceux qui utilisent Ngram
+NgramCommonPosts|Publications
+NgramCommonInfo|Ce mur se trouve dans le groupe ouvert de Ngram, tout le monde peut donc le voir. L’auteur de Ngram peut masquer des publications et empêcher quelqu’un d’écrire.
+FtCommonWall|Mur commun
+FtCommonWallInfo|Un mur pour tous ceux qui utilisent Ngram : textes, photos, vidéos, messages vidéo et vocaux. Il n’est lié à aucun profil.
+NgramLookBare|Pas encore personnalisé
+NgramTypingVoiceSent|envoie un message vocal
+NgramTypingRoundSent|envoie une vidéo ronde
+NgramTypingFilm|enregistre une vidéo
+NgramTypingPlace|choisit un lieu
+NgramTypingContact|choisit un contact
+NgramTypingFun|regarde l’animation
+FtTypingWords|Vos mots à la place de « écrit »
+FtTypingWordsInfo|Votre texte pour l’écriture, les vocaux, les stickers et le reste. Une phrase sur vous est visible par tous ceux qui ont Ngram.
+NgramTypingWordsHere|Sur ce téléphone
+NgramTypingWordsHereInfo|Vous voyez ces mots à la place des habituels : au-dessus du champ, dans l’en-tête et dans la liste des chats.
+NgramTypingWordsAll|Pour tous ceux qui ont Ngram
+NgramTypingWordsAllInfo|Les autres voient cette phrase à la place de « écrit » quand vous leur écrivez. Elle fait partie de votre apparence : l’auteur de Ngram doit l’autoriser.
+NgramTypingWordsEmpty|Laissez vide pour les mots habituels.
+NgramLookTypes|Quand vous écrivez
+NgramAiMoney|Réponse du service d’IA %1$s : le compte ou la clé n’a plus de crédit ou de requêtes gratuites. Les sources internet ne coûtent rien.
+NgramAiWebWithout|Le service d’IA a refusé la requête avec internet, le texte a donc été écrit sans.
+NgramPrompt|Règles pour l’IA
+NgramPromptInfo|Ne s’applique qu’à l’éditeur d’articles. Explique à l’IA comment suivre vos demandes et écrire au format rich message.
+NgramPromptUsual|Habituelles
+NgramPromptOwn|Personnelles
+NgramOwnStyle|Votre style
+NgramOwnStyleHint|Comment réécrire, pour une fois : par exemple court et avec une blague
+NgramArticleParts|L’article est long ; il a été envoyé en messages : %d
+NgramWallClosedOwn|Votre mur est fermé. Touchez ici et autorisez les invités à écrire.
+NgramTogetherSmall|Petite fenêtre
+NgramTogetherBig|Revenir au chat
+NgramTogetherWhole|Plein écran
+NgramTogetherPaused|En pause
+NgramTogetherWho|Qui est là
+NgramTogetherEnd|Terminer pour tous
+NgramTogetherHow|Dans un chat, touchez une vidéo, une chanson ou un lien YouTube et choisissez « Regarder ensemble »
+NgramSendOriginal|Envoyer l’original

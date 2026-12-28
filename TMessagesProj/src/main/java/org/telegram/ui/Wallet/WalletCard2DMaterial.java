@@ -274,6 +274,7 @@ final class WalletCard2DMaterial {
                 canvas.drawBitmap(mask, null, faceTextureBounds, paint);
             }
             paint.setColorFilter(null);
+            if (!gift) org.ngram.extra.CardPhoto.draw(canvas, W, H, (float)Math.toDegrees(sweep), 255, invalidate);
             if (layer != -1) canvas.restoreToCount(layer);
             paint.setAlpha(255); canvas.restoreToCount(save);
         }

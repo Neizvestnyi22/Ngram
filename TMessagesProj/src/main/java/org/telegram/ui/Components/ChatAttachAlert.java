@@ -4099,7 +4099,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                 }
             }
             if (editingMessageObject == null && hasVideos) {
-                options.add(R.drawable.msg_filehq, getString(R.string.SendWithoutCompression), () -> {
+                options.add(R.drawable.msg_filehq, getString(R.string.NgramSendOriginal), () -> {
                     long effectId = messageSendPreview != null ? messageSendPreview.getSelectedEffect() : 0;
                     writeButton.setEffect(ChatAttachAlert.this.effectId = effectId);
                     for (Object key : selectedPhotosOrder) {

@@ -14,6 +14,11 @@ public class BackupAgent extends BackupAgentHelper {
         addHelper("prefs", helper);
     }
 
+    /** Ngram: the copy that the phone makes of whole files would take the open session and the chats out of the app. */
+    @Override
+    public void onFullBackup(android.app.backup.FullBackupDataOutput data) {
+    }
+
     public static void requestBackup() {
         if (backupManager == null) {
             backupManager = new BackupManager(ApplicationLoader.applicationContext);

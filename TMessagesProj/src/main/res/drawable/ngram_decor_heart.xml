@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M50.00,92.50C18.00,70.50 6.00,52.50 8.00,35.50C10.00,16.50 36.00,10.50 50.00,30.50C64.00,10.50 90.00,16.50 92.00,35.50C94.00,52.50 82.00,70.50 50.00,92.50Z" android:fillColor="#FF8E0A2C"/>
+    <path android:pathData="M50.00,90.00C18.00,68.00 6.00,50.00 8.00,33.00C10.00,14.00 36.00,8.00 50.00,28.00C64.00,8.00 90.00,14.00 92.00,33.00C94.00,50.00 82.00,68.00 50.00,90.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="26.00" android:startY="12.00" android:endX="70.00" android:endY="88.00"><item android:offset="0.00" android:color="#FFFF8E9C"/><item android:offset="0.50" android:color="#FFF52F55"/><item android:offset="1.00" android:color="#FFB80D38"/></gradient></aapt:attr></path>
+    <path android:pathData="M88.00,26.00C92.00,46.00 78.00,64.00 50.00,84.00C72.00,74.00 96.00,54.00 92.00,33.00C91.50,30.00 90.00,28.00 88.00,26.00Z" android:fillColor="#597E0628"/>
+    <path android:pathData="M17.00,36.00C17.00,25.00 27.00,19.00 35.00,23.00C27.00,25.00 22.00,32.00 22.00,42.00C19.00,42.00 17.00,40.00 17.00,36.00Z" android:fillColor="#D9FFFFFF"/>
+</vector>

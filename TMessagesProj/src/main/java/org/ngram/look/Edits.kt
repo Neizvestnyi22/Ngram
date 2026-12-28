@@ -26,11 +26,14 @@ object Edits {
         value == Looks.CHOOSE -> getString(R.string.NgramGiveChoice)
         else -> when (perk.kind) {
             Perk.Kind.TONE -> Palette.of(value)?.let { getString(it.title) }.orEmpty()
-            Perk.Kind.FRAME -> Frame.of(value)?.let { getString(it.palette.title) + ", " + getString(it.style.title) }.orEmpty()
+            Perk.Kind.FRAME -> Frame.of(value)?.words.orEmpty()
             Perk.Kind.DECOR -> Decor.of(value)?.let { getString(it.title) }.orEmpty()
             Perk.Kind.EFFECT -> Effect.of(value)?.let { getString(it.title) }.orEmpty()
             Perk.Kind.FLAG, Perk.Kind.PHOTO -> getString(R.string.NgramLookOn)
+            Perk.Kind.SCENE -> Scene.of(value)?.let { getString(it.title) }.orEmpty()
             Perk.Kind.ZONE -> clock(value)
+            Perk.Kind.EMOJI -> Pattern.words(value)
+            Perk.Kind.PICK -> Perk.Option.of(value)?.let { getString(it.title) }.orEmpty()
             Perk.Kind.DAY -> day(value)?.let { (days, title) -> until(days, title) }.orEmpty()
             else -> value.replace('\n', ' ')
         }
@@ -59,21 +62,24 @@ object Edits {
     private fun empty(): Drawable = Sample {}
 
     /** The answer is null when it is taken away. A [Perk.PHOTO] is chosen by the screen itself. */
-    fun ask(screen: BaseFragment, perk: Perk, now: String?, done: (String?) -> Unit) {
+    fun ask(screen: BaseFragment, perk: Perk, now: String?, picture: (() -> Unit)? = null, done: (String?) -> Unit) {
         val activity = screen.parentActivity ?: return
         val title = getString(perk.title)
         val old = now.takeIf { it != Looks.CHOOSE }
         fun pick(all: List<PickSheet.Choice>, then: (String) -> Unit) = PickSheet(activity, screen.resourceProvider, title, all) { then(it[0].value as String) }.show()
         fun plain(all: List<PickSheet.Choice>) = pick(nothing(old != null) + all) { done(it.ifEmpty { null }) }
         when (perk.kind) {
-            Perk.Kind.TONE -> pick(palettes(old != null)) { done(it.ifEmpty { null }) }
+            Perk.Kind.TONE -> pick(nothing(old != null) + PickSheet.Choice(getString(R.string.NgramToneOwn), "#") { Sample.wheel() } + palettes(false)) {
+                if (it == "#") ToneSheet(screen, title, old, done).show() else done(it.ifEmpty { null })
+            }
+            Perk.Kind.SCENE -> plain(Scene.entries.map { PickSheet.Choice(getString(it.title), it.name) { it.sample() } })
             Perk.Kind.DECOR -> plain(Decor.entries.map { PickSheet.Choice(getString(it.title), it.name) { Sample.decor(it) } })
             Perk.Kind.EFFECT -> plain(Effect.entries.map { PickSheet.Choice(getString(it.title), it.name) { it.sample() } })
-            Perk.Kind.FRAME -> pick(palettes(old != null)) { palette ->
-                if (palette.isEmpty()) done(null) else pick(Frame.Style.entries.map { style -> "$palette.${style.name}" }.map { key -> PickSheet.Choice(getString(Frame.of(key)!!.style.title), key) { Sample.frame(Frame.of(key)!!) } }, done)
-            }
+            Perk.Kind.FRAME -> FrameSheet(screen, old, picture, done).show()
             Perk.Kind.FLAG, Perk.Kind.PHOTO -> done(if (old == null) "1" else null)
             Perk.Kind.NUMBER -> screen.fields(title, null, listOf(Field("0", 7, needed = false, number = true)), start = listOf(old)) { (text) -> done(text.trimStart('0').ifEmpty { null }) }
+            Perk.Kind.PICK -> plain(perk.options.map { one -> PickSheet.Choice(getString(one.title), one.name) { Sample.option(perk, one) } })
+            Perk.Kind.EMOJI -> EmojiSheet(screen, title, old, done).show()
             Perk.Kind.ZONE -> done(if (old == null) TimeZone.getDefault().id else null)
             Perk.Kind.DAY -> screen.fields(title, getString(R.string.NgramLookDayAsk), listOf(Field(getString(R.string.NgramLookDayName), perk.longest, needed = false)), start = listOf(old?.substringAfter('|'))) { (name) ->
                 if (name.isEmpty()) return@fields done(null)

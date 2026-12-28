@@ -28,7 +28,7 @@ import org.telegram.ui.LaunchActivity
 object AiWebMenu {
 
     @JvmStatic
-    fun name(): String = if (AiWeb.on) AiWeb.source.title else getString(R.string.PasswordOff)
+    fun name(): String = if (!AiWeb.on) getString(R.string.PasswordOff) else AiWeb.source.title.substringBefore(',')
 
     /** The globe is coloured while the internet is on. */
     @JvmStatic
@@ -94,6 +94,10 @@ object AiWebMenu {
     @JvmStatic
     fun told(container: FrameLayout?, resources: Theme.ResourcesProvider?) {
         val sites = AiWeb.takeUsed()
+        if (AiWeb.takeWithout() && container != null) {
+            BulletinFactory.of(container, resources).createSimpleBulletin(R.raw.error, getString(R.string.NgramAiWebWithout)).show()
+            return
+        }
         if (container == null || sites.isEmpty()) return
         BulletinFactory.of(container, resources).createSimpleBulletin(R.raw.contact_check, formatString(R.string.NgramAiWebUsed, sites.take(4).joinToString(", "))).show()
     }

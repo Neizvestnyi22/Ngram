@@ -6,6 +6,7 @@ package org.ngram.look
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
@@ -15,7 +16,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.ngram.admin.Board
-import org.ngram.admin.ReadyBadge
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController.formatString
@@ -26,92 +26,122 @@ import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AnimatedEmojiDrawable
 import org.telegram.ui.Components.LayoutHelper
 
-/** The row in a profile: the title, the status, badges and medals side by side, and a few facts. */
+/** The part of a profile that comes from Ngram: the song, what the author has given, what the owner says, and the wall. */
 class LookCell(context: Context, private val provider: Theme.ResourcesProvider?) : LinearLayout(context) {
-    private val title = text(13f, Theme.key_windowBackgroundWhiteBlackText).apply {
-        typeface = AndroidUtilities.bold()
-        setPadding(dp(10f), dp(3f), dp(10f), dp(4f))
-    }
-    private val status = text(15f, Theme.key_windowBackgroundWhiteBlackText)
-    private val facts = text(13f, Theme.key_windowBackgroundWhiteGrayText2)
-    private val row = LinearLayout(context)
-    private val scroll = HorizontalScrollView(context).apply {
-        isHorizontalScrollBarEnabled = false
-        clipToPadding = false
-        setPadding(dp(18f), 0, dp(18f), 0)
-        addView(row)
-    }
+    private val song = SongView(context, provider)
+    private val given = LinearLayout(context).apply { orientation = VERTICAL }
+    private val own = LinearLayout(context).apply { orientation = VERTICAL }
+    private val wall = WallRow(context, provider)
+    private var shown = 0L
+
+    /** Opens the wall, with a question when it was pressed. */
+    var onWall: ((question: String?) -> Unit)? = null
 
     init {
         orientation = VERTICAL
         setPadding(0, dp(11f), 0, dp(11f))
-        addView(title, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.START, 21, 0, 21, 6))
-        addView(status, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 21f, 0f, 21f, 4f))
-        addView(scroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 38, 0f, 2f, 0f, 4f))
-        addView(facts, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 21f, 0f, 21f, 0f))
-    }
-
-    private fun text(size: Float, color: Int) = TextView(context).apply {
-        setTextSize(TypedValue.COMPLEX_UNIT_DIP, size)
-        setTextColor(Theme.getColor(color, provider))
-        maxLines = 3
-        ellipsize = TextUtils.TruncateAt.END
-    }
-
-    private fun TextView.put(words: CharSequence?) {
-        text = words
-        visibility = if (words.isNullOrEmpty()) View.GONE else View.VISIBLE
+        addView(song, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 0f, 6f))
+        for (part in listOf(given, own)) addView(part, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 0f, 4f))
+        addView(wall, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
     }
 
     fun set(dialog: Long) {
         val look = Looks.of(dialog)
-        title.put(look?.get(Perk.TITLE))
-        val palette = Palette.of(look?.get(Perk.NAME)) ?: Palette.of(look?.get(Perk.CARD)) ?: Palette.OCEAN
-        title.setTextColor(0xFFFFFFFF.toInt())
-        title.background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT, palette.profile.let { intArrayOf(it.getBgColor1(true), it.getBgColor2(true)) }).apply { cornerRadius = dp(12f).toFloat() }
-        status.put(look?.get(Perk.STATUS))
-        row.removeAllViews()
-        for (badge in Board.badges(dialog)) picture(ReadyBadge.of(badge.emoji)?.drawable() ?: AnimatedEmojiDrawable.make(UserConfig.selectedAccount, AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, badge.emoji), badge.name)
-        for (medal in look?.medals.orEmpty()) medal.drawable()?.let { picture(it, medal.name) }
-        scroll.visibility = if (row.childCount == 0) View.GONE else View.VISIBLE
-        facts.put(facts(look).joinToString("  ·  "))
+        shown = dialog
+        song.set(dialog)
+        fun wall() { wall.visibility = if (wall.set(UserConfig.selectedAccount, dialog) { onWall?.invoke(it) }) View.VISIBLE else View.GONE }
+        wall()
+        if (Wall.isOpen(dialog)) Wall.load(UserConfig.selectedAccount, dialog, false) { if (it && shown == dialog) wall() }
+
+        val prizes = LookFacts.prizes(dialog)
+        fill(given, R.string.NgramShownGiven, LookFacts.given(dialog), look, prizes)
+        fill(own, R.string.NgramShownOwn, LookFacts.own(dialog), look)
         val card = Palette.of(look?.get(Perk.CARD))
-        background = if (card == null) null else android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, card.colors.map { Theme.multAlpha(it, .22f) }.toIntArray())
+        background = if (card == null) null else GradientDrawable(GradientDrawable.Orientation.TL_BR, card.colors.map { Theme.multAlpha(it, .22f) }.toIntArray())
     }
 
-    private fun picture(icon: Drawable, name: String?) {
-        val view = ImageView(context)
-        view.setImageDrawable(icon)
-        view.contentDescription = name
-        if (icon is AnimatedEmojiDrawable) view.addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
+    private fun fill(part: LinearLayout, title: Int, facts: List<LookFacts.Fact>, look: Look?, prizes: List<LookFacts.Prize> = emptyList()) {
+        part.removeAllViews()
+        part.visibility = if (facts.isEmpty() && prizes.isEmpty()) View.GONE else View.VISIBLE
+        if (part.visibility == View.GONE) return
+        part.addView(text(getString(title), 14f, Theme.key_windowBackgroundWhiteBlueHeader).apply { typeface = AndroidUtilities.bold() }, line(4f, 4f))
+        for (prize in prizes.take(DETAILED)) part.addView(prize(prize), line(4f, 5f))
+        rest(part, prizes.drop(DETAILED))
+        for (fact in facts) part.addView(fact(fact, look), line(4f, 4f))
+    }
+
+    private fun line(top: Float, bottom: Float) = LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 21f, top, 21f, bottom)
+
+    /** What it is stands on the left, what it says on the right. */
+    private fun fact(fact: LookFacts.Fact, look: Look?) = LinearLayout(context).apply {
+        addView(text(fact.label, 14f, Theme.key_windowBackgroundWhiteGrayText2).apply { maxLines = 3 }, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, .38f, 0, 1, 12, 0))
+        val box = LinearLayout(context)
+        if (fact.perk == Perk.TITLE) {
+            val palette = Palette.of(look?.get(Perk.NAME)) ?: Palette.of(look?.get(Perk.CARD)) ?: Palette.OCEAN
+            box.addView(text(fact.value, 13f, Theme.key_windowBackgroundWhiteBlackText).apply {
+                typeface = AndroidUtilities.bold()
+                maxLines = 2
+                setTextColor(0xFFFFFFFF.toInt())
+                setPadding(dp(10f), dp(2f), dp(10f), dp(3f))
+                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, palette.profile.let { intArrayOf(it.getBgColor1(true), it.getBgColor2(true)) }).apply { cornerRadius = dp(12f).toFloat() }
+            }, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT))
+        } else box.addView(text(fact.value, 15f, Theme.key_windowBackgroundWhiteBlackText).apply { maxLines = 4 }, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT))
+        addView(box, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, .62f))
+    }
+
+    private fun prize(prize: LookFacts.Prize) = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        prize.icon()?.let { addView(picture(it, null), LayoutHelper.createLinear(38, 38, 0f, 0f, 12f, 0f)) }
+        addView(LinearLayout(context).apply {
+            orientation = VERTICAL
+            addView(text(prize.kind, 13f, Theme.key_windowBackgroundWhiteGrayText2).apply { maxLines = 1 })
+            addView(text(prize.name, 15f, Theme.key_windowBackgroundWhiteBlackText).apply { typeface = AndroidUtilities.bold(); maxLines = 2 })
+            if (prize.words.isNotEmpty()) addView(text(prize.words, 13f, Theme.key_windowBackgroundWhiteGrayText2).apply { maxLines = 2 })
+        }, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f))
+    }
+
+    /** Those that have no line of their own are still seen, and named. */
+    private fun rest(part: LinearLayout, prizes: List<LookFacts.Prize>) {
+        if (prizes.isEmpty()) return
+        val row = LinearLayout(context)
+        for (prize in prizes) prize.icon()?.let { row.addView(picture(it, prize.name), LayoutHelper.createLinear(32, 32, 0f, 0f, 8f, 0f)) }
+        part.addView(HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
+            setPadding(dp(21f), 0, dp(21f), 0)
+            addView(row)
+        }, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 34, 0f, 4f, 0f, 2f))
+        part.addView(text(formatString(R.string.NgramShownMore, prizes.size, prizes.joinToString { it.name }), 13f, Theme.key_windowBackgroundWhiteGrayText2).apply { maxLines = 2 }, line(0f, 5f))
+    }
+
+    private fun text(words: CharSequence, size: Float, color: Int) = TextView(context).apply {
+        text = words
+        setTextSize(TypedValue.COMPLEX_UNIT_DIP, size)
+        setTextColor(Theme.getColor(color, provider))
+        ellipsize = TextUtils.TruncateAt.END
+    }
+
+    private fun picture(icon: Drawable, name: String?) = ImageView(context).apply {
+        setImageDrawable(icon)
+        contentDescription = name
+        if (icon is AnimatedEmojiDrawable) addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) = icon.addView(v)
             override fun onViewDetachedFromWindow(v: View) = icon.removeView(v)
         })
-        row.addView(view, LayoutHelper.createLinear(34, 34, 3f, 2f, 5f, 2f))
     }
 
     companion object {
-        fun facts(look: Look?): List<String> = if (look == null) emptyList() else listOfNotNull(
-            look[Perk.CHECKED]?.let { "✓ " + getString(R.string.NgramLookCheckedBy) },
-            look[Perk.LEVEL]?.let { formatString(R.string.NgramLookLevelIs, it) },
-            look[Perk.POINTS]?.let { formatString(R.string.NgramLookPointsIs, it) },
-            look[Perk.THANKS]?.let { formatString(R.string.NgramLookThanksIs, it) },
-            look[Perk.NUMBER]?.let { "№ $it" },
-            look[Perk.DAY]?.let { Edits.words(Perk.DAY, it) }?.ifEmpty { null },
-            look[Perk.ZONE]?.let { formatString(R.string.NgramLookZoneIs, Edits.clock(it)) },
-            look[Perk.TAGS]?.let(::tags)?.joinToString(" ") { "#$it" }?.ifEmpty { null },
-        )
+        private const val DETAILED = 3
 
         fun tags(text: String) = text.split(Regex("[\\s,;#]+")).filter { it.length > 1 }.distinct().take(12)
 
-        /** One badge already stands next to the name; the words of all of them have a line of their own. */
         @JvmStatic
         fun wanted(dialog: Long): Boolean {
-            if (Board.badges(dialog).size > 1) return true
+            if (Board.badges(dialog).isNotEmpty() || Listening.of(dialog) != null) return true
             val look = Looks.of(dialog) ?: return false
             return look.medals.isNotEmpty() || SHOWN.any { look[it] != null }
         }
 
-        private val SHOWN = listOf(Perk.TITLE, Perk.STATUS, Perk.QUOTE, Perk.LINKS, Perk.TAGS, Perk.ASK, Perk.DAY, Perk.ZONE, Perk.LEVEL, Perk.POINTS, Perk.THANKS, Perk.NUMBER, Perk.CHECKED, Perk.GUESTS)
+        private val SHOWN = LookSheet.FACTS + LookSheet.LINKS + listOf(Perk.TITLE, Perk.STATUS, Perk.QUOTE, Perk.LINKS, Perk.TAGS, Perk.ASK, Perk.DAY, Perk.ZONE, Perk.LEVEL, Perk.POINTS, Perk.THANKS, Perk.NUMBER, Perk.CHECKED, Perk.GUESTS)
     }
 }

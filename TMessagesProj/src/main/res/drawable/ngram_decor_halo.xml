@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp" android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:pathData="M88.00,50.00C88.00,58.28 70.99,65.00 50.00,65.00C29.01,65.00 12.00,58.28 12.00,50.00C12.00,41.72 29.01,35.00 50.00,35.00C70.99,35.00 88.00,41.72 88.00,50.00Z" android:strokeWidth="14.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#33FFE27A"/>
+    <path android:pathData="M88.00,51.50C88.00,59.78 70.99,66.50 50.00,66.50C29.01,66.50 12.00,59.78 12.00,51.50C12.00,43.22 29.01,36.50 50.00,36.50C70.99,36.50 88.00,43.22 88.00,51.50Z" android:strokeWidth="8.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFA86A10"/>
+    <path android:pathData="M88.00,50.00C88.00,58.28 70.99,65.00 50.00,65.00C29.01,65.00 12.00,58.28 12.00,50.00C12.00,41.72 29.01,35.00 50.00,35.00C70.99,35.00 88.00,41.72 88.00,50.00Z" android:strokeWidth="8.00" android:strokeLineCap="round" android:strokeLineJoin="round"><aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="14.00" android:startY="40.00" android:endX="86.00" android:endY="62.00"><item android:offset="0.00" android:color="#FFFFF7D1"/><item android:offset="0.50" android:color="#FFF6C445"/><item android:offset="1.00" android:color="#FFFFE99A"/></gradient></aapt:attr></path>
+    <path android:pathData="M16.00,44.00C24.00,34.00 60.00,31.00 76.00,40.00" android:strokeWidth="2.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#E6FFFFFF"/>
+    <path android:pathData="M84.00,19.00C84.81,25.84 86.16,27.19 93.00,28.00C86.16,28.81 84.81,30.16 84.00,37.00C83.19,30.16 81.84,28.81 75.00,28.00C81.84,27.19 83.19,25.84 84.00,19.00Z" android:fillColor="#FFFFF6CF"/>
+    <path android:pathData="M16.00,66.00C16.54,70.56 17.44,71.46 22.00,72.00C17.44,72.54 16.54,73.44 16.00,78.00C15.46,73.44 14.56,72.54 10.00,72.00C14.56,71.46 15.46,70.56 16.00,66.00Z" android:fillColor="#FFFFF6CF"/>
+</vector>

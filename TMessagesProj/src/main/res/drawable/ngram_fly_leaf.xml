@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M24.00,45.00C11.36,37.10 9.78,18.14 24.00,2.34C38.22,18.14 36.64,37.10 24.00,45.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="14.52" android:startY="45.00" android:endX="33.48" android:endY="3.92"><item android:offset="0.00" android:color="#FFB97A0E"/><item android:offset="0.50" android:color="#FFF2B434"/><item android:offset="1.00" android:color="#FFFFE79A"/></gradient></aapt:attr></path>
+    <path android:pathData="M24.00,45.00C36.64,37.10 38.22,18.14 24.00,2.34C26.37,18.14 25.58,32.36 24.00,45.00Z" android:fillColor="#4CB97A0E"/>
+    <path android:pathData="M24.00,46.58Q24.95,26.04 24.00,8.66" android:strokeWidth="1.26" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#BFFFE79A"/>
+</vector>

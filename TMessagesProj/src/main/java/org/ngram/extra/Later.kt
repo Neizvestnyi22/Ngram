@@ -37,10 +37,12 @@ object Later : NotificationCenter.NotificationCenterDelegate {
         LEAVE(R.string.NgramLaterLeave, R.drawable.msg_leave, Feature.LEAVE_LATER),
         DELETE(R.string.NgramLaterDelete, R.drawable.msg_delete_auto, Feature.DELETE_LATER),
         READ(R.string.NgramLaterRead, R.drawable.msg_markread, Feature.SEND_WHEN_READ),
+        SPONSOR(R.string.NgramSponsorsLeave1, R.drawable.msg_channel, Feature.SPONSORS),
+        GIFT(R.string.FtGiftLater, R.drawable.msg_gift_premium, Feature.GIFT_LATER),
     }
 
     /** [owner] is the user id of the account, for the number of an account changes hands. [at] is in seconds, 0 when a reading is waited for. */
-    class Job(val kind: Kind, val owner: Long, val dialog: Long, val messages: List<Int>, val at: Long, val text: String = "", val style: String = "")
+    class Job(val kind: Kind, val owner: Long, val dialog: Long, val messages: List<Int>, val at: Long, val text: String = "", val style: String = "", val gift: GiftLater.Gift? = null)
 
     private var kept: ArrayList<Job>? = null
     private val listening = HashSet<Int>()
@@ -53,24 +55,41 @@ object Later : NotificationCenter.NotificationCenterDelegate {
             val saved = JSONArray(ExtraConfig.text("later", "[]"))
             for (i in 0 until saved.length()) saved.getJSONObject(i).run {
                 val ids = getJSONArray("m")
-                list.add(Job(Kind.valueOf(getString("k")), getLong("o"), getLong("d"), List(ids.length()) { ids.getInt(it) }, getLong("t"), optString("x"), optString("s")))
+                list.add(Job(Kind.valueOf(getString("k")), getLong("o"), getLong("d"), List(ids.length()) { ids.getInt(it) }, getLong("t"), optString("x"), optString("s"), optJSONObject("g")?.let(GiftLater.Gift::read)))
             }
         } catch (e: Exception) {
             FileLog.e(e)
         }
     }
 
-    private fun save() {
+    private fun written(): String {
         val list = JSONArray()
         for (job in load()) list.put(JSONObject().put("k", job.kind.name).put("o", job.owner).put("d", job.dialog).put("m", JSONArray(job.messages)).put("t", job.at).put("x", job.text).put("s", job.style))
-        ExtraConfig.put("later", list.toString())
+        return list.toString()
+    }
+
+    /** The open list of the postponed, to draw itself anew. */
+    var shown: (() -> Unit)? = null
+
+    fun save() {
+        ExtraConfig.put("later", written())
+        shown?.invoke()
+    }
+
+    /** For what must be on the disk before the next step. */
+    fun saveNow() = ExtraConfig.putNow("later", written())
+
+    fun replace(old: Job, new: Job) {
+        load().remove(old)
+        load().add(new)
+        save()
     }
 
     fun drop(job: Job) {
         if (load().remove(job)) save()
     }
 
-    private fun add(job: Job) {
+    fun add(job: Job) {
         load().add(job)
         save()
         start()
@@ -85,15 +104,20 @@ object Later : NotificationCenter.NotificationCenterDelegate {
     fun start() {
         val now = System.currentTimeMillis() / 1000
         AndroidUtilities.cancelRunOnUIThread(tick)
+        GiftLater.watch(now)
         for (job in load().toList()) {
             val account = account(job.owner) ?: continue
             if (!Features.on(job.kind.feature)) continue
-            if (job.kind == Kind.READ) {
+            if (job.kind == Kind.GIFT) GiftLater.due(account, job, now)
+            else if (job.kind == Kind.READ) {
                 if (listening.add(account)) NotificationCenter.getInstance(account).addObserver(this, NotificationCenter.messagesRead)
                 if (read(account, job)) carryOut(account, job)
             } else if (job.at <= now) carryOut(account, job)
         }
-        val next = load().filter { it.at > now && account(it.owner) != null }.minOfOrNull { it.at } ?: return
+        val mine = load().filter { account(it.owner) != null && Features.on(it.kind.feature) }
+        val next = listOfNotNull(mine.filter { it.gift == null && it.at > now }.minOfOrNull { it.at }, GiftLater.next(mine, now)).minOrNull()
+        LaterAlarm.set(next)
+        if (next == null) return
         AndroidUtilities.runOnUIThread(tick, ((next - now) * 1000 + 300).coerceAtMost(3_600_000))
     }
 
@@ -106,10 +130,12 @@ object Later : NotificationCenter.NotificationCenterDelegate {
     }
 
     fun carryOut(account: Int, job: Job) {
+        if (job.kind == Kind.GIFT) return GiftLater.give(account, job, true)
         drop(job)
         val controller = MessagesController.getInstance(account)
         when (job.kind) {
-            Kind.LEAVE -> {
+            Kind.LEAVE, Kind.SPONSOR -> {
+                if (job.kind == Kind.SPONSOR) Sponsors.keep(account, Sponsors.joined(account) - job.dialog)
                 val chat = controller.getChat(-job.dialog)
                 if (chat == null || !ChatObject.isNotInChat(chat)) controller.deleteParticipantFromChat(-job.dialog, UserConfig.getInstance(account).currentUser)
             }
@@ -117,6 +143,7 @@ object Later : NotificationCenter.NotificationCenterDelegate {
             Kind.READ -> SendMessagesHelper.getInstance(account).sendMessage(
                 SendMessagesHelper.SendMessageParams.of(job.text, job.dialog, null, null, null, true, style(job.style), null, null, true, 0, 0, null, false)
             )
+            Kind.GIFT -> {}
         }
     }
 
@@ -186,7 +213,7 @@ object Later : NotificationCenter.NotificationCenterDelegate {
         return true
     }
 
-    private fun style(entities: ArrayList<TLRPC.MessageEntity>?): String {
+    fun style(entities: ArrayList<TLRPC.MessageEntity>?): String {
         if (entities.isNullOrEmpty()) return ""
         val out = SerializedData()
         out.writeInt32(entities.size)
@@ -194,7 +221,7 @@ object Later : NotificationCenter.NotificationCenterDelegate {
         return org.telegram.messenger.Utilities.bytesToHex(out.toByteArray())
     }
 
-    private fun style(saved: String): ArrayList<TLRPC.MessageEntity>? {
+    fun style(saved: String): ArrayList<TLRPC.MessageEntity>? {
         if (saved.isEmpty()) return null
         val from = SerializedData(org.telegram.messenger.Utilities.hexToBytes(saved))
         return ArrayList((0 until from.readInt32(false)).mapNotNull { TLRPC.MessageEntity.TLdeserialize(from, from.readInt32(false), false) })

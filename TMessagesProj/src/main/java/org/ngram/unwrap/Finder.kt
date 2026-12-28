@@ -45,35 +45,27 @@ internal class Finder(private val account: Int, private val context: Context) {
 
     fun find(found: Found, done: (TLRPC.MessageMedia?, String, String, String) -> Unit) {
         when (found.kind) {
-            Found.Kind.TON -> done(page(getString(R.string.NgramUnwrapTon), short(found.first)), found.first, "", "")
-            Found.Kind.WIFI -> {
-                val under = if (found.second.isEmpty()) getString(R.string.NgramUnwrapOpenNetwork) else formatString(R.string.NgramUnwrapPassword, found.second)
-                done(page(found.first, under), found.first, found.second, found.third)
-            }
-            Found.Kind.PHONE -> phone(found.first) { done(it, found.first, "", "") }
+            Found.Kind.PHONE -> phone(found.first, found.second) { done(it, found.first, found.second.ifEmpty { it.name() }, "") }
             Found.Kind.POST -> if (found.second.isNotEmpty()) post(found.first, found.second.toInt()) { done(it, found.first, found.second, "") } else search(found.first, found.third, done)
             Found.Kind.PLACE -> place(found, done)
+            else -> show(found) { done(it, found.first, found.second, found.third) }
         }
     }
 
-    private fun page(title: String, text: String, picture: TLRPC.Photo? = null) = TLRPC.TL_messageMediaWebPage().apply {
-        force_large_media = picture != null
-        webpage = TLRPC.TL_webPage().apply {
-            url = "https://telegram.org"
-            display_url = ""
-            type = "ngram_card"
-            this.title = title
-            description = text
-            flags = 1 or 4 or 8
-            if (picture != null) {
-                photo = picture
-                has_large_media = true
-                flags = flags or 16
+    private fun TLRPC.MessageMedia?.name() = if (this == null || user_id == 0L) "" else listOf(first_name, last_name).filter { !it.isNullOrEmpty() }.joinToString(" ")
+
+    /** The card of something that is known in full, such as what came inside a message. */
+    fun show(found: Found, done: (TLRPC.MessageMedia?) -> Unit) {
+        when (found.kind) {
+            Found.Kind.POST -> post(found.first, found.second.toIntOrNull() ?: return done(null), done)
+            Found.Kind.PROFILE -> preview("https://t.me/${found.first}", done)
+            Found.Kind.PLACE -> {
+                val (title, text) = Cards.texts(found)
+                map(found.first.toDoubleOrNull() ?: return done(null), found.second.toDoubleOrNull() ?: return done(null)) { done(Cards.page(title, text, it, true)) }
             }
+            else -> done(Cards.media(found))
         }
     }
-
-    private fun short(address: String) = address.take(6) + "…" + address.takeLast(6)
 
     private fun <T : TLObject> ask(request: TLObject, type: Class<T>, then: (T?) -> Unit) {
         ConnectionsManager.getInstance(account).sendRequest(request) { response, _ ->
@@ -83,7 +75,7 @@ internal class Finder(private val account: Int, private val context: Context) {
 
     // somebody
 
-    private fun phone(number: String, then: (TLRPC.MessageMedia?) -> Unit) {
+    private fun phone(number: String, name: String, then: (TLRPC.MessageMedia?) -> Unit) {
         ask(TLRPC.TL_contacts_resolvePhone().apply { phone = number.drop(1) }, TLRPC.TL_contacts_resolvedPeer::class.java) { answer ->
             val user = answer?.users?.firstOrNull { it.id == answer.peer?.user_id }
             if (answer != null) {
@@ -92,7 +84,7 @@ internal class Finder(private val account: Int, private val context: Context) {
             }
             then(TLRPC.TL_messageMediaContact().apply {
                 phone_number = number.drop(1)
-                first_name = user?.first_name ?: PhoneFormat.getInstance().format(number)
+                first_name = user?.first_name ?: name.ifEmpty { PhoneFormat.getInstance().format(number) }
                 last_name = user?.last_name.orEmpty()
                 vcard = ""
                 user_id = user?.id ?: 0
@@ -102,8 +94,10 @@ internal class Finder(private val account: Int, private val context: Context) {
 
     // a post
 
-    private fun post(name: String, id: Int, then: (TLRPC.MessageMedia?) -> Unit) {
-        ask(TL_account.getWebPagePreview().apply { message = "https://t.me/$name/$id" }, TL_account.webPagePreview::class.java) { answer ->
+    private fun post(name: String, id: Int, then: (TLRPC.MessageMedia?) -> Unit) = preview("https://t.me/$name/$id", then)
+
+    private fun preview(link: String, then: (TLRPC.MessageMedia?) -> Unit) {
+        ask(TL_account.getWebPagePreview().apply { message = link }, TL_account.webPagePreview::class.java) { answer ->
             if (answer != null) {
                 MessagesController.getInstance(account).putUsers(answer.users, false)
                 MessagesController.getInstance(account).putChats(answer.chats, false)
@@ -154,7 +148,7 @@ internal class Finder(private val account: Int, private val context: Context) {
                 val city = listOfNotNull(address?.locality ?: address?.subAdminArea, address?.countryName).joinToString(", ")
                 val name = found.second.ifEmpty { street.ifEmpty { city.ifEmpty { String.format(Locale.US, "%.5f, %.5f", lat, lon) } } }
                 val under = listOf(street, city).filter { it.isNotEmpty() && it != name }.joinToString("\n")
-                map(lat, lon) { done(page(name, under, it), lat.toString(), lon.toString(), name) }
+                map(lat, lon) { done(Cards.page(name, under, it, true), lat.toString(), lon.toString(), if (under.isEmpty()) name else "$name\n$under") }
             }
         }
     }
@@ -220,10 +214,17 @@ internal class Finder(private val account: Int, private val context: Context) {
     companion object {
 
         /** The button of the card. */
-        fun open(cell: ChatMessageCell, kind: Found.Kind, first: String, second: String, third: String): Boolean {
+        fun open(cell: ChatMessageCell, kind: Found.Kind, first: String, second: String, given: String): Boolean {
             val context = cell.context
+            val third = given.substringBefore('\n')
+            if (Cards.press(context, Found(kind, first, second, given))) return true
             when (kind) {
-                Found.Kind.TON -> Browser.openUrl(context, "ton://transfer/$first")
+                Found.Kind.TON -> {
+                    // the wallet shows everything once more before anything is sent
+                    val amount = second.toBigDecimalOrNull()?.movePointRight(9)?.toBigInteger()?.takeIf { it.signum() > 0 }
+                    Browser.openUrl(context, "ton://transfer/$first" + if (amount == null) "" else "?amount=$amount")
+                }
+                Found.Kind.LINK -> org.telegram.ui.Components.AlertsCreator.showOpenUrlAlert(org.telegram.ui.LaunchActivity.getLastFragment() ?: return false, first, true, true)
                 Found.Kind.PLACE -> try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$first,$second?q=$first,$second(" + Uri.encode(third) + ")")))
                 } catch (_: Exception) {

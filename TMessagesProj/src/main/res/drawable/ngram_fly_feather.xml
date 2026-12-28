@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M24.00,44.00C17.44,33.09 20.83,15.38 33.19,3.01C40.23,16.10 36.36,35.75 24.00,44.00Z"><aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="18.18" android:startY="42.55" android:endX="38.53" android:endY="6.40"><item android:offset="0.00" android:color="#FFB9C9EA"/><item android:offset="0.50" android:color="#FFEDF3FF"/><item android:offset="1.00" android:color="#FFFFFFFF"/></gradient></aapt:attr></path>
+    <path android:pathData="M20.11,30.66L24.34,36.87" android:strokeWidth="0.90" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#B29FB2D9"/>
+    <path android:pathData="M34.47,30.12L27.98,33.66" android:strokeWidth="0.90" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#B29FB2D9"/>
+    <path android:pathData="M22.82,18.97L27.20,25.22" android:strokeWidth="0.90" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#B29FB2D9"/>
+    <path android:pathData="M23.03,47.88Q29.32,26.78 32.22,6.89" android:strokeWidth="1.00" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FF8FA2CC"/>
+</vector>

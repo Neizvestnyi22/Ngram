@@ -60,8 +60,11 @@ object Board {
     /** Shown from [from] until [until] to those whose version and language fit; a [loud] one is a window, the others are a line below. */
     class Notice(
         val id: String, val at: Long, val title: String, val text: String, val url: String?, val button: String? = null,
-        val from: Long = 0, val until: Long = 0, val min: String? = null, val max: String? = null, val languages: Set<String> = emptySet(), val loud: Boolean = true,
+        val from: Long = 0, val until: Long = 0, val min: String? = null, val max: String? = null, val languages: Set<String> = emptySet(), val loud: Boolean = true, val share: Int = 100,
     ) {
+        /** A notice for a part of the people: the phone itself decides by a number that it has drawn and tells nobody. */
+        fun chosen(lot: Int) = share >= 100 || Math.floorMod(lot + id.hashCode(), 100) < share
+
         val time get() = maxOf(at, from)
 
         fun fits(now: Long, version: String, language: String) = time <= now && (until == 0L || until > now) && (languages.isEmpty() || language in languages) &&
@@ -83,12 +86,13 @@ object Board {
         val kinds: Map<String, Badge> = emptyMap(), val update: Update? = null, val links: List<Link> = emptyList(), val helpers: Set<Long> = emptySet(),
         val people: Map<Long, Person> = emptyMap(), val only: Set<String> = emptySet(), val free: Set<String> = emptySet(), val club: String? = null, val news: String? = null,
         val marks: Map<Long, Guard.Mark> = emptyMap(), val seals: List<String> = emptyList(),
+        val trust: Map<Long, Long> = emptyMap(), val common: Map<Perk, String> = emptyMap(),
     ) {
         operator fun plus(other: Content?) = if (other == null) this else Content(
             badges + other.badges, (notices + other.notices).distinctBy { it.id }.sortedByDescending { it.at }, off + other.off, channel,
             kinds + other.kinds, other.update ?: update, (links + other.links).distinctBy { it.url }, helpers + other.helpers,
             people + other.people, only + other.only, free + other.free, other.club ?: club, other.news ?: news,
-            marks + other.marks, (other.seals + seals).distinct(),
+            marks + other.marks, (other.seals + seals).distinct(), trust + other.trust, common + other.common,
         )
     }
 
@@ -96,6 +100,7 @@ object Board {
     const val MOST_LINKS = 20
     const val MOST_BADGES = 12
     internal const val MOST_SEALS = 3
+    private val COMMON = listOf(Perk.PIN, Perk.HIDDEN, Perk.SHUT, Perk.ASK)
     const val FILE = "board.json"
     private const val ADDRESS = "https://raw.githubusercontent.com/${Admin.REPO}/${Admin.BRANCH}/$FILE"
     private const val EVERY = 900_000L
@@ -133,6 +138,9 @@ object Board {
 
     fun isHelper(user: Long) = content?.helpers?.contains(user) == true
 
+    /** The author and the helpers: what others get by hand is theirs already. Every phone knows this the same way. */
+    fun isAdmin(user: Long) = user != 0L && (user == BuildConfig.NGRAM_OWNER || isHelper(user))
+
     /** Read on every line of the list of chats, so it is only a look into a table. People have positive numbers, chats negative. */
     @JvmStatic
     fun badge(dialog: Long): Badge? = shown[dialog]?.first()
@@ -150,7 +158,15 @@ object Board {
     /** Whoever has been given something. */
     internal fun everybody(): Set<Long> = content?.people?.keys.orEmpty()
 
-    fun isFree(perk: Perk) = perk.free || content?.free?.contains(perk.key) == true
+    /** Who has been confirmed as the owner of this channel or bot; null when nobody. */
+    fun trusted(dialog: Long): Long? = content?.trust?.get(dialog)
+
+    /** What the author has decided about the wall of everybody: the pinned post, the hidden ones, who may not write, the question. */
+    internal fun common(perk: Perk): String? = content?.common?.get(perk)
+
+    fun isFree(perk: Perk) = isFree(perk, content)
+
+    fun isFree(perk: Perk, board: Content?) = board?.free?.contains(perk.key) == true
 
     /** Open halves of the keys with which reports to the author are locked. */
     internal val seals get() = content?.seals.orEmpty()
@@ -312,7 +328,7 @@ object Board {
         val mine = (0 until UserConfig.MAX_ACCOUNT_COUNT).map { UserConfig.getInstance(it).clientUserId }.mapNotNull { new.people[it] }
         val open = mine.flatMap { one -> one.open.filterValues { it == 0L || it > now }.keys } + if (mine.any { it.look.alive(now)[Perk.EARLY] != null }) new.off.keys else emptySet()
         val off = new.off.values.filter { (it.till == 0L || it.till > now) && (it.until == null || NgramUpdater.compareVersions(BuildConfig.NGRAM_VERSION, it.until) < 0) }.mapTo(HashSet()) { it.feature }
-        off.addAll(new.only)
+        if ((0 until UserConfig.MAX_ACCOUNT_COUNT).none { isAdmin(UserConfig.getInstance(it).clientUserId) }) off.addAll(new.only)
         off.removeAll(open.toSet())
         if ((offNames ?: store.getStringSet("off", null).orEmpty()) != off) {
             offNames = off
@@ -339,7 +355,7 @@ object Board {
         }
         val told = store.getLong("told", 0)
         val language = LocaleController.getInstance().currentLocale.language
-        val fresh = new.notices.filter { it.time > told && it.fits(now, BuildConfig.NGRAM_VERSION, language) }.sortedBy { it.time }
+        val fresh = new.notices.filter { it.time > told && it.fits(now, BuildConfig.NGRAM_VERSION, language) && it.chosen(lot) }.sortedBy { it.time }
         if (fresh.isEmpty() || !Features.on(Feature.NOTICES)) return
         val channel = Service.takes(Service.Kind.NOTICES)
         if (channel) fresh.forEach { notice ->
@@ -383,6 +399,8 @@ object Board {
 
     // the file
 
+    private val lot: Int by lazy { store.getInt("lot", -1).takeIf { it >= 0 } ?: java.security.SecureRandom().nextInt(100).also { store.edit().putInt("lot", it).apply() } }
+
     fun parse(text: String): Content {
         val all = JSONObject(text)
         val kinds = HashMap<String, Badge>()
@@ -402,7 +420,7 @@ object Board {
         val notices = all.optJSONArray("notices").objects().take(MOST_NOTICES).map { one ->
             Notice(
                 one.optString("id"), one.optLong("at"), one.words("title", 100).orEmpty(), one.words("text", 1500).orEmpty(), one.link("url"), one.words("button", 30),
-                one.optLong("from"), one.optLong("until"), one.words("min", 20), one.words("max", 20), one.optJSONArray("languages").strings().toSet(), one.optBoolean("loud", true),
+                one.optLong("from"), one.optLong("until"), one.words("min", 20), one.words("max", 20), one.optJSONArray("languages").strings().toSet(), one.optBoolean("loud", true), one.optInt("share", 100).coerceIn(1, 100),
             )
         }.filter { it.id.isNotEmpty() && it.at > 0 && (it.title + it.text).isNotEmpty() }
         // a name alone, or a name with the reason
@@ -427,6 +445,8 @@ object Board {
             people, features("only"), all.optJSONArray("free").strings().toSet(), all.optString("club").ifEmpty { null }, all.optString("news").ifEmpty { null },
             all.optJSONObject("marks")?.let { list -> list.keys().asSequence().mapNotNull { key -> key.toLongOrNull()?.let { id -> list.optJSONObject(key)?.let { id to Guard.Mark.parse(it) } } }.toMap() }.orEmpty(),
             all.optJSONArray("seals").strings().filter { it.length in 80..200 }.take(MOST_SEALS),
+            all.optJSONObject("trust")?.let { list -> list.keys().asSequence().mapNotNull { key -> key.toLongOrNull()?.let { it to list.optLong(key) } }.toMap() }.orEmpty(),
+            all.optJSONObject("common")?.let { one -> COMMON.mapNotNull { perk -> one.words(perk.key, 8000)?.let { perk to it } }.toMap() }.orEmpty(),
         )
     }
 

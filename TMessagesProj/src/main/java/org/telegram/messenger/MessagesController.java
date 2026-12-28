@@ -9578,6 +9578,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
                         type = 0;
                     }
+                    text = org.ngram.extra.TypingWords.line(user.id, isGroup ? getUserNameForTyping(user) : null, pu.action, text);
                 } else {
                     int count = 0;
                     StringBuilder label = new StringBuilder();

@@ -6119,6 +6119,11 @@ public class RichEditorListView extends UniversalRecyclerView {
         return findExceededLimit() == RichEditorLimits.LIMIT_NONE;
     }
 
+    /** Ngram: a new article may be longer than one message, it is sent in parts then. */
+    public boolean isWithinLimits(boolean inParts) {
+        return isWithinLimits() || inParts && org.ngram.extra.ArticleParts.divisible(currentAccount, flattenRowsToBlocks());
+    }
+
     boolean hasAnyText() {
         for (int i = 0; i < rows.size(); i++) {
             BlockRow r = rows.get(i);

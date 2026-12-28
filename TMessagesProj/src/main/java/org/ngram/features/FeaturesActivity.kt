@@ -5,150 +5,96 @@
 package org.ngram.features
 
 import android.view.View
-import org.telegram.ui.ActionBar.ActionBarMenuItem
-import android.widget.EditText
-import android.content.Context
-import android.view.ViewGroup
-import com.exteragram.messenger.preferences.BasePreferencesActivity
-import org.ngram.chat.BlackHole
 import org.ngram.core.RustNetwork
 import org.telegram.messenger.LocaleController.formatString
 import org.telegram.messenger.LocaleController.getString
-import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
+import org.telegram.ui.SettingsActivity.SettingCell
 
-/** The control centre: one switch for all extras, one per group and one per feature. */
-class FeaturesActivity : BasePreferencesActivity() {
-
+/** The control centre: what is used often, the functions by topic, and the switches for many of them at once. */
+class FeaturesActivity : FeatureList() {
     private companion object {
         const val PLAIN_MODE_ID = 1
         const val RUST_NETWORK_ID = 2
-        const val EXTRAS_ID = 3
-        const val SEARCH_ID = 4
+        const val EDIT_ID = 3
         const val GROUP_ID = 10
-        const val FEATURE_ID = 100
+        const val TOPIC_ID = 30
     }
-
-    private var changed = false
-    private var query = ""
-
-    override fun createView(context: Context): View = super.createView(context).also {
-        actionBar.createMenu().addItem(SEARCH_ID, R.drawable.outline_header_search).setIsSearchField(true)
-            .setActionBarMenuItemSearchListener(object : ActionBarMenuItem.ActionBarMenuItemSearchListener() {
-                override fun onSearchCollapse() = look("")
-                override fun onTextChanged(editText: EditText) = look(editText.text.toString().trim())
-            }).setSearchFieldHint(getString(R.string.Search))
-    }
-
-    private fun look(words: String) {
-        if (query == words) return
-        query = words
-        listView.adapter.update(true)
-        listView.scrollToPosition(0)
-    }
-
-    private fun row(feature: Feature) = uCheck(
-        FEATURE_ID + feature.ordinal, getString(feature.title), Features.chosen(feature),
-        if (org.ngram.admin.Board.isOff(feature)) org.ngram.admin.Board.whyOff(feature) else getString(feature.info).trimEnd('.', '。'), searchable = false,
-    )
 
     override fun getTitle(): String = getString(R.string.NgramFeatures)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        if (found(items)) return
         val plain = Features.plainMode
-        if (query.isNotEmpty()) {
-            val words = query.lowercase().split(' ')
-            val found = Feature.entries.filter { one ->
-                val text = (getString(one.title) + " " + getString(one.info)).lowercase()
-                words.all { it in text }
-            }.sortedByDescending { getString(it.title).contains(query, true) }
-            found.forEach { items.add(row(it)) }
-            items.add(UItem.asShadow(if (found.isEmpty()) getString(R.string.NoResult) else if (plain) getString(R.string.NgramPlainModeInfo) else null))
-            return
+        if (!plain) {
+            items.add(UItem.asHeader(getString(R.string.NgramQuick)))
+            for (one in Pages.quick) if (Features.on(one)) items.add(UItem.asButton(QUICK_ID + one.ordinal, Pages.icon(one), getString(Pages.title(one))))
+            items.add(UItem.asButton(EDIT_ID, R.drawable.msg_edit, getString(R.string.NgramQuickChange)).accent())
+            items.add(UItem.asShadow(null))
+            for (topic in Topic.entries) {
+                val all = topic.features
+                items.add(SettingCell.Factory.of(TOPIC_ID + topic.ordinal, topic.color.top, topic.color.bottom, topic.icon, getString(topic.title), null, formatString(R.string.NgramOf, all.count { Features.on(it) }, all.size)))
+            }
+            items.add(UItem.asShadow(getString(R.string.NgramFeaturesInfo)))
         }
         items.add(uCheck(PLAIN_MODE_ID, getString(R.string.NgramPlainMode), plain, searchable = false))
         items.add(UItem.asShadow(getString(R.string.NgramPlainModeInfo)))
-        if (plain) {
-            addNetwork(items)
-            return
-        }
-
-        for (group in FeatureGroup.entries) {
-            val features = Feature.entries.filter { it.group == group }
-            if (features.isEmpty()) continue
-            val groupOn = Features.groupOn(group)
-            items.add(UItem.asHeader(getString(group.title)))
-            items.add(
-                uCheck(
-                    GROUP_ID + group.ordinal, getString(R.string.NgramGroupAll), groupOn,
-                    formatString(R.string.NgramFeatureCount, features.count { Features.on(it) }, features.size),
-                    searchable = false,
-                )
-            )
-            if (groupOn) {
-                if (group == FeatureGroup.EXTRA) items.add(UItem.asButton(EXTRAS_ID, R.drawable.msg_customize, getString(R.string.NgramExtrasOpen)).accent())
-                for (feature in features) items.add(row(feature))
+        if (!plain) {
+            items.add(UItem.asHeader(getString(R.string.NgramAtOnce)))
+            for (group in FeatureGroup.entries) {
+                val all = Feature.entries.filter { it.group == group }
+                items.add(uCheck(GROUP_ID + group.ordinal, getString(group.title), Features.groupOn(group), formatString(R.string.NgramFeatureCount, all.count { Features.on(it) }, all.size), searchable = false))
             }
-            items.add(UItem.asShadow(if (group == FeatureGroup.entries.last()) getString(R.string.NgramFeaturesInfo) else null))
+            items.add(UItem.asShadow(getString(R.string.NgramAtOnceInfo)))
         }
-        addNetwork(items)
-    }
-
-    private fun chooseUndoTime() {
-        val seconds = org.ngram.chat.UndoSend.SECONDS
-        val names = seconds.map { org.telegram.messenger.LocaleController.formatPluralString("Seconds", it) }
-        org.ngram.ui.Pick.one(context, resourceProvider, getString(R.string.NgramUndoSendTitle), names, seconds.indexOf(org.ngram.chat.UndoSend.seconds)) { i ->
-            org.ngram.chat.UndoSend.seconds = seconds[i]
-        }?.show()
-    }
-
-    private fun addNetwork(items: ArrayList<UItem>) {
         items.add(UItem.asHeader(getString(R.string.NgramExperiments)))
         items.add(uCheck(RUST_NETWORK_ID, getString(R.string.NgramRustNetwork), RustNetwork.chosen(), searchable = false))
         items.add(UItem.asShadow(getString(R.string.NgramRustNetworkInfo)))
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
-        when {
-            item.id == PLAIN_MODE_ID -> toggleBooleanSettingAndRefresh(item) { Features.plainMode = it }
-            item.id == EXTRAS_ID -> return run { presentFragment(org.ngram.extra.ExtrasActivity()) }
-            item.id == RUST_NETWORK_ID -> {
+        when (item.id) {
+            PLAIN_MODE_ID -> toggleBooleanSettingAndRefresh(item) { Features.plainMode = it }
+            RUST_NETWORK_ID -> {
                 toggleBooleanSettingAndRefresh(item) { RustNetwork.choose(it) }
                 showRestartBulletin()
                 return
             }
-            item.id >= FEATURE_ID -> {
-                val feature = Feature.entries.getOrNull(item.id - FEATURE_ID) ?: return
-                toggleBooleanSettingAndRefresh(item) { Features.setChosen(feature, it) }
-                if (feature.needsRestart) showRestartBulletin()
-                if (feature == Feature.UNDO_SEND && Features.on(feature)) chooseUndoTime()
-                if (feature == Feature.ANIMATION_SPEED) org.ngram.extra.AnimationSpeed.apply()
-                if (feature == Feature.LIVING_STATUS && org.ngram.extra.LivingStatus.mode != org.ngram.extra.LivingStatus.OFF) {
-                    if (Features.on(feature)) org.ngram.extra.LivingStatus.start() else org.ngram.extra.LivingStatus.restore()
-                }
-                if (feature == Feature.FONTS) {
-                    org.ngram.fonts.Fonts.refresh()
-                    parentLayout?.rebuildFragments(org.telegram.ui.ActionBar.INavigationLayout.REBUILD_FLAG_REBUILD_LAST)
-                }
-                // it is rare to see: only when a history is cleared
-                if (feature == Feature.BLACK_HOLE && Features.on(feature)) BlackHole.play(listView.parent as? ViewGroup, listView)
-            }
-            item.id >= GROUP_ID -> {
-                val group = FeatureGroup.entries.getOrNull(item.id - GROUP_ID) ?: return
-                toggleBooleanSettingAndRefresh(item) { Features.setGroupOn(group, it) }
-            }
-            else -> return
+            EDIT_ID -> return run { presentFragment(QuickActivity()) }
+            in GROUP_ID until TOPIC_ID -> toggleBooleanSettingAndRefresh(item) { Features.setGroupOn(FeatureGroup.entries[item.id - GROUP_ID], it) }
+            in TOPIC_ID until FEATURE_ID -> return run { presentFragment(TopicActivity(Topic.entries[item.id - TOPIC_ID])) }
+            in FEATURE_ID until QUICK_ID -> return super.onClick(item, view, position, x, y)
+            else -> return run { Feature.entries.getOrNull(item.id - QUICK_ID)?.let(Pages::of)?.let { presentFragment(it) } }
         }
         changed = true
     }
+}
 
-    override fun onFragmentDestroy() {
-        super.onFragmentDestroy()
-        if (!changed) return
-        // screens below were laid out with the old set of features
-        notificationCenter.postNotificationName(NotificationCenter.mainUserInfoChanged)
-        parentLayout?.rebuildFragments(0)
+/** The functions of one topic. */
+class TopicActivity(private val topic: Topic) : FeatureList() {
+    override fun getTitle(): String = getString(topic.title)
+
+    override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        if (found(items)) return
+        for (one in topic.features) items.add(row(one))
+        items.add(UItem.asShadow(getString(R.string.NgramTopicInfo)))
+    }
+}
+
+/** What stands at the top of the functions: pressed first, stands first. */
+class QuickActivity : com.exteragram.messenger.preferences.BasePreferencesActivity() {
+    override fun getTitle(): String = getString(R.string.NgramQuick)
+
+    override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        val chosen = Pages.quick
+        for (one in chosen + Pages.ALL.filter { it !in chosen }) if (Features.on(one)) items.add(uCheck(1 + one.ordinal, getString(Pages.title(one)), one in chosen, searchable = false))
+        items.add(UItem.asShadow(getString(R.string.NgramQuickOrder)))
+    }
+
+    override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        val one = Feature.entries.getOrNull(item.id - 1) ?: return
+        toggleBooleanSettingAndRefresh(item) { Pages.quick = if (it) Pages.quick + one else Pages.quick - one }
     }
 }

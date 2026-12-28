@@ -1,424 +1,1224 @@
-"""Original artwork for the Ngram launcher icons: shapes on the 108x108 adaptive canvas (18..90 is always visible)."""
+# This is the source code of Ngram for Android.
+# It is licensed under GNU GPL v. 3 or later.
+"""Draws the frames and the small things for pictures of people.
+
+Everything is made here from curves, no picture of anybody else is used. The picture of a person is a circle of radius 88 in the
+middle of a field 240 by 240. `python art.py` writes the vector drawables of the app; `python art.py preview FILE` writes a page
+to look at. A shape on the layer "back" is seen only outside the picture.
+"""
 import math
 import random
+import sys
+from pathlib import Path
+
+PLACE = Path(__file__).resolve().parents[2] / 'TMessagesProj/src/main/res/drawable'
+R, C = 88, 120
 
 
-class Lin:
-    def __init__(s, x1, y1, x2, y2, *stops): s.box, s.stops = (x1, y1, x2, y2), stops
+# affine transforms as (a, b, c, d, e, f): x' = ax + cy + e, y' = bx + dy + f
+def mul(m, n):
+    return (m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
+            m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5])
 
 
-class Rad:
-    def __init__(s, x, y, r, *stops): s.box, s.stops = (x, y, r), stops
+def at(x=0, y=0, turn=0, size=1, wide=None):
+    t = math.radians(turn)
+    w = size if wide is None else wide
+    return math.cos(t) * w, math.sin(t) * w, -math.sin(t) * size, math.cos(t) * size, x, y
 
 
-class P:
-    """One path: fill and/or stroke, each a colour or a gradient."""
-    def __init__(s, d, fill=None, a=1, stroke=None, w=0, sa=1, holes=False):
-        s.d, s.fill, s.a, s.stroke, s.w, s.sa, s.group, s.holes = d, fill, a, stroke, w, sa, None, holes
+def move(m, x, y):
+    return m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]
 
 
-def n(v): return f"{v:.2f}".rstrip("0").rstrip(".")
-def ell(x, y, rx, ry=None):
-    ry = ry or rx
-    return f"M{n(x - rx)},{n(y)}a{n(rx)},{n(ry)} 0 1,0 {n(2 * rx)},0a{n(rx)},{n(ry)} 0 1,0 {n(-2 * rx)},0z"
-def poly(*p, close=True): return "M" + "L".join(f"{n(x)},{n(y)}" for x, y in p) + ("z" if close else "")
-def rect(x, y, w, h): return f"M{n(x)},{n(y)}h{n(w)}v{n(h)}h{n(-w)}z"
-def rr(x, y, w, h, r):
-    return (f"M{n(x + r)},{n(y)}h{n(w - 2 * r)}a{n(r)},{n(r)} 0 0,1 {n(r)},{n(r)}v{n(h - 2 * r)}a{n(r)},{n(r)} 0 0,1 {n(-r)},{n(r)}"
-            f"h{n(-(w - 2 * r))}a{n(r)},{n(r)} 0 0,1 {n(-r)},{n(-r)}v{n(-(h - 2 * r))}a{n(r)},{n(r)} 0 0,1 {n(r)},{n(-r)}z")
-def tf(points, k, dx, dy): return [(x * k + dx, y * k + dy) for x, y in points]
+def polar(turn, far):
+    """[turn] in degrees from the top, clockwise."""
+    t = math.radians(turn - 90)
+    return C + math.cos(t) * far, C + math.sin(t) * far
 
 
-FULL = "M0,0h108v108h-108z"
-def bg(*stops, diag=True): return P(FULL, Lin(12, 12, 96 if diag else 12, 96, *stops))
+class Path_:
+    def __init__(self, *parts):
+        self.parts = list(parts)
+
+    def __call__(self, m):
+        return Path_(*[(k, [move(m, *p) for p in points]) for k, points in self.parts])
+
+    def __add__(self, other):
+        return Path_(*(self.parts + other.parts))
+
+    def text(self):
+        return ''.join(k + ' '.join(f'{x:.2f},{y:.2f}' for x, y in points) for k, points in self.parts)
 
 
-# ---- the mark: an N that ends in a paper plane taking off ----
-def mark(c1="#FFFFFF", c2="#DCE5FF", plane=("#FFFFFF", "#BFD0FF"), k=1.0, dx=0, dy=0, w=10.5, shadow=True):
-    q = lambda *p: tf(p, k, 54 - 54 * k + dx, 54 - 54 * k + dy)
-    body = poly(*q((37, 73), (37, 43.5), (65, 73), (65, 58)), close=False)
-    t, l, c, r = q((80, 27.5), (52.5, 37.5), (63.4, 42.8), (68.6, 54))
+def P(text):
+    """A path from words such as `M 0 0 C 1 1 2 2 3 3 Z`, only with capital M L Q C Z."""
+    parts, now = [], None
+    for word in text.replace(',', ' ').split():
+        if word in 'MLQCZ':
+            now = (word, [])
+            parts.append(now)
+        else:
+            now[1].append(float(word))
+    return Path_(*[(k, list(zip(v[::2], v[1::2]))) for k, v in parts])
+
+
+def ellipse(x, y, a, b=None):
+    b = a if b is None else b
+    k = .5523
+    return Path_(('M', [(x + a, y)]), ('C', [(x + a, y + b * k), (x + a * k, y + b), (x, y + b)]), ('C', [(x - a * k, y + b), (x - a, y + b * k), (x - a, y)]),
+                 ('C', [(x - a, y - b * k), (x - a * k, y - b), (x, y - b)]), ('C', [(x + a * k, y - b), (x + a, y - b * k), (x + a, y)]), ('Z', []))
+
+
+def arc(a, b, far):
+    """A part of a circle round the picture from [a] to [b] degrees."""
+    steps = max(1, math.ceil(abs(b - a) / 45))
+    step = (b - a) / steps
+    k = 4 / 3 * math.tan(math.radians(step) / 4) * far
+    parts = [('M', [polar(a, far)])]
+    for i in range(steps):
+        p, q = a + i * step, a + (i + 1) * step
+        (x1, y1), (x2, y2) = polar(p, far), polar(q, far)
+        t1, t2 = math.radians(p), math.radians(q)
+        parts.append(('C', [(x1 + math.cos(t1) * k, y1 + math.sin(t1) * k), (x2 - math.cos(t2) * k, y2 - math.sin(t2) * k), (x2, y2)]))
+    return Path_(*parts)
+
+
+def smooth(points, closed=False):
+    """A soft line through all points."""
+    n = len(points)
+    get = (lambda i: points[i % n]) if closed else (lambda i: points[min(max(i, 0), n - 1)])
+    parts = [('M', [points[0]])]
+    for i in range(n if closed else n - 1):
+        p0, p1, p2, p3 = get(i - 1), get(i), get(i + 1), get(i + 2)
+        parts.append(('C', [(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6), (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6), p2]))
+    return Path_(*parts, *([('Z', [])] if closed else []))
+
+
+def ribbon(points, first, last):
+    """A line that is thick at the beginning and thin at the end."""
+    left, right = [], []
+    for i, (x, y) in enumerate(points):
+        a, b = points[max(i - 1, 0)], points[min(i + 1, len(points) - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        far = math.hypot(dx, dy) or 1
+        w = (first + (last - first) * i / (len(points) - 1)) / 2
+        left.append((x - dy / far * w, y + dx / far * w))
+        right.append((x + dy / far * w, y - dx / far * w))
+    return smooth(left + right[::-1], True)
+
+
+class G:
+    """Two or three colours from one point to another."""
+    def __init__(self, a, b, *colors):
+        self.a, self.b, self.colors = a, b, colors
+
+    def __call__(self, m):
+        return G(move(m, *self.a), move(m, *self.b), *self.colors)
+
+
+class Art:
+    def __init__(self, seed=1):
+        self.shapes = []
+        self.dice = random.Random(seed)
+
+    def fill(self, path, paint, m=None, light=1.0, back=False):
+        if m:
+            path = path(m)
+            paint = paint(m) if isinstance(paint, G) else paint
+        self.shapes.append((path, paint, None, light, back))
+
+    def line(self, path, paint, width, m=None, light=1.0, back=False):
+        if m:
+            path = path(m)
+            width *= math.sqrt(abs(m[0] * m[3] - m[1] * m[2]))
+            paint = paint(m) if isinstance(paint, G) else paint
+        self.shapes.append((path, paint, width, light, back))
+
+
+# things that several pictures are made of
+
+PETAL = P('M 0 0 C -7 -4 -9 -13 -4.5 -18.5 C -3 -20 -1.5 -19 0 -16.5 C 1.5 -19 3 -20 4.5 -18.5 C 9 -13 7 -4 0 0 Z')
+
+
+def blossom(art, x, y, size, turn=0, side=1.0, tones=('#FFF6F9', '#FFC2D6', '#F48DB0'), back=False):
+    """Five petals with a notch. [side] below 1 shows it half from the side."""
+    whole = mul(at(x, y, turn), (1, 0, 0, side, 0, 0))
+    art.fill(ellipse(0, 0, 15), '#7A1F45', mul(whole, at(1, 2.6, 0, size * 1.05)), .16, back)
+    for i in range(5):
+        m = mul(whole, at(0, 0, i * 72 + art.dice.uniform(-5, 5), size * art.dice.uniform(.94, 1.05)))
+        art.fill(PETAL, G((0, 1), (0, -19), tones[2], tones[1], tones[0]), m, back=back)
+        art.line(P('M 0 -4 Q 0.5 -8 0 -12.5'), tones[2], .7, m, .55, back)
+    for i in range(9):
+        t = math.radians(i * 40 + 12)
+        far = 5.6 + (i % 3) * 1.5
+        art.line(Path_(('M', [(0, 0)]), ('L', [(math.cos(t) * far, math.sin(t) * far)])), '#D7517F', .55, mul(whole, at(0, 0, 0, size)), .8, back)
+        art.fill(ellipse(math.cos(t) * far, math.sin(t) * far, 1.05), '#FFD769', mul(whole, at(0, 0, 0, size)), back=back)
+    art.fill(ellipse(0, 0, 1.9), '#C93F70', mul(whole, at(0, 0, 0, size)), back=back)
+
+
+def bud(art, x, y, size, turn, back=False):
+    m = at(x, y, turn, size)
+    art.fill(P('M 0 2 C -6 -1 -6 -10 0 -14 C 6 -10 6 -1 0 2 Z'), G((0, 2), (0, -14), '#E8729B', '#FFC9DA'), m, back=back)
+    art.fill(P('M 0 2 C -1.5 -3 -1 -9 0 -14 C 3 -9 3.5 -3 0 2 Z'), '#FFFFFF', m, .28, back)
+    art.fill(P('M 0 4 C -5 2 -4.500 -3 -3.500 -4.500 C -2 -2 2 -2 3.500 -4.500 C 4.500 -3 5 2 0 4 Z'), '#8C3B4E', m, back=back)
+
+
+LEAF = P('M 0 0 C -8 -5 -9 -17 0 -27 C 9 -17 8 -5 0 0 Z')
+HALF = P('M 0 0 C 8 -5 9 -17 0 -27 C 1.5 -17 1 -8 0 0 Z')
+
+
+def leaf(art, x, y, size, turn, dark, middle, light, back=False, wide=None):
+    m = at(x, y, turn, size, wide)
+    art.fill(LEAF, G((-6, 0), (6, -26), dark, middle, light), m, back=back)
+    art.fill(HALF, dark, m, .3, back)
+    art.line(P('M 0 1 Q 0.6 -12 0 -23'), light, .8, m, .75, back)
+
+
+def star(points, far, near):
     out = []
-    if shadow:
-        sh = lambda pts: [(x + 1.2 * k, y + 2.6 * k) for x, y in pts]
-        out.append(P(poly(*sh(q((37, 73), (37, 43.5), (65, 73), (65, 58))), close=False), stroke="#000000", w=w * k, sa=.16))
-        out.append(P(poly(*sh([t, l, c, r])), "#000000", .16, "#000000", 3 * k, .16))
-    x1, y1 = q((37, 73))[0]; x2, y2 = q((65, 45))[0]
-    out.append(P(body, stroke=Lin(x1, y1, x2, y2, c2, c1), w=w * k))
-    out.append(P(poly(t, l, c), plane[0], 1, plane[0], 2.6 * k))
-    out.append(P(poly(t, c, r), plane[1], 1, plane[1], 2.6 * k))
-    return out
+    for i in range(points * 2):
+        t = math.pi * i / points - math.pi / 2
+        r = near if i % 2 else far
+        out.append((math.cos(t) * r, math.sin(t) * r))
+    return Path_(('M', [out[0]]), ('L', out[1:]), ('Z', []))
 
 
-def letter(cx, cy, w, h, s, color, a=1):
-    """A plain N centred at cx, cy."""
-    x1, x2, y1, y2 = cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2
-    return P(poly((x1, y2), (x1, y1), (x2, y2), (x2, y1), close=False), stroke=color, w=s, sa=a)
+TWINKLE = P('M 0 -10 C 0.9 -2.4 2.4 -0.9 10 0 C 2.4 0.9 0.9 2.4 0 10 C -0.9 2.4 -2.4 0.9 -10 0 C -2.4 -0.9 -0.9 -2.4 0 -10 Z')
 
 
-def moved(shapes, k, dx, dy):
-    """Scales shapes around the canvas centre; used to make room for the letter."""
-    for p in shapes:
-        p.group = (k, 54 - 54 * k + dx, 54 - 54 * k + dy)
-    return shapes
+def twinkle(art, x, y, size, color='#FFFFFF', light=1.0, back=False):
+    art.fill(TWINKLE, color, at(x, y, 0, size / 10), light, back)
 
 
-def stars(seed, count, color="#FFFFFF"):
-    rnd = random.Random(seed)
-    return [P(ell(rnd.uniform(14, 94), rnd.uniform(14, 94), rnd.choice((.5, .7, 1.0, 1.3))), color, rnd.choice((.45, .7, .95))) for _ in range(count)]
+def ring(art, width, *colors, far=R + 1.5, a=(40, 20), b=(200, 220), light=1.0, back=False):
+    art.line(ellipse(C, C, far), G(a, b, *colors), width, light=light, back=back)
 
 
-def cloud(x, y, k=1.0, a=.95):
-    d = "".join(ell(x + dx * k, y + dy * k, r * k) for dx, dy, r in ((-9, 1, 5), (-2, -3, 7.5), (7, 0, 6), (13, 2.5, 3.6)))
-    return [P(d, "#FFFFFF", a), P(rr(x - 14 * k, y + .5 * k, 31 * k, 6 * k, 3 * k), "#FFFFFF", a)]
+# the frames
+
+def sakura():
+    art = Art(4)
+    ring(art, 2.4, '#FFD5E3', '#F29AB9', '#C76A8D')
+    way = [polar(t, f) for t, f in ((232, 97), (252, 100), (272, 95), (292, 99), (312, 95), (332, 99), (352, 96), (14, 101), (30, 108))]
+    art.fill(ribbon(way, 7.5, 1.8), G((30, 190), (170, 20), '#4F2C31', '#7C4A4A', '#A06A62'))
+    art.line(smooth(way[:-1]), '#C99184', 1.1, at(-.8, -1.1), .6)
+    for a, b, w in (((292, 98), (283, 118), 2.6), ((332, 98), (342, 117), 2.4), ((254, 99), (244, 112), 2.4)):
+        p, q = polar(*a), polar(*b)
+        art.fill(ribbon([p, ((p[0] + q[0]) / 2 + 2, (p[1] + q[1]) / 2 - 1), q], w, 1), '#6B3F41')
+    bud(art, *polar(343, 116), .8, -8)
+    bud(art, *polar(243, 112), .78, -122)
+    bud(art, *polar(31, 107), .72, 52)
+    bud(art, *polar(18, 103), .55, 0)
+    for turn, far, size, lean, side in ((262, 101, .74, 10, .9), (331, 97, .82, 40, .95), (356, 99, .6, 5, .8), (283, 104, .98, 20, 1), (308, 100, 1.24, 0, 1)):
+        blossom(art, *polar(turn, far), size, lean, side)
+    # a few that have fallen, far from the branch
+    for turn, far, size, lean in ((128, 92, .62, 70), (141, 99, .5, 200), (112, 101, .4, 130)):
+        art.fill(PETAL, G((0, 0), (0, -19), '#F48DB0', '#FFE1EA'), at(*polar(turn, far), lean, size))
+    return art
 
 
-# ---- icons: each returns (background, foreground) ----
-def default():
-    return [bg("#8B5CFF", "#4F6BFF", "#1FA2FF"), P(ell(34, 26, 46), Rad(34, 26, 46, "#66FFFFFF", "#00FFFFFF"))], mark()
+def laurel():
+    art = Art(2)
+    ring(art, 1.8, '#FFF0B8', '#D9A33C', '#9A6414', far=R + 1)
+    for side in (1, -1):
+        stem = [polar(180 - side * t, 100 + 3 * math.sin(math.radians(t))) for t in range(6, 150, 12)]
+        art.line(smooth(stem), G((60, 220), (180, 40), '#8B5A12', '#E3B24B'), 1.9)
+        for i in range(11):
+            t = 14 + i * 12.4
+            size = .62 + .36 * math.sin(math.pi * (i + 1.4) / 13)
+            x, y = polar(180 - side * t, 100 + 3 * math.sin(math.radians(t)))
+            head = 180 - side * t - side * 90
+            for lean, part, tones in ((side * 32, .88, ('#7E4E0E', '#C08A2A', '#F0C65F')), (-side * 30, 1, ('#A06B18', '#E2AE42', '#FFEDAE'))):
+                leaf(art, x, y, size * part, head + lean, *tones, wide=size * part * .8)
+        t = 151
+        leaf(art, *polar(180 - side * t, 101), .62, 180 - side * t - side * 90, '#A06B18', '#E2AE42', '#FFEDAE', wide=.5)
+    knot = polar(180, 101)
+    for side in (1, -1):
+        art.fill(P('M 0 0 C 6 -7 17 -8 18 -1 C 18 6 7 6 0 0 Z'), G((0, -6), (18, 5), '#FFE9A6', '#C48A24'), mul(at(*knot), (side, 0, 0, 1, 0, 0)))
+        art.fill(P('M 0 0 C 4 4 7 10 12 14 L 6.500 14.500 L 5 18 C 2 13 0 7 0 0 Z'), G((0, 0), (9, 17), '#D79F36', '#8B5A12'), mul(at(*knot), (side, 0, 0, 1, 0, 0)))
+    art.fill(ellipse(0, 0, 4.6, 4.2), G((-3, -4), (3, 4), '#FFF3C4', '#B87C1C'), at(*knot))
+    return art
 
 
-def stonks():
-    b = [bg("#0E2A5C", "#0A1530"), P("".join(rect(x, 0, .5, 108) for x in range(9, 108, 9)) + "".join(rect(0, y, 108, .5) for y in range(9, 108, 9)), "#6FB1FF", .22)]
-    for i, (h, up) in enumerate(((10, 1), (16, 1), (9, 0), (20, 1), (15, 0), (27, 1), (36, 1))):
-        x = 21 + i * 10
-        b += [P(rr(x, 88 - h, 6, h + 12, 1.4), "#2FD98B" if up else "#FF5468", .5), P(rect(x + 2.6, 82 - h, .9, 7), "#2FD98B" if up else "#FF5468", .5)]
-    line = ((33, 76), (33, 41), (60, 72), (71, 41))
-    f = [P(poly(*[(x + 1, y + 2.5) for x, y in line], close=False), stroke="#000000", w=9.5, sa=.3),
-         P(poly(*line, close=False), stroke=Lin(30, 78, 76, 34, "#FF7A00", "#FFC23D"), w=9.5),
-         P(poly((59.5, 40), (77.5, 24), (84, 47.5)), Lin(60, 46, 80, 26, "#FFB02B", "#FFD767"), 1, "#FFC743", 3)]
-    return b, f
+MAPLE = P('M 0 14 L 0.7 5 L 7.5 7 L 6.2 3.6 L 14 -1 L 11.4 -2.6 L 13 -8 L 7.7 -6.8 L 6.6 -9 L 2.7 -4.6 L 4.2 -12.5 L 1.8 -11 L 0 -16 L -1.8 -11 L -4.2 -12.5 '
+          'L -2.7 -4.6 L -6.6 -9 L -7.7 -6.8 L -13 -8 L -11.4 -2.6 L -14 -1 L -6.2 3.6 L -7.5 7 L -0.7 5 Z')
 
 
-def fine():
-    b = [bg("#FFB638", "#F2541B", "#A31D12", diag=False)]
-    for col, y, h, s in (("#FF7A1A", 60, 30, 3), ("#FFB52E", 72, 24, 8), ("#FFE07A", 82, 16, 5)):
-        rnd = random.Random(s); d = f"M0,108V{y}"; x = 0
-        while x < 108:
-            w = rnd.uniform(12, 18); hh = rnd.uniform(.6, 1) * h
-            d += f"C{n(x + w * .1)},{n(y - hh * .3)} {n(x + w * .55)},{n(y - hh * .5)} {n(x + w * .45)},{n(y - hh)}C{n(x + w * .95)},{n(y - hh * .55)} {n(x + w * .8)},{n(y - hh * .2)} {n(x + w)},{n(y)}"
-            x += w
-        b.append(P(d + "V108z", col, .92))
-    f = [P(ell(54, 80, 27, 4.5), "#000000", .3), P(rr(20, 77, 68, 5.5, 2.7), Lin(20, 77, 20, 83, "#8A5A34", "#5B351B")),
-         P("M70,50h6a8.5,8.5 0 0,1 0,17h-7", stroke="#E3E8F2", w=4.6),
-         P("M33,42h38v24a11,11 0 0,1 -11,11h-16a11,11 0 0,1 -11,-11z", Lin(33, 42, 71, 77, "#FFFFFF", "#D5DCEA")),
-         P(ell(52, 42, 19, 4.6), "#E9EEF7"), P(ell(52, 42.4, 16.4, 3.4), Lin(36, 40, 68, 45, "#7B4A2B", "#4A2917")),
-         P(ell(39.6, 56, 2.3, 2.9), "#2B2B33"), P(ell(64.4, 56, 2.3, 2.9), "#2B2B33"), P(ell(40.3, 55, .8), "#FFFFFF"), P(ell(65.1, 55, .8), "#FFFFFF"), letter(52, 57, 10.5, 12, 3.8, Lin(46, 64, 58, 50, "#F2541B", "#FF9A2E")),
-         P("M45,69q7,5 14,0", stroke="#2B2B33", w=2), P(ell(39, 63, 2.6, 1.6), "#FF8E8E", .6), P(ell(65, 63, 2.6, 1.6), "#FF8E8E", .6)]
-    f += [P(f"M{x},35c-4,-4 4,-7 0,-12", stroke="#FFFFFF", w=2.4, sa=.75) for x in (45, 52, 59)]
-    return b, f
+def maple(art, x, y, size, turn, dark, middle, light):
+    m = at(x, y, turn, size)
+    art.fill(MAPLE, '#3A1405', mul(at(1.2, 2.4), m), .18)
+    art.fill(MAPLE, G((-10, 12), (9, -14), dark, middle, light), m)
+    for x2, y2 in ((0, -12), (9, -5.4), (-9, -5.4), (8, 1.6), (-8, 1.6)):
+        art.line(Path_(('M', [(0, 5)]), ('L', [(x2, y2)])), light, .55, m, .8)
+    art.line(P('M 0 5 Q 0.4 10 2 15.5'), dark, 1.1, m)
 
 
-def goose():
-    b = [bg("#BFE6A6", "#6DB06A"), P("M0,78c30,-8 70,-6 108,2V108H0z", "#4E9152")]
-    b += [P(f"M{x},{y}q1.5,-5 -1,-8M{x},{y}q2,-4 4.5,-6", stroke="#3B7A42", w=1.3) for x, y in ((24, 88), (82, 87), (34, 93), (70, 94))]
-    f = [P(ell(50, 86, 22, 3), "#000000", .2),
-         P("M45,74l-2,11h7M56,74l1,11h7", stroke="#F08A24", w=3),
-         P("M26,62c-4,-6 -5,-9 -3,-12c6,6 12,4 18,3c8,-2 12,-1 14,-9c1,-6 -1,-10 0,-14c2,-7 13,-8 15,0c1,5 -2,8 -2,13c1,10 5,14 2,23c-3,10 -14,13 -24,12c-10,-1 -17,-8 -20,-16z", Lin(30, 30, 66, 80, "#FFFFFF", "#DCE4EE")),
-         P("M33,57c3,13 12,18 22,16c-10,-1 -18,-6 -22,-16z", "#B9C6D6", .8), letter(48.5, 63.5, 13, 13.5, 4.6, Lin(42, 71, 56, 56, "#2F6BFF", "#7B5CFF")),
-         P("M68,27.5l12,3.2c1.4,.5 1.3,2 0,2.4l-11,2.4z", Lin(68, 27, 80, 36, "#FFB347", "#EE7B18")),
-         P(ell(63.5, 28.6, 1.8), "#20242C"), P(ell(64.1, 28, .6), "#FFFFFF"), P("M60,24.4l5.5,1.8", stroke="#20242C", w=1.5),
-         P("M75,34l3.6,-1.2l3.4,10.4l-3.6,1.2z", "#5A3A22"),
-         P("M77,44.6l6,-2c5,8 6,17 3.4,25.6c-5,-6 -8,-14 -9.4,-23.6z", Lin(77, 45, 88, 60, "#F7FAFF", "#93A3B8")),
-         P("M83,42.6c5,8 6,17 3.4,25.6c-1,-9 -2,-17 -3.4,-25.6z", "#FFFFFF", .8)]
-    return b, f
+def autumn():
+    art = Art(6)
+    ring(art, 2.2, '#FFC46B', '#D9682B', '#7E2A14')
+    red, orange, gold = ('#8E1F14', '#D2432A', '#FF8E5E'), ('#B3460D', '#EE7F22', '#FFC062'), ('#B97A0E', '#F0B02D', '#FFE38C')
+    for turn, far, size, tones in ((92, 97, .62, gold), (222, 98, .66, gold), (206, 100, .6, red)):
+        leaf(art, *polar(turn, far), size, turn + 70, *tones)
+    for turn, far, size, lean, tones in ((106, 100, .84, 30, orange), (208, 101, .8, 190, orange), (122, 103, 1.06, 95, red), (189, 101, 1.0, 150, gold), (138, 99, .92, 60, gold),
+                                         (171, 103, 1.12, 205, red), (154, 103, 1.3, 165, orange)):
+        maple(art, *polar(turn, far), size, lean, *tones)
+    for turn, far, size in ((144, 114, 1), (164, 88, .9), (150, 87, .8)):
+        x, y = polar(turn, far)
+        art.fill(ellipse(0, 0, 4), G((-3, -4), (3, 4), '#FF7A5C', '#A81C1C'), at(x, y, 0, size))
+        art.fill(ellipse(-1.2, -1.5, 1.1), '#FFFFFF', at(x, y, 0, size), .7)
+    maple(art, *polar(318, 98), .66, -40, *orange)
+    maple(art, *polar(334, 106), .42, 20, *gold)
+    return art
 
 
-def capybara():
-    b = [bg("#BFEDEB", "#4DB6B5", diag=False), P(ell(54, 30, 40), Rad(54, 30, 40, "#99FFFFFF", "#00FFFFFF"))]
-    f = [P("M27,56c0,-15 11,-22 28,-22c18,0 27,8 27,22c0,14 -3,34 -27,34s-28,-18 -28,-34z", Lin(30, 34, 78, 86, "#C98F5C", "#8A5632")),
-         P(ell(33.5, 39, 5, 5.5), "#8A5632"), P(ell(75, 39, 5, 5.5), "#8A5632"), P(ell(34, 40, 2.6, 3), "#5E3820"), P(ell(74.5, 40, 2.6, 3), "#5E3820"),
-         P("M37,64c0,-10 8,-13 17.5,-13s17.5,3 17.5,13c0,11 -7,15 -17.5,15s-17.5,-4 -17.5,-15z", Lin(40, 50, 68, 80, "#A86E42", "#74462A")),
-         P("M36,52q4,-3 8,0M65,52q4,-3 8,0", stroke="#2A1810", w=2.4),
-         P(ell(48.5, 59, 2.4, 1.9), "#2A1810"), P(ell(60.5, 59, 2.4, 1.9), "#2A1810"), P("M54.5,65v4.5q-4,3.4 -7.5,.6M54.5,69.5q4,3.4 7.5,.6", stroke="#2A1810", w=1.6),
-         P(ell(55, 29.5, 15), Rad(49, 22, 24, "#FFC861", "#F07A13")), P(ell(46.5, 21.5, 3, 1.7), "#FFFFFF", .5), P(ell(55, 15.4, 1.3), "#6B8E23"), letter(55, 30.500, 11.500, 12.500, 4.200, "#FFFFFF"),
-         P("M55,15.600c3,-5.400 8,-5 10,-3.400c-2,4 -6,5 -10,3.400z", Lin(55, 11, 66, 17, "#8FD14F", "#3E8E41")),
-         P("M0,82c9,-4 18,4 27,0s18,4 27,0s18,4 27,0s18,4 27,0V108H0z", "#E9FFFF", .55), P("M0,87c9,-4 18,4 27,0s18,4 27,0s18,4 27,0s18,4 27,0V108H0z", "#2C9A9C", .9)]
-    f += [P(f"M{x},{y}c-3,-3 3,-6 0,-10", stroke="#FFFFFF", w=2, sa=.65) for x, y in ((24, 70), (86, 68), (22, 46))]
-    for p in f[:14] + f[-3:]:
-        p.group = (1, 0, 5)
-    for p in f[14:19]:
-        p.group = (1, 0, 5.5)
-    return b, f
+def fir(art, x, y, turn, long, tones, snow=True, back=False):
+    """A branch of a fir, needles on both sides."""
+    m = at(x, y, turn)
+    art.line(P(f'M 0 0 Q 2 {-long / 2} 0 {-long}'), '#5B3A26', 1.7, m, back=back)
+    many = int(long / 2.1)
+    for side in (-1, 1):
+        for i in range(many):
+            far = long * (i + .6) / many
+            size = (11.5 - 7 * i / many) * art.dice.uniform(.88, 1.08)
+            lean = 43 - 14 * i / many
+            t = math.radians(lean)
+            bend = 2 * far / long * (1 - far / long) * 2
+            art.line(Path_(('M', [(bend, -far)]), ('L', [(bend + side * math.sin(t) * size, -far - math.cos(t) * size)])), tones[(i + (side > 0)) % len(tones)], 1.35, m, back=back)
+    if snow:
+        for i in range(4):
+            far = long * (.24 + i * .2)
+            art.fill(P('M -6 1 C -6 -3 -2 -4 0 -3 C 3 -5 7 -3 6 1 C 4 3 -4 3 -6 1 Z'), G((0, -4), (0, 3), '#FFFFFF', '#CFE4F7'), mul(m, at(-1, -far, -turn + art.dice.uniform(-12, 12), .62 - i * .07)), .96, back)
 
 
-def shiba():
-    b = [bg("#FFE59A", "#F6B64A"), P(ell(54, 54, 44), Rad(54, 54, 44, "#80FFFFFF", "#00FFFFFF"))]
-    f = [P("M29,46L31.5,22.5c.3,-2 2.4,-2.6 3.8,-1.2L49,35M79,46L76.5,22.5c-.3,-2 -2.4,-2.6 -3.8,-1.2L59,35", Lin(29, 22, 79, 46, "#E09A45", "#C67A2A")),
-         P("M34,38l1.2,-10.5l8,8.5zM74,38l-1.2,-10.5l-8,8.5z", "#7A4A28", .75),
-         P("M25,58c0,-18 13,-26 29,-26s29,8 29,26c0,17 -12,28 -29,28s-29,-11 -29,-28z", Lin(28, 32, 80, 86, "#F0B25E", "#D08433")),
-         P("M29,64c2,-8 9,-8 14,-8c4,0 7,-4 11,-4s7,4 11,4c5,0 12,0 14,8c-2,13 -12,22 -25,22s-23,-9 -25,-22z", Lin(54, 52, 54, 86, "#FFFFFF", "#F3E3CC")),
-         P(ell(41, 44, 3.2, 2.1), "#FFF3DD"), P(ell(67, 44, 3.2, 2.1), "#FFF3DD"),
-         letter(54, 41.500, 9.500, 11, 3.800, "#FFFFFF"), P(ell(43, 52, 4.4, 4), "#FFFFFF"), P(ell(65, 52, 4.4, 4), "#FFFFFF"), P(ell(45, 52.4, 3), "#2A1B12"), P(ell(67, 52.4, 3), "#2A1B12"), P(ell(46, 51.2, 1), "#FFFFFF"), P(ell(68, 51.2, 1), "#FFFFFF"),
-         P("M49.6,62c0,-2.4 8.8,-2.4 8.8,0c0,3 -3,4.6 -4.4,4.6s-4.4,-1.6 -4.4,-4.6z", "#2A1B12"), P(ell(52.6, 61.8, 1.2, .7), "#FFFFFF", .6),
-         P("M54,66.5v3.5M45,69q4.5,5 9,1q4.5,4 9,-1", stroke="#2A1B12", w=2), P("M50.6,73.4h6.8c0,8 -6.8,8 -6.8,0z", "#F0707C")]
-    f += [P(ell(x, 65, 3.4, 2), "#FF9E8A", .45) for x in (36, 72)]
-    return b, f
+def snowflake(art, x, y, size, turn=0, light=1.0):
+    m = at(x, y, turn, size)
+    for i in range(6):
+        k = mul(m, at(0, 0, i * 60))
+        art.line(P('M 0 0 L 0 -10 M 0 -4.200 L 2.800 -7 M 0 -4.200 L -2.800 -7 M 0 -7.200 L 1.800 -9.200 M 0 -7.200 L -1.800 -9.200'), '#FFFFFF', 1.15, k, light)
 
 
-def banana():
-    b = [bg("#FBFAF6", "#E2DED3"), P(rect(0, 92, 108, 16), "#CFC9BA"), P(rect(0, 91, 108, 1.4), "#B8B1A0")]
-    f = []
-    tape = lambda x: [P(rr(x + 1.2, 28.4, 12, 52, .6), "#000000", .14), P(poly(*[(x + (i % 2) * 1.5 + (i * 2 if i < 7 else 0), 26 - (i % 2) * 1.6) for i in range(7)], (x + 12, 78), *[(x + 12 - i * 2, 78 + (i % 2) * 1.6) for i in range(7)]), Lin(x, 26, x + 12, 78, "#F2F5F9", "#B4BDC9")),
-                      P(rect(x + 2, 28, 1.8, 48), "#FFFFFF", .8), P(rect(x + 8.6, 28, .8, 48), "#8D97A5", .5)]
-    fruit = "M30.5,31.500c1,-2 3.500,-3.500 6,-2.500c3,15 14,27 33,34.500c4,1.700 7,4 8.500,7.500c.6,1.500 0,3 -1.600,3.700l-2.400,.8C52,77 30,58 30.500,31.500z"
-    f += [P(fruit, "#000000", .16)] + tape(28) + tape(68)
-    f[0].group = (1, 1.4, 3)
-    f += [P(fruit, Lin(40, 66, 58, 46, "#EFA91A", "#FFE763")), P("M34,33c2,18 16,34 39,40", stroke="#C98512", w=1.500, sa=.7),
-          P("M30.700,31.500l-1.500,-6.500l5,-1.500l2.300,5.500z", "#7A5A1E"), P("M76.500,68.500l3.600,2.500l-1.800,4.200l-4.300,.3z", "#6B4B18"),
-          P(poly((27, 40), (41, 36), (42, 41), (28, 45)), "#E9EDF3", .92), P(poly((67, 66), (81, 62), (82, 67), (68, 71)), "#E9EDF3", .92)]
-    return b, f
+def winter():
+    art = Art(9)
+    ring(art, 2.6, '#F4FBFF', '#A9D3F2', '#5B93C9')
+    green = ('#1E5B45', '#2C7A5A', '#3F9A70')
+    for turn, far, lean, long in ((214, 99, 268, 34), (146, 99, 92, 34), (200, 103, 246, 31), (160, 103, 114, 31), (196, 97, 292, 28), (164, 97, 68, 28), (188, 106, 214, 19), (172, 106, 146, 19)):
+        fir(art, *polar(turn, far), lean, long, green)
+    for turn, far, size in ((190, 99, 1.25), (170, 99, 1.18), (180, 107, 1.32), (180, 93, 1)):
+        x, y = polar(turn, far)
+        art.fill(ellipse(.8, 1.6, 5), '#0E2B22', at(x, y, 0, size), .3)
+        art.fill(ellipse(0, 0, 5), G((-3, -5), (3, 5), '#FF8573', '#D42A35', '#8E1022'), at(x, y, 0, size))
+        art.fill(ellipse(-1.6, -1.9, 1.4, 1.1), '#FFFFFF', at(x, y, 0, size), .85)
+    snowflake(art, *polar(322, 101), 1.3, 10)
+    snowflake(art, *polar(339, 109), .7, 25, .9)
+    snowflake(art, *polar(305, 107), .62, 0, .85)
+    snowflake(art, *polar(48, 103), .85, 20, .95)
+    return art
 
 
-def vaporwave():
-    b = [P(FULL, Lin(54, 14, 54, 70, "#2B0B57", "#A32A9E", "#FF7AB8")), *stars(4, 16)]
-    sun = [P(ell(54, 50, 24), Lin(54, 26, 54, 74, "#FFF27A", "#FF9A4D", "#FF3D93"))]
-    b += sun + [P(rect(28, y, 52, h), "#D24BA3") for y, h in ((49, 1.3), (54, 1.9), (59.4, 2.6))]
-    b.append(P(rect(0, 66, 108, 42), Lin(54, 66, 54, 100, "#3A0B6B", "#14032E")))
-    b.append(P("".join(f"M54,66L{x},108" for x in range(-108, 220, 18)) + "".join(f"M0,{n(66 + 2.2 * i ** 1.75)}H108" for i in range(1, 7)) + "M0,66H108", stroke="#35F0FF", w=.9, sa=.85))
-    return b, mark("#FFFFFF", "#9BF6FF", ("#FFFFFF", "#FF9BD8"), .92, 0, 3)
+def space():
+    art = Art(12)
+    ring(art, 2.2, '#C9B8FF', '#6C58D9', '#27206B')
+    orbit = at(C, C, -24)
+    way = ellipse(0, 0, 114, 34)(orbit)
+    art.line(way, G((10, 170), (230, 70), '#8E7BFF', '#E9DFFF', '#8E7BFF'), 1.3, light=.95, back=True)
+    # the near half of the way passes over the picture's lower edge
+    near = P('M 114 0 C 114 18.8 63 34 0 34 C -63 34 -114 18.8 -114 0')
+    art.line(near, G((-114, 0), (114, 0), '#8E7BFF', '#F4EEFF', '#8E7BFF'), 1.6, orbit)
+    x, y = polar(47, 103)
+    tilt = at(x, y, -24)
+    art.line(P('M -29 0 C -29 -8 29 -8 29 0'), G((-29, 0), (29, 0), '#FFE3B0', '#C98A54'), 4.4, tilt)
+    art.fill(ellipse(0, 0, 18), G((-11, -13), (12, 14), '#FFE7BE', '#F2A65E', '#A4485A'), tilt)
+    for h, w, light in ((-7, 16.5, .3), (1, 17.9, .26), (8, 16, .24)):
+        art.line(Path_(('M', [(-w, h)]), ('Q', [(0, h + 4.5), (w, h)])), '#8C3B4C', 2.3, tilt, light)
+    art.fill(P('M 9 -15.600 A'.replace(' A', ' C 24 -6 21 15 3 17.700 C 15 9 17 -5 9 -15.600 Z')), '#4B1D4B', tilt, .34)
+    art.line(P('M -29 0 C -29 9 29 9 29 0'), G((-29, 0), (29, 0), '#FFF1D2', '#E0A066', '#8F5560'), 4.4, tilt)
+    x, y = move(orbit, -84, 23)
+    art.fill(ellipse(0, 0, 8.5), G((-5, -6), (6, 7), '#E8F7FF', '#79C3EE', '#285C9E'), at(x, y))
+    art.fill(ellipse(-2.6, -3, 2.3, 1.6), '#FFFFFF', at(x, y), .75)
+    for turn, far, size, light in ((318, 101, 7, 1), (300, 108, 3.6, .9), (333, 111, 3.2, .8), (143, 104, 5.4, .95), (160, 110, 3, .8), (84, 113, 3, .7)):
+        twinkle(art, *polar(turn, far), size, '#FFF6D8', light)
+    return art
 
 
-def bsod():
-    b = [bg("#0A84E0", "#0063B8")]
-    f = [P(ell(28, 32, 3.300), "#FFFFFF"), P(ell(28, 46, 3.300), "#FFFFFF"), P("M43,24.500c-8.500,7 -8.500,22 0,29", stroke="#FFFFFF", w=5),
-         P(rr(25, 66, 14, 2.600, 1.300), "#FFFFFF", .9), P(rr(25, 72, 11, 2.600, 1.300), "#FFFFFF", .6), P(rr(25, 78, 13, 2.600, 1.300), "#FFFFFF", .6)]
-    f.append(P(rr(44, 42, 42, 42, 3), "#FFFFFF"))
-    code = ["110000011", "111000011", "111100011", "110110011", "110011011", "110001111", "110000111", "110000011", "110000011"]
-    f.append(P("".join(rect(47 + c * 4, 45 + r * 4, 4.05, 4.05) for r, row in enumerate(code) for c, v in enumerate(row) if v == "1"), "#0063B8"))
-    f.append(P("".join(rect(47 + c * 4 + 1, 45 + r * 4 + 1, 2, 2) for r, c in ((0, 4), (0, 6), (1, 5), (7, 3), (8, 4), (8, 6), (6, 3), (3, 6), (5, 3))), "#0063B8", .55))
-    return b, f
+def sea():
+    art = Art(3)
+    ring(art, 2.4, '#CDF6FF', '#39B4DE', '#0B5C94')
+
+    def wave(turn, size, tones, side=1):
+        x, y = polar(turn, 89)
+        m = mul(at(x, y, turn), (side * size, 0, 0, size, 0, 0))
+        # a crest that curls forward, its hollow is dark and the edge is of foam
+        art.fill(P('M -34 7 C -24 6 -19 -14 -3 -22 C 10 -28 25 -20 24 -9 C 23 -2 14 -1 12 -7 C 10 2 18 7 32 7 C 20 13 -20 13 -34 7 Z'), G((-10, -24), (4, 11), *tones), m)
+        art.fill(P('M -14 6 C -8 -6 -1 -15 9 -16 C 3 -9 4 2 14 6.500 C 6 9 -6 9 -14 6 Z'), tones[2], m, .55)
+        art.line(P('M -26 3 C -19 -2 -15 -15 -3 -20.500 C 9 -26 22.500 -19 22.500 -9.500 C 22 -4.500 15 -3 13 -8'), '#FFFFFF', 2.5, m, .95)
+        for a, b, r in ((26, -17, 1.8), (30, -9, 1.3), (19, -26, 1.4), (10, -29, 1)):
+            art.fill(ellipse(a, b, r), '#FFFFFF', m, .92)
+
+    deep, mid, light = ('#4FC6E8', '#1C86BE', '#0D4F88'), ('#7FE0F3', '#2DA3D4', '#12639F'), ('#B3F1FA', '#4DC1E2', '#1B7BB4')
+    wave(236, .72, deep)
+    wave(118, .66, deep, -1)
+    wave(213, .95, mid)
+    wave(140, .84, mid, -1)
+    wave(178, 1.22, light)
+    for turn, far, size, l in ((262, 103, 5, .95), (273, 96, 3, .9), (256, 111, 2.6, .8), (96, 101, 4.2, .95), (85, 107, 2.6, .8), (283, 105, 2, .7)):
+        x, y = polar(turn, far)
+        art.line(ellipse(0, 0, size), '#E9FBFF', 1.1, at(x, y), l)
+        art.fill(ellipse(0, 0, size), '#8EE1F5', at(x, y), .28)
+        art.fill(ellipse(-size * .35, -size * .38, size * .24), '#FFFFFF', at(x, y))
+    x, y = polar(38, 97)
+    points = [(math.cos(math.radians(i * 36 - 90)) * (13 if i % 2 == 0 else 6.2), math.sin(math.radians(i * 36 - 90)) * (13 if i % 2 == 0 else 6.2)) for i in range(10)]
+    art.fill(smooth(points, True), '#5E1F16', at(x + 1, y + 2, 14), .2)
+    art.fill(smooth(points, True), G((-9, -11), (8, 12), '#FFC58A', '#F47B4E', '#BF3E35'), at(x, y, 14))
+    for i in range(5):
+        t = math.radians(i * 72 - 90)
+        for far in (2.6, 5.6, 8.4):
+            art.fill(ellipse(math.cos(t) * far, math.sin(t) * far, 1.05 - far * .05), '#FFE8CF', at(x, y, 14), .9)
+    return art
 
 
-def missing():
-    s = 13.5
-    d = "".join(rect(x * s, y * s, s, s) for y in range(8) for x in range(8) if (x + y) % 2)
-    return [P(FULL, "#0B0B0B"), P(d, "#FF00DC")], mark("#FFFFFF", "#FFFFFF", ("#FFFFFF", "#D8D8D8"), 1.02, w=11.5) 
+def cat():
+    art = Art(5)
+    ring(art, 3, '#FFE2C0', '#EFA35D', '#B5622B')
+    for side in (-1, 1):
+        m = mul(at(*polar(side * 35, 85), side * 31), (side, 0, 0, 1, 0, 0))
+        art.fill(P('M -30 14 C -27 -8 -17 -26 5 -38 C 9 -40 12 -38 13 -34 C 19 -17 24 -4 26 14 Z'), G((-10, -32), (8, 14), '#F9B871', '#E08A42', '#B5622B'), m, back=True)
+        art.fill(P('M -18 14 C -16 -3 -9 -17 5 -27 C 11 -14 15 -3 16 14 Z'), G((0, -26), (0, 12), '#FFC4C2', '#EE8E95'), m, back=True)
+        for a in (-13, -8, -3):
+            art.line(Path_(('M', [(a, 12)]), ('Q', [(a + 2, -1), (a + 9, -9 - a * .3)])), '#FFF3E6', 2.2, m, .9, back=True)
+        for a, b in ((-23, -3), (-17, -14)):
+            art.line(Path_(('M', [(a, b)]), ('L', [(a + 9, b - 1.5)])), '#A8541F', 2.2, m, .55, back=True)
+    tail = [polar(t, f) for t, f in ((160, 82), (148, 97), (132, 105), (116, 105), (101, 101), (90, 104), (84, 113))]
+    art.fill(ribbon(tail, 17, 14), '#6B3210', at(1.4, 2.4), .22)
+    art.fill(ribbon(tail, 17, 13), G((200, 60), (150, 220), '#FFC98D', '#EC9A50', '#C06E30'))
+    for i, (turn, far) in enumerate(((141, 101), (127, 105.5), (113, 104.5))):
+        m = at(*polar(turn, far), turn)
+        art.fill(P('M -2.600 -7.800 C 0.500 -3 0.500 3 -2.600 7.800 L 2.400 7.600 C 5 3 5 -3 2.400 -7.600 Z'), '#A8541F', m, .6)
+    x, y = polar(84, 112)
+    art.fill(ellipse(0, 0, 7.8, 7.2), G((-4, -6), (5, 7), '#FFFFFF', '#F4DCC6'), at(x, y))
+    for turn in (205, 230):
+        x, y = polar(turn, 88)
+        m = at(x, y, turn - 180)
+        art.fill(P('M -13 -6 C -13 -16 13 -16 13 -6 C 14 7 8 13 0 13 C -8 13 -14 7 -13 -6 Z'), '#6B3210', mul(at(1, 2.6), m), .22)
+        art.fill(P('M -13 -6 C -13 -16 13 -16 13 -6 C 14 7 8 13 0 13 C -8 13 -14 7 -13 -6 Z'), G((-6, -12), (6, 13), '#FFFFFF', '#FBE6D2', '#E9BE98'), m)
+        for a in (-4.5, 4.5):
+            art.line(Path_(('M', [(a, 12)]), ('L', [(a, 5.5)])), '#B98560', 1.5, m, .85)
+    return art
 
 
-def matrix():
-    rnd = random.Random(11); b = [P(FULL, "#020A05")]
-    for col in range(16):
-        x = 5 + col * 6.5; head = rnd.randint(4, 15)
-        for row in range(17):
-            fade = 1 - (head - row) / 11
-            if row > head or fade <= .05: continue
-            y = 3 + row * 6.4; g = ""
-            for _ in range(3):
-                a, c = rnd.choice(((0, 0), (0, 2), (0, 4), (1.5, 0))), rnd.random()
-                g += rect(x + a[0], y + a[1], 3.4 if c < .55 else 1, 1 if c < .55 else 3.8)
-            b.append(P(g, "#D6FFE4" if row == head else "#16E06B", 1 if row == head else round(.75 * fade, 2)))
-    b.append(P(ell(54, 54, 40), Rad(54, 54, 40, "#E6020A05", "#00020A05")))
-    return b, mark("#7CFFB0", "#10C060", ("#E8FFF1", "#5CF59B"))
+def music():
+    art = Art(8)
+    ring(art, 2, '#CFE0FF', '#5C7BE8', '#2A2F86')
+    # the band goes over the head, the cups lie on the sides
+    art.line(arc(-78, 78, 103), G((20, 20), (220, 90), '#3B3F52', '#1E2030'), 11.5)
+    art.line(arc(-74, 74, 105.6), G((40, 10), (200, 60), '#8F97B5', '#5B6180', '#3B3F52'), 2.4, light=.95)
+    art.line(arc(-40, 40, 99), G((60, 20), (180, 20), '#5C7BE8', '#8FA8FF', '#5C7BE8'), 4.2)
+    for side in (-1, 1):
+        x, y = polar(side * 90, 95)
+        m = mul(at(x, y, side * 3), (side, 0, 0, 1, 0, 0))
+        art.fill(P('M -5 -33 C 3 -37 10 -34 10 -26 L 10 26 C 10 34 3 37 -5 33 Z'), G((-5, 0), (10, 0), '#14151F', '#34384C'), m)
+        art.fill(P('M 6 -27 C 17 -30 24 -22 24 0 C 24 22 17 30 6 27 Z'), G((8, -26), (20, 28), '#8FA8FF', '#4B66D8', '#28307F'), m)
+        art.fill(ellipse(15.5, 0, 5, 14), G((12, -12), (18, 14), '#D9E3FF', '#7F96F2'), m, .9)
+        art.line(P('M 9 -24 C 16 -25 20 -18 21 -6'), '#FFFFFF', 1.6, m, .6)
+
+    def note(turn, far, size, lean, tones, double=False):
+        m = at(*polar(turn, far), lean, size)
+        art.fill(ellipse(-4, 8, 4.6, 3.5), G((-8, 4), (0, 12), *tones), m)
+        if double:
+            art.fill(ellipse(9, 5.5, 4.6, 3.5), G((5, 2), (13, 9), *tones), m)
+            art.fill(P('M -1.600 8 L -1.600 -9 L 13.600 -12.500 L 13.600 5 L 11.400 5 L 11.400 -6.500 L 0.600 -4 L 0.600 8 Z'), G((0, -12), (0, 8), *tones), m)
+        else:
+            art.fill(P('M -1.600 8 L -1.600 -11 L 0.600 -11 C 1.500 -6 7.500 -5.500 6.500 1 C 5 -2 3 -2.500 0.600 -3 L 0.600 8 Z'), G((0, -11), (0, 8), *tones), m)
+
+    note(146, 104, 1.15, 12, ('#FF9CCB', '#D94A93'), True)
+    note(162, 111, .74, -10, ('#FFD98A', '#EE9A2E'))
+    note(219, 103, .95, -14, ('#8FE3FF', '#2D9FD8'))
+    return art
+
+
+def royal():
+    art = Art(7)
+    ring(art, 5.6, '#FFF1B5', '#D59A2C', '#8A5510', far=R + 2.6)
+    ring(art, 1.3, '#A86C18', '#FFE9A0', '#7A480C', far=R + 2.6, light=.9)
+    for turn in (90, 135, 180, 225, 270):
+        x, y = polar(turn, R + 2.6)
+        gem(art, x, y, .62 if turn != 180 else .95, turn, *(('#FF9BA8', '#D11F45', '#6D0A26') if turn % 90 == 0 else ('#A8C8FF', '#2F62D9', '#152C7A')))
+    m = at(C, 30, 0, .96)
+    art.fill(ellipse(0, 11, 37, 7), '#3A1E02', m, .25)
+    # the inside of the crown is seen behind its front
+    art.fill(P('M -36 6 C -36 -1 36 -1 36 6 C 36 13 -36 13 -36 6 Z'), '#7A480C', m)
+    art.fill(P('M -36 7 L -42 -19 L -23 -5 L -13 -24 L 0 -7 L 13 -24 L 23 -5 L 42 -19 L 36 7 C 22 14 -22 14 -36 7 Z'), G((-30, -20), (28, 14), '#FFF0AE', '#EDB43E', '#A96A14'), m)
+    art.fill(P('M 0 -7 L 13 -24 L 23 -5 L 42 -19 L 36 7 C 26 11.500 12 12.500 0 12.500 Z'), '#8A5510', m, .2)
+    for a, b, r in ((-42, -20, 3.6), (-13, -25, 4), (13, -25, 4), (42, -20, 3.6)):
+        art.fill(ellipse(a, b, r), G((a - 3, b - 3), (a + 3, b + 3), '#FFF7D6', '#D9982A'), m)
+    art.line(P('M -36.500 4.500 C -22 11.500 22 11.500 36.500 4.500'), '#FFF4C6', 1.4, m, .95)
+    art.line(P('M -35 8.500 C -22 15 22 15 35 8.500'), '#8A5510', 1.6, m, .8)
+    gem(art, C, 31, 1.08, 0, '#FF9BA8', '#D11F45', '#6D0A26')
+    for side in (-1, 1):
+        gem(art, C + side * 18.7, 29.5, .75, 0, '#A9F0D0', '#1FA872', '#0A4F3A')
+    twinkle(art, 84, 16, 6)
+    twinkle(art, 161, 26, 3.6)
+    return art
+
+
+def gem(art, x, y, size, turn, light, middle, dark):
+    m = at(x, y, turn, size)
+    art.fill(P('M 0 -8.500 L 7 -4 L 7 4 L 0 8.500 L -7 4 L -7 -4 Z'), '#7A480C', at(x, y, turn, size * 1.2), .9)
+    art.fill(P('M 0 -8.500 L 7 -4 L 7 4 L 0 8.500 L -7 4 L -7 -4 Z'), G((-5, -7), (5, 8), light, middle, dark), m)
+    art.fill(P('M 0 -8.500 L 7 -4 L 3.500 -2 L -3.500 -2 L -7 -4 Z'), '#FFFFFF', m, .5)
+    art.fill(P('M 3.500 -2 L 7 -4 L 7 4 L 3.500 2.500 Z'), dark, m, .4)
+
+
+def flame():
+    art = Art(11)
+    ring(art, 2.6, '#FFD26B', '#F2622A', '#8E1414')
+
+    def tongue(turn, size, lean, layer):
+        x, y = polar(turn, 86)
+        m = mul(at(x, y, turn * 0 + lean), at(0, 0, 0, size))
+        body = P('M 0 10 C -15 10 -17 -4 -11 -14 C -8 -19 -7 -24 -8 -31 C 1 -27 4 -20 4 -14 C 7 -16 8 -19 8 -22 C 15 -13 17 10 0 10 Z')
+        tones = (('#C81E1E', '#F2501F', '#FF8A2A'), ('#F2622A', '#FF9A2E', '#FFC94A'), ('#FFB63A', '#FFE07A', '#FFF7CF'))[layer]
+        art.fill(body, G((0, 10), (0, -30), *tones[::-1]) if layer < 2 else G((0, 10), (0, -24), '#FFFBE0', '#FFE07A', '#FFB63A'), m)
+
+    # every flame rises, those on the sides are smaller
+    turns = [(96, .62), (111, .84), (127, 1.02), (144, 1.12), (161, 1.2), (180, 1.26), (199, 1.2), (216, 1.12), (233, 1.02), (249, .84), (264, .62)]
+    for layer, part, low in ((0, 1.2, 0), (1, .84, 3), (2, .48, 5)):
+        for i, (turn, size) in enumerate(turns):
+            x, y = polar(turn, 99 - low)
+            size2 = size * part * (1 + .1 * math.sin(i * 2.3 + layer))
+            m = at(x, y + low, (turn - 180) * -.16 + 5 * math.sin(i * 1.7 + layer), size2)
+            body = P('M 0 12 C -15 11 -17 -4 -10 -14 C -7 -19 -6 -24 -8 -32 C 2 -27 5 -20 4 -13 C 7 -15 8 -18 8 -22 C 16 -12 16 11 0 12 Z')
+            tones = (('#FF8A2A', '#EE4A1E', '#B4161C'), ('#FFD65A', '#FF9A2E', '#F2622A'), ('#FFFDEB', '#FFEFA6', '#FFC94A'))[layer]
+            art.fill(body, G((0, 11), (0, -30), *tones), m)
+    for turn, far, size in ((70, 101, 2), (60, 108, 1.4), (286, 104, 2.2), (298, 99, 1.3), (312, 106, 1.1), (45, 100, 1)):
+        art.fill(ellipse(0, 0, size), '#FFC24A', at(*polar(turn, far)), .95)
+    return art
+
+
+def tech():
+    art = Art(13)
+    ring(art, 1.5, '#7DF3FF', '#3A7BFF', '#B23CFF', far=R + 1)
+    art.line(arc(-62, 38, 97), G((40, 20), (210, 60), '#7DF3FF', '#2D8CFF'), 6)
+    art.line(arc(-62, 38, 97), '#FFFFFF', 1.1, light=.6)
+    art.line(arc(150, 236, 97), G((190, 200), (20, 190), '#FF5BD0', '#9A3CFF'), 6)
+    art.line(arc(150, 236, 97), '#FFFFFF', 1.1, light=.55)
+    art.line(arc(48, 60, 97), '#7DF3FF', 6)
+    art.line(arc(66, 71, 97), '#7DF3FF', 6, light=.7)
+    art.line(arc(246, 256, 97), '#9A3CFF', 6)
+    art.line(arc(-96, 84, 105.5), G((20, 60), (220, 60), '#2D8CFF', '#7DF3FF'), 1.2, light=.8)
+    art.line(arc(120, 214, 105.5), G((200, 180), (40, 200), '#FF5BD0', '#9A3CFF'), 1.2, light=.8)
+    for turn in range(84, 121, 4):
+        art.line(Path_(('M', [polar(turn, 94)]), ('L', [polar(turn, 101 if turn % 3 else 105)])), '#A9C8FF', 1.4, light=.9)
+    for turn, far, tone in ((-96, 105.5, '#7DF3FF'), (84, 105.5, '#7DF3FF'), (120, 105.5, '#FF5BD0'), (214, 105.5, '#C77DFF')):
+        art.fill(ellipse(*polar(turn, far), 3), tone)
+        art.fill(ellipse(*polar(turn, far), 1.2), '#FFFFFF')
+    for turn, tone in ((-12, '#7DF3FF'), (193, '#FF5BD0')):
+        m = at(*polar(turn, 109), turn if turn < 90 else turn)
+        art.fill(P('M -15 3 L -11 -3 L 11 -3 L 15 3 Z'), G((-15, 0), (15, 0), tone, '#FFFFFF', tone), m)
+    return art
+
+
+def night():
+    art = Art(14)
+    ring(art, 2, '#E3E8FF', '#6E7FD6', '#2A2F72')
+    # the moon holds the picture from the left
+    turns = [190 + i * 9 for i in range(19)]
+    outer = [polar(t, 88 + 27 * math.sin(math.pi * (t - 190) / 162) ** .8) for t in turns]
+    inner = arc(352, 190, 87.5)
+    body = Path_(*smooth(outer).parts, *[('L', v) if k == 'M' else (k, v) for k, v in inner.parts], ('Z', []))
+    art.fill(body, G((20, 40), (90, 210), '#FFF9DC', '#FBDD8C', '#D99B45'))
+    for turn, far, a, b in ((262, 101, 5, 3.6), (287, 101.5, 3.4, 2.6), (241, 101.5, 3, 2.4), (305, 102, 2.2, 1.8)):
+        art.fill(ellipse(0, 0, a, b), '#C98A3C', at(*polar(turn, far), turn - 90), .42)
+        art.fill(ellipse(.7, .8, a * .78, b * .74), '#F1C672', at(*polar(turn, far), turn - 90), .75)
+
+    def cloud(turn, far, size, tones):
+        x, y = polar(turn, far)
+        m = at(x, y, 0, size)
+        body = P('M -26 9 C -35 9 -35 -4 -25 -4 C -26 -15 -11 -19 -5 -11 C 1 -21 18 -18 18 -6 C 29 -8 32 9 21 9 Z')
+        art.fill(body, '#10163F', mul(at(1, 3), m), .2)
+        art.fill(body, G((0, -17), (0, 10), *tones), m)
+        art.line(P('M -23 -3 C -23 -13 -12 -16 -6 -9 M -3 -11 C 2 -18 14 -16 16 -7'), '#FFFFFF', 1.6, m, .8)
+
+    cloud(206, 99, .8, ('#C6CFF6', '#8F9CE0'))
+    cloud(224, 101, 1.12, ('#F5F7FF', '#B5C0F2'))
+    cloud(139, 101, .92, ('#F5F7FF', '#A7B3EC'))
+    cloud(125, 107, .56, ('#D5DCFB', '#97A5E6'))
+    for turn, far, size, light in ((36, 101, 8, 1), (52, 108, 4, .9), (21, 109, 4.4, .95), (68, 100, 3, .8), (9, 101, 2.8, .8)):
+        twinkle(art, *polar(turn, far), size, '#FFF3C8', light)
+    return art
+
+
+def meadow():
+    art = Art(15)
+    ring(art, 2.2, '#DDF3B8', '#7DBB57', '#2F6B35')
+    greens = (('#1F5B33', '#3F8E48', '#8CCB6A'), ('#2C7240', '#5CAB55', '#B4E08A'))
+    for i, turn in enumerate(range(128, 238, 9)):
+        lean = (turn - 180) * .75
+        leaf(art, *polar(turn, 91), art.dice.uniform(.8, 1.12), turn + art.dice.uniform(-34, 34), *greens[i % 2], wide=.62)
+    for turn, lean in ((120, 78), (112, 60), (243, 290), (251, 306)):
+        leaf(art, *polar(turn, 95), .84, lean, *greens[turn % 2], wide=.62)
+
+    def daisy(turn, far, size, lean, tones, heart, many=13):
+        m = at(*polar(turn, far), lean, size)
+        art.fill(ellipse(1, 2.6, 13), '#12351B', m, .22)
+        for i in range(many):
+            art.fill(P('M 0 0 C -3.600 -4 -3.400 -13 0 -14.600 C 3.400 -13 3.600 -4 0 0 Z'), G((0, 0), (0, -14), *tones), mul(m, at(0, 0, i * 360 / many, art.dice.uniform(.93, 1.05))))
+        art.fill(ellipse(0, 0, 4.7), G((-3, -4), (3, 4), *heart), m)
+        for i in range(7):
+            t = i * 2.4
+            art.fill(ellipse(math.cos(t) * (i * .5), math.sin(t) * (i * .5), .55), '#9A5A0A', m, .6)
+
+    white, yellow = ('#C9D6EE', '#FFFFFF'), ('#FFE27A', '#E39A1C')
+    daisy(226, 101, .78, 10, ('#6D8BEA', '#B9CBFF'), yellow)
+    daisy(133, 102, .84, 0, ('#FF8FA8', '#FFD5DD'), yellow)
+    daisy(207, 101, 1.1, 0, white, yellow, 15)
+    daisy(152, 102, 1.02, 20, white, yellow, 14)
+    daisy(179, 103, 1.24, 8, ('#FFB22E', '#FFE48A'), ('#A8652A', '#5A2E10'), 16)
+    daisy(191, 113, .5, 0, ('#6D8BEA', '#B9CBFF'), yellow, 10)
+    daisy(166, 113, .52, 0, ('#FF8FA8', '#FFD5DD'), yellow, 10)
+    # one that flies
+    x, y = polar(40, 100)
+    for side in (-1, 1):
+        m = mul(at(x, y, 24), (side, 0, 0, 1, 0, 0))
+        art.fill(P('M 0.800 0 C 3 -13 17 -17 17.500 -9 C 18 -2 8 1.500 0.800 0 Z'), G((2, 0), (17, -13), '#F08A24', '#FFD27A'), m)
+        art.fill(P('M 0.800 0.500 C 7 0 14 4 12 9.500 C 9.500 14 2.500 8 0.800 0.500 Z'), G((2, 0), (12, 11), '#E0701A', '#FFBE5C'), m)
+        art.line(P('M 0.800 0 C 3 -13 17 -17 17.500 -9 C 18 -2 8 1.500 0.800 0 Z'), '#6B2E0B', .9, m, .75)
+        art.line(P('M 0.300 -5 Q 1.800 -10 4.600 -11.500'), '#4A2410', .7, m)
+    art.line(P('M 0 -5 L 0 7'), '#4A2410', 2, at(x, y, 24))
+    return art
+
+
+def rose(art, x, y, size, turn, dark, middle, light):
+    m = at(x, y, turn, size)
+    art.fill(ellipse(1.2, 3, 14.5), '#2A0610', m, .22)
+    for i in range(5):
+        k = mul(m, at(0, 0, i * 72 + 20))
+        art.fill(P('M 0 2 C -12 0 -13 -13 -5 -15.500 C -2 -16.500 2 -16.500 5 -15.500 C 13 -13 12 0 0 2 Z'), G((0, 0), (0, -16), dark, middle, light), k)
+        art.line(P('M -9 -12 C -5 -16.500 5 -16.500 9 -12'), light, .9, k, .8)
+    for i in range(4):
+        k = mul(m, at(0, 0, i * 90 + 50, .7))
+        art.fill(P('M 0 2 C -12 0 -13 -13 -5 -15.500 C -2 -16.500 2 -16.500 5 -15.500 C 13 -13 12 0 0 2 Z'), G((0, 0), (0, -16), dark, middle, light), k)
+    art.fill(ellipse(0, 0, 6.2), G((-4, -5), (4, 5), middle, dark), m)
+    art.line(P('M -4 1 C -5 -5 4 -6 4 -0.500 C 4 4 -2 4 -2 0.500 C -2 -2 1.500 -2 1.500 0'), light, 1.2, m, .9)
+
+
+def roses():
+    art = Art(16)
+    ring(art, 2.2, '#FFD0D6', '#C94A63', '#5E1226')
+    green = ('#17452C', '#2F7A45', '#79BE72')
+    vine = [polar(t, f) for t, f in ((58, 98), (76, 101), (94, 97), (112, 101), (130, 97), (150, 100), (168, 97))]
+    art.fill(ribbon(vine, 1.8, 4.4), G((210, 80), (130, 220), '#5BA35F', '#235C38'))
+    for turn, lean, size in ((62, 40, .72), (74, 128, .7), (86, 58, .82), (98, 150, .78), (108, 70, .9), (126, 172, .8), (141, 100, 1), (170, 222, .96), (178, 250, .8), (157, 128, 1.06)):
+        leaf(art, *polar(turn, 100), size, lean, *green, wide=size * .85)
+    red, wine = ('#7A0C22', '#C71F3D', '#FF7A86'), ('#8E2147', '#E0527E', '#FFB6C8')
+    rose(art, *polar(118, 101), .74, 0, *wine)
+    rose(art, *polar(165, 101), .82, 40, *wine)
+    rose(art, *polar(141, 100), 1.3, 12, *red)
+    bud(art, *polar(82, 101), .92, 50)
+    bud(art, *polar(56, 97), .66, 20)
+    for turn, far, lean, size in ((286, 99, 60, .6), (300, 104, 140, .44)):
+        art.fill(PETAL, G((0, 0), (0, -19), '#A91533', '#FF7A86'), at(*polar(turn, far), lean, size))
+    return art
+
+
+def wings():
+    art = Art(17)
+    ring(art, 2.4, '#FFFFFF', '#CFDDF7', '#8FA6D6')
+    for side in (-1, 1):
+        m = mul((side, 0, 0, 1, C, C), at(83, 30, 0, .66))
+        # long feathers are below, the short ones cover where they begin
+        for row, (many, long, wide, start, step, tones) in enumerate(((7, 62, 8.4, 10, 12.5, ('#9FB4E0', '#D7E2FA', '#FFFFFF')), (6, 43, 7.6, 8, 13.5, ('#B4C5EA', '#E6EDFC', '#FFFFFF')), (5, 27, 7, 4, 16, ('#C6D3F1', '#F2F6FF', '#FFFFFF')))):
+            for i in range(many):
+                turn = start + i * step
+                size = long * (1 - .055 * abs(i - 1.5)) / 40
+                k = mul(m, at(-row * 1.5, 6 - i * 4.4 - row * 2, 118 - turn * .98, size, wide / 7))
+                art.fill(P('M 0 2 C -7 -6 -7.500 -27 -1 -40 C 6 -32 8 -10 0 2 Z'), G((-4, 0), (4, -40), *tones), k)
+                art.line(P('M 0 0 Q 1 -18 -0.600 -35'), '#8FA6D6', .8, k, .5)
+    art.line(ellipse(C, 15, 27, 6.5), G((93, 10), (147, 22), '#FFF6CF', '#F0BE4A', '#FFE9A0'), 4)
+    art.line(ellipse(C, 14.4, 26, 5.7), '#FFFFFF', 1, light=.75)
+    return art
 
 
 def rainbow():
-    b = [bg("#12326B", "#071533"), *stars(9, 26)]
-    colors = ("#FF4D5A", "#FF9F2E", "#FFE14A", "#46D96B", "#3FA9FF", "#9B6BFF")
-    f = mark(plane=("#FFFFFF", "#C9D9FA"), k=1.06, dy=1)
-    f[2].stroke = Lin(33, 34, 66, 78, *colors)
-    f += [P(ell(66.500, 34.800, 1.500), "#26324D"), P(ell(73.200, 32, 1.500), "#26324D"), P("M69,37.300q2.200,.9 3.400,-1.500", stroke="#26324D", w=1.300), P(ell(63.800, 38, 1.600, 1), "#FF8FB1", .9)]
-    for x, y, c in ((24, 30, colors[2]), (86, 66, colors[4]), (26, 84, colors[0]), (80, 82, colors[3])):
-        f.append(P(poly((x, y - 4), (x + 1, y - 1), (x + 4, y), (x + 1, y + 1), (x, y + 4), (x - 1, y + 1), (x - 4, y), (x - 1, y - 1)), c))
-    return b, f
+    art = Art(18)
+    ring(art, 1.8, '#FFFFFF', '#CFE3FF', '#8FB3E8')
+    for i, tone in enumerate(('#FF6B6B', '#FFA24D', '#FFD84D', '#62CF7A', '#4DB3F2', '#8E7BF0')):
+        art.line(arc(-66, 66, 114 - i * 3.7), tone, 3.9)
+    art.line(arc(-64, 36, 114.8), '#FFFFFF', 1, light=.5)
+
+    def cloud(x, y, size, side=1):
+        m = mul(at(x, y), (side * size, 0, 0, size, 0, 0))
+        body = P('M -26 11 C -37 11 -37 -4 -26 -5 C -27 -17 -11 -21 -5 -12 C 1 -23 19 -19 19 -7 C 31 -9 33 11 21 11 Z')
+        art.fill(body, '#1C2F5E', mul(at(1, 3), m), .18)
+        art.fill(body, G((0, -19), (0, 12), '#FFFFFF', '#F3F7FF', '#BFD2F3'), m)
+        art.line(P('M -4 -11 C 1 -20 15 -17 17 -7'), '#FFFFFF', 1.6, m)
+        art.line(P('M -22 6 C -14 9 8 9 18 6'), '#A9C0EA', 1.5, m, .55)
+
+    cloud(*polar(-74, 94), .86)
+    cloud(*polar(-92, 102), .5)
+    cloud(*polar(74, 94), .86, -1)
+    cloud(*polar(92, 102), .5, -1)
+    x, y = polar(214, 98)
+    for turn, far, size in ((214, 98, 5), (224, 105, 3), (146, 100, 4), (135, 106, 2.6)):
+        twinkle(art, *polar(turn, far), size, '#FFF1B0')
+    return art
 
 
-def block():
-    rnd = random.Random(21); s = 6; tiles = {}
-    for y in range(18):
-        for x in range(18):
-            edge = 7 + (1 if (x * 7 + 3) % 5 in (0, 3) else 0) + (1 if x % 7 == 2 else 0)
-            col = rnd.choice(("#6DBB45", "#5DA83A", "#7CCB52", "#549A34")) if y < edge else rnd.choice(("#8A5F3F", "#7A5236", "#966A48", "#6C472E"))
-            tiles[col] = tiles.get(col, "") + rect(x * s, y * s, s + .05, s + .05)
-    b = [P(d, c) for c, d in tiles.items()]
-    cells = lambda ox, oy: "".join(rect(30 + c * 6 + ox, 33 + r * 6 + oy, 6.05, 6.05) for r, row in enumerate(["1100001", "1110001", "1111001", "1101101", "1100111", "1100011", "1100001"]) for c, v in enumerate(row + "1") if v == "1")
-    return b, [P(cells(2, 2.4), "#000000", .35), P(cells(0, 0), "#FFFFFF"), P("".join(rect(30 + c * 6, 69, 6.05, 6.05) for c in (0, 1, 6, 7)), "#C9D3DD")]
+def monstera(art, x, y, size, turn, tones, back=False):
+    m = at(x, y, turn, size)
+    # a wide leaf with cuts that go towards the middle
+    half = 'M 0 4 C 6 2 13 3 15.500 -1 L 7 -5.500 L 18 -6 C 20.500 -10 20.500 -13 19.500 -16 L 8 -12.500 L 17.500 -20.500 C 16.500 -25 14.500 -28 12 -30 L 5.500 -20 L 8 -33 C 5.500 -36 2.500 -39 0 -41 Z'
+    for side in (-1, 1):
+        k = mul(m, (side, 0, 0, 1, 0, 0))
+        art.fill(P(half), G((0, 0), (17, -30), *(tones if side > 0 else (tones[0], tones[0], tones[1]))), k, back=back)
+        for a, b in ((14, -2.5), (17.5, -10.5), (16, -22.5), (9.5, -28)):
+            art.line(Path_(('M', [(0, b * .82 + 2)]), ('L', [(a * .8, b)])), tones[2], .7, k, .6, back)
+    art.line(P('M 0 12 Q 0.800 -14 0 -38'), tones[2], 1.3, m, .9, back)
 
 
-def bread():
-    b = [bg("#8FD8FF", "#4A9FE0"), P("".join(ell(x, y, 2) for x, y in ((22, 28), (86, 34), (26, 84), (84, 82), (54, 16))), "#FFFFFF", .5)]
-    crust = "M26,46c-7,-11 2,-23 17,-22h22c15,-1 24,11 17,22c-3,4 -3,6 -3,9v24c0,4 -3,7 -7,7H36c-4,0 -7,-3 -7,-7V55c0,-3 0,-5 -3,-9z"
-    crumb = "M31.5,44c-5,-8 2,-15.500 12,-15h21c10,-.5 17,7 12,15c-2.600,4 -2.500,7 -2.500,10v23c0,2.600 -1.500,4 -4,4H38c-2.500,0 -4,-1.400 -4,-4V54c0,-3 .1,-6 -2.500,-10z"
-    f = [P("M27,49c-7,-11 2,-23 17,-22h22c15,-1 24,11 17,22c-3,4 -3,6 -3,9v24c0,4 -3,7 -7,7H37c-4,0 -7,-3 -7,-7z", "#000000", .16),
-         P(crust, Lin(30, 24, 76, 86, "#D98F45", "#A85F24")), P(crumb, Lin(36, 28, 70, 82, "#FFEBC4", "#F6D596")),
-         P("M38,50l1.500,-13.500l9,6.500h11l9,-6.500L70,50c3,14 -4,23 -16,23s-19,-9 -16,-23z", Lin(40, 38, 66, 74, "#8E96A6", "#5E6675")),
-         P("M41,45l.8,-5l4,3zM67,45l-.8,-5l-4,3z", "#F2A7B5"), letter(54, 45.800, 7.600, 8.200, 3, "#2A303C"),
-         P(ell(46.5, 56, 4.4, 4.800), "#FFE66B"), P(ell(61.5, 56, 4.4, 4.800), "#FFE66B"), P(ell(46.8, 56, 2.300, 3.900), "#1E222B"), P(ell(61.2, 56, 2.300, 3.900), "#1E222B"), P(ell(47.5, 54.300, 1), "#FFFFFF"), P(ell(61.9, 54.300, 1), "#FFFFFF"),
-         P("M51.800,61.500h4.400l-2.200,2.500z", "#F2A7B5"), P("M54,64.300q-3,3.400 -5.500,1M54,64.300q3,3.400 5.500,1", stroke="#1E222B", w=1.400),
-         P("M41,62l-8,-1.500M41,65l-7.500,1.500M67,62l8,-1.500M67,65l7.500,1.500", stroke="#FFFFFF", w=1, sa=.9)]
-    return b, f
+def tropic():
+    art = Art(19)
+    ring(art, 2.2, '#CFF5D0', '#3FAE7A', '#0F5C4A')
+    deep, fresh = ('#0B4A3A', '#1C7A56', '#5BC48A'), ('#136148', '#2E9C66', '#8FE0A0')
+    for turn, far, size, lean, tones in ((284, 92, .92, 290, deep), (322, 92, .88, 336, deep), (268, 93, .7, 250, fresh), (303, 91, 1.02, 316, fresh), (341, 94, .6, 12, fresh)):
+        monstera(art, *polar(turn, far), size, lean, tones)
+
+    def hibiscus(turn, far, size, lean, tones):
+        m = at(*polar(turn, far), lean, size)
+        art.fill(ellipse(1.4, 3, 18), '#3A0A1E', m, .2)
+        for i in range(5):
+            k = mul(m, at(0, 0, i * 72, art.dice.uniform(.96, 1.04)))
+            art.fill(P('M 0 1 C -6 -4 -13 -12 -9 -19 C -7 -22.500 -3.500 -20.500 -1.500 -22 C 1 -23.500 3 -20.500 6 -21 C 13 -18 8 -5 0 1 Z'), G((0, 0), (0, -22), *tones), k)
+            art.line(P('M 0 -2 Q -1 -11 -3 -16 M 0 -2 Q 1.500 -10 4 -15'), tones[0], .7, k, .5)
+        art.line(P('M 0 0 Q 5 -6 11 -13'), '#FFE59A', 2, m)
+        for a, b in ((9.5, -14.5), (12.5, -14.5), (12.8, -11.5), (8.5, -11.8), (10.8, -12.6)):
+            art.fill(ellipse(a, b, 1.35), '#FFC22E', m)
+
+    hibiscus(303, 100, 1.02, 10, ('#A80F3E', '#F0406E', '#FF9DB0'))
+    hibiscus(276, 101, .66, 50, ('#C4540C', '#FF9A3D', '#FFD59A'))
+    monstera(art, *polar(131, 93), .72, 126, fresh)
+    monstera(art, *polar(148, 93), .58, 162, deep)
+    hibiscus(138, 100, .56, 30, ('#A80F3E', '#F0406E', '#FF9DB0'))
+    return art
 
 
-def bliss():
-    b = [P(FULL, Lin(54, 14, 54, 66, "#2E7BE6", "#8CC6FF")), *cloud(36, 32, .8), *cloud(80, 46, .6, .85), *cloud(18, 52, .55, .8),
-         P("M0,70c26,-16 54,-10 108,-20V108H0z", Lin(10, 58, 90, 100, "#A6D64A", "#4C9A2A")), P("M0,86c36,-20 70,-8 108,-10V108H0z", Lin(20, 72, 90, 104, "#7CC23A", "#2F7D22"))]
-    return b, mark("#FFFFFF", "#E6F3FF", ("#FFFFFF", "#C2DCFF"), .92)
+def crystals():
+    art = Art(20)
+    ring(art, 2.2, '#E8D5FF', '#9A6BEA', '#3C1C8A')
+
+    def crystal(turn, far, long, wide, lean, tones):
+        m = at(*polar(turn, far), lean)
+        a, b = wide / 2, long
+        point = lambda *xy: Path_(('M', [xy[0]]), ('L', list(xy[1:])), ('Z', []))
+        art.fill(point((-a, 4), (-a, -b * .74), (-a * .1, -b), (a, -b * .68), (a, 4), (0, 9)), G((-a, 0), (a, -b), *tones), m)
+        art.fill(point((-a, 4), (-a, -b * .74), (-a * .1, -b), (-a * .25, -b * .62), (-a * .25, 7)), '#FFFFFF', m, .34)
+        art.fill(point((a * .45, 6), (a * .45, -b * .6), (-a * .1, -b), (a, -b * .68), (a, 4)), '#1E0B5C', m, .3)
+        art.line(Path_(('M', [(-a * .25, 5)]), ('L', [(-a * .25, -b * .62), (-a * .1, -b)])), '#FFFFFF', .8, m, .75)
+
+    violet, blue, rosy = ('#4A21A8', '#8E5BF0', '#DCC2FF'), ('#1F3FA8', '#4F8DF2', '#BFE3FF'), ('#8A1F8E', '#D95BD6', '#FFC4F2')
+    for args in ((206, 90, 22, 9, 232, blue), (152, 90, 21, 9, 128, rosy), (214, 89, 15, 7, 254, violet), (143, 89, 15, 7, 108, blue), (197, 88, 30, 11, 212, violet), (161, 88, 29, 11, 147, violet),
+                 (188, 87, 24, 10, 194, rosy), (171, 87, 25, 10, 164, blue), (180, 86, 33, 13, 179, violet)):
+        crystal(*args)
+    for args in ((48, 90, 17, 8, 56, violet), (39, 90, 12, 6.5, 30, rosy), (57, 90, 11, 6, 82, blue)):
+        crystal(*args)
+    for turn, far, size in ((222, 108, 5), (133, 107, 4), (64, 106, 3.6), (306, 101, 4.4), (316, 107, 2.6)):
+        twinkle(art, *polar(turn, far), size, '#F5E9FF')
+    return art
 
 
-def loading():
-    b = [bg("#23263A", "#12131E")]
-    R = 27; a = math.radians(-90 + 360 * .955); x, y = 54 + R * math.cos(a), 54 + R * math.sin(a)
-    f = [P(ell(54, 54, R), stroke="#FFFFFF", w=7, sa=.12), P(f"M54,{54 - R}A{R},{R} 0 1,1 {n(x)},{n(y)}", stroke=Lin(27, 80, 81, 28, "#4F7BFF", "#A45CFF", "#FF6BC1"), w=7)]
-    f.append(letter(54, 48.500, 17, 18, 6.500, "#FFFFFF"))
-    nine = lambda x: f"M{n(x + 3)},64.500a2.300,2.300 0 1,0 -4.600,0a2.300,2.300 0 1,0 4.600,0c0,3.300 -1,4.800 -3.400,5.700"
-    f += [P(nine(46.500) + nine(53.700), stroke="#C9B6FF", w=1.700), P(ell(60, 64, 1) + ell(64.600, 69, 1), stroke="#C9B6FF", w=1.200), P("M64.800,62.800l-5,7.400", stroke="#C9B6FF", w=1.300)]
-    return b, f
+# the small things on the corner of a picture, in a field 100 by 100
+
+def small(make):
+    make.small = True
+    return make
 
 
-def cassette():
-    b = [bg("#FFCF5C", "#FF6F61"), *[P(f"M{-20 + i * 16},108L{40 + i * 16},0", stroke="#FFFFFF", w=5, sa=.12) for i in range(8)]]
-    f = [P(rr(23, 31, 64, 52, 5), "#000000", .2), P(rr(21, 27, 66, 52, 5), Lin(21, 27, 87, 79, "#3A3F55", "#1D2030")), P(rr(26, 32, 56, 35, 3), "#FFF6E3")]
-    f += [P(rect(26, y, 56, h), c) for y, h, c in ((37, 3.200, "#FF6F61"), (41.500, 3.200, "#FFB347"), (46, 3.200, "#4DB6B5"))]
-    f += [P(rr(43.500, 33.500, 21, 18, 3), "#FFF6E3"), letter(54, 42.500, 11.500, 12, 4.600, "#E8357A"), P(rr(36, 53, 36, 11.500, 5.700), "#1D2030")]
-    for cx in (43, 65):
-        f += [P(ell(cx, 58.700, 4.300), "#FFFFFF"), P("".join(poly((cx, 58.7), (cx + 5 * math.cos(t - .22), 58.7 + 5 * math.sin(t - .22)), (cx + 5 * math.cos(t + .22), 58.7 + 5 * math.sin(t + .22))) for t in [k * math.pi / 3 for k in range(6)]), "#1D2030"), P(ell(cx, 58.700, 1.500), "#FFFFFF")]
-    f += [P(poly((33, 79), (36, 70), (72, 70), (75, 79)), "#4A506B"), P(ell(43, 75, 1.400), "#1D2030"), P(ell(65, 75, 1.400), "#1D2030"),
-          *[P(ell(x, y, 1.100), "#8A90A8") for x, y in ((24.4, 30.4), (83.6, 30.4), (24.4, 75.600), (83.6, 75.600))]]
-    return b, f
+@small
+def crown():
+    art = Art()
+    m = at(50, 58, 0, 1.12)
+    art.fill(P('M -33 12 C -33 5 33 5 33 12 C 33 20 -33 20 -33 12 Z'), '#6E3F08', m)
+    art.fill(P('M -33 14 L -39 -17 L -20 -2 L 0 -29 L 20 -2 L 39 -17 L 33 14 C 20 21 -20 21 -33 14 Z'), G((-30, -22), (28, 18), '#FFF0AE', '#F0B53A', '#B06E14'), m)
+    art.fill(P('M 0 -29 L 20 -2 L 39 -17 L 33 14 C 24 18.500 12 19.300 0 19.300 Z'), '#8A5510', m, .2)
+    for a, b in ((-39, -18), (0, -30), (39, -18)):
+        art.fill(ellipse(a, b, 4.8), G((a - 4, b - 4), (a + 4, b + 4), '#FFF9DC', '#D9982A'), m)
+    art.line(P('M -33.500 8.500 C -20 16 20 16 33.500 8.500'), '#FFF6CF', 2, m, .95)
+    for a, tones in ((0, ('#FFA6B1', '#D11F45', '#6D0A26')), (-18, ('#A9F0D0', '#1FA872', '#0A4F3A')), (18, ('#A9F0D0', '#1FA872', '#0A4F3A'))):
+        gem(art, 50 + a * 1.12, 58 + (4 if a == 0 else 1.4), .95 if a == 0 else .72, 0, *tones)
+    return art
 
 
-def cool():
-    b = [bg("#FF8A5C", "#E8357A"), P("".join(poly((54, 54), (54 + 90 * math.cos(math.radians(a)), 54 + 90 * math.sin(math.radians(a))), (54 + 90 * math.cos(math.radians(a + 11)), 54 + 90 * math.sin(math.radians(a + 11)))) for a in range(0, 360, 22)), "#FFFFFF", .13)]
-    f = [P("M28,60L30,29.500c.2,-2 2.300,-2.700 3.700,-1.300L45,38h18l11.300,-9.800c1.400,-1.400 3.500,-.7 3.700,1.300L80,60c0,15 -11,25 -26,25S28,75 28,60z", Lin(30, 30, 78, 84, "#4A4F63", "#1F2230")),
-         P("M33.500,42l.8,-8.500l7,6.300zM74.500,42l-.8,-8.500l-7,6.300z", "#F29BB0"),
-         P("M44,72q5,5 10,.5q5,4.500 10,-.5", stroke="#FFFFFF", w=2), P("M51.500,66.500h5l-2.500,3z", "#F29BB0"),
-         P("M38,68l-13,-2M38,71l-12,3M70,68l13,-2M70,71l12,3", stroke="#FFFFFF", w=1.200, sa=.75)]
-    u = 3.1; ox, oy = 54 - 9.5 * u, 45.5
-    rows = ["1111111111111111111", "0111111110111111110", "0111111110111111110", "0011111100011111100", "0001111000001111000"]
-    f.append(P("".join(rect(ox + c * u, oy + r * u, u + .05, u + .05) for r, row in enumerate(rows) for c, v in enumerate(row) if v == "1"), "#0A0A0A"))
-    f.append(P("".join(rect(ox + c * u, oy + r * u, u + .05, u + .05) for r, c in ((1, 2), (1, 4), (2, 3), (2, 5), (1, 11), (1, 13), (2, 12), (2, 14))), "#FFFFFF"))
-    moved(f, .84, 0, -10)
-    f = [P("M22,96c2,-18 14,-24 32,-24s30,6 32,24z", Lin(30, 72, 78, 96, "#3A3F52", "#191C29"))] + f
-    f += [P("M36,69c2,9 9,13 18,13s16,-4 18,-13", stroke="#D9971A", w=3.600), P("M36,69c2,9 9,13 18,13s16,-4 18,-13", stroke="#FFE38A", w=1.500),
-          P(ell(54, 80.500, 10), Lin(46, 72, 62, 90, "#FFE993", "#D98F14")), P(ell(54, 80.500, 8), Lin(46, 74, 62, 88, "#F5B52E", "#FFD866")), letter(54, 80.500, 7, 7.600, 3, "#6B3F00")]
-    return b, f
+@small
+def santa():
+    art = Art()
+    art.fill(P('M 14 70 C 14 38 36 14 62 18 C 78 20 90 34 90 50 C 82 44 76 44 74 50 C 72 58 76 64 78 72 Z'), G((24, 20), (76, 74), '#FF6B62', '#D8232F', '#8E0F1E'))
+    art.fill(P('M 74 50 C 66 40 56 34 46 34 C 60 40 68 54 68 71 L 78 72 C 76 64 72 58 74 50 Z'), '#5E0813', light=.38)
+    art.line(P('M 24 56 C 28 40 40 28 54 26'), '#FFB3AC', 2.4, light=.7)
+    for x, y, r in ((14, 74, 9), (26, 77, 9.5), (39, 78, 10), (52, 78, 10), (65, 77, 9.5), (77, 74, 9)):
+        art.fill(ellipse(x + 1, y + 2, r), '#A9BEDB')
+    for x, y, r in ((14, 73, 9), (26, 75.5, 9.5), (39, 76.5, 10), (52, 76.5, 10), (65, 75.5, 9.5), (77, 73, 9)):
+        art.fill(ellipse(x, y, r), G((x, y - r), (x, y + r), '#FFFFFF', '#E3ECF8'))
+    art.fill(ellipse(91, 57, 9), '#A9BEDB')
+    art.fill(ellipse(90, 55, 9), G((86, 47), (94, 64), '#FFFFFF', '#DCE7F6'))
+    return art
 
 
-def gold():
-    b = [bg("#3A3020", "#0E0B06"), P(ell(54, 54, 46), Rad(54, 54, 46, "#66FFC94D", "#00FFC94D")), *stars(15, 14, "#FFD873")]
-    return b, mark("#FFF1B8", "#C98A1B", ("#FFF7D1", "#E3A92F"))
+@small
+def horns():
+    art = Art()
+    for side in (-1, 1):
+        m = mul((side, 0, 0, 1, 50, 0), at(0, 0))
+        art.fill(P('M 12 78 C 10 60 22 50 30 40 C 36 32 38 22 34 10 C 50 24 52 48 42 62 C 36 71 30 76 26 82 C 21 84 15 82 12 78 Z'), G((14, 60), (46, 40), '#FF7A6B', '#D3213C', '#6E0A24'), m)
+        art.line(P('M 17 74 C 18 62 27 54 34 45 C 39 38 41 30 40 24'), '#FFC1B5', 2.2, m, .7)
+        for a in ('M 15 68 C 21 72 28 73 33 71', 'M 20 58 C 26 62 33 63 40 61', 'M 28 48 C 33 51 39 52 45 50'):
+            art.line(P(a), '#5A0719', 2, m, .4)
+    return art
 
 
-def midnight():
-    b = [bg("#1C2350", "#05060F"), *stars(3, 30), P("M78,20a13,13 0 1,0 11,18a10.500,10.500 0 0,1 -11,-18z", "#FFF3C4")]
-    return b, mark("#C9D4FF", "#6C7BFF", ("#FFFFFF", "#93A3FF"), .95, -3, 4)
+@small
+def ears():
+    art = Art()
+    for side in (-1, 1):
+        m = (side, 0, 0, 1, 50, 0)
+        art.fill(P('M 2 82 C 6 62 16 34 38 12 C 42 8 45 10 45.500 15 C 48 38 48 62 44 84 Z'), G((12, 60), (46, 40), '#6B6480', '#3D384C', '#211E2C'), m)
+        art.fill(P('M 13 82 C 16 64 24 44 38 27 C 40.500 44 40 64 37 82 Z'), G((20, 30), (28, 84), '#FFC0CD', '#EE7E99'), m)
+        for a in ('M 16 81 Q 17 68 24 58', 'M 22 82 Q 22 72 28 64'):
+            art.line(P(a), '#FFF1F3', 2.4, m, .85)
+        art.line(P('M 8 76 C 14 54 24 32 40 15'), '#A79FC0', 1.6, m, .7)
+    return art
 
 
-def monet():
-    return [P(FULL, "@color/ic_background_monet")], mark("@color/ic_foreground_monet", "@color/ic_foreground_monet", ("@color/ic_foreground_monet", "@color/ic_foreground_monet"), shadow=False)
+@small
+def halo():
+    art = Art()
+    art.line(ellipse(50, 50, 38, 15), '#FFE27A', 14, light=.2)
+    art.line(ellipse(50, 51.5, 38, 15), '#A86A10', 8)
+    art.line(ellipse(50, 50, 38, 15), G((14, 40), (86, 62), '#FFF7D1', '#F6C445', '#FFE99A'), 8)
+    art.line(P('M 16 44 C 24 34 60 31 76 40'), '#FFFFFF', 2, light=.9)
+    twinkle(art, 84, 28, 9, '#FFF6CF')
+    twinkle(art, 16, 72, 6, '#FFF6CF')
+    return art
 
 
-# ---- single-colour layers for themed icons (Android 13+): only opacity matters ----
-W = "#FFFFFF"
+@small
+def flower():
+    art = Art(3)
+    leaf(art, 34, 66, 1.35, 232, '#1F5B33', '#3F9A50', '#9BD97A')
+    leaf(art, 66, 68, 1.25, 130, '#1F5B33', '#3F9A50', '#9BD97A')
+    blossom(art, 50, 48, 2.0, 0)
+    return art
 
 
-def cut(cx, cy, w, h, s):
-    """Outline of a solid N, used as a hole."""
-    l, rt, t, b, k = cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2, s * 1.35
-    return poly((l, b), (l, t), (l + s, t), (rt - s, b - k), (rt - s, t), (rt, t), (rt, b), (rt - s, b), (l + s, t + k), (l + s, b))
+@small
+def star_():
+    art = Art()
+    points = [(50 + math.cos(math.radians(i * 36 - 90)) * (42 if i % 2 == 0 else 20), 54 + math.sin(math.radians(i * 36 - 90)) * (42 if i % 2 == 0 else 20)) for i in range(10)]
+    whole = Path_(('M', [points[0]]), ('L', points[1:]), ('Z', []))
+    art.fill(whole, '#B56E0C')
+    art.line(whole, '#B56E0C', 7)
+    art.fill(whole, G((24, 16), (74, 92), '#FFF0A0', '#FFC02E', '#EE8E12'), at(0, -1.500))
+    # every ray has a light and a dark side
+    for i in range(0, 10, 2):
+        art.fill(Path_(('M', [(50, 54)]), ('L', [points[i], points[(i + 1) % 10]]), ('Z', [])), '#B5600A', at(0, -1.500), .26)
+        art.fill(Path_(('M', [(50, 54)]), ('L', [points[i], points[(i - 1) % 10]]), ('Z', [])), '#FFFFFF', at(0, -1.500), .2)
+    return art
 
 
-def solid(d): return P(d, W, holes=True)
-def line(d, w): return P(d, stroke=W, w=w)
+@small
+def bow():
+    art = Art()
+    for side in (-1, 1):
+        m = (side, 0, 0, 1, 50, 0)
+        art.fill(P('M 3 54 C 10 66 14 78 28 90 L 31 78 L 41 78 C 28 70 18 58 9 50 Z'), G((6, 52), (34, 90), '#F0407A', '#A8184C'), m)
+        art.fill(P('M 2 47 C 12 22 34 12 43 22 C 50 32 50 62 42 70 C 32 76 12 66 2 53 Z'), G((14, 16), (40, 76), '#FFA9C6', '#F2578C', '#B71F58'), m)
+        art.fill(P('M 6 49 C 16 38 28 32 38 32 C 30 42 30 54 38 62 C 26 62 14 58 6 51 Z'), '#7E0E3A', m, .38)
+        art.line(P('M 12 36 C 20 24 32 18 40 25'), '#FFFFFF', 2, m, .7)
+    art.fill(P('M 38 44 C 38 36 62 36 62 44 L 62 56 C 62 64 38 64 38 56 Z'), G((40, 38), (60, 62), '#FFB9D0', '#EE4A82', '#A8184C'))
+    art.line(P('M 44 42 L 44 57 M 51 41 L 51 58'), '#8E1244', 1.5, light=.45)
+    return art
 
 
-def mono_mark():
-    m = mark(W, W, (W, W), .92, shadow=False)
-    m[2].a = m[2].sa = .55
-    return [P(m[0].d, stroke=W, w=m[0].w), m[1], m[2]]
+@small
+def heart():
+    art = Art()
+    body = P('M 50 90 C 18 68 6 50 8 33 C 10 14 36 8 50 28 C 64 8 90 14 92 33 C 94 50 82 68 50 90 Z')
+    art.fill(body, '#8E0A2C', at(0, 2.500))
+    art.fill(body, G((26, 12), (70, 88), '#FF8E9C', '#F52F55', '#B80D38'))
+    art.fill(P('M 88 26 C 92 46 78 64 50 84 C 72 74 96 54 92 33 C 91.500 30 90 28 88 26 Z'), '#7E0628', light=.35)
+    art.fill(P('M 17 36 C 17 25 27 19 35 23 C 27 25 22 32 22 42 C 19 42 17 40 17 36 Z'), '#FFFFFF', light=.85)
+    return art
 
 
-def mono_stonks():
-    return [line(poly((35, 75), (35, 42), (59, 71), (69, 43), close=False), 9), P(poly((59.5, 41), (75, 27), (80.500, 47)), W, 1, W, 3)]
+@small
+def bolt():
+    art = Art()
+    body = P('M 58 6 L 18 56 L 44 56 L 34 94 L 82 38 L 54 38 Z')
+    art.line(body, '#C46A08', 9)
+    art.line(body, '#FFD43B', 5)
+    art.fill(body, G((36, 8), (62, 92), '#FFF6A8', '#FFD43B', '#FF9F1C'))
+    art.fill(P('M 58 6 L 18 56 L 28 56 L 56 17 Z'), '#FFFFFF', light=.6)
+    art.fill(P('M 34 94 L 82 38 L 72 38 L 40 74 Z'), '#E07A0A', light=.5)
+    return art
 
 
-def mono_fine():
-    return [solid("M33,42h38v24a11,11 0 0,1 -11,11h-16a11,11 0 0,1 -11,-11z" + ell(39.4, 55, 2.1, 2.7) + ell(64.6, 55, 2.1, 2.7) + cut(52, 57, 12, 14, 3.6)),
-            line("M73.500,50h3a8,8 0 0,1 0,16h-3.500", 4.2), *[line(f"M{x},36c-4,-4 4,-6 0,-10", 2.600) for x in (45, 52, 59)]]
+@small
+def leaf_():
+    art = Art()
+    leaf(art, 62, 90, 2.15, -38, '#1F5B33', '#4DAE58', '#B4EA8C')
+    leaf(art, 44, 92, 2.9, 22, '#17502C', '#3F9A50', '#A8E083')
+    return art
 
 
-def mono_goose():
-    body = "M26,62c-4,-6 -5,-9 -3,-12c6,6 12,4 18,3c8,-2 12,-1 14,-9c1,-6 -1,-10 0,-14c2,-7 13,-8 15,0c1,5 -2,8 -2,13c1,10 5,14 2,23c-3,10 -14,13 -24,12c-10,-1 -17,-8 -20,-16z"
-    return moved([solid(body + ell(63.5, 29, 1.900) + cut(48.5, 63, 15, 16, 4.200)), P("M71.500,28.500l9,2.200c1.400,.500 1.300,2 0,2.400l-9,2.200z", W), line("M45,79v6h5M57,79v6h5", 3),
-                  P("M76,38l3.400,-1.100l1.700,5.200l-3.400,1.100z", W), P("M78.500,45.500l5,-1.700c4,7 5,15 3,23c-4.500,-5.500 -7,-13 -8,-21.300z", W)], .92, 0, 0)
+@small
+def letter():
+    art = Art()
+    art.fill(ellipse(50, 52, 42), '#12307E')
+    art.fill(ellipse(50, 50, 42), G((22, 14), (76, 88), '#8FB4FF', '#3D6CF5', '#1E3FB8'))
+    art.line(ellipse(50, 50, 37.5), '#FFFFFF', 1.6, light=.35)
+    art.fill(P('M 30 72 L 30 28 L 43 28 L 58 52 L 58 28 L 70 28 L 70 72 L 57.500 72 L 42 47 L 42 72 Z'), '#0F2A73', at(1, 2.6), .35)
+    art.fill(P('M 30 72 L 30 28 L 43 28 L 58 52 L 58 28 L 70 28 L 70 72 L 57.500 72 L 42 47 L 42 72 Z'), G((40, 28), (60, 72), '#FFFFFF', '#DCE6FF'))
+    return art
 
 
-def mono_capybara():
-    head = "M27,60c0,-10 5,-16 14,-19c3,5 8,8 14,8s11,-3 14,-8c9,3 13,9 13,19c0,12 -2,26 -7,30H34c-5,-4 -7,-18 -7,-30z"
-    eyes = "M35,57q5,-6 10,0q-5,-2.500 -10,0zM64,57q5,-6 10,0q-5,-2.500 -10,0z"
-    return moved([solid(ell(55, 31, 14.500) + cut(55, 31.500, 13, 14, 3.700)), P(ell(35, 43, 5.500) + ell(75, 43, 5.500), W), solid(head + eyes + ell(48.500, 66, 2.500, 2) + ell(60.500, 66, 2.500, 2) + rr(46, 74, 17, 2.600, 1.300))], .92, 0, 1)
+SMALL = {'crown': crown, 'santa': santa, 'horns': horns, 'ears': ears, 'halo': halo, 'flower': flower, 'star': star_, 'bow': bow, 'heart': heart, 'bolt': bolt, 'leaf': leaf_, 'letter': letter}
 
 
-def mono_shiba():
-    head = "M25,58c0,-18 13,-26 29,-26s29,8 29,26c0,17 -12,28 -29,28s-29,-11 -29,-28z"
-    return moved([solid(head + cut(54, 45, 13, 14, 3.700) + ell(42, 55, 3, 3.600) + ell(66, 55, 3, 3.600) + "M49,64c0,-2.500 10,-2.500 10,0c0,3 -3.500,5 -5,5s-5,-2 -5,-5z" + rr(47, 74, 14, 2.600, 1.300)),
-                  P("M29,43L31.500,22.500c.3,-2 2.400,-2.600 3.800,-1.200L46,32C38,33.500 32,37.500 29,43zM79,43L76.500,22.500c-.3,-2 -2.400,-2.600 -3.800,-1.200L62,32C70,33.500 76,37.500 79,43z", W)], .9, 0, 0)
+def butterfly(art, x, y, size, turn, dark, middle, light, side=1.0):
+    for hand in (-1, 1):
+        m = mul(at(x, y, turn, size), (hand * (side if hand > 0 else 1), 0, 0, 1, 0, 0))
+        upper = P('M 0.800 0 C 2 -14 16 -22 20.500 -14 C 23 -7 13 1.500 0.800 0 Z')
+        lower = P('M 0.800 0.500 C 9 0 17 5 14 12 C 11 17.500 3 10 0.800 0.500 Z')
+        art.fill(lower, G((1, 0), (15, 14), middle, light), m)
+        art.fill(P('M 1.500 1.500 C 7 2.500 11.500 6 10.500 10 C 8.500 12.500 4 8 1.500 1.500 Z'), dark, m, .3)
+        art.fill(upper, G((1, 0), (20, -17), dark, middle, light), m)
+        art.fill(P('M 2 -1 C 5 -9 12 -14.500 16.500 -12.500 C 17 -8 9 -2.500 2 -1 Z'), light, m, .4)
+        art.line(upper, dark, 1, m, .85)
+        art.line(lower, dark, .9, m, .7)
+        for a, b in ((18.6, -13.4), (17.6, -9.4), (12.6, 11.6)):
+            art.fill(ellipse(a, b, .95), '#FFFFFF', m, .9)
+        art.line(P('M 0.400 -5 Q 2 -11 5.500 -13'), dark, .7, m)
+    art.line(P('M 0 -5 L 0 8'), dark, 2, at(x, y, turn, size))
 
 
-def mono_cool():
-    head = "M28,60L30,29.500c.2,-2 2.300,-2.700 3.700,-1.300L45,38h18l11.300,-9.800c1.400,-1.400 3.500,-.7 3.700,1.300L80,60c0,15 -11,25 -26,25S28,75 28,60z"
-    glasses = "M26,47h56v4h-3v6h-3v4H61v-4h-3v-6h-8v6h-3v4H32v-4h-3v-6h-3z"
-    cat = moved([solid(head + glasses + rr(46, 71, 16, 2.800, 1.400))], .8, 0, -11)
-    return cat + [solid(ell(54, 78.500, 11) + cut(54, 78.500, 10, 11, 3))]
+def butterflies():
+    art = Art(21)
+    ring(art, 2, '#D9F1FF', '#5FA8E8', '#6A4BD0')
+    art.line(smooth([polar(t, f) for t, f in ((216, 97), (238, 105), (262, 96), (284, 104), (302, 98))]), '#CFE6FF', 1, light=.5)
+    butterfly(art, *polar(312, 101), 1.42, -34, '#27348F', '#4C7CF0', '#9BD8FF')
+    butterfly(art, *polar(222, 100), .92, 28, '#6A1E86', '#C457DD', '#FFC2F3', .72)
+    butterfly(art, *polar(64, 102), .84, 36, '#0F5C74', '#26B2C4', '#B4F5EA', .8)
+    butterfly(art, *polar(131, 102), .6, -20, '#27348F', '#6C93F6', '#C9E6FF', .7)
+    for turn, far, size in ((262, 101, 4), (285, 108, 2.6), (90, 103, 3), (346, 104, 3.4), (150, 101, 2.6)):
+        twinkle(art, *polar(turn, far), size, '#FFFFFF', .95)
+    return art
 
 
-def mono_bread():
-    crust = "M26,46c-7,-11 2,-23 17,-22h22c15,-1 24,11 17,22c-3,4 -3,6 -3,9v24c0,4 -3,7 -7,7H36c-4,0 -7,-3 -7,-7V55c0,-3 0,-5 -3,-9z"
-    crumb = "M31.5,44c-5,-8 2,-15.500 12,-15h21c10,-.5 17,7 12,15c-2.600,4 -2.500,7 -2.500,10v23c0,2.600 -1.500,4 -4,4H38c-2.500,0 -4,-1.400 -4,-4V54c0,-3 .1,-6 -2.500,-10z"
-    cat = "M37,52l1.500,-16l9.500,6.500h12l9.500,-6.500L71,52c3,14 -4,23 -17,23s-20,-9 -17,-23z"
-    return moved([solid(crust + crumb), solid(cat + cut(54, 49, 9.500, 10, 2.800) + ell(46, 59, 3, 3.600) + ell(62, 59, 3, 3.600) + "M51.500,65h5l-2.500,3z")], .9, 0, 0)
+def garland():
+    art = Art(22)
+    ring(art, 1.8, '#D7F0DC', '#4C9A66', '#153F2A')
+    wire = [polar(t, 95 + 5.5 * math.cos(math.radians(t * 10))) for t in range(0, 360, 6)]
+    art.line(smooth(wire, True), '#0E2E20', 2.6)
+    art.line(smooth(wire, True), '#3D8A5B', 1.2)
+    tones = (('#8E0F1E', '#F0394A', '#FFB0B4'), ('#9A5B06', '#FFC02E', '#FFF0A8'), ('#0C5A8C', '#38AEEF', '#C2ECFF'), ('#12703F', '#3FCF7F', '#C4FBD6'), ('#7A1F8E', '#D25BE6', '#FBC9FF'))
+    for i in range(18):
+        turn = i * 20 + 10
+        x, y = polar(turn, 97)
+        m = at(x, y, turn + art.dice.uniform(-16, 16) + 180, 1.0)
+        dark, middle, light = tones[i % 5]
+        art.fill(ellipse(0, -8, 11, 12), middle, m, .14)
+        art.fill(P('M -2.600 -1 L -2.600 2.500 L 2.600 2.500 L 2.600 -1 Z'), '#1F4B36', m)
+        art.fill(P('M -2.800 -0.500 C -7 -6 -5 -12.500 0 -17 C 5 -12.500 7 -6 2.800 -0.500 Z'), G((-4, 0), (3, -15), dark, middle, light), m)
+        art.fill(P('M -3 -5 C -3.800 -8 -2.600 -11 -0.800 -13 C -1.400 -10 -1.600 -7 -1.500 -5 Z'), '#FFFFFF', m, .7)
+    return art
 
 
-def mono_banana():
-    return moved([P(rr(28, 28, 11, 50, 1.500), W, .6), P(rr(69, 28, 11, 50, 1.500), W, .6),
-                  P("M30.500,31.500l-1.500,-6.500l5,-1.500l2.300,5.500c3,15 14,27 33,34.500c4,1.700 7,4 8.500,7.500l2,1.500l-1.800,3l-5,.5C52,77 30,58 30.500,31.500z", W)], .94, 0, 0)
+def lavender():
+    art = Art(23)
+    ring(art, 2, '#EDE3FF', '#A88AE0', '#4F3A8A')
+
+    def sprig(x, y, turn, size):
+        m = at(x, y, turn, size)
+        art.line(P('M 0 12 Q 2 -10 0 -34'), '#5E8F5A', 1.4, m)
+        for i in range(9):
+            far = -8 - i * 3.6
+            wide = 1.12 - i * .075
+            for side in (-1, 1):
+                k = mul(m, at(side * 1.2, far, side * (44 - i * 2.4), wide))
+                art.fill(P('M 0 1 C -3.400 -1 -3.200 -7 0 -9.400 C 3.200 -7 3.400 -1 0 1 Z'), G((0, 1), (0, -9), '#5B3FA8', '#9B78E6', '#D9C6FF'), k)
+        art.fill(P('M 0 1 C -3 -1 -3 -6 0 -9 C 3 -6 3 -1 0 1 Z'), G((0, 1), (0, -9), '#7A5BD0', '#E6D9FF'), mul(m, at(0, -38, 0, .8)))
+
+    for turn, lean, size in ((236, -58, .8), (222, -44, .95), (124, 58, .8), (138, 44, .95), (209, -30, 1.02), (151, 30, 1.02)):
+        sprig(*polar(turn, 96), lean, size)
+    for turn, lean, size in ((216, 236, .7), (144, 124, .7), (200, 212, .6), (160, 148, .6)):
+        leaf(art, *polar(turn, 97), size, lean, '#3A6B46', '#7FB07A', '#C4E3B4', wide=size * .6)
+    x, y = polar(180, 98)
+    for side in (-1, 1):
+        k = (side, 0, 0, 1, x, y)
+        art.fill(P('M 0 0 C 7 -9 21 -10 22 -1 C 22 8 8 8 0 0 Z'), G((0, -8), (20, 7), '#FFFFFF', '#C9B4F2', '#8E70D0'), k)
+        art.fill(P('M 5 -1 C 9 -5 16 -5 17 -1 C 16 3 9 3 5 -1 Z'), '#4F3A8A', k, .3)
+        art.fill(P('M 0 0 C 3 7 8 13 14 18 L 7 18.500 L 4 23 C 0 15 -1 7 0 0 Z'), G((0, 0), (9, 21), '#C9B4F2', '#8E70D0'), k)
+    art.fill(ellipse(x, y, 5.4, 4.8), G((x - 4, y - 5), (x + 4, y + 5), '#FFFFFF', '#A88AE0'))
+    return art
 
 
-def mono_loading():
-    b, f = loading()
-    return [line(f[1].d, 7), letter(54, 54, 18, 20, 7, W)]
+def honey():
+    art = Art(24)
+    ring(art, 2.4, '#FFF0B0', '#F2A922', '#8E4F08')
+
+    def cell(a, b, tones, light=1.0, full=True):
+        x0, y0 = polar(134, 114)
+        x, y = x0 + (a + b / 2) * 19, y0 + b * 16.4
+        points = [(x + math.cos(math.radians(60 * i + 30)) * 9.8, y + math.sin(math.radians(60 * i + 30)) * 9.8) for i in range(6)]
+        body = Path_(('M', [points[0]]), ('L', points[1:]), ('Z', []))
+        if full:
+            art.fill(body, G((x - 7, y - 9), (x + 7, y + 9), *tones), light=light)
+        art.line(body, '#B8690C', 2.1)
+        art.line(body, '#FFE08A', .8, light=.8)
+        if full:
+            art.fill(ellipse(x - 3.2, y - 3.8, 2.2, 1.5), '#FFFFFF', light=.75)
+
+    amber, deep = ('#FFE48A', '#F7B02A', '#C9730A'), ('#FFC94A', '#E08A12', '#8E4A06')
+    for a, b, tones, full in ((0, -3, amber, False), (1, -3, amber, True), (0, -2, deep, True), (1, -2, amber, True), (-1, 0, amber, True), (0, -1, amber, True), (1, -1, deep, False), (0, 0, deep, True), (-2, 1, deep, True), (-1, 1, amber, True), (-3, 1, amber, False)):
+        cell(a, b, tones, full=full)
+    x, y = polar(152, 101)
+    art.fill(P('M -4 0 C -4 8 -3 12 -3 16 C -3 20 3 20 3 16 C 3 12 4 8 4 0 Z'), G((-3, 0), (3, 18), '#FFD764', '#E08A12'), at(x + 6, y + 12))
+
+    def bee(turn, far, size, lean):
+        m = at(*polar(turn, far), lean, size)
+        for a, w in ((-26, .8), (8, 1)):
+            art.fill(P('M 0 0 C -9 -7 -9 -20 0 -23 C 9 -20 9 -7 0 0 Z'), G((0, 0), (0, -23), '#BFE3F7', '#FFFFFF'), mul(m, at(-1, -5, a, w)), .88)
+            art.line(P('M 0 0 C -9 -7 -9 -20 0 -23 C 9 -20 9 -7 0 0 Z'), '#7FAECB', .8, mul(m, at(-1, -5, a, w)), .8)
+        art.fill(ellipse(0, 0, 13, 9), G((-3, -8), (4, 9), '#FFE27A', '#FFBE2A', '#D9820F'), m)
+        art.fill(P('M -5 -8.300 C -8 -3 -8 3 -5 8.300 L -1 8.900 C -4 3 -4 -3 -1 -8.900 Z'), '#3A2410', m)
+        art.fill(P('M 3.500 -8.600 C 0.500 -3 0.500 3 3.500 8.600 L 7.300 7.500 C 4.500 3 4.500 -3 7.300 -7.500 Z'), '#3A2410', m)
+        art.fill(ellipse(13, -1, 6), G((9, -6), (17, 5), '#5A3A1C', '#2A1808'), m)
+        art.fill(ellipse(15, -2.2, 1.3), '#FFFFFF', m)
+        art.line(P('M 15 -6 Q 17 -11 21 -11.500 M 12 -6.500 Q 12.500 -12 16 -13.500'), '#2A1808', 1, m)
+
+    bee(316, 102, .98, 14)
+    bee(48, 104, .6, -16)
+    return art
 
 
-def mono_bsod():
-    rows = ["110000011", "111000011", "111100011", "110110011", "110011011", "110001111", "110000111", "110000011", "110000011"]
-    return moved([solid(rr(44, 40, 42, 42, 3) + cut(65, 61, 30, 32, 8)), P(ell(29, 34, 3.600) + ell(29, 50, 3.600), W), line("M43,24c-7,5 -9,13 -7,22", 5)], .92, -1, 1)
+def pixel():
+    art = Art(25)
+    ring(art, 3.4, '#8DF0B4', '#38C172', '#157A48')
+
+    def picture(turn, far, size, rows, tones, lean=0):
+        x, y = polar(turn, far)
+        w, h = len(rows[0]), len(rows)
+        m = at(x, y, lean, size)
+        for j, row in enumerate(rows):
+            for i, sign in enumerate(row):
+                if sign != '.':
+                    a, b = i - w / 2, j - h / 2
+                    art.fill(Path_(('M', [(a, b)]), ('L', [(a + 1.03, b), (a + 1.03, b + 1.03), (a, b + 1.03)]), ('Z', [])), tones[sign], m)
+
+    full = {'o': '#4A0818', 'r': '#F0394A', 'l': '#FF9BA2', 'w': '#FFFFFF', 'd': '#B4182C'}
+    heart_ = ('.ooo.ooo.', 'orrroorrdo'[:9], 'orwrrrrdo', 'orrrrrrdo', '.orrrrdo.', '..orrdo..', '...odo...', '....o....')
+    for i, turn in enumerate((300, 317, 334)):
+        picture(turn, 102, 2.0, heart_, full)
+    coin = ('..oooo..', '.oyyyyo.', 'oyhyydyo', 'oyhyydyo', 'oyhyydyo', 'oyhyydyo', '.oyyyyo.', '..oooo..')
+    gold = {'o': '#7A4406', 'y': '#FFC62E', 'h': '#FFF3B0', 'd': '#D98A12'}
+    picture(58, 102, 2.05, coin, gold)
+    picture(76, 105, 1.4, coin, gold)
+    pad = ('...oooooooooooo...', '..olllllllllllLo..', '.ollkllllllllbLLo.', '.olkkkllssllaLcLo.', '.ollkllllllllgLLo.', '.olllllooooolllLo.', '.ollLoo.....oolLo.', '..ooo.........oo..')
+    picture(180, 103, 2.35, pad, {'o': '#1C2338', 'l': '#E9EEFA', 'L': '#B4BEDC', 'k': '#2E3653', 's': '#8A95BA', 'a': '#38AEEF', 'b': '#FFC62E', 'c': '#F0394A', 'g': '#38C172'})
+    for turn, far, tone in ((222, 100, '#8DF0B4'), (229, 106, '#38C172'), (238, 100, '#BFFAD6'), (138, 100, '#8DF0B4'), (130, 106, '#38C172'), (121, 100, '#BFFAD6')):
+        x, y = polar(turn, far)
+        art.fill(Path_(('M', [(x - 2.6, y - 2.6)]), ('L', [(x + 2.6, y - 2.6), (x + 2.6, y + 2.6), (x - 2.6, y + 2.6)]), ('Z', [])), tone)
+    return art
 
 
-def mono_block():
-    b, f = block()
-    return [P(f[1].d, W)]
+def candy():
+    art = Art(26)
+    ring(art, 2.6, '#FFE3F0', '#FF9CC4', '#D9508E')
+
+    def lolly(turn, far, size, lean, tones):
+        m = at(*polar(turn, far), lean, size)
+        art.line(P('M 0 12 L 0 42'), '#D9C9E6', 3.6, m)
+        art.line(P('M -0.700 12 L -0.700 42'), '#FFFFFF', 1.5, m)
+        art.fill(ellipse(0, 1.8, 15.5), '#5E1240', m, .2)
+        art.fill(ellipse(0, 0, 15.5), tones[0], m)
+        for i in range(6):
+            k = mul(m, at(0, 0, i * 60))
+            art.fill(P('M 0 0 C 6 -1.500 9.500 -6 8.800 -12.700 C 6.500 -14.600 3.400 -15.500 0.600 -15.500 C 4.500 -10 4 -4 0 0 Z'), tones[1], k)
+        art.fill(P('M -11 -4 C -9 -10 -4 -12.500 0 -12.500 C -4 -10.500 -8 -7.500 -9 -3 Z'), '#FFFFFF', m, .6)
+
+    def sweet(turn, far, size, lean, tones):
+        m = at(*polar(turn, far), lean, size)
+        for side in (-1, 1):
+            k = mul(m, (side, 0, 0, 1, 0, 0))
+            art.fill(P('M 8 0 L 21 -8 L 18.500 -2.500 L 22 1 L 18 3 L 20 9 Z'), G((8, 0), (21, 0), tones[2], tones[1]), k)
+            art.line(P('M 10 0 L 17 -3.500 M 10 0.500 L 17 4'), '#FFFFFF', .8, k, .6)
+        art.fill(ellipse(0, 0, 10.5, 9), G((-4, -8), (4, 9), *tones), m)
+        art.line(P('M -5 -7.500 C -8.500 -2 -8 3 -4 8 M 2 -8.600 C -1.500 -3 -1.500 3 2 8.600'), '#FFFFFF', 1.7, m, .65)
+        art.fill(ellipse(-3.500, -4.500, 2.4, 1.5), '#FFFFFF', m, .8)
+
+    lolly(218, 102, 1.02, -160, ('#FFFFFF', '#FF5E9C'))
+    lolly(147, 101, .82, 140, ('#FFF6C9', '#FF9A3D'))
+    sweet(180, 101, 1, 12, ('#D8FBF1', '#3FCFB0', '#0F8A74'))
+    sweet(196, 107, .62, -34, ('#FFE3F0', '#F0609E', '#A81E5E'))
+    sweet(165, 107, .62, 40, ('#E6DBFF', '#9B78F0', '#5B38B0'))
+    sweet(48, 101, .8, -36, ('#FFF3B0', '#FFB52E', '#C46A08'))
+    for turn, far, lean, tone in ((68, 99, 20, '#3FCFB0'), (76, 105, 80, '#FF5E9C'), (86, 99, 140, '#9B78F0'), (300, 99, 40, '#FFB52E'), (310, 105, 100, '#3FCFB0'), (321, 99, 10, '#FF5E9C'), (289, 104, 150, '#9B78F0')):
+        art.line(P('M -2.600 0 L 2.600 0'), tone, 3, at(*polar(turn, far), lean))
+        art.line(P('M -2 -0.700 L 1 -0.700'), '#FFFFFF', .8, at(*polar(turn, far), lean), .7)
+    return art
 
 
-def mono_cassette():
-    shell = rr(21, 27, 66, 52, 5) + rr(27, 33, 54, 34, 2.500)
-    return moved([solid(shell), letter(54, 43, 12.500, 12, 4.600, W), solid(rr(35, 53, 38, 11, 5.500) + ell(43, 58.500, 3) + ell(65, 58.500, 3)), P(rect(31, 38, 10, 3) + rect(31, 44, 10, 3) + rect(67, 38, 10, 3) + rect(67, 44, 10, 3), W, .6)], .9, 0, 1)
+# what flies, in a field 48 by 48
+
+def one(paint):
+    """A thing of one drawing around the middle of its field."""
+    def make():
+        art = Art(1)
+        paint(art)
+        return art
+    return make
 
 
-MONO = dict(stonks=mono_stonks, fine=mono_fine, goose=mono_goose, capybara=mono_capybara, shiba=mono_shiba, cool=mono_cool, bread=mono_bread,
-            banana=mono_banana, loading=mono_loading, bsod=mono_bsod, block=mono_block, cassette=mono_cassette)
+def lantern(art):
+    art.fill(ellipse(24, 27, 17, 19), '#FF9A2E', light=.16)
+    art.line(P('M 24 3 L 24 10'), '#5E2A10', 1)
+    art.fill(P('M 16 10 L 32 10 L 34 14 L 14 14 Z'), G((14, 10), (34, 14), '#C4762A', '#7A3A10'))
+    art.fill(P('M 14 14 C 5 20 7 34 16 39 L 32 39 C 41 34 43 20 34 14 Z'), G((10, 14), (36, 40), '#FFD98A', '#FF9A3D', '#D9481E'))
+    art.fill(P('M 19 14 C 14 21 14 32 20 39 L 28 39 C 34 32 34 21 29 14 Z'), '#FFF3C4', light=.5)
+    art.line(P('M 14 14 C 5 20 7 34 16 39 M 19 14 C 14 21 14 32 20 39 M 29 14 C 34 21 34 32 28 39'), '#A8380F', .7, light=.6)
+    art.fill(P('M 17 39 L 31 39 L 29.500 42 L 18.500 42 Z'), '#7A3A10')
 
 
-# id, English, Russian, Ukrainian, artwork
-ICONS = [
-    ("default", "Ngram", "Ngram", "Ngram", default),
-    ("monet", "Material You", "Material You", "Material You", monet),
-    ("stonks", "Stonks", "Стонкс", "Стонкс", stonks),
-    ("fine", "Everything is fine", "Всё нормально", "Усе нормально", fine),
-    ("goose", "Goose with a knife", "Гусь с ножом", "Гусак з ножем", goose),
-    ("capybara", "Capybara", "Капибара", "Капібара", capybara),
-    ("shiba", "Much wow", "Вау, такой мессенджер", "Вау, такий месенджер", shiba),
-    ("cool", "Deal with it", "Смирись", "Змирися", cool),
-    ("bread", "Cat in bread", "Кот в хлебе", "Кіт у хлібі", bread),
-    ("banana", "Modern art", "Современное искусство", "Сучасне мистецтво", banana),
-    ("rainbow", "Rainbow flight", "Радужный полёт", "Райдужний політ", rainbow),
-    ("loading", "99%", "99 %", "99 %", loading),
-    ("bsod", "Blue screen", "Синий экран", "Синій екран", bsod),
-    ("missing", "Missing texture", "Текстура не найдена", "Текстуру не знайдено", missing),
-    ("matrix", "Digital rain", "Цифровой дождь", "Цифровий дощ", matrix),
-    ("block", "Pixel block", "Пиксельный блок", "Піксельний блок", block),
-    ("bliss", "Green hill", "Зелёный холм", "Зелений пагорб", bliss),
-    ("vaporwave", "Vaporwave", "Вейпорвейв", "Вейпорвейв", vaporwave),
-    ("cassette", "Mixtape", "Кассета", "Касета", cassette),
-    ("midnight", "Midnight", "Полночь", "Північ", midnight),
-    ("gold", "Gold", "Золото", "Золото", gold),
-]
+def bubble(art):
+    art.fill(ellipse(24, 24, 21), G((10, 8), (38, 42), '#FFFFFF', '#CFEFFF', '#FFFFFF'), light=.13)
+    art.line(ellipse(24, 24, 21), G((8, 8), (40, 40), '#FFFFFF', '#BFE8FF', '#FFD9F3', '#FFFFFF'), 1.5, light=.85)
+    art.line(P('M 9.500 19 C 11.500 13.500 15 10.500 19.500 9'), '#FFFFFF', 2.6, light=.9)
+    art.fill(ellipse(34.5, 35.5, 2.2, 1.7), '#FFFFFF', light=.8)
+
+
+def feather(art):
+    m = at(24, 44, 14)
+    art.fill(P('M 0 0 C -9 -9 -10 -27 -1 -42 C 9 -31 10 -11 0 0 Z'), G((-6, 0), (5, -40), '#B9C9EA', '#EDF3FF', '#FFFFFF'), m)
+    for a, b in ((-7, -12), (6.8, -16), (-7.2, -24)):
+        art.line(Path_(('M', [(a, b)]), ('L', [(a * .2, b + 5)])), '#9FB2D9', .9, m, .7)
+    art.line(P('M 0 4 Q 1 -18 -1 -38'), '#8FA2CC', 1, m)
+
+
+def cloud_(art):
+    m = at(25, 28, 0, .84)
+    body = P('M -20 12 C -31 12 -31 -3 -20 -4 C -21 -15 -7 -18 -2 -10 C 3 -21 19 -17 18 -5 C 29 -6 30 12 19 12 Z')
+    art.fill(body, G((0, -17), (0, 12), '#FFFFFF', '#F1F5FF', '#C4D5F4'), m)
+    art.line(P('M -1 -9 C 4 -18 15 -15 16.500 -6'), '#FFFFFF', 1.4, m)
+    art.line(P('M -16 8 C -9 10.500 8 10.500 15 8'), '#A9C0EA', 1.2, m, .5)
+
+
+def quaver(art):
+    m = at(22, 26, 8, 1.35)
+    tones = ('#FFFFFF', '#D9E3FF')
+    art.fill(ellipse(-4, 9, 5, 3.8), G((-8, 5), (0, 13), *tones), m)
+    art.fill(P('M -1 9 L -1 -14 L 1.500 -14 C 2.500 -8 10 -7 8.500 1 C 6.500 -2.500 4 -3.500 1.500 -4 L 1.500 9 Z'), G((0, -14), (0, 9), *tones), m)
+
+
+SPRITES = {
+    'petal': one(lambda a: (a.fill(PETAL, G((0, 1), (0, -19), '#F07FA8', '#FFBFD3', '#FFF1F5'), at(24, 44, 0, 2.05)), a.line(P('M 0 -3 Q 1 -9 0 -13.500'), '#E56C98', .7, at(24, 44, 0, 2.05), .5))),
+    'maple': one(lambda a: maple(a, 24, 24, 1.4, 0, '#A83A12', '#EE7A28', '#FFC76A')),
+    'maple2': one(lambda a: maple(a, 24, 24, 1.4, 0, '#8A1C16', '#D8452C', '#FF9A72')),
+    'leaf': one(lambda a: leaf(a, 24, 45, 1.58, 0, '#B97A0E', '#F2B434', '#FFE79A')),
+    'flake': one(lambda a: snowflake(a, 24, 24, 2.1)),
+    'heart': one(lambda a: [a.shapes.append((p(at(0, 0, 0, .48)), q(at(0, 0, 0, .48)) if isinstance(q, G) else q, w and w * .48, l, b)) for p, q, w, l, b in heart().shapes]),
+    'lantern': one(lantern), 'bubble': one(bubble), 'feather': one(feather), 'note': one(quaver), 'cloud': one(cloud_), 
+    'star': one(lambda a: twinkle(a, 24, 24, 22)),
+    'fly': one(lambda a: butterfly(a, 24, 26, 1.02, 0, '#27348F', '#4C7CF0', '#9BD8FF')),
+    'fly2': one(lambda a: butterfly(a, 24, 26, 1.02, 0, '#8E2A0F', '#F28A2E', '#FFDC9A')),
+    'blossom': one(lambda a: blossom(a, 24, 24, 1.18)),
+}
+
+FRAMES = [sakura, laurel, royal, wings, space, night, sea, flame, winter, autumn, meadow, roses, tropic, lavender, butterflies, honey, crystals, rainbow, cat, music, tech, pixel, garland, candy]
+
+
+# writing
+
+def hexa(color, light):
+    return '#%02X%s' % (round(255 * light), color[1:])
+
+
+def svg(art, defs, back):
+    out = []
+    for path, paint, width, light, behind in art.shapes:
+        if behind != back:
+            continue
+        if isinstance(paint, G):
+            name = f'g{id(defs)}_{len(defs)}'
+            stops = ''.join(f'<stop offset="{i / (len(paint.colors) - 1)}" stop-color="{c}"/>' for i, c in enumerate(paint.colors))
+            defs.append(f'<linearGradient id="{name}" gradientUnits="userSpaceOnUse" x1="{paint.a[0]:.2f}" y1="{paint.a[1]:.2f}" x2="{paint.b[0]:.2f}" y2="{paint.b[1]:.2f}">{stops}</linearGradient>')
+            tone = f'url(#{name})'
+        else:
+            tone = paint
+        style = f'fill="{tone}"' if width is None else f'fill="none" stroke="{tone}" stroke-width="{width:.2f}" stroke-linecap="round" stroke-linejoin="round"'
+        out.append(f'<path d="{path.text()}" {style} opacity="{light}"/>')
+    return ''.join(out)
+
+
+def vector(art, back, side=240):
+    out = []
+    for path, paint, width, light, behind in art.shapes:
+        if behind != back:
+            continue
+        kind = 'fill' if width is None else 'stroke'
+        more = '' if width is None else f' android:strokeWidth="{width:.2f}" android:strokeLineCap="round" android:strokeLineJoin="round"'
+        if isinstance(paint, G):
+            items = ''.join(f'<item android:offset="{i / (len(paint.colors) - 1):.2f}" android:color="{hexa(c, light)}"/>' for i, c in enumerate(paint.colors))
+            out.append(f'    <path android:pathData="{path.text()}"{more}><aapt:attr name="android:{kind}Color"><gradient android:type="linear" android:startX="{paint.a[0]:.2f}" '
+                       f'android:startY="{paint.a[1]:.2f}" android:endX="{paint.b[0]:.2f}" android:endY="{paint.b[1]:.2f}">{items}</gradient></aapt:attr></path>')
+        else:
+            out.append(f'    <path android:pathData="{path.text()}"{more} android:{kind}Color="{hexa(paint, light)}"/>')
+    if not out:
+        return None
+    return ('<?xml version="1.0" encoding="utf-8"?>\n<!-- Written by Tools/ngram/art.py -->\n<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"\n'
+            f'    android:width="{side}dp" android:height="{side}dp" android:viewportWidth="{side}" android:viewportHeight="{side}">\n' + '\n'.join(out) + '\n</vector>\n')
+
+
+def preview(file):
+    cells, kept = [], []
+    for i, make in enumerate(FRAMES):
+        art, defs = make(), []
+        kept.append(defs)
+        behind, front = svg(art, defs, True), svg(art, defs, False)
+        tone = ('#8F7AE5', '#F2A65E', '#5BB8D9', '#E98BA9')[i % 4]
+        cells.append(f'<svg viewBox="0 0 240 240"><defs>{"".join(defs)}<linearGradient id="f{i}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{tone}"/><stop offset="1" stop-color="{tone}" stop-opacity=".72"/></linearGradient></defs>'
+                     f'{behind}<circle cx="120" cy="120" r="88" fill="#fff"/><circle cx="120" cy="120" r="88" fill="url(#f{i})"/><text x="120" y="141" font-family="Roboto,Segoe UI" font-weight="700" font-size="58" fill="#fff" text-anchor="middle">АВ</text>{front}</svg>')
+    things = []
+    for make in SMALL.values():
+        art, defs = make(), []
+        kept.append(defs)
+        front = svg(art, defs, False)
+        things.append(f'<svg viewBox="0 0 100 100" style="width:112px;height:112px"><defs>{"".join(defs)}</defs>{front}</svg>')
+    for make in SPRITES.values():
+        art, defs = make(), []
+        kept.append(defs)
+        front = svg(art, defs, False)
+        things.append(f'<svg viewBox="0 0 48 48" style="width:80px;height:80px"><defs>{"".join(defs)}</defs>{front}</svg>')
+    page = ('<!doctype html><meta charset="utf-8"><style>body{margin:0;display:grid;grid-template-columns:repeat(5,280px);background:#3A4270}svg{width:280px;height:280px}.l{background:#fff}.s svg{width:74px;height:74px}.s{grid-column:1/-1;background:#fff;display:flex}</style>'
+            + ''.join(cells) + '<div class="s">' + ''.join(cells) + '</div><div style="grid-column:1/-1;display:flex;flex-wrap:wrap">' + ''.join(things) + '</div>')
+    Path(file).write_text(page, encoding='utf-8')
+
+
+def write():
+    for name, make in SMALL.items():
+        file = PLACE / f'ngram_decor_{name}.xml'
+        file.write_text(vector(make(), False, 100), encoding='utf-8', newline='\n')
+        print(file.name, file.stat().st_size)
+    for name, make in SPRITES.items():
+        file = PLACE / f'ngram_fly_{name}.xml'
+        file.write_text(vector(make(), False, 48), encoding='utf-8', newline='\n')
+        print(file.name, file.stat().st_size)
+    for make in FRAMES:
+        for back in (False, True):
+            text = vector(make(), back)
+            file = PLACE / f'ngram_art_{make.__name__}{"_back" if back else ""}.xml'
+            if text:
+                file.write_text(text, encoding='utf-8', newline='\n')
+            print(file.name, len(text or ''))
+
+
+if __name__ == '__main__':
+    preview(sys.argv[2]) if len(sys.argv) > 2 and sys.argv[1] == 'preview' else write()

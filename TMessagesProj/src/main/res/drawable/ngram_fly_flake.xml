@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by Tools/ngram/art.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M24.00,24.00L24.00,3.00M24.00,15.18L29.88,9.30M24.00,15.18L18.12,9.30M24.00,8.88L27.78,4.68M24.00,8.88L20.22,4.68" android:strokeWidth="2.42" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFFFFFFF"/>
+    <path android:pathData="M24.00,24.00L42.19,13.50M31.64,19.59L39.67,21.74M31.64,19.59L33.79,11.56M37.09,16.44L42.62,17.61M37.09,16.44L38.84,11.07" android:strokeWidth="2.42" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFFFFFFF"/>
+    <path android:pathData="M24.00,24.00L42.19,34.50M31.64,28.41L33.79,36.44M31.64,28.41L39.67,26.26M37.09,31.56L38.84,36.93M37.09,31.56L42.62,30.39" android:strokeWidth="2.42" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFFFFFFF"/>
+    <path android:pathData="M24.00,24.00L24.00,45.00M24.00,32.82L18.12,38.70M24.00,32.82L29.88,38.70M24.00,39.12L20.22,43.32M24.00,39.12L27.78,43.32" android:strokeWidth="2.42" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFFFFFFF"/>
+    <path android:pathData="M24.00,24.00L5.81,34.50M16.36,28.41L8.33,26.26M16.36,28.41L14.21,36.44M10.91,31.56L5.38,30.39M10.91,31.56L9.16,36.93" android:strokeWidth="2.42" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFFFFFFF"/>
+    <path android:pathData="M24.00,24.00L5.81,13.50M16.36,19.59L14.21,11.56M16.36,19.59L8.33,21.74M10.91,16.44L9.16,11.07M10.91,16.44L5.38,17.61" android:strokeWidth="2.42" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeColor="#FFFFFFFF"/>
+</vector>

@@ -100,7 +100,7 @@ def decided(decisions):
             refused.add(key[1:])
     blocked = decisions.get('blocked')
     blocked = {name.lower() for name in blocked if isinstance(name, str)} if isinstance(blocked, list) else set()
-    return accepted, right, blocked, refused, decisions.get('auto', True) is True
+    return accepted, right, blocked, refused, decisions.get('auto', False) is True
 
 
 def make(catalogue, people, owner, before, now, decisions=None):

@@ -17,6 +17,9 @@ object ExtraConfig {
     fun flag(key: String, usual: Boolean) = preferences.getBoolean(key, usual)
     fun text(key: String, usual: String = "") = preferences.getString(key, usual) ?: usual
 
+    /** Waits until it is written; false when it could not be. */
+    fun putNow(key: String, value: String): Boolean = preferences.edit().putString(key, value).commit()
+
     fun put(key: String, value: Any?) {
         val editor = preferences.edit()
         when (value) {

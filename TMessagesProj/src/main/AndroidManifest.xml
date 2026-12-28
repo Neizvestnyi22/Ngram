@@ -563,6 +563,8 @@
             </intent-filter>
         </receiver>
 
+        <receiver android:name="org.ngram.extra.LaterAlarm" android:exported="false" />
+
         <receiver android:name=".AppStartReceiver" android:enabled="true" android:exported="false">
             <intent-filter>
                 <action android:name="org.telegram.start" />

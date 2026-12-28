@@ -56,10 +56,17 @@ object ProfileTools {
         val user = if (dialog > 0) screen.messagesController.getUser(dialog) else null
         val person = user != null && !UserObject.isBot(user) && !UserObject.isDeleted(user)
         return listOfNotNull(
+            Triple(if (dialog > 0) R.string.NgramAboutPerson else R.string.NgramAboutChat, R.drawable.msg_info) { screen.presentFragment(ChatCardActivity(dialog)); Unit }.takeIf { ChatCardActivity.on() && account >= 0 },
+            Triple(R.string.NgramLookPlace, R.drawable.msg_customize) { screen.presentFragment(org.ngram.look.LookActivity(dialog)); Unit }
+                .takeIf { Features.on(Feature.LOOKS) && org.ngram.look.LookPlacesActivity.may(account, dialog) },
+            Triple(R.string.NgramWall, R.drawable.msg_message) { screen.presentFragment(org.ngram.look.WallActivity(dialog)); Unit }.takeIf { org.ngram.look.Wall.isOpen(dialog) },
+            (dialog in org.ngram.look.See.plain).let { hidden ->
+                Triple(if (hidden) R.string.NgramSeeAgain else R.string.NgramSeeHide, if (hidden) R.drawable.msg_customize else R.drawable.msg_archive_hide) { org.ngram.look.See.plain(dialog, !hidden) }
+                    .takeIf { Features.on(Feature.LOOKS) && dialog != me && (hidden || org.ngram.look.Looks.of(dialog) != null) }
+            },
             Triple(R.string.FtMarks, R.drawable.msg_fave) { Marks.choose(screen, dialog) }.takeIf { Marks.on(dialog) },
             Triple(R.string.FtDonors, R.drawable.msg_gift_premium) { screen.presentFragment(DonorsActivity(dialog)); Unit }.takeIf { DonorsActivity.on() && (person || dialog < 0) },
             Triple(R.string.NgramDuelMe, R.drawable.msg_stats) { Duel.start(screen, me, dialog) }.takeIf { Duel.on() && person && dialog != me },
-            Triple(R.string.FtChatCard, R.drawable.msg_info) { screen.presentFragment(ChatCardActivity(dialog)); Unit }.takeIf { ChatCardActivity.on() && account >= 0 },
         )
     }
 

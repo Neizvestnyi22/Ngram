@@ -8,6 +8,9 @@ import android.view.View
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import org.ngram.ui.named
 import org.telegram.messenger.LocaleController.getString
+import org.ngram.look.Field
+import org.ngram.look.fields
+import org.ngram.look.sure
 import org.telegram.messenger.R
 import org.telegram.messenger.browser.Browser
 import org.telegram.ui.Components.UItem
@@ -19,6 +22,29 @@ class IosStyleActivity : BasePreferencesActivity() {
     private enum class Row { ON, GLASS, ALLOW, MOTION, DROP, TITLES, CHAT, FIELD, COMPOSE, SWITCHES, RESET, CREDITS }
 
     private val preview by lazy { GlassPreview(context) }
+    private val presets by lazy { PresetRow(context, ::use, ::save, ::ask) }
+
+    private fun use(one: Preset) {
+        if (IosStyle.motion != one.motion) rebuild = true
+        one.apply()
+        renew()
+    }
+
+    private fun renew() {
+        presets.renew()
+        listView.adapter.update(true)
+        preview.invalidate()
+    }
+
+    private fun save() = fields(getString(R.string.NgramPresetSave), getString(R.string.NgramPresetSaveInfo), listOf(Field(getString(R.string.NgramPresetName), 24))) { (name) ->
+        Preset.save(name)
+        renew()
+    }
+
+    private fun ask(one: Preset) = sure(one.name, getString(R.string.NgramPresetForget), getString(R.string.Delete)) {
+        Preset.forget(one)
+        renew()
+    }
 
     /** The other screens are built anew only when it is known that something in them has moved. */
     private var rebuild = false
@@ -34,6 +60,9 @@ class IosStyleActivity : BasePreferencesActivity() {
         check(Row.ON, R.string.NgramIosOn, IosStyle.on, R.string.NgramIosOnInfo)
         items.add(UItem.asShadow(null))
         if (IosStyle.on) {
+            items.add(UItem.asHeader(getString(R.string.NgramPresets)))
+            items.add(UItem.asCustom(PRESETS, presets))
+            items.add(UItem.asShadow(getString(R.string.NgramPresetsInfo)))
             items.add(UItem.asHeader(getString(R.string.NgramIosGlass)))
             if (IosStyle.canRefract) {
                 check(Row.GLASS, R.string.NgramIosRefract, IosStyle.glass, R.string.NgramIosRefractInfo)
@@ -72,6 +101,7 @@ class IosStyleActivity : BasePreferencesActivity() {
         val show = { number: Int -> if (number == 0) getString(R.string.NgramClipsOff) else number.toString() }
         val item = UItem.asIntSlideView(1, 0, value, 10, { show(it) }) {
             change(it)
+            presets.renew()
             preview.invalidate()
         }
         items.add(item.named { "${getString(title)}: $it" })
@@ -99,6 +129,7 @@ class IosStyleActivity : BasePreferencesActivity() {
             Row.CREDITS -> Browser.openUrl(parentActivity, "https://github.com/0kzh/glisse")
             null -> {}
         }
+        presets.renew()
         preview.invalidate()
     }
 
@@ -125,5 +156,6 @@ class IosStyleActivity : BasePreferencesActivity() {
 
     private companion object {
         const val PREVIEW = 1000
+        const val PRESETS = 1001
     }
 }

@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
@@ -22,6 +23,11 @@ import kotlin.math.min
  * same light as in the lens, but cheap, so it can lie on anything.
  */
 class Shine(private val radius: () -> Float) : Drawable() {
+    /** Eight numbers as for a path, for a button whose corners are not all the same. */
+    @JvmField
+    var corners: FloatArray? = null
+    private val own = FloatArray(8)
+    private val path = Path()
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val shape = RectF()
     private var opacity = 255
@@ -53,7 +59,12 @@ class Shine(private val radius: () -> Float) : Drawable() {
         val round = min(radius(), min(shape.width(), shape.height()) / 2f)
         val half = edge.strokeWidth / 2f
         shape.inset(half, half)
-        canvas.drawRoundRect(shape, round - half, round - half, edge)
+        val all = corners
+        if (all == null || all.all { it == all[0] }) return canvas.drawRoundRect(shape, round - half, round - half, edge)
+        for (i in own.indices) own[i] = (min(all[i], min(shape.width(), shape.height()) / 2f + half) - half).coerceAtLeast(0f)
+        path.rewind()
+        path.addRoundRect(shape, own, Path.Direction.CW)
+        canvas.drawPath(path, edge)
     }
 
     override fun setAlpha(alpha: Int) {

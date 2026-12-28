@@ -96,12 +96,30 @@ object Service {
                     store.edit().putBoolean("on_" + user(account), true).apply()
                     done(true)
                 } else {
-                    create(account, done)
+                    anew(account, done)
                 }
             }
         } else {
-            create(account, done)
+            anew(account, done)
         }
+    }
+
+    /** One that has been made before, by another phone or by an app that was deleted, is taken instead of a second one. */
+    private fun anew(account: Int, done: (Boolean) -> Unit) = Setup.service(account) { found ->
+        when (found) {
+            // while that is not known a second one might be made
+            null -> done(false)
+            0L -> create(account, done)
+            else -> {
+                take(account, found)
+                done(true)
+            }
+        }
+    }
+
+    internal fun take(account: Int, channel: Long) {
+        store.edit().putLong("channel_" + user(account), channel).putBoolean("on_" + user(account), true).apply()
+        Rounds.begin()
     }
 
     /** The channel stays with everything in it; only the user deletes it. */

@@ -236,6 +236,7 @@ public class ProfileActionsView extends View {
         drawable.setAlpha((int) (0xFF * alpha));
         drawable.draw(canvas);
         shineRadius = radii[0];
+        shine.corners = radii;
         shine.setBounds(drawable.getBounds());
         shine.setAlpha((int) (0xFF * alpha));
         shine.draw(canvas);

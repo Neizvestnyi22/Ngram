@@ -99,23 +99,15 @@ internal object Offers {
     private fun read(all: List<Pair<Club.Entry, String>>): List<Offer.Letter> =
         all.mapNotNull { (entry, text) ->
             val lines = part(text, "o")
-            if (lines.isEmpty() || Guard.mark(entry.from) != null) null else Offer.Letter(entry.id, entry.from, entry.date, Picks.clean(lines))
+            if (lines.isEmpty() || Guard.mark(entry.from) != null) null else Offer.Letter(entry.id, entry.from, entry.date, Picks.clean(lines), Reports.clean(entry.name, 100))
         }
 
-    /** Null when the group could not be asked. What GitHub has counted out of its own page comes with it. */
-    fun load(account: Int, done: (List<Offer>?) -> Unit) = Vault.queue.postRunnable {
-        val found = try {
-            all(account)
-        } catch (e: Exception) {
-            org.telegram.messenger.FileLog.e(e)
-            null
-        }
-        AndroidUtilities.runOnUIThread { done(found) }
-    }
+    fun words(topics: List<ClipsTopic>) = topics.joinToString { org.telegram.messenger.LocaleController.getString(it.title) }
 
-    private fun all(account: Int): List<Offer> {
+    /** What waits for an answer. What GitHub has counted out of its own page comes with it. */
+    fun waiting(all: List<Pair<Club.Entry, String>>): List<Offer> {
         val decisions = Catalogue.decisions
-        val own = if (Reports.reads) Offer.gather(letters(account), decisions.settled) else emptyList()
+        val own = Offer.gather(read(all), decisions.settled)
         val met = own.mapTo(HashSet()) { it.key }
         return own + Catalogue.waiting().filter { it.key !in met && it.key !in decisions.settled && it.name.lowercase() !in decisions.channels }
     }

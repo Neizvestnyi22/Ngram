@@ -118,24 +118,29 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
     private boolean destroyed;
 
     private int[] computePageOrder() {
-        final boolean news = getMessagesController().newsFeedAllowed();
-        final boolean calls = getMessagesController().callsTabShown();
-        final boolean feed = isFeedTabEnabled();
-        final boolean contacts = !feed && !news && getUserConfig().showContactsTab;
+        return org.ngram.extra.Arrange.bottom(pagesNow(currentAccount));
+    }
+
+    /** The tabs that Telegram has now, before the user's own order. */
+    public static int[] pagesNow(int account) {
+        final boolean news = MessagesController.getInstance(account).newsFeedAllowed();
+        final boolean calls = MessagesController.getInstance(account).callsTabShown();
+        final boolean feed = ExteraConfig.getShowFeedTab();
+        final boolean contacts = !feed && !news && UserConfig.getInstance(account).showContactsTab;
 
         final int[] order = new int[TABS_ORDER.length];
         int count = 0;
         for (int index : TABS_ORDER) {
             if (index == INDEX_NEWS && !news
                     || index == INDEX_FEED && !feed
-                    || index == INDEX_CONTACTS && !contacts
-                    || index == INDEX_CALLS && !calls
-                    || index == INDEX_SETTINGS && calls) {
+                    || index == INDEX_CONTACTS && !contacts && !org.ngram.extra.Arrange.forced(index)
+                    || index == INDEX_CALLS && !calls && !org.ngram.extra.Arrange.forced(index)
+                    || index == INDEX_SETTINGS && calls && !org.ngram.extra.Arrange.forced(index)) {
                 continue;
             }
             order[count++] = index;
         }
-        return org.ngram.extra.Arrange.bottom(Arrays.copyOf(order, count));
+        return Arrays.copyOf(order, count);
     }
 
     public int getTabsCount() {
@@ -1325,6 +1330,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         final int[] order = computePageOrder();
         if (Arrays.equals(order, pageOrder)) {
+            if (tabsView != null && tabs != null && !Arrays.equals(bar, org.ngram.extra.Arrange.bar(pageOrder))) {
+                placeBar(fragmentView != null && fragmentView.isAttachedToWindow());
+            }
             return;
         }
         final boolean hasViews = fragmentView != null && viewPager != null;
@@ -1473,11 +1481,57 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         tabsView.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
     }
 
+    /** Ngram's own buttons by their number; made when they are put on the bar. */
+    private final java.util.HashMap<Integer, GlassTabView> barButtons = new java.util.HashMap<>();
+    private int[] bar = new int[0];
+
+    /** Sets the tabs and the buttons in the order the user chose; the children of the row stand as they are seen. */
+    private void placeBar(boolean animated) {
+        bar = org.ngram.extra.Arrange.bar(pageOrder);
+        final ArrayList<View> row = new ArrayList<>();
+        for (int id : bar) {
+            if (id < tabs.length) {
+                row.add(tabs[id]);
+                continue;
+            }
+            final org.ngram.extra.BarButton one = org.ngram.extra.BarButton.of(id);
+            if (one == null) {
+                continue;
+            }
+            GlassTabView view = barButtons.get(id);
+            if (view == null) {
+                view = GlassTabView.createMainNavigationButton(getContext(), resourceProvider, one.getIcon(), one.getTitle());
+                view.setOnClickListener(v -> one.press(this));
+                barButtons.put(id, view);
+                tabsView.addTabToIgnoreClick(view);
+                tabsView.addView(view);
+            }
+            row.add(view);
+        }
+        for (GlassTabView view : barButtons.values()) {
+            tabsView.setViewVisible(view, row.contains(view), animated);
+        }
+        for (int a = 0, N = tabsView.getChildCount(); a < N; a++) {
+            if (!row.contains(tabsView.getChildAt(a))) {
+                row.add(tabsView.getChildAt(a));
+            }
+        }
+        for (int a = 0; a < row.size(); a++) {
+            if (tabsView.getChildAt(a) != row.get(a)) {
+                for (View view : row) {
+                    tabsView.bringChildToFront(view);
+                }
+                break;
+            }
+        }
+    }
+
     private void checkUi_optionalTabsVisible(boolean animated) {
         if (tabsView != null) {
             for (int index : TABS_ORDER) {
                 tabsView.setViewVisible(tabs[index], isTabShown(index), animated);
             }
+            placeBar(animated);
         }
     }
 
@@ -1698,6 +1752,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
         }
         if (tabs != null) {
             for (GlassTabView tabView : tabs) {
+                tabView.updateColorsLottie();
+            }
+            for (GlassTabView tabView : barButtons.values()) {
                 tabView.updateColorsLottie();
             }
         }

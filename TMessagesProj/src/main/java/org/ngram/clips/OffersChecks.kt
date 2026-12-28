@@ -35,7 +35,7 @@ object OffersChecks {
             Decisions.Answer(Offer.Kind.TOPICS, "listed1", 0, listOf(ClipsTopic.FOOD)), Decisions.Answer(Offer.Kind.BAD, "bad_one", 0, emptyList()), Decisions.Answer(Offer.Kind.CHANNEL, "refused", 0, null),
         ), 1000)
         val read = Decisions.parse(file.toString())
-        same("by itself unless told otherwise", read.auto, true)
+        same("nothing by itself unless it was allowed", read.auto, false)
         same("accepted", read.channels["rockets"]?.topics, listOf(ClipsTopic.HUMOR))
         same("a video", read.videos["rockets/12"], listOf(ClipsTopic.SPACE))
         same("excluded", read.blocked, setOf("bad_one"))
@@ -46,6 +46,10 @@ object OffersChecks {
         same("letters that may go", Offer.over(letters, read.settled).toSet(), setOf(1, 2, 4, 5, 6))
         Decisions.drop(file, "ROCKETS")
         same("removed", "rockets" in Decisions.parse(file.toString()).channels, false)
+        Decisions.drop(file, "Bad_one")
+        Decisions.drop(file, "Rockets/12")
+        same("taken back", Decisions.parse(file.toString()).let { it.blocked.size + it.videos.size }, 0)
+        same("who has offered it", offers["+rockets"]?.voices?.map { it.from }?.toSet(), setOf(7L, 8L))
         same("broken files", Decisions.parse("""{"channels":{"x":5,"abcd":{"name":"other","topics":"FOOD"}},"videos":[],"blocked":{},"settled":3}""").channels.size, 0)
 
         same("portions", Club.portions(List(100) { "+ channel_$it SPACE" }, 200).let { parts -> parts.all { it.length <= 200 } && parts.flatMap { it.lines() }.size == 100 }, true)

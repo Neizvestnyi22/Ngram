@@ -57,6 +57,8 @@ class PersonActivity(private val dialogs: List<Long>, private var reports: List<
         items.add(UItem.asButton(BADGE, R.drawable.msg_premium_badge, getString(R.string.NgramGiveBadge)).accent())
         items.add(UItem.asButton(MEDAL, R.drawable.msg_stories_stealth2, getString(R.string.NgramGiveMedal)).accent())
         items.add(UItem.asButton(SET, R.drawable.msg_gift_premium, getString(R.string.NgramGiveSet)).accent())
+        val maker = person?.look?.values?.get(Perk.MAKER)
+        items.add(UItem.asButton(PERK + Perk.MAKER.ordinal, R.drawable.menu_unlock, getString(R.string.NgramLookMaker), maker?.let { until(it.until) }.orEmpty()).accent())
         items.add(UItem.asShadow(getString(R.string.NgramGiveInfo)))
 
         if (reports.isNotEmpty()) {
@@ -90,7 +92,7 @@ class PersonActivity(private val dialogs: List<Long>, private var reports: List<
             items.add(UItem.asShadow(getString(R.string.NgramGuardGiveInfo)))
         }
         items.add(UItem.asHeader(getString(R.string.NgramGiveLook)))
-        for (perk in Perk.entries) if (perk != Perk.HIDDEN) {
+        for (perk in Perk.entries) if (!perk.inner) {
             val value = person?.look?.values?.get(perk)
             items.add(UItem.asButton(PERK + perk.ordinal, perk.icon, getString(perk.title), if (value == null) "" else Edits.words(perk, value.text).take(24) + if (value.until > 0) " ⏳" else ""))
         }
@@ -174,7 +176,7 @@ class PersonActivity(private val dialogs: List<Long>, private var reports: List<
         when (result) {
             Club.Result.DONE, Club.Result.ALREADY -> factory.createSimpleBulletin(R.raw.done, getString(R.string.NgramAdminDone)).show()
             Club.Result.NO_NETWORK -> factory.createErrorBulletin(getString(R.string.NgramSyncNoNetwork)).show()
-            Club.Result.REFUSED -> factory.createErrorBulletin(getString(R.string.NgramAdminNoRight)).show()
+            else -> factory.createErrorBulletin(getString(R.string.NgramAdminNoRight)).show()
         }
     }
 
@@ -362,12 +364,12 @@ class PersonActivity(private val dialogs: List<Long>, private var reports: List<
         const val FEATURE = 400
 
         val SETS = listOf(
-            Ready(R.string.NgramSetAll, ReadyBadge.UNIQUE, Perk.entries.filter { !it.given && it != Perk.HIDDEN }.associateWith { Looks.CHOOSE }),
-            Ready(R.string.NgramSetGold, ReadyBadge.STAR, mapOf(Perk.FRAME to "GOLD.GLOW", Perk.NAME to "GOLD", Perk.CARD to "GOLD", Perk.EFFECT to "STARS")),
-            Ready(R.string.NgramSetNeon, ReadyBadge.FAST, mapOf(Perk.FRAME to "NEON.DOUBLE", Perk.NAME to "NEON", Perk.BACKDROP to "NIGHT", Perk.TURNING to "1", Perk.EFFECT to "SPARKS")),
-            Ready(R.string.NgramSetWinter, ReadyBadge.HOLIDAY, mapOf(Perk.FRAME to "ICE.DOTS", Perk.DECOR to "SANTA", Perk.BACKDROP to "ICE", Perk.EFFECT to "SNOW")),
-            Ready(R.string.NgramSetLove, ReadyBadge.FAVOURITE, mapOf(Perk.FRAME to "PINK.RING", Perk.NAME to "PINK", Perk.DECOR to "HEART", Perk.EFFECT to "HEARTS")),
-            Ready(R.string.NgramSetFire, ReadyBadge.TREND, mapOf(Perk.FRAME to "FIRE.GLOW", Perk.NAME to "FIRE", Perk.DECOR to "HORNS", Perk.ROW to "FIRE")),
+            Ready(R.string.NgramSetAll, ReadyBadge.UNIQUE, mapOf(Perk.MAKER to "1")),
+            Ready(R.string.NgramSetGold, ReadyBadge.STAR, mapOf(Perk.FRAME to Art.LAUREL.written, Perk.NAME to "GOLD", Perk.CARD to "GOLD", Perk.EFFECT to "STARS")),
+            Ready(R.string.NgramSetNeon, ReadyBadge.FAST, mapOf(Perk.FRAME to Art.TECH.written, Perk.NAME to "NEON", Perk.BACKDROP to "NIGHT", Perk.EFFECT to "SPARKS")),
+            Ready(R.string.NgramSetWinter, ReadyBadge.HOLIDAY, mapOf(Perk.FRAME to Art.WINTER.written, Perk.BACKDROP to "ICE", Perk.EFFECT to "SNOW")),
+            Ready(R.string.NgramSetLove, ReadyBadge.FAVOURITE, mapOf(Perk.FRAME to Art.ROSES.written, Perk.NAME to "PINK", Perk.EFFECT to "HEARTS")),
+            Ready(R.string.NgramSetFire, ReadyBadge.TREND, mapOf(Perk.FRAME to Art.FLAME.written, Perk.NAME to "FIRE", Perk.ROW to "FIRE")),
         )
     }
 }
