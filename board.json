@@ -56,7 +56,8 @@
       "name": "NEON",
       "frame": "STEEL.DOUBLE",
       "decor": "LETTER",
-      "pattern": "🧐"
+      "pattern": "🧐",
+      "ask": "Тест"
     }
   },
   "marks": {
