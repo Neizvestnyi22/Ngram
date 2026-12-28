@@ -51,24 +51,6 @@
       "card": "*",
       "turning": "*",
       "guests": "*"
-    },
-    "8137748957": {
-      "name": "NEON",
-      "frame": "STEEL.DOUBLE",
-      "decor": "LETTER",
-      "pattern": "🧐",
-      "ask": "Тест",
-      "zone": "Europe/Kiev",
-      "effect": "LETTERS",
-      "chat": "LETTERS",
-      "row": "FOREST",
-      "card": "STEEL",
-      "level": "9999",
-      "guests": "*",
-      "points": "999",
-      "number": "999",
-      "checked": "1",
-      "letter": "."
     }
   },
   "marks": {
